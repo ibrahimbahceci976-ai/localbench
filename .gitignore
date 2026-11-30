@@ -1,0 +1,38 @@
+# Gizli bilgiler
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+
+# Sanal ortamlar / bağımlılıklar
+.venv/
+venv/
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Yerel araç zinciri ve yeniden üretilebilir büyük içerik (rebuild: tools/build_emboss.sh)
+toolchains/
+sources/emboss/
+references/emboss-6.6.0/
+references/emboss-build/
+references/emboss-xcheck/
+vendor/*.zip
+
+# Çalışma zamanı çıktıları
+applications/jobs/
+applications/web/static/snapshots/
+logs/
+exports/
+backups/
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+.DS_Store

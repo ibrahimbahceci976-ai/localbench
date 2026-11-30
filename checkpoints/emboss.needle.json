@@ -1,0 +1,58 @@
+{
+  "tool": "emboss.needle",
+  "stages": {
+    "source_prepared": {
+      "status": "done",
+      "ts": "2026-11-17T21:48:33+00:00",
+      "note": "EMBOSS-6.6.0.tar.gz sha256 7184a763…; sources/LOCK.json"
+    },
+    "reference_built": {
+      "status": "done",
+      "ts": "2026-11-17T21:48:33+00:00",
+      "note": "tools/build_emboss.sh in project-local MSYS2; patch 0001 (va_list)"
+    },
+    "golden_outputs": {
+      "status": "done",
+      "ts": "2026-11-17T21:48:33+00:00",
+      "note": "5 write-once cases in references/golden/emboss/needle"
+    },
+    "registry_entry": {
+      "status": "done",
+      "ts": "2026-11-17T21:48:33+00:00",
+      "note": "library/registry/emboss.needle.json from ACD; Galaxy wrapper imported"
+    },
+    "research_requested": {
+      "status": "paused",
+      "ts": "2026-11-17T21:48:33+00:00",
+      "note": "dry-run request prepared; NOT sent — needs API key, paid_calls_enabled and user budget approval",
+      "request": "D:\\Claude\\claude-code\\bitirme\\REA-Lab\\research\\emboss.needle\\calls\\001.request.json"
+    },
+    "baseline_generated": {
+      "status": "blocked",
+      "ts": "2026-11-17T21:48:33+00:00",
+      "note": "waiting for approved Abliteration call"
+    },
+    "validated": {
+      "status": "blocked",
+      "ts": "2026-11-17T21:48:33+00:00",
+      "note": "no independent implementation yet; harness + golden set ready"
+    },
+    "fixed": {
+      "status": "blocked",
+      "ts": "2026-11-17T21:48:33+00:00",
+      "note": "depends on validated"
+    },
+    "integrated": {
+      "status": "done",
+      "ts": "2026-11-17T21:48:33+00:00",
+      "note": "EMBOSS reference backend integrated in job engine + Guided/Expert UI"
+    },
+    "reported": {
+      "status": "done",
+      "ts": "2026-11-17T21:48:33+00:00",
+      "note": "reports/EMBOSS_VALIDATION.md (reference backend)"
+    }
+  },
+  "created": "2026-11-17T21:41:55+00:00",
+  "updated": "2026-11-17T21:48:33+00:00"
+}

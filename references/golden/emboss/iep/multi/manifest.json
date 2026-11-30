@@ -1,0 +1,39 @@
+{
+  "tool": "emboss.iep",
+  "case": "multi",
+  "emboss_version": "6.6.0",
+  "params": {},
+  "argv": [
+    "iep.exe",
+    "-sequence",
+    "sequence.fasta",
+    "-graph",
+    "data",
+    "-goutfile",
+    "graph",
+    "-outfile",
+    "outfile.iep",
+    "-auto"
+  ],
+  "config": {
+    "tool": "emboss.iep",
+    "version": "6.6.0",
+    "backend": "emboss",
+    "params": {},
+    "inputs_sha256": {
+      "sequence": "27150d8a01e05093f65ce3e0a95e635cfe6f07c7d1190b431521150cd983492f"
+    },
+    "config_hash": "9a1341f419e53d2c"
+  },
+  "outputs": [
+    "outfile.iep"
+  ],
+  "sha256": {
+    "outfile.iep": "dec8ba3b68db15a105ac4cfca3c433b409faaeb469649d94b229be3147b4e313",
+    "sequence.fasta": "27150d8a01e05093f65ce3e0a95e635cfe6f07c7d1190b431521150cd983492f"
+  },
+  "runtime_s": 0.072,
+  "peak_mem_mb": 7.92,
+  "created": "2026-11-17T21:39:03+00:00",
+  "note": "Rundate line in alignment headers is run-dependent; compare after rea.parsers.normalise()"
+}

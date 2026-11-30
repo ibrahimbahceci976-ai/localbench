@@ -1,0 +1,53 @@
+{
+  "tool": "emboss.water",
+  "case": "pam250",
+  "emboss_version": "6.6.0",
+  "params": {
+    "datafile": "EPAM250",
+    "gapextend": 2.0,
+    "gapopen": 14.0
+  },
+  "argv": [
+    "water.exe",
+    "-asequence",
+    "asequence.fasta",
+    "-bsequence",
+    "bsequence.fasta",
+    "-datafile",
+    "EPAM250",
+    "-gapopen",
+    "14.0",
+    "-gapextend",
+    "2.0",
+    "-outfile",
+    "outfile.water",
+    "-auto"
+  ],
+  "config": {
+    "tool": "emboss.water",
+    "version": "6.6.0",
+    "backend": "emboss",
+    "params": {
+      "datafile": "EPAM250",
+      "gapextend": 2.0,
+      "gapopen": 14.0
+    },
+    "inputs_sha256": {
+      "asequence": "876f61ba2e925f8e57afae00f1a9f866d0081d8cac42d2105b015dcceb136145",
+      "bsequence": "d9bd142158951e14fb5e600cb44ce032024091eb59c7ac7dc24af059c4825ec2"
+    },
+    "config_hash": "0ae69bda435f3851"
+  },
+  "outputs": [
+    "outfile.water"
+  ],
+  "sha256": {
+    "outfile.water": "622a14bf436a3350de6e0e87ce316e2cd4d5f474076b0bc0a486c974b06f1fb8",
+    "asequence.fasta": "876f61ba2e925f8e57afae00f1a9f866d0081d8cac42d2105b015dcceb136145",
+    "bsequence.fasta": "d9bd142158951e14fb5e600cb44ce032024091eb59c7ac7dc24af059c4825ec2"
+  },
+  "runtime_s": 0.083,
+  "peak_mem_mb": 8.14,
+  "created": "2026-11-17T21:39:06+00:00",
+  "note": "Rundate line in alignment headers is run-dependent; compare after rea.parsers.normalise()"
+}

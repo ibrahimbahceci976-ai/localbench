@@ -1,0 +1,35 @@
+{
+  "tool": "emboss.pepstats",
+  "case": "ubiquitin_default",
+  "emboss_version": "6.6.0",
+  "params": {},
+  "argv": [
+    "pepstats.exe",
+    "-sequence",
+    "sequence.fasta",
+    "-outfile",
+    "outfile.pepstats",
+    "-auto"
+  ],
+  "config": {
+    "tool": "emboss.pepstats",
+    "version": "6.6.0",
+    "backend": "emboss",
+    "params": {},
+    "inputs_sha256": {
+      "sequence": "6e62a606d4af4cd9e614256d4d14f60b23f6ef583b02c8b9e7e44bd51109d297"
+    },
+    "config_hash": "139f0ed4549efb39"
+  },
+  "outputs": [
+    "outfile.pepstats"
+  ],
+  "sha256": {
+    "outfile.pepstats": "7bae76ac3c0adb0d1978b9f5fb8207c2b63bca3a3ffdbe17349973b54c985033",
+    "sequence.fasta": "6e62a606d4af4cd9e614256d4d14f60b23f6ef583b02c8b9e7e44bd51109d297"
+  },
+  "runtime_s": 0.104,
+  "peak_mem_mb": 8.02,
+  "created": "2026-11-17T21:39:01+00:00",
+  "note": "Rundate line in alignment headers is run-dependent; compare after rea.parsers.normalise()"
+}

@@ -1,0 +1,35 @@
+{
+  "tool": "emboss.pepstats",
+  "case": "odd_residues",
+  "emboss_version": "6.6.0",
+  "params": {},
+  "argv": [
+    "pepstats.exe",
+    "-sequence",
+    "sequence.fasta",
+    "-outfile",
+    "outfile.pepstats",
+    "-auto"
+  ],
+  "config": {
+    "tool": "emboss.pepstats",
+    "version": "6.6.0",
+    "backend": "emboss",
+    "params": {},
+    "inputs_sha256": {
+      "sequence": "2655d6cc6cb91ac2bfe407ef48084dc55752713abb2ec5f2f0f2dec1428474de"
+    },
+    "config_hash": "5039a46e5e063124"
+  },
+  "outputs": [
+    "outfile.pepstats"
+  ],
+  "sha256": {
+    "outfile.pepstats": "b9ed003770ce9acab0137db1bb6d841e1dd80d118186fc104e0ada625bd20811",
+    "sequence.fasta": "2655d6cc6cb91ac2bfe407ef48084dc55752713abb2ec5f2f0f2dec1428474de"
+  },
+  "runtime_s": 0.086,
+  "peak_mem_mb": 8.02,
+  "created": "2026-11-17T21:39:01+00:00",
+  "note": "Rundate line in alignment headers is run-dependent; compare after rea.parsers.normalise()"
+}

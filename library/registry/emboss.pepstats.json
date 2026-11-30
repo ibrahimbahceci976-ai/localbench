@@ -1,0 +1,201 @@
+{
+  "id": "emboss.pepstats",
+  "name": "pepstats",
+  "version": "6.6.0",
+  "suite": "EMBOSS",
+  "purpose": "Calculate statistics of protein properties",
+  "backend": "emboss",
+  "params": [
+    {
+      "name": "sequence",
+      "type": "sequence",
+      "label": "sequence",
+      "help": "",
+      "default": null,
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "parameter",
+      "required": true,
+      "seq_type": "protein",
+      "multiple": true,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:2886 Sequence record (protein)"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "aadata",
+      "type": "file",
+      "label": "Amino acids properties and molecular weight data file",
+      "help": "Amino acid properties",
+      "default": "Eamino.dat",
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "advanced",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:1502 Amino acid index (chemical classes)"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "mwdata",
+      "type": "file",
+      "label": "Molecular weights data file",
+      "help": "Molecular weight data for amino acids",
+      "default": "Emolwt.dat",
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "advanced",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:1505 Amino acid index (molecular weight)"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "pkdata",
+      "type": "file",
+      "label": "Amino acid pKa data file",
+      "help": "Values of pKa for amino acids",
+      "default": "Epk.dat",
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "advanced",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:1529 Protein pKa value"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "termini",
+      "type": "boolean",
+      "label": "Include charge at N and C terminus",
+      "help": "",
+      "default": true,
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "advanced",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:2527 Parameter"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "mono",
+      "type": "boolean",
+      "label": "Use monoisotopic weights",
+      "help": "",
+      "default": false,
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "advanced",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:2527 Parameter"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "outfile",
+      "type": "output",
+      "label": "Pepstats program output file",
+      "help": "",
+      "default": null,
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "parameter",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:0897 Protein property"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    }
+  ],
+  "outputs": [
+    {
+      "name": "outfile",
+      "kind": "outfile",
+      "format": "text",
+      "description": "Pepstats program output file",
+      "section": "output"
+    }
+  ],
+  "command": {
+    "program": "pepstats",
+    "style": "emboss-qualifiers"
+  },
+  "references": [
+    "Rice P., Longden I., Bleasby A. EMBOSS: The European Molecular Biology Open Software Suite. Trends Genet. 2000;16(6):276-277"
+  ],
+  "resources": {
+    "cpu": "low",
+    "timeout_s": 300,
+    "max_input_mb": 50
+  },
+  "groups": [
+    "Protein:Composition",
+    "Protein:Properties"
+  ],
+  "edam": [
+    "EDAM_topic:0123 Protein properties",
+    "EDAM_topic:0157 Sequence composition analysis",
+    "EDAM_operation:0250 Protein property calculation"
+  ],
+  "guided": {},
+  "source": {
+    "acd": "sources/emboss/EMBOSS-6.6.0/emboss/acd/pepstats.acd",
+    "acd_sha256": "f53fc17481dba522c702e9b537913ce3daa3c13d065280cec981a1293755b866"
+  },
+  "unsupported": [],
+  "status": {}
+}

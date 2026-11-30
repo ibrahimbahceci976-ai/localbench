@@ -1,0 +1,38 @@
+########################################
+# Program: water
+# Rundate: Wed 18 Nov 2026 00:39:05
+# Commandline: water
+#    -asequence asequence.fasta
+#    -bsequence bsequence.fasta
+#    -gapopen 20.0
+#    -outfile outfile.water
+#    -auto
+# Align_format: srspair
+# Report_file: outfile.water
+########################################
+
+#=======================================
+#
+# Aligned_sequences: 2
+# 1: RANDA
+# 2: RANDB
+# Matrix: EBLOSUM62
+# Gap_penalty: 20.0
+# Extend_penalty: 0.5
+#
+# Length: 8
+# Identity:       4/8 (50.0%)
+# Similarity:     5/8 (62.5%)
+# Gaps:           0/8 ( 0.0%)
+# Score: 31.0
+# 
+#
+#=======================================
+
+RANDA            221 YGQWKRPW    228
+                     :|||...|
+RANDB            212 WGQWLSAW    219
+
+
+#---------------------------------------
+#---------------------------------------

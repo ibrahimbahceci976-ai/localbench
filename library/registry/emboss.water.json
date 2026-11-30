@@ -1,0 +1,203 @@
+{
+  "id": "emboss.water",
+  "name": "water",
+  "version": "6.6.0",
+  "suite": "EMBOSS",
+  "purpose": "Smith-Waterman local alignment of sequences",
+  "backend": "emboss",
+  "params": [
+    {
+      "name": "asequence",
+      "type": "sequence",
+      "label": "asequence",
+      "help": "",
+      "default": null,
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "parameter",
+      "required": true,
+      "seq_type": "any",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:0849 Sequence record"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "bsequence",
+      "type": "sequence",
+      "label": "bsequence",
+      "help": "",
+      "default": null,
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "parameter",
+      "required": true,
+      "seq_type": "stopprotein",
+      "multiple": true,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:0849 Sequence record"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "datafile",
+      "type": "file",
+      "label": "Matrix file",
+      "help": "This is the scoring matrix file used when comparing sequences. By default it is the file 'EBLOSUM62' (for proteins) or the file 'EDNAFULL' (for nucleic sequences). These files are found in the 'data' directory of the EMBOSS installation.",
+      "default": "EBLOSUM62",
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "additional",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:0874 Comparison matrix"
+      ],
+      "guided_text": "",
+      "unsupported": [
+        "default matrix depends on sequence type (EBLOSUM62 protein / EDNAFULL nucleotide)"
+      ]
+    },
+    {
+      "name": "gapopen",
+      "type": "float",
+      "label": "Gap opening penalty",
+      "help": "The gap open penalty is the score taken away when a gap is created. The best value depends on the choice of comparison matrix. The default value assumes you are using the EBLOSUM62 matrix for protein sequences, and the EDNAFULL matrix for nucleotide sequences.",
+      "default": 10.0,
+      "minimum": 0.0,
+      "maximum": 100.0,
+      "choices": [],
+      "level": "standard",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:1397 Gap opening penalty"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "gapextend",
+      "type": "float",
+      "label": "Gap extension penalty",
+      "help": "The gap extension penalty is added to the standard gap penalty for each base or residue in the gap. This is how long gaps are penalized. Usually you will expect a few long gaps rather than many short gaps, so the gap extension penalty should be lower than the gap penalty. An exception is where one or both sequences are single reads with possible sequencing errors in which case you would expect many single base gaps. You can get this result by setting the gap open penalty to zero (or very low) and using the gap extension penalty to control gap scoring.",
+      "default": 0.5,
+      "minimum": 0.0,
+      "maximum": 10.0,
+      "choices": [],
+      "level": "standard",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:1398 Gap extension penalty"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "brief",
+      "type": "boolean",
+      "label": "Brief identity and similarity",
+      "help": "Brief identity and similarity",
+      "default": true,
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "advanced",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:2527 Parameter"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "outfile",
+      "type": "output",
+      "label": "outfile",
+      "help": "",
+      "default": null,
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "parameter",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [
+        "srspair"
+      ],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:1381 Sequence alignment (pair)"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    }
+  ],
+  "outputs": [
+    {
+      "name": "outfile",
+      "kind": "align",
+      "format": "srspair",
+      "description": "outfile",
+      "section": "output"
+    }
+  ],
+  "command": {
+    "program": "water",
+    "style": "emboss-qualifiers"
+  },
+  "references": [
+    "Rice P., Longden I., Bleasby A. EMBOSS: The European Molecular Biology Open Software Suite. Trends Genet. 2000;16(6):276-277"
+  ],
+  "resources": {
+    "cpu": "medium",
+    "timeout_s": 300,
+    "max_input_mb": 50
+  },
+  "groups": [
+    "Alignment:Local"
+  ],
+  "edam": [
+    "EDAM_topic:0182 Sequence alignment",
+    "EDAM_operation:0493 Pairwise sequence alignment construction (local)"
+  ],
+  "guided": {},
+  "source": {
+    "acd": "sources/emboss/EMBOSS-6.6.0/emboss/acd/water.acd",
+    "acd_sha256": "b5a6b31aea055ae7aed2ee7441bbc660f9157d219cbb0054665cb43e1da6badc"
+  },
+  "unsupported": [],
+  "status": {}
+}

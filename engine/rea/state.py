@@ -1,0 +1,161 @@
+"""Research state database (SQLite). One file: research/state.db.
+
+Tables
+  tools        researched / integrated tools and their status
+  artifacts    every preserved file (source snapshot, baseline, golden output, patch, report) + sha256
+  api_calls    every Abliteration request: tokens, estimated and provider-reported cost, paths to prompt/response
+  budgets      per-tool spending limits (USD)
+  jobs         application-engine job history (runtime, peak memory, exit status)
+  events       append-only log of decisions, findings and failures
+  checkpoints  named resumable checkpoints
+"""
+from __future__ import annotations
+
+import json
+import sqlite3
+import threading
+from contextlib import contextmanager
+from typing import Any, Iterable, Optional
+
+from .fsutil import ROOT, now_iso, rel, sha256_file
+
+DB_PATH = ROOT / "research" / "state.db"
+
+SCHEMA = """
+PRAGMA journal_mode=WAL;
+CREATE TABLE IF NOT EXISTS tools(
+  name TEXT PRIMARY KEY, suite TEXT, version TEXT, status TEXT NOT NULL DEFAULT 'planned',
+  backend TEXT, independent_impl TEXT DEFAULT 'none', notes TEXT, updated TEXT);
+CREATE TABLE IF NOT EXISTS artifacts(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, tool TEXT, kind TEXT NOT NULL, path TEXT NOT NULL,
+  sha256 TEXT, immutable INTEGER DEFAULT 0, note TEXT, created TEXT, UNIQUE(tool, kind, path));
+CREATE TABLE IF NOT EXISTS budgets(tool TEXT PRIMARY KEY, limit_usd REAL NOT NULL, approved INTEGER DEFAULT 0,
+  approved_by TEXT, approved_at TEXT);
+CREATE TABLE IF NOT EXISTS api_calls(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, tool TEXT, ts TEXT, model TEXT, status TEXT,
+  prompt_tokens INTEGER, completion_tokens INTEGER, est_cost_usd REAL, reported_cost_usd REAL,
+  request_path TEXT, response_path TEXT, error TEXT);
+CREATE TABLE IF NOT EXISTS jobs(
+  id TEXT PRIMARY KEY, tool TEXT, mode TEXT, backend TEXT, params TEXT, status TEXT, created TEXT,
+  started TEXT, finished TEXT, runtime_s REAL, peak_mem_mb REAL, input_bytes INTEGER, exit_code INTEGER,
+  out_dir TEXT, error TEXT);
+CREATE TABLE IF NOT EXISTS events(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, tool TEXT, kind TEXT, message TEXT, data TEXT);
+CREATE TABLE IF NOT EXISTS checkpoints(name TEXT PRIMARY KEY, ts TEXT, data TEXT);
+"""
+
+_lock = threading.RLock()
+
+
+class State:
+    def __init__(self, path=DB_PATH):
+        self.path = path
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self.conn() as c:
+            c.executescript(SCHEMA)
+
+    @contextmanager
+    def conn(self):
+        with _lock:
+            c = sqlite3.connect(self.path, timeout=30)
+            c.row_factory = sqlite3.Row
+            try:
+                yield c
+                c.commit()
+            finally:
+                c.close()
+
+    # ---- tools
+    def upsert_tool(self, name: str, **fields: Any) -> None:
+        fields["updated"] = now_iso()
+        with self.conn() as c:
+            c.execute("INSERT OR IGNORE INTO tools(name) VALUES (?)", (name,))
+            for k, v in fields.items():
+                c.execute(f"UPDATE tools SET {k}=? WHERE name=?", (v, name))
+
+    def tools(self) -> list[dict]:
+        with self.conn() as c:
+            return [dict(r) for r in c.execute("SELECT * FROM tools ORDER BY name")]
+
+    # ---- artifacts
+    def add_artifact(self, tool: Optional[str], kind: str, path, immutable: bool = False, note: str = "") -> str:
+        digest = sha256_file(path)
+        with self.conn() as c:
+            c.execute("INSERT OR REPLACE INTO artifacts(tool,kind,path,sha256,immutable,note,created)"
+                      " VALUES (?,?,?,?,?,?,?)", (tool, kind, rel(path), digest, int(immutable), note, now_iso()))
+        return digest
+
+    def artifacts(self, tool: Optional[str] = None) -> list[dict]:
+        with self.conn() as c:
+            q = "SELECT * FROM artifacts" + (" WHERE tool=?" if tool else "") + " ORDER BY id"
+            return [dict(r) for r in c.execute(q, (tool,) if tool else ())]
+
+    # ---- events
+    def log(self, kind: str, message: str, tool: Optional[str] = None, **data: Any) -> None:
+        with self.conn() as c:
+            c.execute("INSERT INTO events(ts,tool,kind,message,data) VALUES (?,?,?,?,?)",
+                      (now_iso(), tool, kind, message, json.dumps(data, default=str) if data else None))
+
+    def events(self, limit: int = 50) -> list[dict]:
+        with self.conn() as c:
+            return [dict(r) for r in c.execute("SELECT * FROM events ORDER BY id DESC LIMIT ?", (limit,))]
+
+    # ---- budgets / api calls
+    def set_budget(self, tool: str, limit_usd: float) -> None:
+        with self.conn() as c:
+            c.execute("INSERT INTO budgets(tool,limit_usd) VALUES (?,?) ON CONFLICT(tool) DO UPDATE SET limit_usd="
+                      "MIN(limit_usd, excluded.limit_usd)", (tool, limit_usd))  # never silently increases
+
+    def approve_budget(self, tool: str, by: str) -> None:
+        with self.conn() as c:
+            c.execute("UPDATE budgets SET approved=1, approved_by=?, approved_at=? WHERE tool=?", (by, now_iso(), tool))
+
+    def budget(self, tool: str) -> Optional[dict]:
+        with self.conn() as c:
+            r = c.execute("SELECT * FROM budgets WHERE tool=?", (tool,)).fetchone()
+            return dict(r) if r else None
+
+    def spent(self, tool: str) -> float:
+        """Spend counted conservatively: max(reported, estimated) per call, including failed calls."""
+        with self.conn() as c:
+            r = c.execute("SELECT COALESCE(SUM(MAX(COALESCE(reported_cost_usd,0), COALESCE(est_cost_usd,0))),0) "
+                          "FROM api_calls WHERE tool=? AND status!='not_sent'", (tool,)).fetchone()
+            return float(r[0])
+
+    def record_call(self, **f: Any) -> int:
+        f.setdefault("ts", now_iso())
+        keys = ",".join(f)
+        with self.conn() as c:
+            cur = c.execute(f"INSERT INTO api_calls({keys}) VALUES ({','.join('?' * len(f))})", tuple(f.values()))
+            return cur.lastrowid
+
+    def api_calls(self, tool: Optional[str] = None) -> list[dict]:
+        with self.conn() as c:
+            q = "SELECT * FROM api_calls" + (" WHERE tool=?" if tool else "") + " ORDER BY id"
+            return [dict(r) for r in c.execute(q, (tool,) if tool else ())]
+
+    # ---- jobs
+    def save_job(self, job: dict) -> None:
+        cols = ["id", "tool", "mode", "backend", "params", "status", "created", "started", "finished", "runtime_s",
+                "peak_mem_mb", "input_bytes", "exit_code", "out_dir", "error"]
+        vals = [json.dumps(job[k]) if k == "params" else job.get(k) for k in cols]
+        with self.conn() as c:
+            c.execute(f"INSERT OR REPLACE INTO jobs({','.join(cols)}) VALUES ({','.join('?' * len(cols))})", vals)
+
+    def jobs(self, limit: int = 100) -> list[dict]:
+        with self.conn() as c:
+            return [dict(r) for r in c.execute("SELECT * FROM jobs ORDER BY created DESC LIMIT ?", (limit,))]
+
+    # ---- checkpoints
+    def checkpoint(self, name: str, data: Optional[dict] = None) -> Optional[dict]:
+        with self.conn() as c:
+            if data is not None:
+                c.execute("INSERT OR REPLACE INTO checkpoints(name,ts,data) VALUES (?,?,?)",
+                          (name, now_iso(), json.dumps(data, default=str)))
+                return data
+            r = c.execute("SELECT data FROM checkpoints WHERE name=?", (name,)).fetchone()
+            return json.loads(r[0]) if r else None
+
+    def all_checkpoints(self) -> Iterable[dict]:
+        with self.conn() as c:
+            return [dict(r) for r in c.execute("SELECT name, ts FROM checkpoints ORDER BY ts")]

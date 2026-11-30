@@ -1,0 +1,69 @@
+{
+  "tool": "pepstats",
+  "module": "validation/emboss_passthrough_impl.py",
+  "cases": 6,
+  "exact": 6,
+  "numeric": 0,
+  "wrong": 0,
+  "rows": [
+    {
+      "case": "dipeptide",
+      "class": "exact",
+      "diffs": [],
+      "error": null,
+      "runtime_s": 0.1611
+    },
+    {
+      "case": "lysozyme_chicken_mono",
+      "class": "exact",
+      "diffs": [],
+      "error": null,
+      "runtime_s": 0.1431
+    },
+    {
+      "case": "lysozyme_default",
+      "class": "exact",
+      "diffs": [],
+      "error": null,
+      "runtime_s": 0.1344
+    },
+    {
+      "case": "multi_notermini",
+      "class": "exact",
+      "diffs": [],
+      "error": null,
+      "runtime_s": 0.1356
+    },
+    {
+      "case": "odd_residues",
+      "class": "exact",
+      "diffs": [],
+      "error": null,
+      "runtime_s": 0.146
+    },
+    {
+      "case": "ubiquitin_default",
+      "class": "exact",
+      "diffs": [],
+      "error": null,
+      "runtime_s": 0.1477
+    }
+  ],
+  "tolerances": {
+    "molecular_weight": 0.005,
+    "average_residue_weight": 0.0005,
+    "charge": 0.05,
+    "isoelectric_point": 5e-05,
+    "mole_pct": 0.0005,
+    "dayhoff": 0.0005,
+    "a280_1mgml_reduced": 0.0005,
+    "a280_1mgml_cystine": 0.0005,
+    "inclusion_body_improbability": 0.0005,
+    "identity_pct": 0.05,
+    "similarity_pct": 0.05,
+    "gaps_pct": 0.05,
+    "score": 0.05,
+    "bound": 0.005,
+    "ph": 0.005
+  }
+}

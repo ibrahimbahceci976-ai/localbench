@@ -1,0 +1,26 @@
+{
+  "name": "REA-Lab",
+  "vision": "Herkes İçin Biyoinformatik — Bioinformatics for Everyone",
+  "created": "2026-11-18",
+  "platform": {"os": "Windows 10 Pro 19045", "cpu": "Intel i7-4702HQ (4C/8T)", "ram_gb": 16, "gpu_used": false},
+  "python": "3.11.9 (project venv .venv, runtime: standard library only; dev: pytest)",
+  "components": {
+    "source_manager": "engine/rea/sources.py",
+    "research_engine": "engine/rea/research/ (abliteration.py, bundle.py)",
+    "validation_engine": "validation/, tests/",
+    "tool_registry": "engine/rea/registry/ (schema.py, acd.py, galaxy.py, catalog.py) -> library/registry/",
+    "application_engine": "engine/rea/jobs.py + engine/rea/backends/emboss.py",
+    "research_library": "library/, research/state.db",
+    "checkpoint_manager": "engine/rea/checkpoint.py, checkpoints/, PROJECT_STATUS.md",
+    "user_interface": "applications/web/ (Guided + Expert, one API)"
+  },
+  "tools": ["emboss.pepstats", "emboss.iep", "emboss.pepinfo", "emboss.needle", "emboss.water"],
+  "external_projects": {"sequencelab": "../sequencelab-validation (read-only, see baselines/sequencelab/EXTERNAL_MANIFEST.json)"},
+  "toolchains": {"msys2": "toolchains/msys64 (project-local; gcc 16.2, make, gdb)"},
+  "policies": {
+    "paid_api_calls": "disabled until explicit user approval (config/abliteration.json + per-tool approve)",
+    "per_tool_budget_usd": 2.0,
+    "data_locality": "sequence data stays local; server binds 127.0.0.1",
+    "baselines": "write-once, read-only files"
+  }
+}

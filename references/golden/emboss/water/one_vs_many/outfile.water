@@ -1,0 +1,83 @@
+########################################
+# Program: water
+# Rundate: Wed 18 Nov 2026 00:39:06
+# Commandline: water
+#    -asequence asequence.fasta
+#    -bsequence bsequence.fasta
+#    -outfile outfile.water
+#    -auto
+# Align_format: srspair
+# Report_file: outfile.water
+########################################
+
+#=======================================
+#
+# Aligned_sequences: 2
+# 1: UBIQ_HUMAN
+# 2: RAND1
+# Matrix: EBLOSUM62
+# Gap_penalty: 10.0
+# Extend_penalty: 0.5
+#
+# Length: 21
+# Identity:       6/21 (28.6%)
+# Similarity:    13/21 (61.9%)
+# Gaps:           2/21 ( 9.5%)
+# Score: 23.5
+# 
+#
+#=======================================
+
+UBIQ_HUMAN        43 LIFAGKQLEDGRTLSDYNIQK     63
+                     |::||  :|..:..:.|.::|
+RAND1             62 LVWAG--MESVQESAPYIVEK     80
+
+
+#=======================================
+#
+# Aligned_sequences: 2
+# 1: UBIQ_HUMAN
+# 2: RAND2
+# Matrix: EBLOSUM62
+# Gap_penalty: 10.0
+# Extend_penalty: 0.5
+#
+# Length: 35
+# Identity:      10/35 (28.6%)
+# Similarity:    17/35 (48.6%)
+# Gaps:           2/35 ( 5.7%)
+# Score: 31.0
+# 
+#
+#=======================================
+
+UBIQ_HUMAN        33 KEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTL     67
+                     ||.:.|.:. ..|..||.|. .|..:|.|:.:.::
+RAND2             52 KEYLMPGRM-FCFIAKQFEP-LTRGEYTIEGDKSM     84
+
+
+#=======================================
+#
+# Aligned_sequences: 2
+# 1: UBIQ_HUMAN
+# 2: RAND3
+# Matrix: EBLOSUM62
+# Gap_penalty: 10.0
+# Extend_penalty: 0.5
+#
+# Length: 10
+# Identity:       2/10 (20.0%)
+# Similarity:     5/10 (50.0%)
+# Gaps:           0/10 ( 0.0%)
+# Score: 18.0
+# 
+#
+#=======================================
+
+UBIQ_HUMAN        23 IENVKAKIQD     32
+                     :..::.|..|
+RAND3             47 VPRIRTKFMD     56
+
+
+#---------------------------------------
+#---------------------------------------

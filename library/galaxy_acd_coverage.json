@@ -1,0 +1,109 @@
+[
+ {
+  "tool": "pepstats",
+  "acd_params": 7,
+  "galaxy_params": 2,
+  "acd_exposed_by_galaxy": [
+   "sequence",
+   "termini",
+   "outfile"
+  ],
+  "acd_not_exposed": [
+   "aadata",
+   "mwdata",
+   "pkdata",
+   "mono"
+  ],
+  "galaxy_only_flags": [
+   "auto"
+  ]
+ },
+ {
+  "tool": "iep",
+  "acd_params": 12,
+  "galaxy_params": 4,
+  "acd_exposed_by_galaxy": [
+   "sequence",
+   "amino",
+   "termini",
+   "step",
+   "graph",
+   "outfile"
+  ],
+  "acd_not_exposed": [
+   "pkdata",
+   "carboxyl",
+   "lysinemodified",
+   "disulphides",
+   "plot",
+   "report"
+  ],
+  "galaxy_only_flags": [
+   "auto"
+  ]
+ },
+ {
+  "tool": "needle",
+  "acd_params": 10,
+  "galaxy_params": 6,
+  "acd_exposed_by_galaxy": [
+   "asequence",
+   "bsequence",
+   "gapopen",
+   "gapextend",
+   "brief",
+   "outfile"
+  ],
+  "acd_not_exposed": [
+   "datafile",
+   "endweight",
+   "endopen",
+   "endextend"
+  ],
+  "galaxy_only_flags": [
+   "aformat3",
+   "auto"
+  ]
+ },
+ {
+  "tool": "water",
+  "acd_params": 7,
+  "galaxy_params": 6,
+  "acd_exposed_by_galaxy": [
+   "asequence",
+   "bsequence",
+   "gapopen",
+   "gapextend",
+   "brief",
+   "outfile"
+  ],
+  "acd_not_exposed": [
+   "datafile"
+  ],
+  "galaxy_only_flags": [
+   "aformat3",
+   "auto"
+  ]
+ },
+ {
+  "tool": "pepinfo",
+  "acd_params": 8,
+  "galaxy_params": 3,
+  "acd_exposed_by_galaxy": [
+   "sequence",
+   "hwindow",
+   "graph",
+   "outfile"
+  ],
+  "acd_not_exposed": [
+   "aaproperties",
+   "aahydropathy",
+   "generalplot",
+   "hydropathyplot"
+  ],
+  "galaxy_only_flags": [
+   "auto",
+   "goutfile"
+  ]
+ }
+]

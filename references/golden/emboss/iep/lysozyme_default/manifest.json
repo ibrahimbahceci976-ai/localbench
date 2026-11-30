@@ -1,0 +1,39 @@
+{
+  "tool": "emboss.iep",
+  "case": "lysozyme_default",
+  "emboss_version": "6.6.0",
+  "params": {},
+  "argv": [
+    "iep.exe",
+    "-sequence",
+    "sequence.fasta",
+    "-graph",
+    "data",
+    "-goutfile",
+    "graph",
+    "-outfile",
+    "outfile.iep",
+    "-auto"
+  ],
+  "config": {
+    "tool": "emboss.iep",
+    "version": "6.6.0",
+    "backend": "emboss",
+    "params": {},
+    "inputs_sha256": {
+      "sequence": "876f61ba2e925f8e57afae00f1a9f866d0081d8cac42d2105b015dcceb136145"
+    },
+    "config_hash": "97c3b7e8bdf96c7a"
+  },
+  "outputs": [
+    "outfile.iep"
+  ],
+  "sha256": {
+    "outfile.iep": "eaa0ece589b2c3ff4e52479215c525c1bf7535c6164a9c4a228a13e3c66c3d68",
+    "sequence.fasta": "876f61ba2e925f8e57afae00f1a9f866d0081d8cac42d2105b015dcceb136145"
+  },
+  "runtime_s": 0.081,
+  "peak_mem_mb": 7.93,
+  "created": "2026-11-17T21:39:02+00:00",
+  "note": "Rundate line in alignment headers is run-dependent; compare after rea.parsers.normalise()"
+}

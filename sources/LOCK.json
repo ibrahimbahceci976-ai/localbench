@@ -1,0 +1,20 @@
+{
+  "emboss": {
+    "version": "6.6.0",
+    "sha256": "7184a763d39ad96bb598bfd531628a34aa53e474db9e7cac4416c2a40ab10c6e",
+    "url": "ftp://emboss.open-bio.org/pub/EMBOSS/EMBOSS-6.6.0.tar.gz",
+    "locked": "2026-11-17T21:41:52+00:00"
+  },
+  "msys2": {
+    "version": "latest@2026-11-18",
+    "sha256": "ea2f31a0b6ade63914ce441ffb022f0f6aa96982bfefa2326460a26d5fb01322",
+    "url": "https://repo.msys2.org/distrib/",
+    "locked": "2026-11-17T21:41:53+00:00"
+  },
+  "galaxy-tools-iuc-emboss_5": {
+    "version": "d365473052e129a71b493465a51aa5edbb1e2c72",
+    "sha256": null,
+    "url": "https://github.com/galaxyproject/tools-iuc/tree/main/tools/emboss_5",
+    "locked": "2026-11-17T21:41:53+00:00"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "emboss.pepstats": {
+    "goal": "Proteinimin temel fizikokimyasal özelliklerini öğrenmek istiyorum",
+    "summary": "Molekül ağırlığı, yük, izoelektrik nokta, 280 nm sönüm katsayısı ve amino asit bileşimi.",
+    "questions": [
+      {"param": "termini", "ask": "Protein serbest N- ve C-uçlarına sahip mi (doğal, kesilmemiş zincir)?", "why": "Uç grupların yükü net yüke ve pI'ya eklenir."},
+      {"param": "mono", "ask": "Kütle spektrometrisi ile karşılaştıracak mısınız (monoizotopik kütle)?", "why": "Ortalama yerine monoizotopik kütleler kullanılır."}
+    ],
+    "interpret": [
+      "Isoelectric Point: proteinin net yükünün sıfır olduğu pH. Saflaştırmada tampon pH'ı seçerken kullanılır.",
+      "A280 değerleri: 280 nm'de protein derişimi hesabı için sönüm katsayısı; sistein köprülü/köprüsüz iki değer verilir.",
+      "Improbability of expression in inclusion bodies: E. coli'de çözünür ifade olasılığına dair kaba bir tahmin (Wilkinson-Harrison modeli)."
+    ],
+    "params": {"termini": {"level": "standard", "text": "Uç yüklerini hesaba kat"}, "mono": {"level": "standard", "text": "Monoizotopik kütle kullan"}},
+    "example": "lysozyme_human"
+  },
+  "emboss.iep": {
+    "goal": "Proteinimin izoelektrik noktasını ve pH'a göre yük eğrisini bulmak istiyorum",
+    "summary": "Henderson-Hasselbalch ile pH'a karşı net yük ve izoelektrik nokta.",
+    "questions": [
+      {"param": "disulphides", "ask": "Proteinde kaç disülfit köprüsü var?", "why": "Köprüye katılan sisteinler iyonlaşmaz."},
+      {"param": "lysinemodified", "ask": "Kimyasal olarak değiştirilmiş lizin sayısı (bilmiyorsanız 0)", "why": "Değiştirilmiş lizinler pozitif yük taşımaz."}
+    ],
+    "interpret": [
+      "Isoelectric Point satırı pI değeridir; tablo her pH için net yükü verir.",
+      "pI'nın altındaki pH'ta protein pozitif, üstünde negatif yüklüdür (iyon değişim kromatografisi seçimi)."
+    ],
+    "params": {"disulphides": {"level": "standard", "text": "Disülfit köprüsü sayısı"}, "lysinemodified": {"level": "standard", "text": "Değiştirilmiş lizin sayısı"}, "step": {"text": "pH adım büyüklüğü"}},
+    "example": "lysozyme_human"
+  },
+  "emboss.pepinfo": {
+    "goal": "Protein dizisi boyunca hidrofobiklik ve kimyasal sınıfları görmek istiyorum",
+    "summary": "Kalıntı sınıfları (küçük, polar, yüklü...) ve Kyte-Doolittle hidropati profili.",
+    "questions": [
+      {"param": "hwindow", "ask": "Hidropati ortalaması için pencere genişliği (zar ötesi bölge aramak için ~19, yüzey bölgeleri için ~9)", "why": "Pencere büyüdükçe profil düzleşir."}
+    ],
+    "interpret": [
+      "Hidropati değeri > 1.6 olan ~19 kalıntılık bölgeler olası zar ötesi segmentlere işaret eder.",
+      "Kalıntı sınıfı tabloları her pozisyon için 1/0 olarak üyeliği gösterir."
+    ],
+    "params": {"hwindow": {"level": "standard", "text": "Hidropati penceresi"}},
+    "example": "lysozyme_human"
+  },
+  "emboss.needle": {
+    "goal": "İki proteini baştan sona hizalayıp benzerliklerini ölçmek istiyorum",
+    "summary": "Needleman-Wunsch global hizalama: kimlik, benzerlik, boşluk yüzdesi ve skor.",
+    "questions": [
+      {"param": "gapopen", "ask": "Boşluk açma cezası (varsayılan 10, BLOSUM62 için uygundur)", "why": "Düşük değer daha çok boşluğa izin verir."},
+      {"param": "gapextend", "ask": "Boşluk uzatma cezası (varsayılan 0.5)", "why": "Uzun boşlukların maliyetini belirler."}
+    ],
+    "interpret": [
+      "Identity: aynı kalıntı yüzdesi; Similarity: matriste pozitif skorlu (benzer) kalıntılar dahil.",
+      "Yaklaşık %30 üzeri kimlik, uzun hizalamalarda genellikle homolojiye işaret eder (alacakaranlık bölgesi ~%20-35)."
+    ],
+    "resources": {"max_pair_cells": 40000000, "timeout_s": 300},
+    "example": "lysozyme_pair"
+  },
+  "emboss.water": {
+    "goal": "İki protein arasındaki en benzer bölgeyi (yerel benzerlik) bulmak istiyorum",
+    "summary": "Smith-Waterman yerel hizalama: en yüksek skorlu ortak bölge.",
+    "questions": [
+      {"param": "gapopen", "ask": "Boşluk açma cezası (varsayılan 10)", "why": "Yerel hizalamada daha yüksek ceza daha kısa ve sıkı bölgeler verir."}
+    ],
+    "interpret": [
+      "Hizalama yalnızca en iyi yerel bölgeyi kapsar; kimlik yüzdesi bu bölge uzunluğuna göredir.",
+      "Ortak bir domain ya da motif aramak için uygundur."
+    ],
+    "resources": {"max_pair_cells": 40000000, "timeout_s": 300},
+    "example": "lysozyme_pair"
+  }
+}

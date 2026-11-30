@@ -1,0 +1,62 @@
+{
+  "tool": "needle",
+  "module": "validation/emboss_passthrough_impl.py",
+  "cases": 5,
+  "exact": 5,
+  "numeric": 0,
+  "wrong": 0,
+  "rows": [
+    {
+      "case": "blosum45",
+      "class": "exact",
+      "diffs": [],
+      "error": null,
+      "runtime_s": 0.1598
+    },
+    {
+      "case": "lysozymes_default",
+      "class": "exact",
+      "diffs": [],
+      "error": null,
+      "runtime_s": 0.1372
+    },
+    {
+      "case": "lysozymes_go5_ge1",
+      "class": "exact",
+      "diffs": [],
+      "error": null,
+      "runtime_s": 0.1638
+    },
+    {
+      "case": "one_vs_many",
+      "class": "exact",
+      "diffs": [],
+      "error": null,
+      "runtime_s": 0.1544
+    },
+    {
+      "case": "random_endweight",
+      "class": "exact",
+      "diffs": [],
+      "error": null,
+      "runtime_s": 0.1377
+    }
+  ],
+  "tolerances": {
+    "molecular_weight": 0.005,
+    "average_residue_weight": 0.0005,
+    "charge": 0.05,
+    "isoelectric_point": 5e-05,
+    "mole_pct": 0.0005,
+    "dayhoff": 0.0005,
+    "a280_1mgml_reduced": 0.0005,
+    "a280_1mgml_cystine": 0.0005,
+    "inclusion_body_improbability": 0.0005,
+    "identity_pct": 0.05,
+    "similarity_pct": 0.05,
+    "gaps_pct": 0.05,
+    "score": 0.05,
+    "bound": 0.005,
+    "ph": 0.005
+  }
+}

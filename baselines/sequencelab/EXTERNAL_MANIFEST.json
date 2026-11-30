@@ -1,0 +1,14 @@
+{
+  "project": "D:\\Claude\\claude-code\\bitirme\\sequencelab-validation",
+  "registered": "2026-11-17T21:48:13+00:00",
+  "files": {
+    "baseline/sequencelab.py": "4bf6680b8dca485064deea271dad42a6f8a31dc020a882550edaf5be16eeeb95",
+    "baseline/test_sequencelab.py": "c3f061e606bde3f2e957cc2a6ee81222dd6cbe49278b4cf239b3600c715caf95",
+    "baseline/MANIFEST.json": "ef50e7431e06e3cc9d7436a99cd8c262caf46d645fc625f8246bdb5967819c1c",
+    "sequencelab/sequencelab.py": "c402af826e9c189a9f4aad83213f0e366f58c7f078fefcc726948cc48c8a7527",
+    "sequencelab/webapp.py": "4c0db8338792cdca4cd48c892cc42269accad04a5472d4ee4bf6dd5785bf59bd",
+    "tools/apply_fixes.py": "55d2275e2c504594039f68f4c2ac77512d049edb885843dc3de4766142794e97",
+    "reports/COMPARISON_REPORT.md": "fd0d1a59a3c66e925bd046b32886d0977f7f490b20cd0f4afb6b07b555136c67",
+    "reports/DEFECTS.md": "b9b0e3997c8070b660170936be6b142247d199d1b5a6f943190df3e47ecbb6d8"
+  }
+}

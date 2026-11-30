@@ -1,0 +1,56 @@
+{
+  "tool": "emboss.iep",
+  "case": "modified",
+  "emboss_version": "6.6.0",
+  "params": {
+    "amino": 2,
+    "carboxyl": 0,
+    "lysinemodified": 1,
+    "termini": true
+  },
+  "argv": [
+    "iep.exe",
+    "-sequence",
+    "sequence.fasta",
+    "-amino",
+    "2",
+    "-carboxyl",
+    "0",
+    "-termini",
+    "-lysinemodified",
+    "1",
+    "-graph",
+    "data",
+    "-goutfile",
+    "graph",
+    "-outfile",
+    "outfile.iep",
+    "-auto"
+  ],
+  "config": {
+    "tool": "emboss.iep",
+    "version": "6.6.0",
+    "backend": "emboss",
+    "params": {
+      "amino": 2,
+      "carboxyl": 0,
+      "lysinemodified": 1,
+      "termini": true
+    },
+    "inputs_sha256": {
+      "sequence": "6e62a606d4af4cd9e614256d4d14f60b23f6ef583b02c8b9e7e44bd51109d297"
+    },
+    "config_hash": "1e83c7e0df8fb4ab"
+  },
+  "outputs": [
+    "outfile.iep"
+  ],
+  "sha256": {
+    "outfile.iep": "5f7db9fae3562633c87f82a7912e5a7af475e97449ec839a9ef047a3f3f807eb",
+    "sequence.fasta": "6e62a606d4af4cd9e614256d4d14f60b23f6ef583b02c8b9e7e44bd51109d297"
+  },
+  "runtime_s": 0.072,
+  "peak_mem_mb": 7.95,
+  "created": "2026-11-17T21:39:03+00:00",
+  "note": "Rundate line in alignment headers is run-dependent; compare after rea.parsers.normalise()"
+}

@@ -1,0 +1,1 @@
+{"error":{"code":"missing_api_key","doc_url":null,"message":"Provide an API key using Authorization: Bearer \u003cAPI key\u003e or x-api-key: \u003cAPI key\u003e.","param":null,"type":"auth_error"}}

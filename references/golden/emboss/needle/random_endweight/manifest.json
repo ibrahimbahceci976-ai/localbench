@@ -1,0 +1,52 @@
+{
+  "tool": "emboss.needle",
+  "case": "random_endweight",
+  "emboss_version": "6.6.0",
+  "params": {
+    "endextend": 0.2,
+    "endopen": 5.0,
+    "endweight": true
+  },
+  "argv": [
+    "needle.exe",
+    "-asequence",
+    "asequence.fasta",
+    "-bsequence",
+    "bsequence.fasta",
+    "-endweight",
+    "-endopen",
+    "5.0",
+    "-endextend",
+    "0.2",
+    "-outfile",
+    "outfile.needle",
+    "-auto"
+  ],
+  "config": {
+    "tool": "emboss.needle",
+    "version": "6.6.0",
+    "backend": "emboss",
+    "params": {
+      "endextend": 0.2,
+      "endopen": 5.0,
+      "endweight": true
+    },
+    "inputs_sha256": {
+      "asequence": "475690bc62d4a9d89658b37809ace7a8461f084c7f8339b138c7ef290c2bfe8f",
+      "bsequence": "d53817f891d63ad0fef04df2189a84ff1801877ab1cfc6a4da4a0d9023783c3c"
+    },
+    "config_hash": "d1b1702c82d63e90"
+  },
+  "outputs": [
+    "outfile.needle"
+  ],
+  "sha256": {
+    "outfile.needle": "884bb745a1839a1a198cddbb0e9a6d6fa503c30f83e78b8c89c92cb961187531",
+    "asequence.fasta": "475690bc62d4a9d89658b37809ace7a8461f084c7f8339b138c7ef290c2bfe8f",
+    "bsequence.fasta": "d53817f891d63ad0fef04df2189a84ff1801877ab1cfc6a4da4a0d9023783c3c"
+  },
+  "runtime_s": 0.138,
+  "peak_mem_mb": 8.88,
+  "created": "2026-11-17T21:39:04+00:00",
+  "note": "Rundate line in alignment headers is run-dependent; compare after rea.parsers.normalise()"
+}

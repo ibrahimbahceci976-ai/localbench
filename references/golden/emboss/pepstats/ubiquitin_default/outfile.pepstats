@@ -1,0 +1,48 @@
+PEPSTATS of UBIQ_HUMAN from 1 to 76
+
+Molecular weight = 8564.84   		Residues = 76    
+Average Residue Weight  = 112.695 	Charge   = 0.5   
+Isoelectric Point = 7.0114
+A280 Molar Extinction Coefficients  = 1490 (reduced)   1490 (cystine bridges)
+A280 Extinction Coefficients 1mg/ml = 0.174 (reduced)   0.174 (cystine bridges)
+Improbability of expression in inclusion bodies = 0.559
+
+Residue		Number		Mole%		DayhoffStat
+A = Ala		2		2.632  		0.306  	
+B = Asx		0		0.000  		0.000  	
+C = Cys		0		0.000  		0.000  	
+D = Asp		5		6.579  		1.196  	
+E = Glu		6		7.895  		1.316  	
+F = Phe		2		2.632  		0.731  	
+G = Gly		6		7.895  		0.940  	
+H = His		1		1.316  		0.658  	
+I = Ile		7		9.211  		2.047  	
+J = ---		0		0.000  		0.000  	
+K = Lys		7		9.211  		1.396  	
+L = Leu		9		11.842 		1.600  	
+M = Met		1		1.316  		0.774  	
+N = Asn		2		2.632  		0.612  	
+O = ---		0		0.000  		0.000  	
+P = Pro		3		3.947  		0.759  	
+Q = Gln		6		7.895  		2.024  	
+R = Arg		4		5.263  		1.074  	
+S = Ser		3		3.947  		0.564  	
+T = Thr		7		9.211  		1.510  	
+U = ---		0		0.000  		0.000  	
+V = Val		4		5.263  		0.797  	
+W = Trp		0		0.000  		0.000  	
+X = Xaa		0		0.000  		0.000  	
+Y = Tyr		1		1.316  		0.387  	
+Z = Glx		0		0.000  		0.000  	
+
+Property	Residues		Number		Mole%
+Tiny		(A+C+G+S+T)		18		23.684
+Small		(A+B+C+D+G+N+P+S+T+V)	32		42.105
+Aliphatic	(A+I+L+V)		22		28.947
+Aromatic	(F+H+W+Y)		4		 5.263
+Non-polar	(A+C+F+G+I+L+M+P+V+W+Y)	35		46.053
+Polar		(D+E+H+K+N+Q+R+S+T+Z)	41		53.947
+Charged		(B+D+E+H+K+R+Z)		23		30.263
+Basic		(H+K+R)			12		15.789
+Acidic		(B+D+E+Z)		11		14.474
+

@@ -1,0 +1,240 @@
+{
+  "id": "emboss.pepinfo",
+  "name": "pepinfo",
+  "version": "6.6.0",
+  "suite": "EMBOSS",
+  "purpose": "Plot amino acid properties of a protein sequence in parallel.",
+  "backend": "emboss",
+  "params": [
+    {
+      "name": "sequence",
+      "type": "sequence",
+      "label": "sequence",
+      "help": "",
+      "default": null,
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "parameter",
+      "required": true,
+      "seq_type": "protein",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:2886 Sequence record (protein)"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "aaproperties",
+      "type": "file",
+      "label": "Amino acid chemical classes data file",
+      "help": "",
+      "default": "Eaa_properties.dat",
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "additional",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:1502 Amino acid index (chemical classes)"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "aahydropathy",
+      "type": "file",
+      "label": "Amino acid hydropathy values data file",
+      "help": "",
+      "default": "Eaa_hydropathy.dat",
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "additional",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:1506 Amino acid index (hydropathy)"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "hwindow",
+      "type": "integer",
+      "label": "Window size for hydropathy averaging",
+      "help": "",
+      "default": 9,
+      "minimum": 1,
+      "maximum": null,
+      "choices": [],
+      "level": "additional",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [
+        "sequence"
+      ],
+      "edam": [
+        "EDAM_data:1251 Window size"
+      ],
+      "guided_text": "",
+      "unsupported": [
+        "maximum expression not evaluated: $(sequence.length)",
+        "failrange=N not enforced",
+        "trueminimum=Y not enforced"
+      ]
+    },
+    {
+      "name": "graph",
+      "type": "graph",
+      "label": "graph",
+      "help": "",
+      "default": null,
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "standard",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:1522 Protein sequence hydropathy plot"
+      ],
+      "guided_text": "",
+      "unsupported": [
+        "multiple=3 not enforced"
+      ]
+    },
+    {
+      "name": "outfile",
+      "type": "output",
+      "label": "outfile",
+      "help": "",
+      "default": null,
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "parameter",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:0897 Protein property"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "generalplot",
+      "type": "boolean",
+      "label": "Plot histogram of general properties",
+      "help": "",
+      "default": true,
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "advanced",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:2527 Parameter"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "hydropathyplot",
+      "type": "boolean",
+      "label": "Plot graphs of hydropathy",
+      "help": "",
+      "default": true,
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "advanced",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:2527 Parameter"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    }
+  ],
+  "outputs": [
+    {
+      "name": "graph",
+      "kind": "xygraph",
+      "format": "text",
+      "description": "graph",
+      "section": "output"
+    },
+    {
+      "name": "outfile",
+      "kind": "outfile",
+      "format": "text",
+      "description": "outfile",
+      "section": "output"
+    }
+  ],
+  "command": {
+    "program": "pepinfo",
+    "style": "emboss-qualifiers"
+  },
+  "references": [
+    "Rice P., Longden I., Bleasby A. EMBOSS: The European Molecular Biology Open Software Suite. Trends Genet. 2000;16(6):276-277"
+  ],
+  "resources": {
+    "cpu": "low",
+    "timeout_s": 300,
+    "max_input_mb": 50
+  },
+  "groups": [
+    "Protein:Composition",
+    "Protein:Properties",
+    "Display"
+  ],
+  "edam": [
+    "EDAM_topic:0123 Protein properties",
+    "EDAM_topic:0157 Sequence composition analysis",
+    "EDAM_operation:0250 Protein property calculation",
+    "EDAM_topic:0092 Data visualisation"
+  ],
+  "guided": {},
+  "source": {
+    "acd": "sources/emboss/EMBOSS-6.6.0/emboss/acd/pepinfo.acd",
+    "acd_sha256": "1c0f2f4723d836587e023802380b399b53a97f13594f69ec1c4b39147a5ed06b"
+  },
+  "unsupported": [],
+  "status": {}
+}

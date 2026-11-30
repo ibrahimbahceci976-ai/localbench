@@ -1,0 +1,51 @@
+{
+  "tool": "emboss.pepinfo",
+  "case": "ubiquitin_hw19",
+  "emboss_version": "6.6.0",
+  "params": {
+    "hwindow": 19
+  },
+  "argv": [
+    "pepinfo.exe",
+    "-sequence",
+    "sequence.fasta",
+    "-hwindow",
+    "19",
+    "-graph",
+    "data",
+    "-goutfile",
+    "graph",
+    "-outfile",
+    "outfile.pepinfo",
+    "-auto"
+  ],
+  "config": {
+    "tool": "emboss.pepinfo",
+    "version": "6.6.0",
+    "backend": "emboss",
+    "params": {
+      "hwindow": 19
+    },
+    "inputs_sha256": {
+      "sequence": "6e62a606d4af4cd9e614256d4d14f60b23f6ef583b02c8b9e7e44bd51109d297"
+    },
+    "config_hash": "547ef77637d0728d"
+  },
+  "outputs": [
+    "graph1.dat",
+    "graph2.dat",
+    "graph3.dat",
+    "outfile.pepinfo"
+  ],
+  "sha256": {
+    "graph1.dat": "b660f92d7ea5f2f89674a1962b2fe857fe98be2bb3f799d938af916fcbd225b3",
+    "graph2.dat": "80d42041f9f6cf49a5f684a4efa7296dbebdf1dac3c7e03f8c5b2b2d009fb689",
+    "graph3.dat": "ec51a8e764d54518ec95958277a68b61fb7f8ba53a1599463c22585dd426e524",
+    "outfile.pepinfo": "00471983d120f4c34483cf0a757c82b8152e979e78a9023bc5ff1856b5a9e52c",
+    "sequence.fasta": "6e62a606d4af4cd9e614256d4d14f60b23f6ef583b02c8b9e7e44bd51109d297"
+  },
+  "runtime_s": 0.088,
+  "peak_mem_mb": 8.32,
+  "created": "2026-11-17T21:39:03+00:00",
+  "note": "Rundate line in alignment headers is run-dependent; compare after rea.parsers.normalise()"
+}

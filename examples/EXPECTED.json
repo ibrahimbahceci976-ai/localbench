@@ -1,0 +1,298 @@
+{
+ "generated_by": "tools/make_examples.py",
+ "engine": "EMBOSS 6.6.0 reference backend",
+ "runs": {
+  "lizozim_pepstats": {
+   "tool": "emboss.pepstats",
+   "inputs": {
+    "sequence": "protein/01_lizozim_insan.fasta"
+   },
+   "params": {},
+   "status": "done",
+   "warnings": [],
+   "result": [
+    {
+     "sequence": "LYSC_HUMAN",
+     "molecular_weight": 16537.02,
+     "residues": 148.0,
+     "charge": 9.5,
+     "isoelectric_point": 9.3229,
+     "a280_reduced": 36440.0,
+     "a280_cystine": 36940.0
+    }
+   ]
+  },
+  "ubikuitin_pepstats": {
+   "tool": "emboss.pepstats",
+   "inputs": {
+    "sequence": "protein/03_ubikuitin_insan.fasta"
+   },
+   "params": {},
+   "status": "done",
+   "warnings": [],
+   "result": [
+    {
+     "sequence": "UBIQ_HUMAN",
+     "molecular_weight": 8564.84,
+     "residues": 76.0,
+     "charge": 0.5,
+     "isoelectric_point": 7.0114,
+     "a280_reduced": 1490.0,
+     "a280_cystine": 1490.0
+    }
+   ]
+  },
+  "lizozim_iep": {
+   "tool": "emboss.iep",
+   "inputs": {
+    "sequence": "protein/01_lizozim_insan.fasta"
+   },
+   "params": {},
+   "status": "done",
+   "warnings": [],
+   "result": [
+    {
+     "sequence": "LYSC_HUMAN",
+     "isoelectric_point": 9.3229
+    }
+   ]
+  },
+  "lizozim_pepinfo": {
+   "tool": "emboss.pepinfo",
+   "inputs": {
+    "sequence": "protein/01_lizozim_insan.fasta"
+   },
+   "params": {},
+   "status": "done",
+   "warnings": [],
+   "result": {
+    "sections": [
+     "Tiny residues",
+     "Small residues",
+     "Aliphatic residues",
+     "Aromatic residues",
+     "Non-polar residues",
+     "Polar residues",
+     "Charged residues",
+     "Positive residues",
+     "Negative residues"
+    ]
+   }
+  },
+  "lizozim_needle": {
+   "tool": "emboss.needle",
+   "inputs": {
+    "asequence": "protein/01_lizozim_insan.fasta",
+    "bsequence": "protein/02_lizozim_tavuk.fasta"
+   },
+   "params": {},
+   "status": "done",
+   "warnings": [],
+   "result": [
+    {
+     "matrix": "EBLOSUM62",
+     "length": 148,
+     "identity_pct": 56.8,
+     "similarity_pct": 75.0,
+     "gaps_pct": 0.7,
+     "score": 476.0
+    }
+   ]
+  },
+  "lizozim_water": {
+   "tool": "emboss.water",
+   "inputs": {
+    "asequence": "protein/01_lizozim_insan.fasta",
+    "bsequence": "protein/02_lizozim_tavuk.fasta"
+   },
+   "params": {},
+   "status": "done",
+   "warnings": [],
+   "result": [
+    {
+     "matrix": "EBLOSUM62",
+     "length": 146,
+     "identity_pct": 57.5,
+     "similarity_pct": 75.3,
+     "gaps_pct": 0.7,
+     "score": 477.0
+    }
+   ]
+  },
+  "coklu_pepstats": {
+   "tool": "emboss.pepstats",
+   "inputs": {
+    "sequence": "protein/04_coklu_protein.fasta"
+   },
+   "params": {},
+   "status": "done",
+   "warnings": [],
+   "result": [
+    {
+     "sequence": "LYSC_HUMAN",
+     "molecular_weight": 16537.02,
+     "residues": 148.0,
+     "charge": 9.5,
+     "isoelectric_point": 9.3229,
+     "a280_reduced": 36440.0,
+     "a280_cystine": 36940.0
+    },
+    {
+     "sequence": "LYSC_CHICK",
+     "molecular_weight": 16238.65,
+     "residues": 147.0,
+     "charge": 9.5,
+     "isoelectric_point": 9.2076,
+     "a280_reduced": 37470.0,
+     "a280_cystine": 37970.0
+    },
+    {
+     "sequence": "UBIQ_HUMAN",
+     "molecular_weight": 8564.84,
+     "residues": 76.0,
+     "charge": 0.5,
+     "isoelectric_point": 7.0114,
+     "a280_reduced": 1490.0,
+     "a280_cystine": 1490.0
+    }
+   ]
+  },
+  "dna_needle": {
+   "tool": "emboss.needle",
+   "inputs": {
+    "asequence": "dna/01_demo_orf_yapay.fasta",
+    "bsequence": "dna/02_demo_orf_varyant_yapay.fasta"
+   },
+   "params": {},
+   "status": "done",
+   "warnings": [
+    "nucleotide alignment: EMBOSS uses the EDNAFULL matrix (the protein default EBLOSUM62 is not applied)"
+   ],
+   "result": [
+    {
+     "matrix": "EDNAFULL",
+     "length": 285,
+     "identity_pct": 98.6,
+     "similarity_pct": 98.6,
+     "gaps_pct": 0.0,
+     "score": 1389.0
+    }
+   ]
+  },
+  "hata_gecersiz": {
+   "tool": "emboss.pepstats",
+   "inputs": {
+    "sequence": "hatali/01_gecersiz_karakter.fasta"
+   },
+   "params": {},
+   "status": "rejected",
+   "error": "sequence 'gecersiz' contains invalid characters: -?"
+  },
+  "hata_bos": {
+   "tool": "emboss.pepstats",
+   "inputs": {
+    "sequence": "hatali/02_bos_kayit.fasta"
+   },
+   "params": {},
+   "status": "rejected",
+   "error": "sequence 'bos_kayit' is empty"
+  },
+  "uyari_ic_stop": {
+   "tool": "emboss.pepstats",
+   "inputs": {
+    "sequence": "hatali/03_ic_stop_kodonu.fasta"
+   },
+   "params": {},
+   "status": "done",
+   "warnings": [
+    "sequence 'ic_stop' contains an internal stop '*'; EMBOSS counts it as a residue"
+   ],
+   "result": [
+    {
+     "sequence": "ic_stop",
+     "molecular_weight": 1451.51,
+     "residues": 13.0,
+     "charge": 2.0,
+     "isoelectric_point": 11.6501,
+     "a280_reduced": 5500.0,
+     "a280_cystine": 5500.0
+    }
+   ]
+  },
+  "uyari_belirsiz": {
+   "tool": "emboss.pepstats",
+   "inputs": {
+    "sequence": "hatali/04_belirsiz_aminoasit.fasta"
+   },
+   "params": {},
+   "status": "done",
+   "warnings": [
+    "sequence 'belirsiz' contains 4 ambiguous residue(s) (B/Z/J/X); values that depend on them are approximate"
+   ],
+   "result": [
+    {
+     "sequence": "belirsiz",
+     "molecular_weight": 1490.59,
+     "residues": 13.0,
+     "charge": 1.0,
+     "isoelectric_point": 8.994,
+     "a280_reduced": 0.0,
+     "a280_cystine": 0.0
+    }
+   ]
+  },
+  "hata_pepinfo_kisa": {
+   "tool": "emboss.pepinfo",
+   "inputs": {
+    "sequence": "hatali/05_pepinfo_icin_kisa.fasta"
+   },
+   "params": {},
+   "status": "rejected",
+   "error": "hydropathy window (9) is longer than sequence 'kisa' (5 residues); use a window <= sequence length"
+  },
+  "hata_dna_protein_hizalama": {
+   "tool": "emboss.needle",
+   "inputs": {
+    "asequence": "protein/01_lizozim_insan.fasta",
+    "bsequence": "dna/01_demo_orf_yapay.fasta"
+   },
+   "params": {},
+   "status": "rejected",
+   "error": "cannot align a nucleotide sequence with a protein sequence; translate the DNA first or use two sequences of the same type"
+  },
+  "uyari_dna_pepstats": {
+   "tool": "emboss.pepstats",
+   "inputs": {
+    "sequence": "dna/01_demo_orf_yapay.fasta"
+   },
+   "params": {},
+   "status": "done",
+   "warnings": [
+    "sequence 'DEMO_ORF yapay test dizisi - biyolojik veri DEGIL' looks like DNA/RNA but a protein is expected"
+   ],
+   "result": [
+    {
+     "sequence": "DEMO_ORF",
+     "molecular_weight": 23160.82,
+     "residues": 285.0,
+     "charge": 0.0,
+     "isoelectric_point": 5.1089,
+     "a280_reduced": 0.0,
+     "a280_cystine": 4000.0
+    }
+   ]
+  }
+ },
+ "dna_transforms": {
+  "demo_orf_length_nt": 285,
+  "transeq_frame1": "MASKGEELFTGVVPILVELDGDVNGHKFSVRGEGEGDATNGKLTLKFICTTGKLPVPWPTLVTTLTYGVQCFSRYPDHMKRHDFFKSAMPEGYV*",
+  "revseq": "TTACACATAGCCTTCCGGCATCGCGCTTTTAAAGAAATCATGGCGTTTCATATGATCCGGATAACGGCTAAAGCACTGCACGCCATAGGTCAGGGTGGTCACCAGGGTCGGCCACGGCACCGGCAGTTTACCGGTGGTGCAGATAAATTTCAGGGTCAGTTTACCGTTGGTCGCATCGCCTTCACCTTCGCCACGCACGCTAAATTTATGACCGTTCACATCGCCATCCAGTTCCACCAGAATCGGCACAACACCGGTAAACAGTTCTTCTCCTTTGCTAGCCAT",
+  "variant_positions": [
+   30,
+   90,
+   150,
+   210
+  ],
+  "transeq_variant_frame1": "MASKGEELFTGVVPILVELDGDVNGHKFSVRGEGEGDATNGKLTLKFICTTGKLPVPWPTLVTTLTYGVQCFSRYPDHMKRHDFFKSAMPEGYV*"
+ }
+}

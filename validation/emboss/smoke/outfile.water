@@ -1,0 +1,45 @@
+########################################
+# Program: water
+# Rundate: Wed 18 Nov 2026 00:35:56
+# Commandline: water
+#    -asequence lysozyme_human.fasta
+#    -bsequence lysozyme_chicken.fasta
+#    -outfile outfile.water
+#    -auto
+# Align_format: srspair
+# Report_file: outfile.water
+########################################
+
+#=======================================
+#
+# Aligned_sequences: 2
+# 1: LYSC_HUMAN
+# 2: LYSC_CHICK
+# Matrix: EBLOSUM62
+# Gap_penalty: 10.0
+# Extend_penalty: 0.5
+#
+# Length: 146
+# Identity:      84/146 (57.5%)
+# Similarity:   110/146 (75.3%)
+# Gaps:           1/146 ( 0.7%)
+# Score: 477.0
+# 
+#
+#=======================================
+
+LYSC_HUMAN         1 MKALIVLGLVLLSVTVQGKVFERCELARTLKRLGMDGYRGISLANWMCLA     50
+                     |::|::|.|..|.:...||||.|||||..:||.|:|.|||.||.||:|.|
+LYSC_CHICK         1 MRSLLILVLCFLPLAALGKVFGRCELAAAMKRHGLDNYRGYSLGNWVCAA     50
+
+LYSC_HUMAN        51 KWESGYNTRATNYNAGDRSTDYGIFQINSRYWCNDGKTPGAVNACHLSCS    100
+                     |:||.:||:|||.|. |.||||||.|||||:|||||:|||:.|.|::.||
+LYSC_CHICK        51 KFESNFNTQATNRNT-DGSTDYGILQINSRWWCNDGRTPGSRNLCNIPCS     99
+
+LYSC_HUMAN       101 ALLQDNIADAVACAKRVVRDPQGIRAWVAWRNRCQNRDVRQYVQGC    146
+                     |||..:|..:|.|||::|.|..|:.|||||||||:..||:.:::||
+LYSC_CHICK       100 ALLSSDITASVNCAKKIVSDGNGMNAWVAWRNRCKGTDVQAWIRGC    145
+
+
+#---------------------------------------
+#---------------------------------------

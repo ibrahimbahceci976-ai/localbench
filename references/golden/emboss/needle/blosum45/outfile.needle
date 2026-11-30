@@ -1,0 +1,46 @@
+########################################
+# Program: needle
+# Rundate: Wed 18 Nov 2026 00:39:05
+# Commandline: needle
+#    -asequence asequence.fasta
+#    -bsequence bsequence.fasta
+#    -datafile EBLOSUM45
+#    -outfile outfile.needle
+#    -auto
+# Align_format: srspair
+# Report_file: outfile.needle
+########################################
+
+#=======================================
+#
+# Aligned_sequences: 2
+# 1: LYSC_HUMAN
+# 2: LYSC_CHICK
+# Matrix: EBLOSUM45
+# Gap_penalty: 10.0
+# Extend_penalty: 0.5
+#
+# Length: 148
+# Identity:      84/148 (56.8%)
+# Similarity:   113/148 (76.4%)
+# Gaps:           1/148 ( 0.7%)
+# Score: 588.0
+# 
+#
+#=======================================
+
+LYSC_HUMAN         1 MKALIVLGLVLLSVTVQGKVFERCELARTLKRLGMDGYRGISLANWMCLA     50
+                     |::|::|.|.:|.:...||||.|||||..:||.|:|.|||.||.||:|.|
+LYSC_CHICK         1 MRSLLILVLCFLPLAALGKVFGRCELAAAMKRHGLDNYRGYSLGNWVCAA     50
+
+LYSC_HUMAN        51 KWESGYNTRATNYNAGDRSTDYGIFQINSRYWCNDGKTPGAVNACHLSCS    100
+                     |:||.:||:|||.|. |.||||||:|||||:|||||:|||:.|.|::.||
+LYSC_CHICK        51 KFESNFNTQATNRNT-DGSTDYGILQINSRWWCNDGRTPGSRNLCNIPCS     99
+
+LYSC_HUMAN       101 ALLQDNIADAVACAKRVVRDPQGIRAWVAWRNRCQNRDVRQYVQGCGV    148
+                     |||..:|..:|.|||::|.|..|:.|||||||||:..||:.:::||.:
+LYSC_CHICK       100 ALLSSDITASVNCAKKIVSDGNGMNAWVAWRNRCKGTDVQAWIRGCRL    147
+
+
+#---------------------------------------
+#---------------------------------------

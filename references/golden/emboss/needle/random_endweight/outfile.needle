@@ -1,0 +1,64 @@
+########################################
+# Program: needle
+# Rundate: Wed 18 Nov 2026 00:39:04
+# Commandline: needle
+#    -asequence asequence.fasta
+#    -bsequence bsequence.fasta
+#    -endweight
+#    -endopen 5.0
+#    -endextend 0.2
+#    -outfile outfile.needle
+#    -auto
+# Align_format: srspair
+# Report_file: outfile.needle
+########################################
+
+#=======================================
+#
+# Aligned_sequences: 2
+# 1: RANDA
+# 2: RANDB
+# Matrix: EBLOSUM62
+# Gap_penalty: 10.0
+# Extend_penalty: 0.5
+#
+# Length: 312
+# Identity:      43/312 (13.8%)
+# Similarity:    79/312 (25.3%)
+# Gaps:         144/312 (46.2%)
+# Score: 3.8
+# 
+#
+#=======================================
+
+RANDA              1 THHSSKTSRIYTGSCGDRYFPDWKAALVAPYWHQDCFTKPQERQGVLMRV     50
+                                            .|:.:...|..||.:            
+RANDB              1 -----------------------DASTLKQSWISDCCS------------     15
+
+RANDA             51 IMWIRQC-LVW-NFFFYGMWYT----KAFNIWPWVTQQKLHVRKDSCMMM     94
+                      .:::.| ..| :|...|.|.:    :.:|.     ....||| |:|   
+RANDB             16 -FFMQLCEFRWLHFHQPGYWESPNDNEDYNY-----MHVCHVR-DNC---     55
+
+RANDA             95 EIQIKREDVRIQMLH-SSHSWDGNKILGEETYFSVYEMETCDGGQHWH--    141
+                           .|||:.... :.|:......:..:.|......:..|....:|  
+RANDB             56 ------SDVRVYWCFLADHAVCFCYFVSAQFYVYWLAPQNLDDRFRYHFI     99
+
+RANDA            142 ---------PQTSIGGPMFNERACHE----------CV--TGPRLPL---    167
+                              |::.:     :.|..|.          |:  ||...||   
+RANDB            100 WKENKHTTEPESKV-----HSRTAHSMYRDWIIIEFCLRCTGLWCPLQFP    144
+
+RANDA            168 ---TWMCARCV-AMMLHIAHYEQA---------CHGMIMGKIHTQGWVHV    204
+                        .|.|...: .:..|..|:::.         |     ...:|:|...|
+RANDB            145 NTEPWDCVWAIDRLKEHAFHFQRPPGYDFMTINC-----ANRNTKGPGVV    189
+
+RANDA            205 RRAEYM----------------WWHWQMKYRFYGQWKRPWNSGQHDKAPY    238
+                     ..::::                |..|      ...||..|...:.:.   
+RANDB            190 IYSDFIAESNMLAQKENGRKITWGQW------LSAWKIWWPLSEEEA---    230
+
+RANDA            239 PLMARWHPEVVV    250
+                                 
+RANDB            230 ------------    230
+
+
+#---------------------------------------
+#---------------------------------------

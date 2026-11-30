@@ -1,0 +1,45 @@
+{
+  "tool": "emboss.iep",
+  "case": "ubiquitin_step01",
+  "emboss_version": "6.6.0",
+  "params": {
+    "step": 0.1
+  },
+  "argv": [
+    "iep.exe",
+    "-sequence",
+    "sequence.fasta",
+    "-step",
+    "0.1",
+    "-graph",
+    "data",
+    "-goutfile",
+    "graph",
+    "-outfile",
+    "outfile.iep",
+    "-auto"
+  ],
+  "config": {
+    "tool": "emboss.iep",
+    "version": "6.6.0",
+    "backend": "emboss",
+    "params": {
+      "step": 0.1
+    },
+    "inputs_sha256": {
+      "sequence": "6e62a606d4af4cd9e614256d4d14f60b23f6ef583b02c8b9e7e44bd51109d297"
+    },
+    "config_hash": "6ba95ffba85389d9"
+  },
+  "outputs": [
+    "outfile.iep"
+  ],
+  "sha256": {
+    "outfile.iep": "6e4669705e996656d4dd46ed79c87610749672e20b60472987de0d7efb254db9",
+    "sequence.fasta": "6e62a606d4af4cd9e614256d4d14f60b23f6ef583b02c8b9e7e44bd51109d297"
+  },
+  "runtime_s": 0.075,
+  "peak_mem_mb": 7.93,
+  "created": "2026-11-17T21:39:02+00:00",
+  "note": "Rundate line in alignment headers is run-dependent; compare after rea.parsers.normalise()"
+}

@@ -1,0 +1,35 @@
+{
+  "tool": "emboss.pepstats",
+  "case": "dipeptide",
+  "emboss_version": "6.6.0",
+  "params": {},
+  "argv": [
+    "pepstats.exe",
+    "-sequence",
+    "sequence.fasta",
+    "-outfile",
+    "outfile.pepstats",
+    "-auto"
+  ],
+  "config": {
+    "tool": "emboss.pepstats",
+    "version": "6.6.0",
+    "backend": "emboss",
+    "params": {},
+    "inputs_sha256": {
+      "sequence": "af031b7af8c1fa1edc4bbbf2b6e2a311859cecaad595344da9fe6424c208ffa4"
+    },
+    "config_hash": "23c48d2f2d95a476"
+  },
+  "outputs": [
+    "outfile.pepstats"
+  ],
+  "sha256": {
+    "outfile.pepstats": "5683bb04e79d7ee2443a56414aee45b2581f0979076e658fef1318ff738b4ad5",
+    "sequence.fasta": "af031b7af8c1fa1edc4bbbf2b6e2a311859cecaad595344da9fe6424c208ffa4"
+  },
+  "runtime_s": 0.077,
+  "peak_mem_mb": 8.02,
+  "created": "2026-11-17T21:39:02+00:00",
+  "note": "Rundate line in alignment headers is run-dependent; compare after rea.parsers.normalise()"
+}

@@ -1,0 +1,48 @@
+PEPSTATS of LYSC_HUMAN from 1 to 148
+
+Molecular weight = 16537.02  		Residues = 148   
+Average Residue Weight  = 111.737 	Charge   = 9.5   
+Isoelectric Point = 9.3229
+A280 Molar Extinction Coefficients  = 36440 (reduced)   36940 (cystine bridges)
+A280 Extinction Coefficients 1mg/ml = 2.204 (reduced)   2.234 (cystine bridges)
+Improbability of expression in inclusion bodies = 0.671
+
+Residue		Number		Mole%		DayhoffStat
+A = Ala		15		10.135 		1.179  	
+B = Asx		0		0.000  		0.000  	
+C = Cys		8		5.405  		1.864  	
+D = Asp		8		5.405  		0.983  	
+E = Glu		3		2.027  		0.338  	
+F = Phe		2		1.351  		0.375  	
+G = Gly		13		8.784  		1.046  	
+H = His		1		0.676  		0.338  	
+I = Ile		6		4.054  		0.901  	
+J = ---		0		0.000  		0.000  	
+K = Lys		6		4.054  		0.614  	
+L = Leu		13		8.784  		1.187  	
+M = Met		3		2.027  		1.192  	
+N = Asn		10		6.757  		1.571  	
+O = ---		0		0.000  		0.000  	
+P = Pro		2		1.351  		0.260  	
+Q = Gln		7		4.730  		1.213  	
+R = Arg		14		9.459  		1.931  	
+S = Ser		7		4.730  		0.676  	
+T = Thr		6		4.054  		0.665  	
+U = ---		0		0.000  		0.000  	
+V = Val		13		8.784  		1.331  	
+W = Trp		5		3.378  		2.599  	
+X = Xaa		0		0.000  		0.000  	
+Y = Tyr		6		4.054  		1.192  	
+Z = Glx		0		0.000  		0.000  	
+
+Property	Residues		Number		Mole%
+Tiny		(A+C+G+S+T)		49		33.108
+Small		(A+B+C+D+G+N+P+S+T+V)	82		55.405
+Aliphatic	(A+I+L+V)		47		31.757
+Aromatic	(F+H+W+Y)		14		 9.459
+Non-polar	(A+C+F+G+I+L+M+P+V+W+Y)	86		58.108
+Polar		(D+E+H+K+N+Q+R+S+T+Z)	62		41.892
+Charged		(B+D+E+H+K+R+Z)		32		21.622
+Basic		(H+K+R)			21		14.189
+Acidic		(B+D+E+Z)		11		 7.432
+

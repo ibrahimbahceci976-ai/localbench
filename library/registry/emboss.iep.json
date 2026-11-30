@@ -1,0 +1,325 @@
+{
+  "id": "emboss.iep",
+  "name": "iep",
+  "version": "6.6.0",
+  "suite": "EMBOSS",
+  "purpose": "Calculate the isoelectric point of proteins",
+  "backend": "emboss",
+  "params": [
+    {
+      "name": "sequence",
+      "type": "sequence",
+      "label": "sequence",
+      "help": "",
+      "default": null,
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "parameter",
+      "required": true,
+      "seq_type": "protein",
+      "multiple": true,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:2886 Sequence record (protein)"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "pkdata",
+      "type": "file",
+      "label": "Amino acid pKa data file",
+      "help": "Values of pKa for amino acids",
+      "default": "Epk.dat",
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "advanced",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:1529 Protein pKa value"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "amino",
+      "type": "integer",
+      "label": "Number of N-termini",
+      "help": "",
+      "default": 1,
+      "minimum": 0,
+      "maximum": null,
+      "choices": [],
+      "level": "additional",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:2527 Parameter"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "carboxyl",
+      "type": "integer",
+      "label": "Number of C-termini",
+      "help": "",
+      "default": 1,
+      "minimum": 0,
+      "maximum": null,
+      "choices": [],
+      "level": "additional",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:2527 Parameter"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "termini",
+      "type": "boolean",
+      "label": "Include charge at N and C terminus",
+      "help": "",
+      "default": true,
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "additional",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:2527 Parameter"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "lysinemodified",
+      "type": "integer",
+      "label": "Number of modified lysines",
+      "help": "",
+      "default": 0,
+      "minimum": 0,
+      "maximum": null,
+      "choices": [],
+      "level": "additional",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:2527 Parameter"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "disulphides",
+      "type": "integer",
+      "label": "Number of disulphide bridges",
+      "help": "",
+      "default": 0,
+      "minimum": 0,
+      "maximum": null,
+      "choices": [],
+      "level": "additional",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:2527 Parameter"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "step",
+      "type": "float",
+      "label": "Step value for pH",
+      "help": "",
+      "default": 0.5,
+      "minimum": 0.01,
+      "maximum": 1.0,
+      "choices": [],
+      "level": "advanced",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:2527 Parameter"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "plot",
+      "type": "boolean",
+      "label": "Plot charge vs pH",
+      "help": "",
+      "default": false,
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "advanced",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:2527 Parameter"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "report",
+      "type": "boolean",
+      "label": "Write results to a file",
+      "help": "",
+      "default": true,
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "advanced",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "",
+      "depends_on": [],
+      "edam": [
+        "EDAM_data:2527 Parameter"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "graph",
+      "type": "graph",
+      "label": "graph",
+      "help": "",
+      "default": null,
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "standard",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "$(plot)",
+      "depends_on": [
+        "plot"
+      ],
+      "edam": [
+        "EDAM_data:2165 Protein ionization curve"
+      ],
+      "guided_text": "",
+      "unsupported": []
+    },
+    {
+      "name": "outfile",
+      "type": "output",
+      "label": "outfile",
+      "help": "",
+      "default": null,
+      "minimum": null,
+      "maximum": null,
+      "choices": [],
+      "level": "standard",
+      "required": false,
+      "seq_type": "",
+      "multiple": false,
+      "formats": [],
+      "condition": "$(report)",
+      "depends_on": [
+        "report"
+      ],
+      "edam": [
+        "EDAM_data:1528 Protein isoelectric point"
+      ],
+      "guided_text": "",
+      "unsupported": [
+        "nullok=@(!$(report)) not enforced",
+        "nulldefault=@(!$(report)) not enforced"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "name": "graph",
+      "kind": "xygraph",
+      "format": "text",
+      "description": "graph",
+      "section": "output"
+    },
+    {
+      "name": "outfile",
+      "kind": "outfile",
+      "format": "text",
+      "description": "outfile",
+      "section": "output"
+    }
+  ],
+  "command": {
+    "program": "iep",
+    "style": "emboss-qualifiers"
+  },
+  "references": [
+    "Rice P., Longden I., Bleasby A. EMBOSS: The European Molecular Biology Open Software Suite. Trends Genet. 2000;16(6):276-277"
+  ],
+  "resources": {
+    "cpu": "low",
+    "timeout_s": 300,
+    "max_input_mb": 50
+  },
+  "groups": [
+    "Protein:Properties",
+    "Display"
+  ],
+  "edam": [
+    "EDAM_topic:0137 Protein hydropathy",
+    "EDAM_operation:0403 Protein isoelectric point calculation",
+    "EDAM_topic:0092 Data visualisation"
+  ],
+  "guided": {},
+  "source": {
+    "acd": "sources/emboss/EMBOSS-6.6.0/emboss/acd/iep.acd",
+    "acd_sha256": "993ea3aaaf3926f7022e87f91aed54dbf38e3d2b0852e52d58d1e2abd59787d8"
+  },
+  "unsupported": [],
+  "status": {}
+}

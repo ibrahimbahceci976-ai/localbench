@@ -1,0 +1,211 @@
+{
+  "info": {
+    "machine": "Intel64 Family 6 Model 60 Stepping 3, GenuineIntel",
+    "cpu_count": 8,
+    "python": "3.11.9",
+    "os": "Windows-10-10.0.19045-SP0",
+    "disk_mb": {
+      "sources": 652.4,
+      "references": 284.5,
+      "toolchains": 1132.0,
+      "applications": 1.2,
+      "baselines": 0.0,
+      "research": 0.5,
+      "library": 0.1,
+      "validation": 63.7,
+      "engine": 0.2
+    },
+    "disk_total_mb": 2134.6
+  },
+  "rows": [
+    {
+      "tool": "pepstats",
+      "input": "1 x 100 aa",
+      "residues": 100,
+      "runtime_s": 0.0358,
+      "peak_mem_mb": 8.01,
+      "cpu_s": 0.0312,
+      "exit": 0
+    },
+    {
+      "tool": "iep",
+      "input": "1 x 100 aa",
+      "residues": 100,
+      "runtime_s": 0.033,
+      "peak_mem_mb": 7.93,
+      "cpu_s": 0.0312,
+      "exit": 0
+    },
+    {
+      "tool": "pepinfo",
+      "input": "1 x 100 aa",
+      "residues": 100,
+      "runtime_s": 0.0448,
+      "peak_mem_mb": 8.34,
+      "cpu_s": 0.0469,
+      "exit": 0
+    },
+    {
+      "tool": "pepstats",
+      "input": "1 x 1000 aa",
+      "residues": 1000,
+      "runtime_s": 0.0355,
+      "peak_mem_mb": 8.01,
+      "cpu_s": 0.0312,
+      "exit": 0
+    },
+    {
+      "tool": "iep",
+      "input": "1 x 1000 aa",
+      "residues": 1000,
+      "runtime_s": 0.0337,
+      "peak_mem_mb": 7.93,
+      "cpu_s": 0.0312,
+      "exit": 0
+    },
+    {
+      "tool": "pepinfo",
+      "input": "1 x 1000 aa",
+      "residues": 1000,
+      "runtime_s": 0.1155,
+      "peak_mem_mb": 8.37,
+      "cpu_s": 0.1094,
+      "exit": 0
+    },
+    {
+      "tool": "pepstats",
+      "input": "1 x 10000 aa",
+      "residues": 10000,
+      "runtime_s": 0.038,
+      "peak_mem_mb": 8.07,
+      "cpu_s": 0.0312,
+      "exit": 0
+    },
+    {
+      "tool": "iep",
+      "input": "1 x 10000 aa",
+      "residues": 10000,
+      "runtime_s": 0.0321,
+      "peak_mem_mb": 7.98,
+      "cpu_s": 0.0312,
+      "exit": 0
+    },
+    {
+      "tool": "pepinfo",
+      "input": "1 x 10000 aa",
+      "residues": 10000,
+      "runtime_s": 0.7353,
+      "peak_mem_mb": 9.02,
+      "cpu_s": 0.7344,
+      "exit": 0
+    },
+    {
+      "tool": "pepstats",
+      "input": "1 x 100000 aa",
+      "residues": 100000,
+      "runtime_s": 0.0451,
+      "peak_mem_mb": 8.5,
+      "cpu_s": 0.0312,
+      "exit": 0
+    },
+    {
+      "tool": "iep",
+      "input": "1 x 100000 aa",
+      "residues": 100000,
+      "runtime_s": 0.0382,
+      "peak_mem_mb": 8.42,
+      "cpu_s": 0.0312,
+      "exit": 0
+    },
+    {
+      "tool": "pepinfo",
+      "input": "1 x 100000 aa",
+      "residues": 100000,
+      "runtime_s": 6.9612,
+      "peak_mem_mb": 15.45,
+      "cpu_s": 6.9375,
+      "exit": 0
+    },
+    {
+      "tool": "needle",
+      "input": "100 x 100 aa",
+      "residues": 200,
+      "runtime_s": 0.0348,
+      "peak_mem_mb": 8.13,
+      "cpu_s": 0.0312,
+      "exit": 0
+    },
+    {
+      "tool": "water",
+      "input": "100 x 100 aa",
+      "residues": 200,
+      "runtime_s": 0.0334,
+      "peak_mem_mb": 8.02,
+      "cpu_s": 0.0312,
+      "exit": 0
+    },
+    {
+      "tool": "needle",
+      "input": "1000 x 1000 aa",
+      "residues": 2000,
+      "runtime_s": 0.1,
+      "peak_mem_mb": 23.14,
+      "cpu_s": 0.0781,
+      "exit": 0
+    },
+    {
+      "tool": "water",
+      "input": "1000 x 1000 aa",
+      "residues": 2000,
+      "runtime_s": 0.0694,
+      "peak_mem_mb": 15.46,
+      "cpu_s": 0.0625,
+      "exit": 0
+    },
+    {
+      "tool": "needle",
+      "input": "3000 x 3000 aa",
+      "residues": 6000,
+      "runtime_s": 0.6723,
+      "peak_mem_mb": 145.23,
+      "cpu_s": 0.6562,
+      "exit": 0
+    },
+    {
+      "tool": "water",
+      "input": "3000 x 3000 aa",
+      "residues": 6000,
+      "runtime_s": 0.435,
+      "peak_mem_mb": 76.52,
+      "cpu_s": 0.4219,
+      "exit": 0
+    },
+    {
+      "tool": "needle",
+      "input": "6000 x 6000 aa",
+      "residues": 12000,
+      "runtime_s": 3.2127,
+      "peak_mem_mb": 557.21,
+      "cpu_s": 3.1719,
+      "exit": 0
+    },
+    {
+      "tool": "water",
+      "input": "6000 x 6000 aa",
+      "residues": 12000,
+      "runtime_s": 1.8894,
+      "peak_mem_mb": 282.53,
+      "cpu_s": 1.9062,
+      "exit": 0
+    },
+    {
+      "tool": "pepstats",
+      "input": "1000 x 300 aa (seqall)",
+      "residues": 300000,
+      "runtime_s": 0.2504,
+      "peak_mem_mb": 8.52,
+      "cpu_s": 0.2188,
+      "exit": 0
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+[
+  {
+    "tool": "pepstats",
+    "exit": 0,
+    "galaxy_emboss_5": {
+      "molecular_weight": 48582.66,
+      "charge": 0.0,
+      "isoelectric_point": 5.0278,
+      "inclusion": 0.52
+    },
+    "ours_6_6": {
+      "molecular_weight": 48582.78,
+      "charge": 0.0,
+      "isoelectric_point": 5.0095,
+      "inclusion": 0.52
+    },
+    "match": {
+      "molecular_weight": false,
+      "charge": true,
+      "isoelectric_point": false,
+      "inclusion": true
+    }
+  },
+  {
+    "tool": "iep",
+    "exit": 0,
+    "galaxy_emboss_5": {
+      "isoelectric_point": 5.0278
+    },
+    "ours_6_6": {
+      "isoelectric_point": 5.0095
+    },
+    "match": {
+      "isoelectric_point": false
+    }
+  },
+  {
+    "tool": "needle",
+    "exit": 0,
+    "galaxy_emboss_5": {
+      "scores": [
+        604.5
+      ]
+    },
+    "ours_6_6": {
+      "scores": [
+        604.5
+      ]
+    },
+    "galaxy_raw": "Sequence hg17 20190 (604.5)",
+    "ours_raw": "Sequence hg17 20196 (604.5)",
+    "match": {
+      "scores": true
+    }
+  },
+  {
+    "tool": "water",
+    "exit": 0,
+    "galaxy_emboss_5": {
+      "scores": [
+        610.5
+      ]
+    },
+    "ours_6_6": {
+      "scores": [
+        610.5
+      ]
+    },
+    "galaxy_raw": "Sequence hg17 884 (610.5)",
+    "ours_raw": "Sequence hg17 884 (610.5)",
+    "match": {
+      "scores": true
+    }
+  }
+]

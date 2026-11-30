@@ -1,0 +1,13 @@
+{
+  "base_url": "https://api.abliteration.ai/v1",
+  "model": "abliterated-model",
+  "api_key_env": "ABLITERATION_API_KEY",
+  "paid_calls_enabled": false,
+  "default_budget_usd_per_tool": 2.0,
+  "safety_margin": 0.25,
+  "max_tokens": 16000,
+  "temperature": 0.2,
+  "timeout_s": 600,
+  "max_prompt_chars": 160000,
+  "prices": {}
+}

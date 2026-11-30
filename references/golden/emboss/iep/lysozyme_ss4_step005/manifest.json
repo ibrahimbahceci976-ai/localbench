@@ -1,0 +1,49 @@
+{
+  "tool": "emboss.iep",
+  "case": "lysozyme_ss4_step005",
+  "emboss_version": "6.6.0",
+  "params": {
+    "disulphides": 4,
+    "step": 0.05
+  },
+  "argv": [
+    "iep.exe",
+    "-sequence",
+    "sequence.fasta",
+    "-disulphides",
+    "4",
+    "-step",
+    "0.05",
+    "-graph",
+    "data",
+    "-goutfile",
+    "graph",
+    "-outfile",
+    "outfile.iep",
+    "-auto"
+  ],
+  "config": {
+    "tool": "emboss.iep",
+    "version": "6.6.0",
+    "backend": "emboss",
+    "params": {
+      "disulphides": 4,
+      "step": 0.05
+    },
+    "inputs_sha256": {
+      "sequence": "876f61ba2e925f8e57afae00f1a9f866d0081d8cac42d2105b015dcceb136145"
+    },
+    "config_hash": "51268790df9b10d1"
+  },
+  "outputs": [
+    "outfile.iep"
+  ],
+  "sha256": {
+    "outfile.iep": "471d265d4189c8a98816d6adef6d3ca248018330f9e0006893f28d5059a76025",
+    "sequence.fasta": "876f61ba2e925f8e57afae00f1a9f866d0081d8cac42d2105b015dcceb136145"
+  },
+  "runtime_s": 0.071,
+  "peak_mem_mb": 7.92,
+  "created": "2026-11-17T21:39:02+00:00",
+  "note": "Rundate line in alignment headers is run-dependent; compare after rea.parsers.normalise()"
+}

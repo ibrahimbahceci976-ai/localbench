@@ -1,0 +1,144 @@
+PEPSTATS of RAND1 from 1 to 120
+
+Molecular weight = 14539.43  		Residues = 120   
+Average Residue Weight  = 121.162 	Charge   = -4.5  
+Isoelectric Point = 4.6857
+A280 Molar Extinction Coefficients  = 50420 (reduced)   50545 (cystine bridges)
+A280 Extinction Coefficients 1mg/ml = 3.468 (reduced)   3.476 (cystine bridges)
+Probability of expression in inclusion bodies = 0.728
+
+Residue		Number		Mole%		DayhoffStat
+A = Ala		5		4.167  		0.484  	
+B = Asx		0		0.000  		0.000  	
+C = Cys		3		2.500  		0.862  	
+D = Asp		7		5.833  		1.061  	
+E = Glu		10		8.333  		1.389  	
+F = Phe		6		5.000  		1.389  	
+G = Gly		7		5.833  		0.694  	
+H = His		3		2.500  		1.250  	
+I = Ile		6		5.000  		1.111  	
+J = ---		0		0.000  		0.000  	
+K = Lys		7		5.833  		0.884  	
+L = Leu		7		5.833  		0.788  	
+M = Met		7		5.833  		3.431  	
+N = Asn		5		4.167  		0.969  	
+O = ---		0		0.000  		0.000  	
+P = Pro		5		4.167  		0.801  	
+Q = Gln		10		8.333  		2.137  	
+R = Arg		4		3.333  		0.680  	
+S = Ser		7		5.833  		0.833  	
+T = Thr		2		1.667  		0.273  	
+U = ---		0		0.000  		0.000  	
+V = Val		4		3.333  		0.505  	
+W = Trp		7		5.833  		4.487  	
+X = Xaa		0		0.000  		0.000  	
+Y = Tyr		8		6.667  		1.961  	
+Z = Glx		0		0.000  		0.000  	
+
+Property	Residues		Number		Mole%
+Tiny		(A+C+G+S+T)		24		20.000
+Small		(A+B+C+D+G+N+P+S+T+V)	45		37.500
+Aliphatic	(A+I+L+V)		22		18.333
+Aromatic	(F+H+W+Y)		24		20.000
+Non-polar	(A+C+F+G+I+L+M+P+V+W+Y)	65		54.167
+Polar		(D+E+H+K+N+Q+R+S+T+Z)	55		45.833
+Charged		(B+D+E+H+K+R+Z)		31		25.833
+Basic		(H+K+R)			14		11.667
+Acidic		(B+D+E+Z)		17		14.167
+
+PEPSTATS of RAND2 from 1 to 300
+
+Molecular weight = 34559.39  		Residues = 300   
+Average Residue Weight  = 115.198 	Charge   = 1.5   
+Isoelectric Point = 6.6817
+A280 Molar Extinction Coefficients  = 67380 (reduced)   68255 (cystine bridges)
+A280 Extinction Coefficients 1mg/ml = 1.950 (reduced)   1.975 (cystine bridges)
+Improbability of expression in inclusion bodies = 0.520
+
+Residue		Number		Mole%		DayhoffStat
+A = Ala		18		6.000  		0.698  	
+B = Asx		0		0.000  		0.000  	
+C = Cys		15		5.000  		1.724  	
+D = Asp		21		7.000  		1.273  	
+E = Glu		14		4.667  		0.778  	
+F = Phe		12		4.000  		1.111  	
+G = Gly		22		7.333  		0.873  	
+H = His		13		4.333  		2.167  	
+I = Ile		7		2.333  		0.519  	
+J = ---		0		0.000  		0.000  	
+K = Lys		12		4.000  		0.606  	
+L = Leu		24		8.000  		1.081  	
+M = Met		16		5.333  		3.137  	
+N = Asn		11		3.667  		0.853  	
+O = ---		0		0.000  		0.000  	
+P = Pro		16		5.333  		1.026  	
+Q = Gln		16		5.333  		1.368  	
+R = Arg		18		6.000  		1.224  	
+S = Ser		13		4.333  		0.619  	
+T = Thr		16		5.333  		0.874  	
+U = ---		0		0.000  		0.000  	
+V = Val		15		5.000  		0.758  	
+W = Trp		9		3.000  		2.308  	
+X = Xaa		0		0.000  		0.000  	
+Y = Tyr		12		4.000  		1.176  	
+Z = Glx		0		0.000  		0.000  	
+
+Property	Residues		Number		Mole%
+Tiny		(A+C+G+S+T)		84		28.000
+Small		(A+B+C+D+G+N+P+S+T+V)	147		49.000
+Aliphatic	(A+I+L+V)		64		21.333
+Aromatic	(F+H+W+Y)		46		15.333
+Non-polar	(A+C+F+G+I+L+M+P+V+W+Y)	166		55.333
+Polar		(D+E+H+K+N+Q+R+S+T+Z)	134		44.667
+Charged		(B+D+E+H+K+R+Z)		78		26.000
+Basic		(H+K+R)			43		14.333
+Acidic		(B+D+E+Z)		35		11.667
+
+PEPSTATS of RAND3 from 1 to 57
+
+Molecular weight = 6850.93   		Residues = 57    
+Average Residue Weight  = 120.192 	Charge   = 1.5   
+Isoelectric Point = 8.2003
+A280 Molar Extinction Coefficients  = 6990 (reduced)   7115 (cystine bridges)
+A280 Extinction Coefficients 1mg/ml = 1.020 (reduced)   1.039 (cystine bridges)
+Improbability of expression in inclusion bodies = 0.587
+
+Residue		Number		Mole%		DayhoffStat
+A = Ala		2		3.509  		0.408  	
+B = Asx		0		0.000  		0.000  	
+C = Cys		3		5.263  		1.815  	
+D = Asp		6		10.526 		1.914  	
+E = Glu		2		3.509  		0.585  	
+F = Phe		3		5.263  		1.462  	
+G = Gly		1		1.754  		0.209  	
+H = His		1		1.754  		0.877  	
+I = Ile		8		14.035 		3.119  	
+J = ---		0		0.000  		0.000  	
+K = Lys		2		3.509  		0.532  	
+L = Leu		2		3.509  		0.474  	
+M = Met		2		3.509  		2.064  	
+N = Asn		4		7.018  		1.632  	
+O = ---		0		0.000  		0.000  	
+P = Pro		4		7.018  		1.350  	
+Q = Gln		2		3.509  		0.900  	
+R = Arg		7		12.281 		2.506  	
+S = Ser		0		0.000  		0.000  	
+T = Thr		4		7.018  		1.150  	
+U = ---		0		0.000  		0.000  	
+V = Val		2		3.509  		0.532  	
+W = Trp		1		1.754  		1.350  	
+X = Xaa		0		0.000  		0.000  	
+Y = Tyr		1		1.754  		0.516  	
+Z = Glx		0		0.000  		0.000  	
+
+Property	Residues		Number		Mole%
+Tiny		(A+C+G+S+T)		10		17.544
+Small		(A+B+C+D+G+N+P+S+T+V)	26		45.614
+Aliphatic	(A+I+L+V)		14		24.561
+Aromatic	(F+H+W+Y)		6		10.526
+Non-polar	(A+C+F+G+I+L+M+P+V+W+Y)	29		50.877
+Polar		(D+E+H+K+N+Q+R+S+T+Z)	28		49.123
+Charged		(B+D+E+H+K+R+Z)		18		31.579
+Basic		(H+K+R)			10		17.544
+Acidic		(B+D+E+Z)		8		14.035
+

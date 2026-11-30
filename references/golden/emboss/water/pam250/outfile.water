@@ -1,0 +1,48 @@
+########################################
+# Program: water
+# Rundate: Wed 18 Nov 2026 00:39:06
+# Commandline: water
+#    -asequence asequence.fasta
+#    -bsequence bsequence.fasta
+#    -datafile EPAM250
+#    -gapopen 14.0
+#    -gapextend 2.0
+#    -outfile outfile.water
+#    -auto
+# Align_format: srspair
+# Report_file: outfile.water
+########################################
+
+#=======================================
+#
+# Aligned_sequences: 2
+# 1: LYSC_HUMAN
+# 2: LYSC_CHICK
+# Matrix: EPAM250
+# Gap_penalty: 14.0
+# Extend_penalty: 2.0
+#
+# Length: 146
+# Identity:      83/146 (56.8%)
+# Similarity:   115/146 (78.8%)
+# Gaps:           1/146 ( 0.7%)
+# Score: 503.0
+# 
+#
+#=======================================
+
+LYSC_HUMAN         1 MKALIVLGLVLLSVTVQGKVFERCELARTLKRLGMDGYRGISLANWMCLA     50
+                     |::|::|.|.:|:::..||||.|||||.::||.|:|.|||.||:||:|.|
+LYSC_CHICK         1 MRSLLILVLCFLPLAALGKVFGRCELAAAMKRHGLDNYRGYSLGNWVCAA     50
+
+LYSC_HUMAN        51 KWESGYNTRATNYNAGDRSTDYGIFQINSRYWCNDGKTPGAVNACHLSCS    100
+                     |.||.:||:||| ...|.||||||:|||||.|||||:|||:.|.|:::||
+LYSC_CHICK        51 KFESNFNTQATN-RNTDGSTDYGILQINSRWWCNDGRTPGSRNLCNIPCS     99
+
+LYSC_HUMAN       101 ALLQDNIADAVACAKRVVRDPQGIRAWVAWRNRCQNRDVRQYVQGC    146
+                     |||..:|:.:|.|||::|.|.:|:.|||||||||:..||:..::||
+LYSC_CHICK       100 ALLSSDITASVNCAKKIVSDGNGMNAWVAWRNRCKGTDVQAWIRGC    145
+
+
+#---------------------------------------
+#---------------------------------------

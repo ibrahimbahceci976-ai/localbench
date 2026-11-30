@@ -1,0 +1,123 @@
+########################################
+# Program: needle
+# Rundate: Wed 18 Nov 2026 00:39:05
+# Commandline: needle
+#    -asequence asequence.fasta
+#    -bsequence bsequence.fasta
+#    -outfile outfile.needle
+#    -auto
+# Align_format: srspair
+# Report_file: outfile.needle
+########################################
+
+#=======================================
+#
+# Aligned_sequences: 2
+# 1: UBIQ_HUMAN
+# 2: RAND1
+# Matrix: EBLOSUM62
+# Gap_penalty: 10.0
+# Extend_penalty: 0.5
+#
+# Length: 141
+# Identity:      11/141 ( 7.8%)
+# Similarity:    25/141 (17.7%)
+# Gaps:          86/141 (61.0%)
+# Score: 9.0
+# 
+#
+#=======================================
+
+UBIQ_HUMAN         1 MQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQL     50
+                                 .|:.:|.....:::...:.:.      |:..||.   :
+RAND1              1 ------------QTMGMESYKWSKDIPCTLNNM------QEAAIFG---I     29
+
+UBIQ_HUMAN        51 EDGRTLSDY--NIQKESTLHLVLRLRGG----------------------     76
+                     .|.:...||  ..:|.:.|.:..:...|                      
+RAND1             30 YDQKHYRDYRNEFEKWNPLFVAWKCFHGEWDLLVWAGMESVQESAPYIVE     79
+
+UBIQ_HUMAN        76 -----------------------------------------     76
+                                                              
+RAND1             80 KSDQNYYPEGSMIRQPSDMDFWQEIQCLLLKMQHWRFGQGY    120
+
+
+#=======================================
+#
+# Aligned_sequences: 2
+# 1: UBIQ_HUMAN
+# 2: RAND2
+# Matrix: EBLOSUM62
+# Gap_penalty: 10.0
+# Extend_penalty: 0.5
+#
+# Length: 302
+# Identity:      17/302 ( 5.6%)
+# Similarity:    29/302 ( 9.6%)
+# Gaps:         228/302 (75.5%)
+# Score: 19.5
+# 
+#
+#=======================================
+
+UBIQ_HUMAN         1 ------------------MQIFVKTLTGKTITLEVEPSDTIENVKAKIQD     32
+                                       |.:..:....:.....|.|.:..|.|......
+RAND2              1 HDHNFHDNKAGNVASMCDMTVMHRKPARRDFCGYVHPMNECEQVLGLGNT     50
+
+UBIQ_HUMAN        33 -KEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTL--HLVLRLRGG---     76
+                      ||.:.|.:. ..|..||.|. .|..:|.|:.:.::  .|...:..|   
+RAND2             51 CKEYLMPGRM-FCFIAKQFEP-LTRGEYTIEGDKSMLYQLAWPMDAGDNG     98
+
+UBIQ_HUMAN        76 --------------------------------------------------     76
+                                                                       
+RAND2             99 CSTAVMQLDLNEGERLADIYGGDCTNGFPVSAAVFPLAYQDFQVTYCGVC    148
+
+UBIQ_HUMAN        76 --------------------------------------------------     76
+                                                                       
+RAND2            149 APLRDCGIATVPIQTPLSLNTRTTCKLQIPEKKHPWEQLRYLQFSHDTRD    198
+
+UBIQ_HUMAN        76 --------------------------------------------------     76
+                                                                       
+RAND2            199 LMSCIHGYVRMMNERTLMHKKRCRHDVLWFGWDHYSEQDQGKSLSMGHGW    248
+
+UBIQ_HUMAN        76 --------------------------------------------------     76
+                                                                       
+RAND2            249 GNAPFWDREQHRCSDLRVRQWVALLDESSDAQYWTVQMCWGFAYTLPPKA    298
+
+UBIQ_HUMAN        76 --     76
+                       
+RAND2            299 PM    300
+
+
+#=======================================
+#
+# Aligned_sequences: 2
+# 1: UBIQ_HUMAN
+# 2: RAND3
+# Matrix: EBLOSUM62
+# Gap_penalty: 10.0
+# Extend_penalty: 0.5
+#
+# Length: 108
+# Identity:       6/108 ( 5.6%)
+# Similarity:    10/108 ( 9.3%)
+# Gaps:          83/108 (76.9%)
+# Score: 5.0
+# 
+#
+#=======================================
+
+UBIQ_HUMAN         1 --------------------------------MQIFVKTLTGKTITLEVE     18
+                                                     ..||  .|.|      :.
+RAND3              1 DQRDINHDRTQAMCPIEIDRVWTITRFKECCDNAIF--PLIG------IN     42
+
+UBIQ_HUMAN        19 PSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLH     68
+                     ....:..::.|..|.                                   
+RAND3             43 LYRNVPRIRTKFMDP-----------------------------------     57
+
+UBIQ_HUMAN        69 LVLRLRGG     76
+                             
+RAND3             57 --------     57
+
+
+#---------------------------------------
+#---------------------------------------

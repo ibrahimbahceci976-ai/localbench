@@ -1,0 +1,913 @@
+[
+  {
+    "name": "antigenic",
+    "purpose": "Find antigenic sites in proteins",
+    "groups": [
+      "Protein:Motifs"
+    ],
+    "inputs": [
+      "sequence:proteinstandard"
+    ],
+    "outputs": [
+      "report"
+    ],
+    "nucleus_modules": [],
+    "data_files": [],
+    "graphics": false,
+    "unsupported_acd": [
+      "outfile: multiple=Y not enforced"
+    ],
+    "selected": false
+  },
+  {
+    "name": "backtranambig",
+    "purpose": "Back-translate a protein sequence to ambiguous nucleotide sequence",
+    "groups": [
+      "Nucleic:Translation",
+      "Protein:Composition"
+    ],
+    "inputs": [
+      "sequence:gapstopprotein"
+    ],
+    "outputs": [
+      "seqoutall"
+    ],
+    "nucleus_modules": [],
+    "data_files": [],
+    "graphics": false,
+    "unsupported_acd": [],
+    "selected": false
+  },
+  {
+    "name": "backtranseq",
+    "purpose": "Back-translate a protein sequence to a nucleotide sequence",
+    "groups": [
+      "Nucleic:Translation",
+      "Protein:Composition"
+    ],
+    "inputs": [
+      "sequence:gapstopprotein"
+    ],
+    "outputs": [
+      "seqoutall"
+    ],
+    "nucleus_modules": [],
+    "data_files": [],
+    "graphics": false,
+    "unsupported_acd": [
+      "codon: cfile (datatype not mapped)"
+    ],
+    "selected": false
+  },
+  {
+    "name": "charge",
+    "purpose": "Draw a protein charge plot",
+    "groups": [
+      "Protein:Properties"
+    ],
+    "inputs": [
+      "seqall:protein"
+    ],
+    "outputs": [
+      "xygraph",
+      "outfile"
+    ],
+    "nucleus_modules": [
+      "embprop.c"
+    ],
+    "data_files": [
+      "Eamino.dat"
+    ],
+    "graphics": true,
+    "unsupported_acd": [
+      "outfile: nullok=Y not enforced",
+      "outfile: nulldefault=$(plot) not enforced"
+    ],
+    "selected": false
+  },
+  {
+    "name": "compseq",
+    "purpose": "Calculate the composition of unique words in sequences",
+    "groups": [
+      "Nucleic:Composition",
+      "Protein:Composition"
+    ],
+    "inputs": [
+      "sequence:any"
+    ],
+    "outputs": [
+      "outfile"
+    ],
+    "nucleus_modules": [
+      "embnmer.c"
+    ],
+    "data_files": [],
+    "graphics": false,
+    "unsupported_acd": [
+      "infile: nullok=Y not enforced",
+      "word: failrange=N not enforced",
+      "word: trueminimum=N not enforced",
+      "frame: maximum expression not evaluated: $(word)",
+      "frame: failrange=N not enforced",
+      "frame: trueminimum=Y not enforced"
+    ],
+    "selected": false
+  },
+  {
+    "name": "digest",
+    "purpose": "Report on protein proteolytic enzyme or reagent cleavage sites",
+    "groups": [
+      "Protein:Motifs"
+    ],
+    "inputs": [
+      "seqall:Protein"
+    ],
+    "outputs": [
+      "report"
+    ],
+    "nucleus_modules": [],
+    "data_files": [
+      "Emolwt.dat"
+    ],
+    "graphics": false,
+    "unsupported_acd": [
+      "outfile: multiple=Y not enforced"
+    ],
+    "selected": false
+  },
+  {
+    "name": "emowse",
+    "purpose": "Search protein sequences by digest fragment molecular weight",
+    "groups": [
+      "Protein:Composition"
+    ],
+    "inputs": [
+      "sequence:protein"
+    ],
+    "outputs": [
+      "outfile"
+    ],
+    "nucleus_modules": [
+      "embmol.c",
+      "embprop.c"
+    ],
+    "data_files": [
+      "Efreqs.dat",
+      "Emolwt.dat"
+    ],
+    "graphics": false,
+    "unsupported_acd": [],
+    "selected": false
+  },
+  {
+    "name": "epestfind",
+    "purpose": "Find PEST motifs as potential proteolytic cleavage sites",
+    "groups": [
+      "Protein:Motifs"
+    ],
+    "inputs": [
+      "sequence:protein"
+    ],
+    "outputs": [
+      "outfile",
+      "xygraph"
+    ],
+    "nucleus_modules": [
+      "embiep.c",
+      "embprop.c"
+    ],
+    "data_files": [
+      "Emolwt.dat"
+    ],
+    "graphics": true,
+    "unsupported_acd": [
+      "window: maximum expression not evaluated: $(sequence.length)",
+      "window: failrange=N not enforced",
+      "window: trueminimum=Y not enforced",
+      "graph: multiple=1 not enforced"
+    ],
+    "selected": false
+  },
+  {
+    "name": "freak",
+    "purpose": "Generate residue/base frequency table or plot",
+    "groups": [
+      "Nucleic:Composition",
+      "Protein:Composition"
+    ],
+    "inputs": [
+      "seqall:any"
+    ],
+    "outputs": [
+      "xygraph",
+      "outfile"
+    ],
+    "nucleus_modules": [],
+    "data_files": [],
+    "graphics": true,
+    "unsupported_acd": [
+      "outfile: nullok=$(plot) not enforced",
+      "outfile: nulldefault=$(plot) not enforced"
+    ],
+    "selected": false
+  },
+  {
+    "name": "fuzzpro",
+    "purpose": "Search for patterns in protein sequences",
+    "groups": [
+      "Protein:Motifs"
+    ],
+    "inputs": [
+      "sequence:protein"
+    ],
+    "outputs": [
+      "report"
+    ],
+    "nucleus_modules": [
+      "embpatlist.c"
+    ],
+    "data_files": [],
+    "graphics": false,
+    "unsupported_acd": [
+      "pattern: pattern (datatype not mapped)"
+    ],
+    "selected": false
+  },
+  {
+    "name": "fuzztran",
+    "purpose": "Search for patterns in protein sequences (translated)",
+    "groups": [
+      "Nucleic:Motifs",
+      "Protein:Motifs"
+    ],
+    "inputs": [
+      "sequence:dna"
+    ],
+    "outputs": [
+      "report"
+    ],
+    "nucleus_modules": [
+      "embpatlist.c"
+    ],
+    "data_files": [],
+    "graphics": false,
+    "unsupported_acd": [
+      "pattern: pattern (datatype not mapped)"
+    ],
+    "selected": false
+  },
+  {
+    "name": "garnier",
+    "purpose": "Predict protein secondary structure using GOR method",
+    "groups": [
+      "Protein:2D Structure"
+    ],
+    "inputs": [
+      "sequence:PureProtein"
+    ],
+    "outputs": [
+      "report"
+    ],
+    "nucleus_modules": [],
+    "data_files": [],
+    "graphics": false,
+    "unsupported_acd": [],
+    "selected": false
+  },
+  {
+    "name": "helixturnhelix",
+    "purpose": "Identify nucleic acid-binding motifs in protein sequences",
+    "groups": [
+      "Protein:2D Structure",
+      "Protein:Domains"
+    ],
+    "inputs": [
+      "sequence:PureProtein"
+    ],
+    "outputs": [
+      "report"
+    ],
+    "nucleus_modules": [],
+    "data_files": [],
+    "graphics": false,
+    "unsupported_acd": [],
+    "selected": false
+  },
+  {
+    "name": "hmoment",
+    "purpose": "Calculate and plot hydrophobic moment for protein sequence(s)",
+    "groups": [
+      "Protein:Properties"
+    ],
+    "inputs": [
+      "seqall:protein"
+    ],
+    "outputs": [
+      "xygraph",
+      "outfile"
+    ],
+    "nucleus_modules": [],
+    "data_files": [],
+    "graphics": true,
+    "unsupported_acd": [
+      "outfile: nullok=$(plot) not enforced",
+      "outfile: nulldefault=$(plot) not enforced"
+    ],
+    "selected": false
+  },
+  {
+    "name": "iep",
+    "purpose": "Calculate the isoelectric point of proteins",
+    "groups": [
+      "Protein:Properties",
+      "Display"
+    ],
+    "inputs": [
+      "sequence:protein"
+    ],
+    "outputs": [
+      "xygraph",
+      "outfile"
+    ],
+    "nucleus_modules": [
+      "embiep.c"
+    ],
+    "data_files": [
+      "Epk.dat"
+    ],
+    "graphics": true,
+    "unsupported_acd": [
+      "outfile: nullok=@(!$(report)) not enforced",
+      "outfile: nulldefault=@(!$(report)) not enforced"
+    ],
+    "selected": true
+  },
+  {
+    "name": "msbar",
+    "purpose": "Mutate a sequence",
+    "groups": [
+      "Nucleic:Mutation",
+      "Protein:Mutation"
+    ],
+    "inputs": [
+      "sequence:any",
+      "othersequence:any"
+    ],
+    "outputs": [
+      "seqoutall"
+    ],
+    "nucleus_modules": [],
+    "data_files": [],
+    "graphics": false,
+    "unsupported_acd": [
+      "othersequence: nullok=Y not enforced",
+      "maximum: minimum expression not evaluated: $(minimum)"
+    ],
+    "selected": false
+  },
+  {
+    "name": "mwcontam",
+    "purpose": "Find weights common to multiple molecular weights files",
+    "groups": [
+      "Protein:Composition"
+    ],
+    "inputs": [],
+    "outputs": [
+      "outfile"
+    ],
+    "nucleus_modules": [],
+    "data_files": [],
+    "graphics": false,
+    "unsupported_acd": [
+      "filelist: files (datatype not mapped)"
+    ],
+    "selected": false
+  },
+  {
+    "name": "mwfilter",
+    "purpose": "Filter noisy data from molecular weights file",
+    "groups": [
+      "Protein:Composition"
+    ],
+    "inputs": [],
+    "outputs": [
+      "outfile"
+    ],
+    "nucleus_modules": [],
+    "data_files": [
+      "Emwfilter.dat"
+    ],
+    "graphics": false,
+    "unsupported_acd": [],
+    "selected": false
+  },
+  {
+    "name": "newcoils",
+    "purpose": "Predict coiled protein secondary structure",
+    "groups": [
+      "Protein:2D Structure"
+    ],
+    "inputs": [
+      "sequence:PureProtein"
+    ],
+    "outputs": [
+      "outfile"
+    ],
+    "nucleus_modules": [],
+    "data_files": [
+      "Enewcoils.mat"
+    ],
+    "graphics": false,
+    "unsupported_acd": [
+      "window: maximum expression not evaluated: $(sequence.end)"
+    ],
+    "selected": false
+  },
+  {
+    "name": "octanol",
+    "purpose": "Draw a White-Wimley protein hydropathy plot",
+    "groups": [
+      "Protein:Properties"
+    ],
+    "inputs": [
+      "sequence:protein"
+    ],
+    "outputs": [
+      "xygraph"
+    ],
+    "nucleus_modules": [],
+    "data_files": [
+      "Ewhite-wimley.dat"
+    ],
+    "graphics": true,
+    "unsupported_acd": [
+      "graph: multiple=3 not enforced"
+    ],
+    "selected": false
+  },
+  {
+    "name": "oddcomp",
+    "purpose": "Identify proteins with specified sequence word composition",
+    "groups": [
+      "Protein:Composition"
+    ],
+    "inputs": [
+      "sequence:Protein"
+    ],
+    "outputs": [
+      "outfile"
+    ],
+    "nucleus_modules": [
+      "embnmer.c"
+    ],
+    "data_files": [],
+    "graphics": false,
+    "unsupported_acd": [],
+    "selected": false
+  },
+  {
+    "name": "patmatdb",
+    "purpose": "Search protein sequences with a sequence motif",
+    "groups": [
+      "Protein:Motifs"
+    ],
+    "inputs": [
+      "sequence:Protein"
+    ],
+    "outputs": [
+      "report"
+    ],
+    "nucleus_modules": [
+      "embpat.c"
+    ],
+    "data_files": [],
+    "graphics": false,
+    "unsupported_acd": [],
+    "selected": false
+  },
+  {
+    "name": "patmatmotifs",
+    "purpose": "Scan a protein sequence with motifs from the PROSITE database",
+    "groups": [
+      "Protein:Motifs"
+    ],
+    "inputs": [
+      "sequence:Protein"
+    ],
+    "outputs": [
+      "report"
+    ],
+    "nucleus_modules": [
+      "embpat.c"
+    ],
+    "data_files": [],
+    "graphics": false,
+    "unsupported_acd": [],
+    "selected": false
+  },
+  {
+    "name": "pepcoil",
+    "purpose": "Predict coiled coil regions in protein sequences",
+    "groups": [
+      "Protein:2D Structure",
+      "Protein:Domains"
+    ],
+    "inputs": [
+      "sequence:PureProtein"
+    ],
+    "outputs": [
+      "report"
+    ],
+    "nucleus_modules": [],
+    "data_files": [],
+    "graphics": false,
+    "unsupported_acd": [
+      "frame: default expression not evaluated: $(coil)"
+    ],
+    "selected": false
+  },
+  {
+    "name": "pepdigest",
+    "purpose": "Report on protein proteolytic enzyme or reagent cleavage sites",
+    "groups": [
+      "Protein:Composition"
+    ],
+    "inputs": [
+      "seqall:Protein"
+    ],
+    "outputs": [
+      "report"
+    ],
+    "nucleus_modules": [
+      "embprop.c"
+    ],
+    "data_files": [
+      "Emolwt.dat"
+    ],
+    "graphics": false,
+    "unsupported_acd": [
+      "outfile: multiple=Y not enforced"
+    ],
+    "selected": false
+  },
+  {
+    "name": "pepinfo",
+    "purpose": "Plot amino acid properties of a protein sequence in parallel.",
+    "groups": [
+      "Protein:Composition",
+      "Protein:Properties",
+      "Display"
+    ],
+    "inputs": [
+      "sequence:protein"
+    ],
+    "outputs": [
+      "xygraph",
+      "outfile"
+    ],
+    "nucleus_modules": [
+      "embdata.c"
+    ],
+    "data_files": [
+      "Eaa_hydropathy.dat",
+      "Eaa_properties.dat"
+    ],
+    "graphics": true,
+    "unsupported_acd": [
+      "hwindow: maximum expression not evaluated: $(sequence.length)",
+      "hwindow: failrange=N not enforced",
+      "hwindow: trueminimum=Y not enforced",
+      "graph: multiple=3 not enforced"
+    ],
+    "selected": true
+  },
+  {
+    "name": "pepnet",
+    "purpose": "Draw a helical net for a protein sequence",
+    "groups": [
+      "Display",
+      "Protein:2D Structure"
+    ],
+    "inputs": [
+      "sequence:Protein"
+    ],
+    "outputs": [
+      "graph"
+    ],
+    "nucleus_modules": [],
+    "data_files": [],
+    "graphics": true,
+    "unsupported_acd": [],
+    "selected": false
+  },
+  {
+    "name": "pepstats",
+    "purpose": "Calculate statistics of protein properties",
+    "groups": [
+      "Protein:Composition",
+      "Protein:Properties"
+    ],
+    "inputs": [
+      "sequence:protein"
+    ],
+    "outputs": [
+      "outfile"
+    ],
+    "nucleus_modules": [
+      "embiep.c",
+      "embprop.c",
+      "embread.c"
+    ],
+    "data_files": [
+      "Eamino.dat",
+      "Emolwt.dat",
+      "Epk.dat"
+    ],
+    "graphics": false,
+    "unsupported_acd": [],
+    "selected": true
+  },
+  {
+    "name": "pepwheel",
+    "purpose": "Draw a helical wheel diagram for a protein sequence",
+    "groups": [
+      "Display",
+      "Protein:2D Structure"
+    ],
+    "inputs": [
+      "sequence:Protein"
+    ],
+    "outputs": [
+      "graph"
+    ],
+    "nucleus_modules": [],
+    "data_files": [],
+    "graphics": true,
+    "unsupported_acd": [],
+    "selected": false
+  },
+  {
+    "name": "pepwindow",
+    "purpose": "Draw a hydropathy plot for a protein sequence",
+    "groups": [
+      "Protein:Properties"
+    ],
+    "inputs": [
+      "sequence:protein"
+    ],
+    "outputs": [
+      "xygraph"
+    ],
+    "nucleus_modules": [
+      "embprop.c"
+    ],
+    "data_files": [
+      "Enakai.dat"
+    ],
+    "graphics": true,
+    "unsupported_acd": [
+      "window: maximum expression not evaluated: $(sequence.length)",
+      "window: failrange=N not enforced",
+      "window: trueminimum=N not enforced",
+      "graph: multiple=1 not enforced"
+    ],
+    "selected": false
+  },
+  {
+    "name": "pepwindowall",
+    "purpose": "Draw Kyte-Doolittle hydropathy plot for a protein alignment",
+    "groups": [
+      "Protein:Properties"
+    ],
+    "inputs": [
+      "sequences:gapprotein"
+    ],
+    "outputs": [
+      "xygraph"
+    ],
+    "nucleus_modules": [
+      "embprop.c"
+    ],
+    "data_files": [
+      "Enakai.dat"
+    ],
+    "graphics": true,
+    "unsupported_acd": [
+      "window: maximum expression not evaluated: $(sequence.length)",
+      "window: failrange=N not enforced",
+      "window: trueminimum=N not enforced",
+      "graph: multiple=$(sequences.count) not enforced"
+    ],
+    "selected": false
+  },
+  {
+    "name": "preg",
+    "purpose": "Regular expression search of protein sequence(s)",
+    "groups": [
+      "Protein:Motifs"
+    ],
+    "inputs": [
+      "sequence:protein"
+    ],
+    "outputs": [
+      "report"
+    ],
+    "nucleus_modules": [
+      "embpatlist.c"
+    ],
+    "data_files": [],
+    "graphics": false,
+    "unsupported_acd": [
+      "regexp: pattern (datatype not mapped)"
+    ],
+    "selected": false
+  },
+  {
+    "name": "profit",
+    "purpose": "Scan one or more sequences with a simple frequency matrix",
+    "groups": [
+      "Nucleic:Profiles",
+      "Protein:Profiles"
+    ],
+    "inputs": [
+      "sequence:any"
+    ],
+    "outputs": [
+      "outfile"
+    ],
+    "nucleus_modules": [],
+    "data_files": [],
+    "graphics": false,
+    "unsupported_acd": [],
+    "selected": false
+  },
+  {
+    "name": "prophecy",
+    "purpose": "Create frequency matrix or profile from a multiple alignment",
+    "groups": [
+      "Nucleic:Profiles",
+      "Protein:Profiles"
+    ],
+    "inputs": [
+      "sequence:gapany"
+    ],
+    "outputs": [
+      "outfile"
+    ],
+    "nucleus_modules": [],
+    "data_files": [
+      "EBLOSUM62"
+    ],
+    "graphics": false,
+    "unsupported_acd": [
+      "datafile: default expression not evaluated: @($(type) = G: Epprofile H: EBLOSUM62 F: EBLOSUM62)",
+      "datafile: default matrix depends on sequence type (EBLOSUM62 protein / EDNAFULL nucleotide)"
+    ],
+    "selected": false
+  },
+  {
+    "name": "prophet",
+    "purpose": "Scan one or more sequences with a Gribskov or Henikoff profile",
+    "groups": [
+      "Nucleic:Profiles",
+      "Protein:Profiles"
+    ],
+    "inputs": [
+      "sequence:any"
+    ],
+    "outputs": [
+      "align"
+    ],
+    "nucleus_modules": [
+      "embaln.c"
+    ],
+    "data_files": [],
+    "graphics": false,
+    "unsupported_acd": [],
+    "selected": false
+  },
+  {
+    "name": "pscan",
+    "purpose": "Scan protein sequence(s) with fingerprints from the PRINTS database",
+    "groups": [
+      "Protein:Motifs"
+    ],
+    "inputs": [
+      "sequence:Protein"
+    ],
+    "outputs": [
+      "outfile"
+    ],
+    "nucleus_modules": [
+      "embmat.c"
+    ],
+    "data_files": [],
+    "graphics": false,
+    "unsupported_acd": [
+      "emax: minimum expression not evaluated: $(emin)",
+      "emax: failrange=N not enforced",
+      "emax: trueminimum=N not enforced"
+    ],
+    "selected": false
+  },
+  {
+    "name": "psiphi",
+    "purpose": "Calculates phi and psi torsion angles from protein coordinates",
+    "groups": [
+      "protein:3D structure"
+    ],
+    "inputs": [],
+    "outputs": [
+      "report"
+    ],
+    "nucleus_modules": [],
+    "data_files": [],
+    "graphics": false,
+    "unsupported_acd": [
+      "outfile: multiple=N not enforced"
+    ],
+    "selected": false
+  },
+  {
+    "name": "shuffleseq",
+    "purpose": "Shuffle a set of sequences maintaining composition",
+    "groups": [
+      "Nucleic:Mutation",
+      "Protein:Mutation"
+    ],
+    "inputs": [
+      "sequence:any"
+    ],
+    "outputs": [
+      "seqoutall"
+    ],
+    "nucleus_modules": [],
+    "data_files": [],
+    "graphics": false,
+    "unsupported_acd": [],
+    "selected": false
+  },
+  {
+    "name": "sigcleave",
+    "purpose": "Report on signal cleavage sites in a protein sequence",
+    "groups": [
+      "Protein:Functional sites",
+      "Protein:Motifs"
+    ],
+    "inputs": [
+      "sequence:PureProtein"
+    ],
+    "outputs": [
+      "report"
+    ],
+    "nucleus_modules": [],
+    "data_files": [],
+    "graphics": false,
+    "unsupported_acd": [
+      "outfile: multiple=Y not enforced"
+    ],
+    "selected": false
+  },
+  {
+    "name": "tmap",
+    "purpose": "Predict and plot transmembrane segments in protein sequences",
+    "groups": [
+      "Protein:Functional sites"
+    ],
+    "inputs": [
+      "sequences:gapprotein"
+    ],
+    "outputs": [
+      "xygraph",
+      "report"
+    ],
+    "nucleus_modules": [],
+    "data_files": [],
+    "graphics": true,
+    "unsupported_acd": [
+      "graph: multiple=2 not enforced"
+    ],
+    "selected": false
+  },
+  {
+    "name": "wordcount",
+    "purpose": "Count and extract unique words in molecular sequence(s)",
+    "groups": [
+      "Nucleic:Composition",
+      "Protein:Composition"
+    ],
+    "inputs": [
+      "sequence:any"
+    ],
+    "outputs": [
+      "outfile"
+    ],
+    "nucleus_modules": [
+      "embword.c"
+    ],
+    "data_files": [],
+    "graphics": false,
+    "unsupported_acd": [],
+    "selected": false
+  }
+]

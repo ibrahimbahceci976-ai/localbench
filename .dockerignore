@@ -1,0 +1,20 @@
+# Build context for deployment/Dockerfile: send only what the image copies.
+*
+!engine/
+!applications/web/
+!config/
+!checkpoints/
+!library/
+!validation/emboss/inputs/
+!examples/
+!references/golden/
+!tests/
+!pytest.ini
+!sources/emboss/EMBOSS-6.6.0.tar.gz
+!sources/emboss/EMBOSS-6.6.0/emboss/acd/pepstats.acd
+!sources/emboss/EMBOSS-6.6.0/emboss/acd/iep.acd
+!sources/emboss/EMBOSS-6.6.0/emboss/acd/pepinfo.acd
+!sources/emboss/EMBOSS-6.6.0/emboss/acd/needle.acd
+!sources/emboss/EMBOSS-6.6.0/emboss/acd/water.acd
+**/__pycache__
+applications/web/static/snapshots/

@@ -1,0 +1,35 @@
+{
+  "tool": "emboss.pepstats",
+  "case": "lysozyme_default",
+  "emboss_version": "6.6.0",
+  "params": {},
+  "argv": [
+    "pepstats.exe",
+    "-sequence",
+    "sequence.fasta",
+    "-outfile",
+    "outfile.pepstats",
+    "-auto"
+  ],
+  "config": {
+    "tool": "emboss.pepstats",
+    "version": "6.6.0",
+    "backend": "emboss",
+    "params": {},
+    "inputs_sha256": {
+      "sequence": "876f61ba2e925f8e57afae00f1a9f866d0081d8cac42d2105b015dcceb136145"
+    },
+    "config_hash": "b112c3503531fb4e"
+  },
+  "outputs": [
+    "outfile.pepstats"
+  ],
+  "sha256": {
+    "outfile.pepstats": "03ef92a9ce6729d6097d42c67bdbf63fe121f7bf3e1135d948264d6b1ef9c4ff",
+    "sequence.fasta": "876f61ba2e925f8e57afae00f1a9f866d0081d8cac42d2105b015dcceb136145"
+  },
+  "runtime_s": 0.106,
+  "peak_mem_mb": 8.04,
+  "created": "2026-11-17T21:39:01+00:00",
+  "note": "Rundate line in alignment headers is run-dependent; compare after rea.parsers.normalise()"
+}

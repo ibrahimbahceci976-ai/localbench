@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REA Lab</title>
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#fff; --ink:#18202c; --muted:#5b6576; --line:#dfe3ea; --soft:#eef1f5;
+  --accent:#2463d6; --accent-ink:#fff; --ok:#1d8a55; --warn-bg:#fff6e0; --warn-line:#ebcf86; --err-bg:#fdeceb; --err-line:#e6a6a2;
+  --c1:#2463d6; --c2:#d0612b; --c3:#1d8a55; --mono:ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root{--bg:#10141b;--panel:#171c25;--ink:#e3e8ef;--muted:#9aa5b6;--line:#2a3140;--soft:#1f2632;
+  --accent:#6d9cff;--accent-ink:#0b1020;--ok:#4cc28f;--warn-bg:#2d2615;--warn-line:#6b5a25;--err-bg:#331c1c;--err-line:#7a3838;--c1:#6d9cff;--c2:#ff9a66;--c3:#4cc28f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:17px;margin:0}header .sub{color:var(--muted);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-left:auto}
+.seg button{border:0;border-radius:0;background:transparent;padding:7px 14px}
+.seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+main{max-width:1280px;margin:0 auto;padding:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 10px}h3{font-size:13px;margin:14px 0 6px}
+button{font:inherit;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:7px;padding:7px 12px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+textarea,input,select{font:inherit;width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink)}
+textarea{font-family:var(--mono);font-size:12px;min-height:110px;resize:vertical}
+label{display:block;font-size:12px;color:var(--muted);margin:8px 0 3px}
+.goals{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.goal{text-align:left;padding:14px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.goal b{display:block;margin-bottom:4px}.goal span{color:var(--muted);font-size:12px}
+.goal.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
+.steps{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}.steps span{font-size:12px;color:var(--muted)}.steps span.on{color:var(--ink);font-weight:600}
+.hint{font-size:12px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.banner{padding:8px 12px;border-radius:7px;margin:8px 0;font-size:13px}
+.banner.warn{background:var(--warn-bg);border:1px solid var(--warn-line)}.banner.err{background:var(--err-bg);border:1px solid var(--err-line)}
+.grid2{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px}
+@media (max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.toollist button{display:block;width:100%;text-align:left;margin-bottom:6px}
+.toollist button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--panel))}
+.params{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 12px}
+.lvl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:12px 0 2px;grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px}
+.kpis{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 10px}.kpi b{display:block;font-size:20px}.kpi span{font-size:12px;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:4px 7px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:var(--soft);position:sticky;top:0}
+.tw{overflow:auto;max-height:360px;border:1px solid var(--line);border-radius:7px}
+pre{font-family:var(--mono);font-size:12px;background:var(--soft);padding:10px;border-radius:7px;overflow:auto;max-height:420px;margin:0}
+.tabs{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}.tabs button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);color:var(--muted)}
+.tag.ok{border-color:var(--ok);color:var(--ok)}
+svg{display:block;width:100%;height:auto}
+ul.interp{margin:6px 0;padding-left:18px}
+.muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1>REA Lab</h1><span class="sub">Herkes İçin Biyoinformatik · yerel, CPU-tabanlı</span>
+  <div class="seg" role="tablist" aria-label="Arayüz modu">
+    <button id="m-guided" role="tab">Rehberli</button><button id="m-expert" role="tab">Uzman</button>
+  </div>
+</header>
+<main id="app"><div class="card">Yükleniyor…</div></main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = (v, d=2) => v === null || v === undefined ? "–" : Number(v).toFixed(d);
+let TOOLS = [], EXAMPLES = {}, POLL = null;
+const S = load() || {mode:"guided", tool:"emboss.pepstats", step:1, params:{}, inputs:{}, job:null, tab:"results"};
+function load(){ try { return JSON.parse(localStorage.getItem("rea-state")); } catch(e){ return null; } }
+function save(){ try { localStorage.setItem("rea-state", JSON.stringify({...S, job: S.job && {id:S.job.id}})); } catch(e){} }
+const tool = () => TOOLS.find(t => t.id === S.tool) || TOOLS[0];
+const P = () => (S.params[S.tool] ||= {});
+const I = () => (S.inputs[S.tool] ||= {});
+const seqParams = t => t.params.filter(p => p.type === "sequence");
+
+async function api(path, opts){ const r = await fetch(path, opts); const d = await r.json(); if(!r.ok) throw new Error(d.error || r.statusText); return d; }
+
+async function init(){
+  [TOOLS, EXAMPLES] = await Promise.all([api("/api/tools"), api("/api/examples")]);
+  if (S.job && S.job.id) { try { S.job = await api("/api/jobs/" + S.job.id); } catch(e){ S.job = null; } }
+  $("#m-guided").onclick = () => setMode("guided"); $("#m-expert").onclick = () => setMode("expert");
+  render();
+}
+function setMode(m){ S.mode = m; save(); render(); }
+
+/* ------------------------------------------------------------- shared helpers */
+function inputsBlock(t, guided){
+  return seqParams(t).map(p => `
+    <label for="in-${p.name}">${esc(p.label || p.name)} ${guided ? "" : `<code>-${p.name}</code>`} <span class="tag">${esc(p.seq_type)}${p.multiple ? ", çoklu" : ""}</span></label>
+    <textarea id="in-${p.name}" data-in="${p.name}" spellcheck="false" placeholder=">dizi_adi&#10;MKALIVLGLV...">${esc(I()[p.name] || "")}</textarea>
+    <div class="hint" id="v-${p.name}">${seqHint(I()[p.name], p)}</div>`).join("") +
+    `<div class="row" style="margin-top:6px"><span class="hint">Örnek:</span>${exampleButtons(t)}</div>`;
+}
+function exampleButtons(t){
+  const need = seqParams(t).map(p => p.name).sort().join(",");
+  return Object.entries(EXAMPLES).filter(([k,e]) => Object.keys(e.inputs).sort().join(",") === need)
+    .map(([k,e]) => `<button data-ex="${k}">${esc(e.label)}</button>`).join("");
+}
+function seqHint(text, p){
+  if (!text || !text.trim()) return p.multiple ? "FASTA biçiminde bir veya birden çok dizi." : "FASTA ya da düz dizi.";
+  const recs = text.trim().startsWith(">") ? text.split(/\n(?=>)/) : [text];
+  const n = recs.reduce((a, r) => a + r.replace(/^>.*$/m, "").replace(/[\s\d]/g, "").length, 0);
+  const bad = new Set(text.replace(/^>.*$/mg,"").replace(/[\s\d]/g,"").toUpperCase().replace(/[ACDEFGHIKLMNPQRSTVWYBZJXUO*]/g,""));
+  return `${recs.length} dizi, ${n} kalıntı` + (bad.size ? ` — <b>geçersiz karakter: ${esc([...bad].join(""))}</b>` : "");
+}
+function bindInputs(){
+  document.querySelectorAll("[data-in]").forEach(el => el.oninput = () => {
+    I()[el.dataset.in] = el.value; save();
+    const p = tool().params.find(x => x.name === el.dataset.in); $("#v-" + p.name).innerHTML = seqHint(el.value, p);
+  });
+  document.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => { Object.assign(I(), EXAMPLES[b.dataset.ex].inputs); save(); render(); });
+}
+function paramInput(p, guided){
+  const v = P()[p.name] ?? p.default;
+  const id = `p-${p.name}`;
+  const lab = guided ? (p.guided_text || p.label) : `${esc(p.label)} <code>-${p.name}</code>`;
+  const range = [p.minimum !== null && p.minimum !== undefined ? `≥ ${p.minimum}` : "", p.maximum !== null && p.maximum !== undefined ? `≤ ${p.maximum}` : ""].filter(Boolean).join(", ");
+  let ctl;
+  if (p.type === "boolean") ctl = `<select id="${id}" data-p="${p.name}"><option value="true" ${v ? "selected":""}>Evet</option><option value="false" ${!v ? "selected":""}>Hayır</option></select>`;
+  else if (p.type === "choice") ctl = `<select id="${id}" data-p="${p.name}">${p.choices.map(c => `<option value="${esc(c[0])}" ${String(v)===String(c[0])?"selected":""}>${esc(c[1])}</option>`).join("")}</select>`;
+  else ctl = `<input id="${id}" data-p="${p.name}" value="${esc(v ?? "")}" ${p.type==="integer"||p.type==="float" ? `inputmode="decimal"` : ""}>`;
+  return `<div><label for="${id}">${lab}</label>${ctl}<div class="hint">${guided ? "" : `varsayılan ${esc(p.default ?? "–")}${range ? " · " + range : ""}`}${p.unsupported.length && !guided ? ` · <span title="${esc(p.unsupported.join("; "))}">ACD notu</span>` : ""}</div></div>`;
+}
+function bindParams(){
+  document.querySelectorAll("[data-p]").forEach(el => el.onchange = () => {
+    const p = tool().params.find(x => x.name === el.dataset.p);
+    let v = el.value;
+    if (p.type === "boolean") v = v === "true";
+    if (String(v) === String(p.default)) delete P()[p.name]; else P()[p.name] = v;
+    save();
+  });
+}
+async function run(){
+  const t = tool();
+  $("#run").disabled = true; $("#msg").innerHTML = "";
+  try {
+    const inputs = {}; seqParams(t).forEach(p => inputs[p.name] = I()[p.name] || "");
+    const job = await api("/api/jobs", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({tool:t.id, params:P(), inputs, mode:S.mode})});
+    S.job = job; S.step = 4; save(); render(); poll();
+  } catch(e){ $("#msg").innerHTML = `<div class="banner err">${esc(e.message)}</div>`; $("#run").disabled = false; }
+}
+function poll(){
+  clearTimeout(POLL);
+  POLL = setTimeout(async () => {
+    S.job = await api("/api/jobs/" + S.job.id);
+    if (["queued","running"].includes(S.job.status)) poll(); else { save(); render(); }
+  }, 300);
+}
+
+/* ------------------------------------------------------------- charts */
+function lineChart(series, o={}){
+  const W=720,H=240,L=48,R=12,T=14,B=34;
+  const xs=series.flatMap(s=>s.points.map(p=>p[0])), ys=series.flatMap(s=>s.points.map(p=>p[1])).concat(o.yref??[]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const X=x=>L+(x-x0)/((x1-x0)||1)*(W-L-R), Y=y=>T+(1-(y-y0)/((y1-y0)||1))*(H-T-B);
+  let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title||"grafik")}">`;
+  for(let i=0;i<=4;i++){const yv=y0+(y1-y0)*i/4;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(yv)}" y2="${Y(yv)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(yv)+4}" font-size="10" text-anchor="end" fill="var(--muted)">${fmt(yv,1)}</text>`;}
+  for(let i=0;i<=5;i++){const xv=x0+(x1-x0)*i/5;g+=`<text x="${X(xv)}" y="${H-B+14}" font-size="10" text-anchor="middle" fill="var(--muted)">${fmt(xv,o.xdec??0)}</text>`;}
+  (o.yref||[]).forEach(v=>g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--muted)" stroke-dasharray="4 3"/>`);
+  (o.xmark||[]).forEach(m=>g+=`<line x1="${X(m.x)}" x2="${X(m.x)}" y1="${T}" y2="${H-B}" stroke="var(--c2)" stroke-dasharray="4 3"/><text x="${X(m.x)+4}" y="${T+10}" font-size="11" fill="var(--c2)">${esc(m.label)}</text>`);
+  series.forEach((s,i)=>{g+=`<polyline fill="none" stroke="var(--c${i+1})" stroke-width="1.8" points="${s.points.map(p=>X(p[0])+","+Y(p[1])).join(" ")}"/>`;});
+  g+=`<text x="${(L+W-R)/2}" y="${H-4}" font-size="11" text-anchor="middle" fill="var(--muted)">${esc(o.xtitle||"")}</text>`;
+  g+=`<text x="12" y="${(T+H-B)/2}" font-size="11" text-anchor="middle" fill="var(--muted)" transform="rotate(-90 12 ${(T+H-B)/2})">${esc(o.ytitle||"")}</text></svg>`;
+  return g;
+}
+function barChart(items, o={}){
+  const W=720,H=220,L=36,B=26,T=10,bw=(W-L-8)/items.length, ymax=Math.max(...items.map(i=>i.v),1);
+  let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.title||"çubuk grafik")}">`;
+  items.forEach((it,i)=>{const h=(H-T-B)*it.v/ymax;g+=`<rect x="${L+i*bw+2}" y="${H-B-h}" width="${bw-4}" height="${h}" fill="var(--c1)" rx="2"><title>${esc(it.k)}: ${fmt(it.v,2)}</title></rect><text x="${L+i*bw+bw/2}" y="${H-B+13}" font-size="10" text-anchor="middle" fill="var(--muted)">${esc(it.k)}</text>`;});
+  g+=`<text x="${L-4}" y="${T+8}" font-size="10" text-anchor="end" fill="var(--muted)">${fmt(ymax,1)}</text></svg>`;
+  return g;
+}
+
+/* ------------------------------------------------------------- result renderers */
+function results(job, guided){
+  const t = job.tool.split(".")[1], R = job.results;
+  if (!R) return "<p class='muted'>Sonuç yok.</p>";
+  if (t === "pepstats") return R.map(r => `
+    <h3>${esc(r.sequence)}</h3>
+    <div class="kpis"><div class="kpi"><b>${fmt(r.molecular_weight,2)}</b><span>molekül ağırlığı (Da)</span></div>
+      <div class="kpi"><b>${fmt(r.isoelectric_point,2)}</b><span>izoelektrik nokta</span></div>
+      <div class="kpi"><b>${fmt(r.charge,1)}</b><span>net yük (pH 7)</span></div>
+      <div class="kpi"><b>${r.a280_reduced ?? "–"}</b><span>ε280 (M⁻¹cm⁻¹, indirgenmiş)</span></div>
+      <div class="kpi"><b>${fmt(r.residues,0)}</b><span>kalıntı</span></div></div>
+    ${barChart(r.composition.filter(c => c.number > 0).map(c => ({k:c.code, v:c.mole_pct})), {title:"Mol % bileşim"})}
+    <div class="hint">Amino asit bileşimi (mol %)</div>
+    ${guided ? "" : `<div class="tw" style="margin-top:8px"><table><tr><th>Özellik</th><th>Kalıntılar</th><th>Sayı</th><th>Mol %</th></tr>${r.properties.map(p => `<tr><td>${esc(p.property)}</td><td>${esc(p.residues)}</td><td>${p.number}</td><td>${fmt(p.mole_pct,3)}</td></tr>`).join("")}</table></div>`}`).join("");
+  if (t === "iep") return R.map(r => `
+    <h3>${esc(r.sequence)}</h3><div class="kpis"><div class="kpi"><b>${fmt(r.isoelectric_point,3)}</b><span>izoelektrik nokta</span></div></div>
+    ${lineChart([{points:r.curve.map(c => [c.ph, c.charge])}], {xtitle:"pH", ytitle:"net yük", yref:[0], xdec:1, xmark: r.isoelectric_point ? [{x:r.isoelectric_point, label:"pI " + fmt(r.isoelectric_point,2)}] : [], title:"pH'a karşı yük"})}`).join("");
+  if (t === "needle" || t === "water") return R.map(r => `
+    <h3>${esc(r.seq_a)} × ${esc(r.seq_b)}</h3>
+    <div class="kpis"><div class="kpi"><b>%${fmt(r.identity_pct,1)}</b><span>kimlik (${r.identity}/${r.length})</span></div>
+      <div class="kpi"><b>%${fmt(r.similarity_pct,1)}</b><span>benzerlik</span></div>
+      <div class="kpi"><b>%${fmt(r.gaps_pct,1)}</b><span>boşluk</span></div>
+      <div class="kpi"><b>${fmt(r.score,1)}</b><span>skor (${esc(r.matrix)})</span></div></div>
+    <pre>${esc(r.alignment_text)}</pre>`).join("");
+  if (t === "pepinfo") {
+    const gs = Object.entries(job.graphs || {}).sort();
+    return gs.map(([n,g]) => `<h3>${esc(g.title)}</h3>${lineChart([{points:g.points}], {xtitle:g.xtitle, ytitle:g.ytitle, yref:[0]})}`).join("") +
+      `<h3>Kalıntı sınıfları</h3><div class="tw"><table><tr><th>Sınıf</th><th>Kalıntı sayısı</th></tr>${R.sections.filter(s => s.values.every(v => v[2] === 0 || v[2] === 1)).map(s => `<tr><td>${esc(s.title)}</td><td>${s.values.filter(v => v[2] === 1).length}</td></tr>`).join("")}</table></div>`;
+  }
+  return `<pre>${esc(JSON.stringify(R, null, 1))}</pre>`;
+}
+function exportsRow(job){
+  return `<div class="row" style="margin-top:10px">${["csv","json","html","zip"].map(f => `<a href="/api/jobs/${job.id}/export/${f}"><button>${f.toUpperCase()}</button></a>`).join("")}
+    <span class="hint">yapılandırma <code>${esc(job.config.config_hash)}</code> — aynı yapılandırma her iki modda aynı dışa aktarımı üretir</span></div>`;
+}
+function jobState(job){
+  if (!job) return "";
+  if (job.status === "queued" || job.status === "running") return `<div class="banner warn">Çalışıyor… <button id="cancel">İptal</button></div>`;
+  if (job.status === "failed") return `<div class="banner err">Başarısız: ${esc(job.error)}</div>`;
+  if (job.status === "cancelled") return `<div class="banner warn">İptal edildi.</div>`;
+  return "";
+}
+
+/* ------------------------------------------------------------- guided */
+function guided(){
+  const t = tool(), g = t.guided || {};
+  let h = `<div class="steps">${["1 Hedef","2 Dizi","3 Sorular","4 Sonuç"].map((s,i) => `<span class="${S.step===i+1?"on":""}">${s}</span>`).join("<span>›</span>")}</div>`;
+  if (S.step === 1) {
+    h += `<div class="card"><h2>Ne öğrenmek istiyorsunuz?</h2><div class="goals">${TOOLS.map(x => `<button class="goal ${x.id===S.tool?"on":""}" data-goal="${x.id}"><b>${esc(x.guided.goal || x.purpose)}</b><span>${esc(x.guided.summary || "")}</span></button>`).join("")}</div></div>`;
+  } else if (S.step === 2) {
+    h += `<div class="card"><h2>${esc(g.goal)}</h2><p class="hint">Protein dizisini FASTA biçiminde (">" ile başlayan başlık satırı + dizi) ya da düz metin olarak yapıştırın. Veriler bu bilgisayardan çıkmaz.</p>${inputsBlock(t, true)}
+      <div class="row" style="margin-top:12px"><button data-step="1">Geri</button><button class="primary" data-step="3">Devam</button></div></div>`;
+  } else if (S.step === 3) {
+    const qs = g.questions || [];
+    h += `<div class="card"><h2>Sonucu etkileyen ${qs.length ? "birkaç soru" : "soru yok"}</h2>${qs.map(q => {
+      const p = t.params.find(x => x.name === q.param); return `<div style="margin-bottom:10px">${paramInput({...p, guided_text:q.ask}, true)}<div class="hint">${esc(q.why)}</div></div>`; }).join("") || "<p class='hint'>Bu analiz için varsayılan değerler uygundur.</p>"}
+      <div id="msg"></div><div class="row" style="margin-top:12px"><button data-step="2">Geri</button><button class="primary" id="run">Analizi çalıştır</button></div></div>`;
+  } else {
+    const job = S.job;
+    h += `<div class="card"><h2>${esc(g.goal)}</h2>${jobState(job)}`;
+    if (job && job.status === "done") {
+      h += results(job, true) + `<h3>Nasıl yorumlanır?</h3><ul class="interp">${(g.interpret||[]).map(x => `<li>${esc(x)}</li>`).join("")}</ul>` + exportsRow(job) +
+        `<h3>Sonraki adım</h3><div class="row">${TOOLS.filter(x => x.id !== S.tool && seqParams(x).length === seqParams(t).length).map(x => `<button data-next="${x.id}">${esc(x.guided.goal)}</button>`).join("")}</div>`;
+    }
+    h += `<div class="row" style="margin-top:12px"><button data-step="3">Parametreleri değiştir</button><button data-step="1">Yeni analiz</button></div></div>`;
+  }
+  return h;
+}
+
+/* ------------------------------------------------------------- expert */
+function expert(){
+  const t = tool(), job = S.job && S.job.tool === t.id ? S.job : null;
+  const groups = ["parameter","standard","additional","advanced"];
+  const names = {parameter:"zorunlu", standard:"standart", additional:"ek", advanced:"gelişmiş"};
+  const params = t.params.filter(p => !["sequence","output","graph"].includes(p.type));
+  let h = `<div class="grid2"><div class="card toollist"><h2>Araçlar</h2>${TOOLS.map(x => `<button data-tool="${x.id}" class="${x.id===t.id?"on":""}"><b>${esc(x.name)}</b><br><span class="hint">${esc(x.purpose)}</span></button>`).join("")}</div>
+    <div><div class="card"><div class="row"><h2 style="margin:0">${esc(t.name)} <span class="hint">EMBOSS ${esc(t.version)}</span></h2>
+      <span class="tag ok" title="${esc(t.status.reference_note)}">referans: ${esc(t.status.reference)}</span>
+      <span class="tag" title="${esc(t.status.independent_impl)}">bağımsız uygulama: yok</span></div>
+      ${inputsBlock(t, false)}
+      <div class="params">${groups.map(gname => { const ps = params.filter(p => p.level === gname); return ps.length ? `<div class="lvl">${names[gname]}</div>` + ps.map(p => paramInput(p, false)).join("") : ""; }).join("")}</div>
+      <div id="msg"></div><div class="row" style="margin-top:12px"><button class="primary" id="run">Çalıştır</button><button id="cfg">Yapılandırmayı kopyala</button><button id="reset">Varsayılanlar</button></div></div>`;
+  if (job) {
+    h += `<div class="card">${jobState(job)}<div class="tabs">${[["results","Sonuçlar"],["raw","Ham çıktı"],["diag","Tanılama"]].map(([k,l]) => `<button data-tab="${k}" class="${S.tab===k?"on":""}">${l}</button>`).join("")}</div>`;
+    if (job.status === "done") {
+      if (S.tab === "results") h += results(job, false);
+      if (S.tab === "raw") h += Object.entries(job.raw_outputs || {}).map(([k,v]) => `<h3>${esc(k)}</h3><pre>${esc(v)}</pre>`).join("");
+      if (S.tab === "diag") h += `<pre>${esc(JSON.stringify({argv:job.argv, exit_code:job.exit_code, runtime_s:job.runtime_s, peak_mem_mb:job.peak_mem_mb, input_bytes:job.input_bytes, warnings:job.warnings, config:job.config, stderr:job.stderr}, null, 1))}</pre>`;
+      h += exportsRow(job);
+    }
+    h += `</div>`;
+  }
+  return h + `</div></div>`;
+}
+
+/* ------------------------------------------------------------- render */
+function render(){
+  $("#m-guided").classList.toggle("on", S.mode === "guided"); $("#m-expert").classList.toggle("on", S.mode === "expert");
+  $("#app").innerHTML = S.mode === "guided" ? guided() : expert();
+  bindInputs(); bindParams();
+  document.querySelectorAll("[data-goal]").forEach(b => b.onclick = () => { S.tool = b.dataset.goal; S.step = 2; save(); render(); });
+  document.querySelectorAll("[data-step]").forEach(b => b.onclick = () => { S.step = +b.dataset.step; save(); render(); });
+  document.querySelectorAll("[data-next]").forEach(b => b.onclick = () => {
+    const src = I(); S.tool = b.dataset.next; Object.assign(I(), src); S.step = 3; save(); render(); });
+  document.querySelectorAll("[data-tool]").forEach(b => b.onclick = () => { S.tool = b.dataset.tool; save(); render(); });
+  document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; save(); render(); });
+  if ($("#run")) $("#run").onclick = run;
+  if ($("#cancel")) $("#cancel").onclick = () => api(`/api/jobs/${S.job.id}/cancel`, {method:"POST"});
+  if ($("#reset")) $("#reset").onclick = () => { S.params[S.tool] = {}; save(); render(); };
+  if ($("#cfg")) $("#cfg").onclick = () => navigator.clipboard?.writeText(JSON.stringify({tool:S.tool, params:P()}, null, 1));
+  if (S.job && ["queued","running"].includes(S.job.status)) poll();
+}
+init().catch(e => $("#app").innerHTML = `<div class="banner err">${esc(e.message)}</div>`);
+</script>
+</body>
+</html>

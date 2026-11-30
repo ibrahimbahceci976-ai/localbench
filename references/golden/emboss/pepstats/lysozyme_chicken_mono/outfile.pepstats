@@ -1,0 +1,48 @@
+PEPSTATS of LYSC_CHICK from 1 to 147
+
+Molecular weight = 16228.02  		Residues = 147   
+Average Residue Weight  = 110.395 	Charge   = 9.5   
+Isoelectric Point = 9.2076
+A280 Molar Extinction Coefficients  = 37470 (reduced)   37970 (cystine bridges)
+A280 Extinction Coefficients 1mg/ml = 2.309 (reduced)   2.340 (cystine bridges)
+Improbability of expression in inclusion bodies = 0.845
+
+Residue		Number		Mole%		DayhoffStat
+A = Ala		14		9.524  		1.107  	
+B = Asx		0		0.000  		0.000  	
+C = Cys		9		6.122  		2.111  	
+D = Asp		7		4.762  		0.866  	
+E = Glu		2		1.361  		0.227  	
+F = Phe		4		2.721  		0.756  	
+G = Gly		13		8.844  		1.053  	
+H = His		1		0.680  		0.340  	
+I = Ile		7		4.762  		1.058  	
+J = ---		0		0.000  		0.000  	
+K = Lys		6		4.082  		0.618  	
+L = Leu		15		10.204 		1.379  	
+M = Met		3		2.041  		1.200  	
+N = Asn		14		9.524  		2.215  	
+O = ---		0		0.000  		0.000  	
+P = Pro		3		2.041  		0.392  	
+Q = Gln		3		2.041  		0.523  	
+R = Arg		12		8.163  		1.666  	
+S = Ser		11		7.483  		1.069  	
+T = Thr		7		4.762  		0.781  	
+U = ---		0		0.000  		0.000  	
+V = Val		7		4.762  		0.722  	
+W = Trp		6		4.082  		3.140  	
+X = Xaa		0		0.000  		0.000  	
+Y = Tyr		3		2.041  		0.600  	
+Z = Glx		0		0.000  		0.000  	
+
+Property	Residues		Number		Mole%
+Tiny		(A+C+G+S+T)		54		36.735
+Small		(A+B+C+D+G+N+P+S+T+V)	85		57.823
+Aliphatic	(A+I+L+V)		43		29.252
+Aromatic	(F+H+W+Y)		14		 9.524
+Non-polar	(A+C+F+G+I+L+M+P+V+W+Y)	84		57.143
+Polar		(D+E+H+K+N+Q+R+S+T+Z)	63		42.857
+Charged		(B+D+E+H+K+R+Z)		28		19.048
+Basic		(H+K+R)			19		12.925
+Acidic		(B+D+E+Z)		9		 6.122
+
