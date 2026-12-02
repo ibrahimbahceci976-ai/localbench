@@ -61,6 +61,7 @@ console.log(JSON.stringify({{n:a.cols.length,c15:a.cols[15],c16:a.cols[16],end:[
     assert out["fa"] == [{"name": "x", "description": "desc", "seq": "ACGTAA"}, {"name": "y", "description": "", "seq": "MM"}]
 
 
+@pytest.mark.emboss_bin
 @pytest.mark.skipif(not (ROOT / "references/emboss-xcheck/bin/transeq.exe").exists() or shutil.which("node") is None,
                     reason="cross-check binaries (tools/build_xcheck.sh) or node not available")
 def test_client_transforms_match_emboss_revseq_transeq():

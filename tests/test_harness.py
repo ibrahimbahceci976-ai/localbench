@@ -8,7 +8,8 @@ from rea.backends import emboss as E
 from rea.fsutil import ROOT
 
 sys.path.insert(0, str(ROOT / "validation"))
-pytestmark = pytest.mark.skipif(not E.available("pepstats"), reason="EMBOSS reference binaries not built")
+pytestmark = [pytest.mark.emboss_bin,
+              pytest.mark.skipif(not E.available("pepstats"), reason="EMBOSS reference binaries not built")]
 
 
 def _module(tmp_path, body):

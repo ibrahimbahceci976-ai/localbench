@@ -13,7 +13,8 @@ from rea.fsutil import ROOT
 from rea.jobs import JobManager
 
 GOLD = ROOT / "references" / "golden" / "emboss"
-pytestmark = pytest.mark.skipif(not E.available("pepstats"), reason="EMBOSS reference binaries not built")
+pytestmark = [pytest.mark.emboss_bin,
+              pytest.mark.skipif(not E.available("pepstats"), reason="EMBOSS reference binaries not built")]
 CASES = sorted(GOLD.glob("*/*/manifest.json"))
 
 
