@@ -148,6 +148,7 @@ def test_pepinfo_rejects_residues_missing_from_hydropathy_tables(jm, seq, bad):
     assert jm.configure("emboss.pepinfo", {}, {"sequence": "MKVLAAGIWSTRDEKLLA*"})["config"]   # terminal stop ok
 
 
+@pytest.mark.emboss_bin
 @pytest.mark.skipif(not E.available("pepinfo"), reason="EMBOSS reference binaries not built")
 def test_emboss_error_with_exit_code_zero_is_a_failure(jm, monkeypatch):
     # bypass the pre-check to reproduce EMBOSS' own behaviour: "Error: ... couldn't find key B", exit code 0

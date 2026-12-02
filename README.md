@@ -28,6 +28,17 @@ Ardından http://127.0.0.1:8770 (veya `REA-Lab.bat`).
 ```powershell
 .venv\Scripts\python.exe -m pytest
 ```
+65 testin 34'ü derlenmiş EMBOSS ikililerini gerektirir (`emboss_bin` işareti); ikililer yoksa atlanır.
+İkilisiz alt küme (31 test) yine de araç kataloğunun okuduğu 5 ACD dosyasına ihtiyaç duyar. Temiz bir
+klonda bunları kilitli EMBOSS 6.6.0 arşivinden (SHA-256 `sources/LOCK.json` ile doğrulanarak) çıkarmak için:
+```powershell
+.venv\Scripts\python.exe tools/fetch_emboss_acd.py      # veya: --tarball yol/EMBOSS-6.6.0.tar.gz
+.venv\Scripts\python.exe -m pytest -m "not emboss_bin"
+```
+Bir test, `datafile` doğrulaması için EMBOSS veri dizinindeki matrisleri de ister: ikililer derlenmemişse
+`--data-prefix .ci-emboss` ile `EBLOSUM62`/`EDNAFULL` çıkarılır ve `REA_EMBOSS_PREFIX=.ci-emboss` ayarlanır.
+CI (GitHub Actions, `.github/workflows/tests.yml`) bu ikilisiz alt kümeyi Python 3.11 / Linux'ta çalıştırır;
+`emboss_bin` testleri yerelde çalıştırılmaya devam etmelidir.
 
 ## Klasör yapısı
 | Klasör | İçerik |
