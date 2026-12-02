@@ -36,3 +36,6 @@ backups/
 *.swp
 Thumbs.db
 .DS_Store
+
+# CI: EMBOSS veri dosyaları (tools/fetch_emboss_acd.py --data-prefix)
+.ci-emboss/

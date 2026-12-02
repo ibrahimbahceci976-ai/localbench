@@ -35,6 +35,8 @@ klonda bunları kilitli EMBOSS 6.6.0 arşivinden (SHA-256 `sources/LOCK.json` il
 .venv\Scripts\python.exe tools/fetch_emboss_acd.py      # veya: --tarball yol/EMBOSS-6.6.0.tar.gz
 .venv\Scripts\python.exe -m pytest -m "not emboss_bin"
 ```
+Bir test, `datafile` doğrulaması için EMBOSS veri dizinindeki matrisleri de ister: ikililer derlenmemişse
+`--data-prefix .ci-emboss` ile `EBLOSUM62`/`EDNAFULL` çıkarılır ve `REA_EMBOSS_PREFIX=.ci-emboss` ayarlanır.
 CI (GitHub Actions, `.github/workflows/tests.yml`) bu ikilisiz alt kümeyi Python 3.11 / Linux'ta çalıştırır;
 `emboss_bin` testleri yerelde çalıştırılmaya devam etmelidir.
 

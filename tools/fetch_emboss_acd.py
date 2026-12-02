@@ -6,11 +6,13 @@ This script makes a fresh clone / CI runner testable without building EMBOSS:
 
   1. use a local tarball (--tarball, or sources/emboss/EMBOSS-6.6.0.tar.gz if present) or download it,
   2. verify its SHA-256 against sources/LOCK.json (mandatory, no override),
-  3. extract only the five ACD files (pepstats, iep, pepinfo, needle, water).
+  3. extract only the five ACD files (pepstats, iep, pepinfo, needle, water),
+  4. optionally (--data-prefix DIR) the substitution matrices the engine validates `datafile` against,
+     into DIR/share/EMBOSS/data (the installed layout; point REA_EMBOSS_PREFIX at DIR).
 
 No binaries are built or extracted. Standard library only.
 
-Usage:  python tools/fetch_emboss_acd.py [--tarball PATH]
+Usage:  python tools/fetch_emboss_acd.py [--tarball PATH] [--data-prefix DIR]
 """
 from __future__ import annotations
 
@@ -30,6 +32,8 @@ LOCAL_TARBALL = ROOT / "sources" / "emboss" / "EMBOSS-6.6.0.tar.gz"
 ACD_DIR = ROOT / "sources" / "emboss" / "EMBOSS-6.6.0" / "emboss" / "acd"
 TOOLS = ["pepstats", "iep", "pepinfo", "needle", "water"]
 MEMBER = "EMBOSS-6.6.0/emboss/acd/{}.acd"
+DATA_FILES = ["EBLOSUM62", "EDNAFULL"]          # needle/water default matrices (protein, nucleotide)
+DATA_MEMBER = "EMBOSS-6.6.0/emboss/data/{}"
 # The locked URL first, then well-known mirrors of the same official release file.
 MIRRORS = [
     "https://ftp.ebi.ac.uk/pub/software/unix/EMBOSS/EMBOSS-6.6.0.tar.gz",
@@ -62,24 +66,35 @@ def download(urls: list[str], dest: pathlib.Path, expected: str) -> None:
     raise SystemExit("could not obtain a verified EMBOSS tarball:\n  " + "\n  ".join(errors))
 
 
-def extract_acd(tarball: pathlib.Path) -> None:
-    ACD_DIR.mkdir(parents=True, exist_ok=True)
+def _wanted(data_dir: pathlib.Path | None) -> list[tuple[str, pathlib.Path]]:
+    pairs = [(MEMBER.format(t), ACD_DIR / f"{t}.acd") for t in TOOLS]
+    if data_dir is not None:
+        pairs += [(DATA_MEMBER.format(d), data_dir / d) for d in DATA_FILES]
+    return pairs
+
+
+def extract(tarball: pathlib.Path, wanted: list[tuple[str, pathlib.Path]]) -> None:
     with tarfile.open(tarball, "r:gz") as tf:
-        for tool in TOOLS:
-            src = tf.extractfile(MEMBER.format(tool))   # exact member names only: no path traversal possible
+        for member, dest in wanted:
+            src = tf.extractfile(member)   # exact member names only: no path traversal possible
             if src is None:
-                raise SystemExit(f"{MEMBER.format(tool)} missing from tarball")
-            (ACD_DIR / f"{tool}.acd").write_bytes(src.read())
-            print(f"  {ACD_DIR.relative_to(ROOT) / (tool + '.acd')}")
+                raise SystemExit(f"{member} missing from tarball")
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(src.read())
+            print(f"  {dest}")
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--tarball", type=pathlib.Path, help="use this local EMBOSS-6.6.0.tar.gz instead of downloading")
+    ap.add_argument("--data-prefix", type=pathlib.Path,
+                    help="also extract substitution matrices into DIR/share/EMBOSS/data (use with REA_EMBOSS_PREFIX=DIR)")
     args = ap.parse_args(argv)
+    data_dir = args.data_prefix / "share" / "EMBOSS" / "data" if args.data_prefix else None
+    wanted = _wanted(data_dir)
 
-    if all((ACD_DIR / f"{t}.acd").exists() for t in TOOLS) and not args.tarball:
-        print("ACD files already present; nothing to do")
+    if all(dest.exists() for _, dest in wanted) and not args.tarball:
+        print("files already present; nothing to do")
         return 0
 
     lock = json.loads(LOCK.read_text(encoding="utf-8"))["emboss"]
@@ -91,8 +106,8 @@ def main(argv: list[str] | None = None) -> int:
             download([lock["url"], *MIRRORS], tarball, expected)
         elif sha256(tarball) != expected:
             raise SystemExit(f"{tarball}: sha256 does not match sources/LOCK.json")
-        print(f"verified sha256 {expected[:16]}…; extracting ACD files:")
-        extract_acd(tarball)
+        print(f"verified sha256 {expected[:16]}…; extracting:")
+        extract(tarball, wanted)
     return 0
 
 
