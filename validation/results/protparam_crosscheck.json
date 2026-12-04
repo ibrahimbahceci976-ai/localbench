@@ -1,0 +1,393 @@
+{
+  "biopython_version": "1.88",
+  "epk": {
+    "Amino": 7.5,
+    "Carboxyl": 3.6,
+    "C": 8.5,
+    "D": 3.9,
+    "E": 4.1,
+    "H": 6.5,
+    "K": 10.8,
+    "R": 12.5,
+    "Y": 10.1
+  },
+  "pi_tol": 0.001,
+  "mw_rel_tol": 0.0001,
+  "skipped": {
+    "iep/modified": "amino/lysinemodified parameters change the charge model",
+    "iep/lysozyme_ss4_step005": "disulphides=4 removes Cys from the titration"
+  },
+  "rows": [
+    {
+      "tool": "pepstats",
+      "case": "ubiquitin_default",
+      "sequence": "UBIQ_HUMAN",
+      "length": 76,
+      "termini": true,
+      "mono": false,
+      "golden": {
+        "isoelectric_point": 7.0114,
+        "charge": 0.5,
+        "molecular_weight": 8564.84,
+        "a280_reduced": 1490.0,
+        "a280_cystine": 1490.0
+      },
+      "model": {
+        "isoelectric_point": 7.0115,
+        "pi_ok": true,
+        "charge": 0.5,
+        "charge_ok": true
+      },
+      "biopython": {
+        "molecular_weight": 8564.735700000001,
+        "isoelectric_point": 6.56157283782959,
+        "a280_reduced": 1490,
+        "a280_cystine": 1490,
+        "mw_rel_diff": 1.2177693920616969e-05,
+        "mw_ok": true,
+        "a280_ok": true,
+        "pi_diff": -0.4498271621704104
+      }
+    },
+    {
+      "tool": "pepstats",
+      "case": "lysozyme_default",
+      "sequence": "LYSC_HUMAN",
+      "length": 148,
+      "termini": true,
+      "mono": false,
+      "golden": {
+        "isoelectric_point": 9.3229,
+        "charge": 9.5,
+        "molecular_weight": 16537.02,
+        "a280_reduced": 36440.0,
+        "a280_cystine": 36940.0
+      },
+      "model": {
+        "isoelectric_point": 9.3229,
+        "pi_ok": true,
+        "charge": 9.5,
+        "charge_ok": true
+      },
+      "biopython": {
+        "molecular_weight": 16536.855,
+        "isoelectric_point": 9.38035945892334,
+        "a280_reduced": 36440,
+        "a280_cystine": 36940,
+        "mw_rel_diff": 9.977613862768087e-06,
+        "mw_ok": true,
+        "a280_ok": true,
+        "pi_diff": 0.05745945892333992
+      }
+    },
+    {
+      "tool": "pepstats",
+      "case": "lysozyme_chicken_mono",
+      "sequence": "LYSC_CHICK",
+      "length": 147,
+      "termini": true,
+      "mono": true,
+      "golden": {
+        "isoelectric_point": 9.2076,
+        "charge": 9.5,
+        "molecular_weight": 16228.02,
+        "a280_reduced": 37470.0,
+        "a280_cystine": 37970.0
+      },
+      "model": {
+        "isoelectric_point": 9.2077,
+        "pi_ok": true,
+        "charge": 9.5,
+        "charge_ok": true
+      },
+      "biopython": {
+        "molecular_weight": 16228.017962000002,
+        "isoelectric_point": 9.36456470489502,
+        "a280_reduced": 37470,
+        "a280_cystine": 37970,
+        "mw_rel_diff": 1.2558525308200858e-07,
+        "mw_ok": true,
+        "a280_ok": true,
+        "pi_diff": 0.1569647048950209
+      }
+    },
+    {
+      "tool": "pepstats",
+      "case": "dipeptide",
+      "sequence": "DIPEPTIDE",
+      "length": 2,
+      "termini": true,
+      "mono": false,
+      "golden": {
+        "isoelectric_point": 5.55,
+        "charge": 0.0,
+        "molecular_weight": 132.12,
+        "a280_reduced": 0.0,
+        "a280_cystine": 0.0
+      },
+      "model": {
+        "isoelectric_point": 5.55,
+        "pi_ok": true,
+        "charge": 0.0,
+        "charge_ok": true
+      },
+      "biopython": {
+        "molecular_weight": 132.1179,
+        "isoelectric_point": 5.525000190734862,
+        "a280_reduced": 0,
+        "a280_cystine": 0,
+        "mw_rel_diff": 1.5894641235338097e-05,
+        "mw_ok": true,
+        "a280_ok": true,
+        "pi_diff": -0.024999809265137785
+      }
+    },
+    {
+      "tool": "pepstats",
+      "case": "multi_notermini",
+      "sequence": "RAND1",
+      "length": 120,
+      "termini": false,
+      "mono": false,
+      "golden": {
+        "isoelectric_point": 4.6857,
+        "charge": -4.5,
+        "molecular_weight": 14539.43,
+        "a280_reduced": 50420.0,
+        "a280_cystine": 50545.0
+      },
+      "model": {
+        "isoelectric_point": 4.6858,
+        "pi_ok": true,
+        "charge": -4.5,
+        "charge_ok": true
+      },
+      "biopython": {
+        "molecular_weight": 14539.283599999999,
+        "isoelectric_point": 4.944446754455566,
+        "a280_reduced": 50420,
+        "a280_cystine": 50545,
+        "mw_rel_diff": 1.0069170524666329e-05,
+        "mw_ok": true,
+        "a280_ok": true,
+        "pi_diff": null
+      }
+    },
+    {
+      "tool": "pepstats",
+      "case": "multi_notermini",
+      "sequence": "RAND2",
+      "length": 300,
+      "termini": false,
+      "mono": false,
+      "golden": {
+        "isoelectric_point": 6.6817,
+        "charge": 1.5,
+        "molecular_weight": 34559.39,
+        "a280_reduced": 67380.0,
+        "a280_cystine": 68255.0
+      },
+      "model": {
+        "isoelectric_point": 6.6818,
+        "pi_ok": true,
+        "charge": 1.5,
+        "charge_ok": true
+      },
+      "biopython": {
+        "molecular_weight": 34559.0881,
+        "isoelectric_point": 6.225824928283691,
+        "a280_reduced": 67380,
+        "a280_cystine": 68255,
+        "mw_rel_diff": 8.7356865962787e-06,
+        "mw_ok": true,
+        "a280_ok": true,
+        "pi_diff": null
+      }
+    },
+    {
+      "tool": "pepstats",
+      "case": "multi_notermini",
+      "sequence": "RAND3",
+      "length": 57,
+      "termini": false,
+      "mono": false,
+      "golden": {
+        "isoelectric_point": 8.2003,
+        "charge": 1.5,
+        "molecular_weight": 6850.93,
+        "a280_reduced": 6990.0,
+        "a280_cystine": 7115.0
+      },
+      "model": {
+        "isoelectric_point": 8.2004,
+        "pi_ok": true,
+        "charge": 1.5,
+        "charge_ok": true
+      },
+      "biopython": {
+        "molecular_weight": 6850.867,
+        "isoelectric_point": 7.951224327087402,
+        "a280_reduced": 6990,
+        "a280_cystine": 7115,
+        "mw_rel_diff": 9.195831806791466e-06,
+        "mw_ok": true,
+        "a280_ok": true,
+        "pi_diff": null
+      }
+    },
+    {
+      "tool": "pepstats",
+      "case": "odd_residues",
+      "sequence": "ODD_RESIDUES",
+      "length": 44,
+      "termini": true,
+      "mono": false,
+      "golden": {
+        "isoelectric_point": 5.5081,
+        "charge": -1.0,
+        "molecular_weight": 5285.6,
+        "a280_reduced": 13980.0,
+        "a280_cystine": 14105.0
+      },
+      "model": {
+        "isoelectric_point": 5.5082,
+        "pi_ok": true,
+        "charge": -1.0,
+        "charge_ok": true
+      },
+      "biopython": {
+        "error": "''B'' is not a valid unambiguous letter for protein"
+      }
+    },
+    {
+      "tool": "iep",
+      "case": "lysozyme_default",
+      "sequence": "LYSC_HUMAN",
+      "length": 148,
+      "termini": true,
+      "mono": false,
+      "golden": {
+        "isoelectric_point": 9.3229,
+        "charge": null,
+        "molecular_weight": null,
+        "a280_reduced": null,
+        "a280_cystine": null
+      },
+      "model": {
+        "isoelectric_point": 9.3229,
+        "pi_ok": true
+      },
+      "biopython": {
+        "molecular_weight": 16536.855,
+        "isoelectric_point": 9.38035945892334,
+        "a280_reduced": 36440,
+        "a280_cystine": 36940,
+        "pi_diff": 0.05745945892333992
+      }
+    },
+    {
+      "tool": "iep",
+      "case": "ubiquitin_step01",
+      "sequence": "UBIQ_HUMAN",
+      "length": 76,
+      "termini": true,
+      "mono": false,
+      "golden": {
+        "isoelectric_point": 7.0114,
+        "charge": null,
+        "molecular_weight": null,
+        "a280_reduced": null,
+        "a280_cystine": null
+      },
+      "model": {
+        "isoelectric_point": 7.0115,
+        "pi_ok": true
+      },
+      "biopython": {
+        "molecular_weight": 8564.735700000001,
+        "isoelectric_point": 6.56157283782959,
+        "a280_reduced": 1490,
+        "a280_cystine": 1490,
+        "pi_diff": -0.4498271621704104
+      }
+    },
+    {
+      "tool": "iep",
+      "case": "multi",
+      "sequence": "RAND1",
+      "length": 120,
+      "termini": true,
+      "mono": false,
+      "golden": {
+        "isoelectric_point": 4.6982,
+        "charge": null,
+        "molecular_weight": null,
+        "a280_reduced": null,
+        "a280_cystine": null
+      },
+      "model": {
+        "isoelectric_point": 4.6983,
+        "pi_ok": true
+      },
+      "biopython": {
+        "molecular_weight": 14539.283599999999,
+        "isoelectric_point": 4.944446754455566,
+        "a280_reduced": 50420,
+        "a280_cystine": 50545,
+        "pi_diff": 0.24624675445556576
+      }
+    },
+    {
+      "tool": "iep",
+      "case": "multi",
+      "sequence": "RAND2",
+      "length": 300,
+      "termini": true,
+      "mono": false,
+      "golden": {
+        "isoelectric_point": 6.6657,
+        "charge": null,
+        "molecular_weight": null,
+        "a280_reduced": null,
+        "a280_cystine": null
+      },
+      "model": {
+        "isoelectric_point": 6.6657,
+        "pi_ok": true
+      },
+      "biopython": {
+        "molecular_weight": 34559.0881,
+        "isoelectric_point": 6.225824928283691,
+        "a280_reduced": 67380,
+        "a280_cystine": 68255,
+        "pi_diff": -0.43987507171630913
+      }
+    },
+    {
+      "tool": "iep",
+      "case": "multi",
+      "sequence": "RAND3",
+      "length": 57,
+      "termini": true,
+      "mono": false,
+      "golden": {
+        "isoelectric_point": 7.7209,
+        "charge": null,
+        "molecular_weight": null,
+        "a280_reduced": null,
+        "a280_cystine": null
+      },
+      "model": {
+        "isoelectric_point": 7.7209,
+        "pi_ok": true
+      },
+      "biopython": {
+        "molecular_weight": 6850.867,
+        "isoelectric_point": 7.951224327087402,
+        "a280_reduced": 6990,
+        "a280_cystine": 7115,
+        "pi_diff": 0.23032432708740203
+      }
+    }
+  ]
+}
