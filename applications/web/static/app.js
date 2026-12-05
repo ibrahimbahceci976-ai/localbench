@@ -293,8 +293,8 @@ function launcher() {
         <textarea id="paste" rows="3" spellcheck="false" placeholder="Bir dizi yapıştır ya da bir dosyayı buraya sürükle…&#10;>ornek_protein&#10;MQIFVKTLTGKTITLEVEPSDTIENVKAKIQ…"></textarea>
         <div class="drop-hint" aria-hidden="true"><span>Dosyayı bırak</span></div>
         <div class="comp-bar">
-          <label class="btn ghost sm comp-file" title="Dosya seç">${ICON.file}<span>Dosya</span><input type="file" id="file" accept=".fa,.fasta,.faa,.fna,.txt" multiple hidden></label>
-          <span class="fmt">FASTA <span class="muted">.fa .fasta .faa .fna .txt</span> · düz dizi</span>
+          <label class="btn ghost sm comp-file" title="Dosya seç">${ICON.file}<span>Dosya</span><input type="file" id="file" accept=".fa,.fasta,.faa,.fna,.txt,.gb,.gbk,.genbank,.dna,.pdb,.cif,.mmcif,.json" multiple hidden></label>
+          <span class="fmt">FASTA · GenBank · SnapGene · PDB/mmCIF <span class="muted">önizlemeli</span> · düz dizi</span>
           <span class="sp"></span>
           <span class="det" id="paste-val" aria-live="polite"></span>
           <button class="go" id="open-paste" disabled aria-label="Tezgâhta aç" title="Tezgâhta aç (Ctrl+Enter)">${ICON.arrow}</button>
@@ -331,6 +331,8 @@ function bindLauncher() {
   go.onclick = () => enterBench(() => openFasta(ta.value, "yapıştırıldı"));
   const readFiles = files => {
     const fs = [...files]; if (!fs.length) return;
+    // 2026-12-06: every file goes through the server-side read-only preview (labkit.js) before it is opened
+    if (typeof previewFiles === "function") return previewFiles(fs);
     Promise.all(fs.map(f => f.text().then(t => ({ f, t })))).then(all => enterBench(() => {
       for (const { f, t } of all) openFasta(t, "dosya: " + f.name);
     })).catch(e => toast("Dosya okunamadı: " + e.message));
@@ -993,6 +995,8 @@ function resultCard(ref) {
     body += `<div class="exp"><span class="label" style="margin-right:4px">Dışa aktar</span>${["csv", "json", "html", "zip"].map(f => `<a class="btn sm" href="/api/jobs/${ref.id}/export/${f}" download>${f.toUpperCase()}</a>`).join("")}
       <span class="muted mono" style="font-size:11px;margin-left:auto" title="Aynı yapılandırma her iki modda aynı dışa aktarımı üretir">config ${esc(j.config?.config_hash || "")}</span></div>`;
   }
+  // evidence layer (labkit.js) is rendered after, and visually apart from, the scientific result
+  if (typeof evidenceBlock === "function" && (j.status === "done" || j.status === "failed")) body += evidenceBlock(ref, j);
   return `<article class="rcard ${wide ? "wide" : ""} ${ALN_ANIM === ref.id ? "flash" : ""}" id="rc-${ref.id}" data-job="${ref.id}">
     <header><b>${esc(TOOL_UI[ref.tool]?.short || name)}</b><span class="muted mono" style="font-size:11.5px">${esc(name)}</span>${statusChip(ref)}${isStale(ref) ? `<span class="chip st-stale" title="Belge bu analizden sonra düzenlendi">önceki sürüm (v${ref.ver})</span>` : ""}
       <span class="sp"></span>${j.status === "done" ? `<button class="btn sm ghost" data-pin="${ref.id}">Kanvasa sabitle</button>` : ""}</header>
@@ -1433,6 +1437,7 @@ function commands() {
     { l: "Geri al", k: "Ctrl Z", off: !d || !d.history.length ? "düzenleme yok" : null, run: undo },
     { l: "Tümünü seç", k: "Ctrl A", off: need(wb), run: () => { S.sel = [0, d.seq.length]; paintRows(); onSelChange(); } },
     { l: "Klasik arayüzü aç", run: () => { location.href = "/classic"; } },
+    ...(typeof nextCommands === "function" ? nextCommands() : []),
   ];
 }
 function openPalette() {

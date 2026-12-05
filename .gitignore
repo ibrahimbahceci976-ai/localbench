@@ -36,3 +36,6 @@ backups/
 *.swp
 Thumbs.db
 .DS_Store
+
+# Mol* viewer build (tools/fetch_molstar.py; ~5 MB build output)
+applications/web/static/vendor/

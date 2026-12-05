@@ -12,7 +12,8 @@
 
   /** Parse FASTA (or a bare sequence) into [{name, description, seq}]. Digits/whitespace removed. */
   function parseFasta(text) {
-    const t = String(text || "").replace(/\r/g, "").trim();
+    // BOM and CR-only (old Mac) line endings are normalised instead of merging lines
+    const t = String(text || "").replace(/^﻿/, "").replace(/\r\n?/g, "\n").trim();
     if (!t) return [];
     if (!t.startsWith(">")) return [{ name: "dizi", description: "", seq: clean(t) }];
     return t.split(/\n(?=>)/).map(rec => {
@@ -23,7 +24,8 @@
                seq: clean(nl < 0 ? "" : rec.slice(nl + 1)) };
     });
   }
-  function clean(s) { return String(s).replace(/[\s\d]/g, "").toUpperCase(); }
+  // ASCII-only upper-casing: toUpperCase() maps Turkish 'ı' to 'I' and would hide an invalid letter.
+  function clean(s) { return String(s).replace(/[\s\d]/g, "").replace(/[a-z]+/g, m => m.toUpperCase()); }
 
   /** 'dna' when >= 90 % of letters are A/C/G/T/U/N and the alphabet is nucleotide-only, else 'protein'. */
   function detectType(seq) {

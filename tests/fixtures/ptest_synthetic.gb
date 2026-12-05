@@ -1,0 +1,26 @@
+LOCUS       pTEST                     60 bp    DNA     circular SYN 06-DEC-2026
+DEFINITION  synthetic test plasmid, not a real construct.
+ACCESSION   .
+VERSION     .
+KEYWORDS    synthetic.
+SOURCE      synthetic DNA construct
+  ORGANISM  synthetic DNA construct
+REFERENCE   1  (bases 1 to 60)
+  AUTHORS   REA-Lab tests
+  TITLE     Synthetic fixture
+COMMENT     Hand-written fixture for REA-Lab import/export tests.
+DBLINK      none
+FEATURES             Location/Qualifiers
+     misc_feature    3..12
+                     /label="site A"
+                     /note="a long note that
+                     wraps over two lines"
+     CDS             complement(20..43)
+                     /label="orf1"
+                     /codon_start=1
+                     /translation="MKVLAAGI"
+     misc_feature    join(1..5,50..60)
+                     /label="split"
+ORIGIN
+        1 atggctagca aaggagaaga actgtttacc ggtgttgtgc cgattctggt ggaactggat
+//

@@ -1,0 +1,9 @@
+>seqA synthetic DNA one
+ATGGCTAGCAAAGGAGAAGAACTGTTTACC
+>seqA duplicate header, protein
+MKVLAAGIWKKLLAAVVIIEEQQ
+>empty_record
+>peptide_short
+GATTACA
+>bad Turkish dotless i
+MKVıLA

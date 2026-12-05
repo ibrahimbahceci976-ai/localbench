@@ -227,7 +227,13 @@ class JobManager:
         p = JOBS_DIR / job_id / "job.json"
         if not p.exists() or not job_id.replace("-", "").isalnum():
             raise KeyError(job_id)
-        return json.loads(p.read_text(encoding="utf-8"))
+        for attempt in range(50):       # the writer may be replacing the file right now (Windows sharing)
+            try:
+                return json.loads(p.read_text(encoding="utf-8"))
+            except (PermissionError, json.JSONDecodeError):
+                if attempt == 49:
+                    raise
+                time.sleep(0.02)
 
     def wait(self, job_id: str, timeout: float = 600) -> dict:
         t = time.time()

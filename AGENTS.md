@@ -4,12 +4,14 @@
 Yerel çalışan, CPU-only protein biyoinformatiği platformu (bitirme projesi). EMBOSS 6.6.0 referans arka uçtur
 (pepstats, iep, pepinfo, needle, water). Python (yalnızca standart kütüphane; geliştirme: pytest).
 - `engine/rea`: işler (`jobs.py`), arka uç (`backends/emboss.py`), kayıt defteri (`registry/`), araştırma (`research/`), CLI (`cli.py`)
+- `engine/rea`: dosya okuma + alan raporu (`formats.py`), yapı meta verisi (`structure.py`), kanıt kaydı (`evidence.py`, `schemas/`), ikinci referans (`crosscheck.py`), proje (`project.py`), OpenCloning (`adapters/opencloning.py`)
 - `applications/web`: web sunucusu (Rehberli + Uzman, tek API), yalnızca 127.0.0.1
 - `references/golden`: doğrulama için golden çıktılar; `validation/`: karşılaştırma/benchmark
 
 ## Komutlar
-- Kurulum: `python -m venv .venv` ; `.venv\Scripts\python.exe -m pip install pytest`
-- Test: `.venv\Scripts\python.exe -m pytest` (65 test geçmeli)
+- Kurulum: `python -m venv .venv` ; `.venv\Scripts\python.exe -m pip install -r requirements-dev.txt` (pytest + isteğe bağlı Biopython 1.85)
+- Mol* (isteğe bağlı yapı görüntüleyici, git-ignore): `.venv\Scripts\python.exe tools/fetch_molstar.py`
+- Test: `.venv\Scripts\python.exe -m pytest` (2026-12-06: 116 test; 115 geçer, 1 atlanır — resmi OpenCloning doğrulaması için `REA_OC_PYTHON`)
 - Çalıştır: `.venv\Scripts\python.exe applications/web/server.py` → http://127.0.0.1:8770
 - CLI: `PYTHONPATH=engine`, sonra `python -m rea.cli status`
 - EMBOSS ikilileri repoda yok; derleme: `tools/msys.ps1 "bash tools/build_emboss.sh"`
