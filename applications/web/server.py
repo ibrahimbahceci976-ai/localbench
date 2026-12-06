@@ -9,6 +9,9 @@ Guided and Expert modes are two views over ONE execution API:
   POST /api/jobs/<id>/cancel
   GET  /api/jobs/<id>/export/<fmt> json | csv | html | zip  (identical for identical configurations)
   GET  /api/status                 platform / research status
+  GET  /api/tools/native           native tool specs (+ method, references, validation, interface contract)
+  GET  /api/native/examples        synthetic example inputs for the native tools
+  GET  /api/resources              job admission gate (CPU slots, memory budget)
   GET  /api/jobs/<id>/evidence     rea-lab.evidence record (with independent cross-checks where available)
   POST /api/files/preview          {name, data_b64} -> read-only file preview + field report (file never stored)
   POST /api/projects/validate      {project} -> normalised rea-lab.project JSON
@@ -41,6 +44,8 @@ from rea.adapters import opencloning  # noqa: E402
 from rea.backends import emboss as emboss_backend  # noqa: E402
 from rea.checkpoint import Checkpoints  # noqa: E402
 from rea.jobs import JobManager  # noqa: E402
+from rea.native import examples_data, registry as native  # noqa: E402
+from rea.native.base import ToolError  # noqa: E402
 from rea.registry.catalog import Catalog  # noqa: E402
 from rea.research.abliteration import AbliterationClient  # noqa: E402
 import exports  # noqa: E402
@@ -66,6 +71,17 @@ def examples() -> dict:
             "lysozyme_pair": {"label": "İnsan ve tavuk lizozim", "inputs": {"asequence": h, "bsequence": c}}}
 
 
+def native_examples() -> dict:
+    s = examples_data.structure_examples()
+    return {"native.superpose": {"helix": {"label": "Sentetik heliks: hareketli kopya üzerine (yapay veri)",
+                                           "inputs": {"mobile": s["helix_b"], "target": s["helix_a"]}},
+                                 "dimer": {"label": "Sentetik dimer: B zinciri A üzerine (yapay veri)",
+                                           "inputs": {"mobile": s["dimer"], "target": s["dimer"]},
+                                           "params": {"mobile_chain": "B", "target_chain": "A"}}},
+            "native.conservation": {"alignment": {"label": "Sentetik protein hizalaması (yapay veri)",
+                                                  "inputs": {"alignment": examples_data.ALIGNMENT}}}}
+
+
 def tool_status(spec) -> dict:
     return {"reference": "verified" if emboss_backend.available(spec.name) else "unavailable",
             "reference_note": "EMBOSS 6.6.0 built from official source; 23 golden cases reproduce byte-for-byte",
@@ -88,7 +104,10 @@ def job_evidence(job: dict) -> dict:
     cache = d / "evidence.json"
     if cache.exists() and job["status"] in ("done", "failed", "cancelled"):
         return json.loads(cache.read_text(encoding="utf-8"))
-    texts = {p.stem: p.read_text(encoding="utf-8") for p in sorted(d.glob("*.fasta"))}
+    if job.get("input_files"):        # native tools: inputs of any type, named in the job record
+        texts = {n: (d / f).read_text(encoding="utf-8") for n, f in sorted(job["input_files"].items())}
+    else:
+        texts = {p.stem: p.read_text(encoding="utf-8") for p in sorted(d.glob("*.fasta"))}
     payload = exports.scientific_payload(job) if job["status"] == "done" else {}
     rec = evidence.from_job(job, payload, texts, crosscheck.for_job(job, payload, texts))
     if job["status"] in ("done", "failed", "cancelled"):
@@ -168,6 +187,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, f.read_bytes(), ctype, {"Cache-Control": "max-age=86400"})
             if path == "/api/tools":
                 return self._send(200, tools_payload())
+            if path == "/api/tools/native":
+                return self._send(200, [native.describe(t) for t in native.ids()])
+            if path == "/api/native/examples":
+                return self._send(200, native_examples())
+            if path == "/api/resources":
+                return self._send(200, JOBS.gate.status())
             if path == "/api/examples":
                 return self._send(200, examples())
             if path == "/api/jobs":
@@ -215,7 +240,10 @@ class Handler(BaseHTTPRequestHandler):
                 mode = body.get("mode", "expert")
                 if mode not in ("guided", "expert"):
                     raise ValueError("mode must be guided or expert")
-                job = JOBS.submit(body["tool"], body.get("params") or {}, body.get("inputs") or {}, mode)
+                try:
+                    job = JOBS.submit(body["tool"], body.get("params") or {}, body.get("inputs") or {}, mode)
+                except ToolError as e:           # typed error for native tools: {error, code, field}
+                    return self._send(400, {"error": e.message, "code": e.code, "field": e.field})
                 return self._send(201, job)
             m = re.fullmatch(r"/api/jobs/([\w-]+)/cancel", path)
             if m:

@@ -24,8 +24,11 @@ from typing import Optional
 from . import seqio
 from .backends import emboss as emboss_backend
 from .fsutil import ROOT, atomic_write_json, atomic_write_text, now_iso, rel, sha256_bytes
+from .native import registry as native
+from .native.base import ToolError
 from .registry.catalog import Catalog
-from .registry.schema import coerce
+from .registry.schema import INPUT_TYPES, coerce
+from .scheduler import ResourceExhausted, ResourceGate
 from .state import State
 
 JOBS_DIR = ROOT / "applications" / "jobs"
@@ -58,7 +61,7 @@ def normalise_params(spec, params: dict) -> dict:
         raise ValueError(f"unknown parameter(s): {', '.join(sorted(unknown))}")
     out = {}
     for name, p in known.items():
-        if p.type in ("sequence", "output", "graph"):
+        if p.type in INPUT_TYPES + ("output", "graph"):
             continue
         if name in params and params[name] not in (None, ""):
             v = coerce(p, params[name])
@@ -71,18 +74,45 @@ def normalise_params(spec, params: dict) -> dict:
     return dict(sorted(out.items()))
 
 
+INPUT_EXT = {"alignment": "fasta", "sequence": "fasta"}
+
+
+def _input_filename(param_type: str, name: str, text: str) -> str:
+    if param_type == "structure":
+        return f"{name}.cif" if "_atom_site." in text else f"{name}.pdb"
+    return f"{name}.{INPUT_EXT.get(param_type, 'txt')}"
+
+
 class JobManager:
-    def __init__(self, workers: int = 2, state: Optional[State] = None, catalog: Optional[Catalog] = None):
+    def __init__(self, workers: int = 2, state: Optional[State] = None, catalog: Optional[Catalog] = None,
+                 gate: Optional[ResourceGate] = None):
         self.state = state or State()
         self.catalog = catalog or Catalog()
         self.pool = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="rea-job")
+        self.gate = gate or ResourceGate(cpu_slots=workers)
         self.procs: dict[str, subprocess.Popen] = {}
         self.cancelled: set[str] = set()
         self.lock = threading.Lock()
 
     # ------------------------------------------------------------------ configuration
+    def _configure_native(self, spec, params: dict, inputs: dict[str, str]) -> dict:
+        tool = native.get(spec.id)
+        norm = {p.name: p.default for p in spec.params if p.type not in INPUT_TYPES + ("output", "graph")}
+        norm.update(normalise_params(spec, params))
+        unknown = set(inputs) - {p.name for p in spec.params if p.type in INPUT_TYPES}
+        if unknown:
+            raise ToolError("invalid_input", f"unknown input(s): {', '.join(sorted(unknown))}")
+        prepared, warnings = tool.prepare(norm, inputs)
+        config = {"tool": spec.id, "version": spec.version, "backend": spec.backend, "params": dict(sorted(norm.items())),
+                  "inputs_sha256": {k: sha256_bytes(v.encode()) for k, v in sorted(prepared.items())}}
+        config["config_hash"] = sha256_bytes(json.dumps(config, sort_keys=True).encode())[:16]
+        files = {p.name: _input_filename(p.type, p.name, prepared[p.name]) for p in spec.params if p.name in prepared}
+        return {"config": config, "inputs": prepared, "warnings": warnings, "input_files": files}
+
     def configure(self, tool_id: str, params: dict, inputs: dict[str, str]) -> dict:
         spec = self.catalog.get(tool_id)
+        if spec.backend.startswith("python:"):
+            return self._configure_native(spec, params, inputs)
         norm = normalise_params(spec, params)
         seq_inputs, warnings, parsed = {}, [], {}
         for p in spec.params:
@@ -143,12 +173,15 @@ class JobManager:
         job_id = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:6]
         d = JOBS_DIR / job_id
         d.mkdir(parents=True)
-        for name, fasta in prep["inputs"].items():
-            atomic_write_text(d / f"{name}.fasta", fasta)
+        files = prep.get("input_files") or {name: f"{name}.fasta" for name in prep["inputs"]}
+        for name, text in prep["inputs"].items():
+            atomic_write_text(d / files[name], text)
         job = {"id": job_id, "tool": tool_id, "mode": mode, "backend": prep["config"]["backend"],
                "params": prep["config"]["params"], "status": "queued", "created": now_iso(),
                "input_bytes": sum(len(v) for v in prep["inputs"].values()), "out_dir": rel(d),
                "config": prep["config"], "warnings": prep["warnings"]}
+        if "input_files" in prep:
+            job["input_files"] = files
         atomic_write_json(d / "job.json", job)
         self.state.save_job(job)
         self.pool.submit(self._run, job)
@@ -159,6 +192,59 @@ class JobManager:
         spec = self.catalog.get(job["tool"])
         if job["id"] in self.cancelled:
             return self._finish(job, "cancelled")
+        if spec.backend.startswith("python:"):
+            return self._run_native(job, spec, d)
+        mem = float(spec.resources.get("mem_mb", 64))
+        try:
+            self.gate.acquire(mem, cancelled=lambda: job["id"] in self.cancelled)
+        except ResourceExhausted as e:
+            job["error"] = str(e)
+            return self._finish(job, "cancelled" if job["id"] in self.cancelled else "failed")
+        try:
+            self._run_emboss(job, spec, d)
+        finally:
+            self.gate.release(mem)
+
+    def _run_native(self, job: dict, spec, d: pathlib.Path) -> None:
+        """In-process tool run. Cancellation is honoured before start; tools are bounded by input limits."""
+        tool = native.get(spec.id)
+        t0 = time.perf_counter()
+        inputs = {name: (d / fn).read_text(encoding="utf-8") for name, fn in job["input_files"].items()}
+        mem = tool.estimate_mem_mb(inputs)
+        job["estimated_mem_mb"] = round(mem, 1)
+        try:
+            self.gate.acquire(mem, cancelled=lambda: job["id"] in self.cancelled)
+        except ResourceExhausted as e:
+            job["error"] = str(e)
+            job["error_detail"] = {"code": "resource", "message": str(e), "field": None}
+            return self._finish(job, "cancelled" if job["id"] in self.cancelled else "failed")
+        try:
+            if job["id"] in self.cancelled:
+                return self._finish(job, "cancelled")
+            job.update(status="running", started=now_iso())
+            self.state.save_job(job)
+            result = tool.run(job["params"], inputs)
+            extra = tool.files(job["params"], inputs, result) if hasattr(tool, "files") else {}
+            warnings = list(job.get("warnings", [])) + list(result.pop("warnings", []))
+            atomic_write_text(d / "result.json", json.dumps(tool.envelope(job["params"], result, warnings),
+                                                            indent=1, sort_keys=True, ensure_ascii=False) + "\n")
+            for name, text in extra.items():
+                atomic_write_text(d / name, text)
+            job["outputs"] = ["result.json"] + sorted(extra)
+            job["warnings"] = warnings
+            job["runtime_s"] = round(time.perf_counter() - t0, 3)
+            self._finish(job, "done")
+        except ToolError as e:
+            job.update(error=e.message, error_detail=e.to_dict(), runtime_s=round(time.perf_counter() - t0, 3))
+            self._finish(job, "failed")
+        except Exception as e:  # noqa: BLE001
+            job.update(error=f"internal error: {e}", error_detail={"code": "internal", "message": str(e), "field": None},
+                       runtime_s=round(time.perf_counter() - t0, 3))
+            self._finish(job, "failed")
+        finally:
+            self.gate.release(mem)
+
+    def _run_emboss(self, job: dict, spec, d: pathlib.Path) -> None:
         job.update(status="running", started=now_iso())
         self.state.save_job(job)
         t0 = time.perf_counter()

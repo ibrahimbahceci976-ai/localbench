@@ -48,6 +48,9 @@ class Catalog:
         return spec
 
     def get(self, tool_id: str) -> ToolSpec:
+        if tool_id.startswith("native."):
+            from ..native import registry as native
+            return native.get(tool_id).spec
         name = tool_id.split(".", 1)[-1]
         if name not in self.tools:
             raise KeyError(f"unknown tool {tool_id}")
@@ -56,4 +59,10 @@ class Catalog:
         return self._specs[name]
 
     def all(self) -> list[ToolSpec]:
+        """EMBOSS tools (unchanged list used by the current UI and status pages)."""
         return [self.get(t) for t in self.tools]
+
+    def native(self) -> list[ToolSpec]:
+        """Native in-process tools (rea.native.registry); same ToolSpec schema, backend python:<module>."""
+        from ..native import registry as native
+        return [native.get(t).spec for t in native.ids()]

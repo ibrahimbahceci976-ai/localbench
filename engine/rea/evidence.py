@@ -117,8 +117,49 @@ def _results_of(tool: str, parsed) -> list:
     return out
 
 
+NATIVE_LIMITATIONS = {
+    "native.superpose": ["Rigid-body fit only (no flexible or sequence-based alignment); atoms are paired by "
+                         "residue number and atom name, or by file order.",
+                         "Outlier rejection uses a relative cutoff (distance / RMSD), as PyMOL align; PyMOL's fit "
+                         "command truncates the cutoff to an integer, REA-Lab does not.",
+                         "Model 1 only; the first alternate location of each atom is used."],
+    "native.conservation": ["AMAS property conservation only (no entropy- or substitution-matrix-based scores).",
+                            "Ambiguous residues follow Jalview 2.11.5.3 behaviour (see method notes); results for "
+                            "columns dominated by B/Z/X are not biologically meaningful."],
+}
+
+
+def from_native_job(job: dict, payload: dict, inputs_text: dict, checks: Optional[list] = None) -> dict:
+    """Evidence for a native (in-process) tool job."""
+    from .native import registry as native
+    tool = native.get(job["tool"])
+    cfg = job.get("config", {})
+    inputs = {name: {"sha256": cfg.get("inputs_sha256", {}).get(name), "bytes": len(text.encode("utf-8"))}
+              for name, text in sorted(inputs_text.items())}
+    release = {"suite": tool.validation.get("golden"), "description": f"oracle: {tool.validation.get('oracle')}",
+               "applies_to": "implementation release, not this run"}
+    if job.get("status") != "done":
+        ver, results = {"status": "not-run", "checks": [], "release_validation": release}, []
+    else:
+        results = tool.evidence_results(payload.get("results") or {})
+        executed = [c for c in (checks or []) if c.get("executed")]
+        status = ("cross-checked" if all(c["agree"] for c in executed) else "disagreement") if executed else "reference-only"
+        ver = {"status": status, "checks": checks or [], "release_validation": release}
+    unknowns = [] if any(c.get("executed") for c in (checks or [])) else \
+        [f"no independent second implementation ran for {job['tool']} in this process"]
+    return make(
+        tool={"id": job["tool"], "version": cfg.get("version", tool.spec.version),
+              "engine": f"REA-Lab native ({tool.method})"},
+        inputs=inputs, parameters=cfg.get("params", {}), results=results, warnings=job.get("warnings", []),
+        limitations=NATIVE_LIMITATIONS.get(job["tool"], []), verification=ver, unknowns=unknowns,
+        provenance={"job_id": job["id"], "config_hash": cfg.get("config_hash"), "created": job.get("finished"),
+                    "sources": list(tool.references) + [c["reference"] for c in (checks or []) if c.get("executed")]})
+
+
 def from_job(job: dict, payload: dict, inputs_text: dict, checks: Optional[list] = None) -> dict:
     """Evidence for a finished/failed EMBOSS job. ``checks`` are results of independent second references."""
+    if job.get("backend", "").startswith("python:"):
+        return from_native_job(job, payload, inputs_text, checks)
     tool = job["tool"].split(".", 1)[1]
     cfg = job.get("config", {})
     inputs = {name: {"sha256": cfg.get("inputs_sha256", {}).get(name),

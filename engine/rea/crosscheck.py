@@ -94,10 +94,46 @@ def alignment(tool: str, results: list, params: dict, fa: str, fb: str) -> list:
              "difference": round(abs(score - eng), 4)}]
 
 
+SUPERPOSE_RMSD_TOL = 1e-6   # Angstrom; both are exact least-squares solutions on the same pairs
+
+
+def superpose(result: dict, params: dict, inputs_text: dict) -> list:
+    """Final fit of native.superpose vs Biopython SVDSuperimposer (SVD/Kabsch) on the same kept atom pairs.
+
+    Checks the least-squares fit only; the outlier-rejection loop has no second implementation here (it is
+    validated against PyMOL at release time)."""
+    ver = _bio()
+    if not ver:
+        return [_not_run("rmsd", "Biopython not installed")]
+    try:
+        import numpy as np
+        from Bio.SVDSuperimposer import SVDSuperimposer
+    except ImportError as e:
+        return [_not_run("rmsd", f"Biopython SVDSuperimposer unavailable: {e}")]
+    from .native import superpose as sp
+    pm, pt, _ = sp.TOOL._pairs(params, inputs_text)
+    keep = [k for k in (p["kept"] for p in result["pairs"])]
+    P = np.array([a["xyz"] for a, k in zip(pm, keep) if k], dtype=float)
+    Q = np.array([b["xyz"] for b, k in zip(pt, keep) if k], dtype=float)
+    if len(P) < 1:
+        return [_not_run("rmsd", "no kept pairs")]
+    s = SVDSuperimposer()
+    s.set(Q, P)          # (reference, moving)
+    s.run()
+    ref = float(s.get_rms())
+    return [{"name": "rmsd", "subject": "mobile onto target (kept pairs)", "executed": True,
+             "agree": abs(ref - result["rmsd"]) <= SUPERPOSE_RMSD_TOL + 1e-6,
+             "reference": f"Biopython {ver} SVDSuperimposer (Kabsch/SVD)", "reference_value": round(ref, 6),
+             "engine_value": result["rmsd"], "tolerance": f"absolute {SUPERPOSE_RMSD_TOL} A (+1e-6 rounding)",
+             "difference": round(abs(ref - result["rmsd"]), 9)}]
+
+
 def for_job(job: dict, payload: dict, inputs_text: dict) -> list:
-    tool = job["tool"].split(".", 1)[1]
     if job.get("status") != "done":
         return []
+    if job["tool"] == "native.superpose":
+        return superpose(payload.get("results") or {}, job.get("params", {}), inputs_text)
+    tool = job["tool"].split(".", 1)[1]
     if tool == "pepstats":
         return pepstats(payload.get("results"), inputs_text.get("sequence", ""))
     if tool in ("needle", "water"):

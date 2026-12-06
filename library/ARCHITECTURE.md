@@ -8,7 +8,9 @@ sources/ (archives, pinned)          references/ (built EMBOSS, patches, golden 
                                    │
                                    ▼
              Application Engine (rea.jobs: validate → configure → run → record)
-                 backends: emboss (reference)  ·  python:<module> (future independent impls)
+                 backends: emboss (reference)  ·  python:<module> (native tools: rea.native.registry —
+                           superpose, conservation; contract in rea/native/base.py; see reports/NATIVE_TOOLS.md)
+                 admission: rea.scheduler.ResourceGate (CPU slots + memory budget) for every job
                                    │ one HTTP API (applications/web/server.py)
                      ┌─────────────┴──────────────┐
                 Guided mode                  Expert mode        (same request, same config_hash, same exports)
