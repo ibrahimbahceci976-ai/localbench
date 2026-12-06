@@ -212,3 +212,36 @@ def test_http_conservation_job_and_typed_error(base):
     assert p["results"]["symbols"] and p["evidence"]["verification"]["status"] == "reference-only"
     code, err = _post(base, "/api/jobs", {"tool": "native.conservation", "inputs": {"alignment": "not fasta"}})
     assert code == 400 and err["code"] == "invalid_input" and err["field"] == "alignment"
+
+
+# ---------------------------------------------------------------- UI integration support (2026-12-06)
+def test_param_out_of_range_is_a_typed_error_naming_the_field(jm):
+    with pytest.raises(ToolError) as e:
+        jm.submit("native.superpose", {"cutoff": 500}, {"mobile": EX["helix_a"], "target": EX["helix_a"]})
+    assert e.value.code == "invalid_parameter" and e.value.field == "cutoff"
+    with pytest.raises(ToolError) as e:
+        jm.submit("native.conservation", {"max_gap_pct": "x"}, {"alignment": examples_data.ALIGNMENT})
+    assert e.value.code == "invalid_parameter" and e.value.field == "max_gap_pct"
+
+
+def test_warnings_from_prepare_and_run_are_not_duplicated(jm):
+    job = jm.submit("native.conservation", {}, {"alignment": ">a\nMKV-LB\n>b\nMKVALX\n>c\nMRV-L\n"})
+    done = _wait(jm, job)
+    assert done["status"] == "done" and len(done["warnings"]) == 2 == len(set(done["warnings"]))
+
+
+def test_http_job_file_route_serves_only_recorded_files(base):
+    import server
+    ex = _get(base, "/api/native/examples")["native.superpose"]["helix"]
+    code, job = _post(base, "/api/jobs", {"tool": "native.superpose", "inputs": ex["inputs"]})
+    server.JOBS.wait(job["id"])
+    p = _get(base, f"/api/jobs/{job['id']}")
+    pdb = _get(base, f"/api/jobs/{job['id']}/file/mobile_superposed.pdb", raw=True).decode()
+    assert pdb == p["raw_outputs"]["mobile_superposed.pdb"] and "ATOM  " in pdb
+    assert _get(base, f"/api/jobs/{job['id']}/file/{p['input_files']['target']}", raw=True).decode() == ex["inputs"]["target"]
+    for bad in ("job.json", "stderr.txt", "..%2Fjob.json", "result.json.bak"):
+        with pytest.raises(urllib.error.HTTPError) as e:
+            urllib.request.urlopen(f"{base}/api/jobs/{job['id']}/file/{bad}")
+        assert e.value.code == 404
+    code, err = _post(base, "/api/jobs", {"tool": "native.superpose", "inputs": ex["inputs"], "params": {"cutoff": 500}})
+    assert code == 400 and err == {"error": "cutoff: must be <= 100.0", "code": "invalid_parameter", "field": "cutoff"}

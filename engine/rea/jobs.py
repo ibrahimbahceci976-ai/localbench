@@ -98,7 +98,13 @@ class JobManager:
     def _configure_native(self, spec, params: dict, inputs: dict[str, str]) -> dict:
         tool = native.get(spec.id)
         norm = {p.name: p.default for p in spec.params if p.type not in INPUT_TYPES + ("output", "graph")}
-        norm.update(normalise_params(spec, params))
+        try:
+            norm.update(normalise_params(spec, params))
+        except ToolError:
+            raise
+        except ValueError as e:     # same check as EMBOSS tools, reported as a typed error naming the field
+            name = str(e).split(":", 1)[0]
+            raise ToolError("invalid_parameter", str(e), name if name in norm else None) from None
         unknown = set(inputs) - {p.name for p in spec.params if p.type in INPUT_TYPES}
         if unknown:
             raise ToolError("invalid_input", f"unknown input(s): {', '.join(sorted(unknown))}")
@@ -225,7 +231,8 @@ class JobManager:
             self.state.save_job(job)
             result = tool.run(job["params"], inputs)
             extra = tool.files(job["params"], inputs, result) if hasattr(tool, "files") else {}
-            warnings = list(job.get("warnings", [])) + list(result.pop("warnings", []))
+            # prepare() and run() both parse the input, so the same warning can come from each: keep the first
+            warnings = list(dict.fromkeys(list(job.get("warnings", [])) + list(result.pop("warnings", []))))
             atomic_write_text(d / "result.json", json.dumps(tool.envelope(job["params"], result, warnings),
                                                             indent=1, sort_keys=True, ensure_ascii=False) + "\n")
             for name, text in extra.items():

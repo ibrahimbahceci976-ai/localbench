@@ -12,6 +12,7 @@ Guided and Expert modes are two views over ONE execution API:
   GET  /api/tools/native           native tool specs (+ method, references, validation, interface contract)
   GET  /api/native/examples        synthetic example inputs for the native tools
   GET  /api/resources              job admission gate (CPU slots, memory budget)
+  GET  /api/jobs/<id>/file/<name>  one input/output file recorded in the job (e.g. mobile_superposed.pdb)
   GET  /api/jobs/<id>/evidence     rea-lab.evidence record (with independent cross-checks where available)
   POST /api/files/preview          {name, data_b64} -> read-only file preview + field report (file never stored)
   POST /api/projects/validate      {project} -> normalised rea-lab.project JSON
@@ -56,7 +57,8 @@ MAX_BODY = 30_000_000          # base64 file previews (formats.MAX_FILE_BYTES = 
 INPUTS = ROOT / "validation" / "emboss" / "inputs"
 # fixed whitelist of UI assets (no path is ever built from the request)
 STATIC = {"/static/app.css": ("app.css", "text/css"), "/static/app.js": ("app.js", "text/javascript"),
-          "/static/seqtools.js": ("seqtools.js", "text/javascript"), "/static/labkit.js": ("labkit.js", "text/javascript")}
+          "/static/seqtools.js": ("seqtools.js", "text/javascript"), "/static/labkit.js": ("labkit.js", "text/javascript"),
+          "/static/nativetools.js": ("nativetools.js", "text/javascript")}
 # optional, locally fetched viewer (never committed, never loaded from the network by the page)
 VENDOR = {"/static/vendor/molstar/molstar.js": ("vendor/molstar/molstar.js", "text/javascript"),
           "/static/vendor/molstar/molstar.css": ("vendor/molstar/molstar.css", "text/css")}
@@ -213,6 +215,14 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(409, {"error": "job not finished"})
                 return self._send(200, job_evidence(job), extra={
                     "Content-Disposition": f'attachment; filename="evidence_{job["id"]}.json"'})
+            m = re.fullmatch(r"/api/jobs/([\w-]+)/file/([\w.-]+)", path)
+            if m:   # one input or output file of a job; only names recorded in the job itself are served
+                job = JOBS.get(m.group(1))
+                allowed = set(job.get("outputs") or []) | set((job.get("input_files") or {}).values())
+                if m.group(2) not in allowed or not (ROOT / job["out_dir"] / m.group(2)).is_file():
+                    return self._send(404, {"error": "not found"})
+                return self._send(200, (ROOT / job["out_dir"] / m.group(2)).read_bytes(), "text/plain",
+                                  {"Content-Disposition": f'attachment; filename="{m.group(2)}"'})
             m = re.fullmatch(r"/api/jobs/([\w-]+)/export/(json|csv|html|zip)", path)
             if m:
                 job = JOBS.get(m.group(1))

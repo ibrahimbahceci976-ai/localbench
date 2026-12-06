@@ -176,7 +176,7 @@ function evidenceBlock(ref, j) {
     : `<li class="muted">${esc(c.name)}: çalıştırılmadı — ${esc(c.reason)}</li>`).join("");
   return `<details class="evid"><summary><span class="label">Kanıt kartı</span><span class="chip ${st[0]}">${st[1]}</span><span class="muted mono" style="font-size:11px">${esc(e.evidence_id)}</span></summary>
     <dl class="kv"><dt>Araç</dt><dd>${esc(e.tool.id)} · ${esc(e.tool.engine)}</dd>
-      <dt>Girdi</dt><dd class="mono">${Object.entries(e.input).map(([k, x]) => `${esc(k)}: ${esc((x.sha256 || "").slice(0, 16))}… (${x.records} kayıt, ${x.residues} harf)`).join("<br>")}</dd>
+      <dt>Girdi</dt><dd class="mono">${Object.entries(e.input).map(([k, x]) => `${esc(k)}: ${esc((x.sha256 || "").slice(0, 16))}… ${x.records != null ? `(${x.records} kayıt, ${x.residues} harf)` : `(${x.bytes} bayt)`}`).join("<br>")}</dd>
       <dt>Parametreler</dt><dd class="mono">${esc(JSON.stringify(e.parameters))}</dd>
       <dt>Doğrulama</dt><dd>${checks ? `<ul>${checks}</ul>` : '<span class="muted">Bu sonuç için bağımsız ikinci referans yok.</span>'}
         <div class="muted" style="font-size:11.5px">${esc(v.release_validation.description)} — bu çalıştırmayı doğrulamaz.</div></dd>

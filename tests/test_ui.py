@@ -68,3 +68,37 @@ def test_client_transforms_match_emboss_revseq_transeq():
                        capture_output=True, text=True, timeout=600)
     assert r.returncode == 0, r.stdout + r.stderr
     assert "131/131 cases agree" in r.stdout
+
+
+def test_native_tools_module_is_served_and_loaded_before_app(base):
+    s, ct, body = get(base + "/static/nativetools.js")
+    assert s == 200 and "javascript" in ct and "renderNative" in body
+    _, _, index = get(base + "/")
+    assert index.index("/static/nativetools.js") < index.index("/static/app.js")
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not available")
+def test_native_tools_client_helpers():
+    """Pure helpers of nativetools.js: input previews, aligned-FASTA reading (keeps gaps) and message translation."""
+    calls = {
+        "aln": r'ntParseAln(">a x\nMK-V\n 12 L.\n>b\nMKAV")', "as": r'ntAlnSummary(">a\nMK-\n>b\nMKVL")', "bad": 'ntAlnSummary("MKV")',
+        "pdb": r'ntStructSummary("ATOM      1  CA  ALA A   1       0.000   0.000   0.000\nATOM      2  CA  ALA B   1       1.000   0.000'
+               r'   0.000\nENDMDL\nATOM      3  CA  ALA C   1       0.000   0.000   0.000")',
+        "none": 'ntStructSummary("hello")', "m1": 'ntMsg("mobile: 3 alternate-location atom(s) ignored; x")',
+        "m2": 'ntMsg("cutoff: must be <= 100.0")', "m3": 'ntMsg("no CA atoms selected in mobile chain Z")',
+        "m4": 'ntMsg("something new")'}
+    expr = "this.out={" + ",".join(f"{k}:{v}" for k, v in calls.items()) + "};"
+    js = f"""
+const vm=require('vm'),fs=require('fs');
+const store={{}};const ctx={{localStorage:{{getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v}},console}};
+vm.createContext(ctx);vm.runInContext(fs.readFileSync({json.dumps(str(STATIC / 'nativetools.js'))},'utf8')+';'+{json.dumps(expr)},ctx);
+console.log(JSON.stringify(ctx.out));"""
+    out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8", check=True).stdout)
+    assert out["aln"] == [{"name": "a x", "seq": "MK-VL."}, {"name": "b", "seq": "MKAV"}]
+    assert out["as"]["text"].startswith("2 dizi · uzunluklar 3–4") and not out["as"]["bad"]
+    assert out["bad"]["bad"] is True
+    assert out["pdb"]["chains"] == ["A", "B"] and "2 ATOM" in out["pdb"]["text"]       # model 1 only
+    assert out["none"]["bad"] is True
+    assert out["m1"].startswith("Hareketli yapı: 3 alternatif konum")
+    assert out["m2"] == "Aykırı çift eşiği (RMSD katı) en fazla 100.0 olabilir."
+    assert "zincir Z" in out["m3"] and out["m4"] == "something new"

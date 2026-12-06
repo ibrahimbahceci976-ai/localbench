@@ -81,9 +81,9 @@ sırasında, ürün dışında çalıştırıldı.
 - Süperpozisyon için bağımsız çapraz kontrol yalnızca son fit'i kapsıyor (Biopython SVD). Reddetme döngüsünü bu kontrol değil, sürüm doğrulaması (PyMOL golden) kapsıyor.
 - UGENE'den yalnızca kayıt defteri ve kaynak semaforu fikri alındı. Eklenti mimarisi ve iş başına iş parçacığı modeli bilinçli olarak eklenmedi (gereksiz yeniden yazım olurdu).
 
-## 6. UI geliştirmesi için hazır arayüzler
+## 6. API
 
-Mevcut UI değiştirilmedi. `/api/tools` listesi aynen EMBOSS araçlarını döndürmeye devam ediyor.
+`/api/tools` listesi aynen EMBOSS araçlarını döndürmeye devam ediyor; yerel araçlar ayrı uç noktadan gelir.
 
 | Uç nokta | Açıklama |
 |---|---|
@@ -93,6 +93,9 @@ Mevcut UI değiştirilmedi. `/api/tools` listesi aynen EMBOSS araçlarını dön
 | `GET /api/jobs/<id>` | `results`, sonuç zarfının `result` bölümüdür. Süperpozisyon için: `rmsd`, `n_atoms`, `n_pairs`, `rejections[]`, `rotation`, `translation`, `pairs[]{mobile,target,distance,kept}`, `fitted_shape`. Korunum için: `symbols`, `columns[]{column,symbol,score,conserved_properties,gap_pct,identical}`. Ayrıca `evidence` (kanıt kaydı). |
 | `GET /api/jobs/<id>/export/{json,csv,html,zip}` | Aynı yapılandırma için bayt olarak aynı dosyalar. |
 | `GET /api/resources` | Kaynak kapısının durumu. |
+| `GET /api/jobs/<id>/file/<ad>` | İşin kaydında adı geçen tek bir girdi/çıktı dosyası (ör. `mobile_superposed.pdb`, `target.cif`, `alignment.fasta`). Başka hiçbir ad sunulmaz (404). |
+
+Parametre aralık/tip hataları da artık tipli döner: `{"error": "cutoff: must be <= 100.0", "code": "invalid_parameter", "field": "cutoff"}`.
 
 Mol* görüntüleyici için: `mobile_superposed.pdb` iş çıktısıdır ve `pairs[].distance` alanı atomları renklendirmek için kullanılabilir.
 
@@ -106,3 +109,30 @@ python -I validation/native/make_golden_conservation.py <jalview-all-2.11.5.3-j1
 
 - Oracle ikililerinin SHA-256 değerleri golden JSON dosyalarının içinde saklanır.
 - Örnek veriler `examples/native/` klasöründe. Hepsi sentetiktir ve `python -m rea.native.examples_data <dizin>` komutuyla yeniden üretilebilir.
+
+## 8. Arayüz entegrasyonu (2026-12-06, ikinci tur)
+
+**Eklenenler** (`applications/web/static/nativetools.js`, tek modül; `app.js`'e yalnızca 7 küçük kanca eklendi, görsel tema değişmedi):
+- Yeni görünüm "Yapı & hizalama": üst gezinmede düğme, başlangıç ekranında iki araç kısayolu, komut paletinde iki komut (Ctrl+K).
+- Araçlar `GET /api/tools/native` ile keşfedilir; formlar spesifikasyondan üretilir. Rehberli mod: temel + standart parametreler, Türkçe açıklamalar, gizli ileri ayarların değerleri tek satırda. Uzman modu: tüm parametreler düzeylerine göre gruplanmış, ek KPI'lar, ham sonuç sekmesi, yapılandırma hash'i, İngilizce hata kodu/metni.
+- Girdiler: dosya seçme, yapıştırma, sentetik örnekler (DEMO etiketli). İstemci önizlemesi (atom sayısı, zincirler, dizi/sütun sayısı) yalnızca bilgi amaçlıdır; doğrulama sunucudadır. Zincir alanı, dosyadaki zincirleri öneri listesi olarak sunar.
+- Süperpozisyon sonucu: son/ilk fit RMSD, kullanılan/eşleşen/elenen çift, döngü; eleme geçmişi tablosu; atom çifti tablosu (uzaklık çubuğu, sıralama, "yalnız elenenler"); dönüşüm matrisi; taşınmış PDB indirme; Mol* içinde hedef + taşınmış yapı üst üste (iki yapı farklı renkte).
+- Korunum sonucu: hizalama ızgarası, altında sembol ve skor çubuğu (Uzman: boşluk %); sütuna tıklayınca korunan özellikler ("hepsinde var" / "hiçbirinde yok" / karışık), boşluk %, özdeşlik; sütun tablosu; "Semboller ne demek?" açıklaması (*, +, 0–9, -, %3 oy kuralı, boşluk oyu). Geniş hizalamalar 100 sütunluk sayfalarla gösterilir.
+- Ortak: iş durumu (kuyrukta/çalışıyor/tamamlandı/başarısız/iptal), kuyrukta iptal, hata alanının formda işaretlenmesi (gönderimde 400 ve çalışma anında `error_detail.field`), kaynak sınırı durumu (kapı durumu ile), uyarıların Türkçe karşılığı (İngilizce metin `title` içinde), CSV/JSON/HTML/ZIP dışa aktarma, kanıt kartı, yöntem/doğrulama/sınırlamalar bölümü, önceki işler listesi. Durum `localStorage`'da (`rea-lab-native-v1`) tutulur; iş sonuçları sunucudan yeniden okunur.
+
+**Bu turda düzeltilen hatalar:**
+- Yerel araç uyarıları iki kez raporlanıyordu (`prepare` ve `run` aynı girdiyi ayrıştırıyor) → `jobs.py` sırayı koruyarak tekilleştiriyor.
+- Parametre aralık hataları (`cutoff=500`) alan bilgisi olmadan genel 400 dönüyordu → `ToolError("invalid_parameter", …, field)`.
+- Kanıt kartı yerel işlerin girdisini "undefined kayıt" olarak gösteriyordu → bayt sayısı gösteriliyor (`labkit.js`).
+- `nativetools.js` `app.js`'ten sonra yüklenince ilk çizimde görünmüyordu (yarış) → `app.js`'ten önce yükleniyor.
+- Arayüz: alan hatası temizlenirken girdi özeti de siliniyordu; dar ekranda araç sekmeleri taşıyordu.
+
+**Tarayıcı testleri** (yerleşik tarayıcı, http://localhost:8771): örnekler (heliks, dimer, hizalama); `cutoff=1` ile 5 döngülük eleme (tablo ve 30 çiftin tamamı API ile birebir); dimer B→A zinciri; mmCIF hedef (RMSD PDB ile aynı 1.647294) ve mmCIF hareketli (PDB indirme devre dışı); özel yükleme (farklı uzunluk + B/X); geçersiz girdiler (FASTA değil, geçersiz karakter, koordinatsız metin, olmayan zincir, `cutoff=500`, 51 MB dosya); `max_gap_pct` 0 ve 100; dört dışa aktarma biçimi (200, doğru içerik türü ve dosya adı); Mol* üst üste gösterim (PDB ve mmCIF hedef); Rehberli ↔ Uzman; sayfa yenileme ve sunucu yeniden başlatma sonrası durumun geri gelmesi; 375 px genişlik; EMBOSS akışı (ubikuitin → pepstats, kanıt "cross-checked"). Kaynak sınırı ve kuyruk görünümleri gerçek bir iş kaydı biçimi enjekte edilerek çizildi (sunucuda bu durumu oluşturmak için bellek bütçesini doldurmak gerekir; arka uç davranışı `test_failed_admission_is_reported_in_job` ile test ediliyor).
+
+**Otomatik testler:** 394 test (393 geçer, 1 atlanır). Yeni: tipli parametre hatası, uyarı tekilleştirme, `/file/` uç noktasının yalnız kayıtlı dosyaları sunması, modülün `app.js`'ten önce yüklenmesi, istemci yardımcıları (node).
+
+**Kalan konular:**
+- Mol* görünümünde elenen atomlar işaretlenmiyor (renklendirme için Mol* eklenti API'si gerekir); tablo bu bilgiyi veriyor.
+- Çalışmaya başlamış yerel iş durdurulamaz (arka uç sınırlaması); iptal düğmesi bu durumda devre dışı.
+- Uçtan uca tarayıcı testleri elle/aracıyla yapıldı; depoda tarayıcı otomasyonu (Playwright vb.) yok.
+- `research/state.db` sunucu testleri tarafından değiştiriliyor (önceden var olan durum); commit'e alınmadı.

@@ -226,6 +226,7 @@ function render() {
   renderRail();
   const sh = $("#shell");
   document.body.classList.toggle("cv-open", !!(S.canvas.open && S.view === "workbench"));
+  if (S.view === "native" && typeof renderNative === "function") { sh.innerHTML = `<div class="view" id="native"></div>`; hideCtx(); renderNative(); return; }
   if (S.view === "launcher" || !doc()) { S.view = "launcher"; sh.innerHTML = `<div class="view" id="launch">${launcher()}</div>`; bindLauncher(); hideCtx(); return; }
   sh.innerHTML = `<div class="split ${S.canvas.open ? "" : "no-canvas"} ${S.pane === "cv" ? "show-canvas" : ""}" id="split"
       style="--wb:${S.canvas.ratio}fr;--cv:${1 - S.canvas.ratio}fr">
@@ -244,6 +245,7 @@ function renderRail() {
       <button data-nav="launcher" ${S.view === "launcher" ? 'aria-current="page"' : ""}>Başlangıç</button>
       <button data-nav="workbench" ${S.view === "workbench" && (S.pane !== "cv" || !isNarrow()) ? 'aria-current="page"' : ""} ${d ? "" : "disabled"}>Tezgâh</button>
       <button data-nav="canvas" aria-pressed="${S.canvas.open}" ${S.canvas.open && (S.pane === "cv" || !isNarrow()) && S.view === "workbench" ? 'aria-current="page"' : ""} ${d ? "" : "disabled"}>Kanvas</button>
+      ${typeof renderNative === "function" ? `<button data-nav="native" ${S.view === "native" ? 'aria-current="page"' : ""}>Yapı & hizalama</button>` : ""}
     </nav>
     ${opts ? `<select class="doc-switch hide-s" id="doc-switch" aria-label="Etkin belge">${opts}</select>` : ""}
     <span class="grow"></span>
@@ -263,6 +265,7 @@ function renderRail() {
 function nav(where) {
   if (where === "launcher") { exitFocus(true); S.view = "launcher"; }
   else if (where === "workbench") { S.view = "workbench"; S.pane = "wb"; }
+  else if (where === "native") { exitFocus(true); S.view = "native"; }
   else if (where === "canvas") {
     S.view = "workbench";
     if (isNarrow()) { S.canvas.open = true; S.pane = S.pane === "cv" ? "wb" : "cv"; }
@@ -303,11 +306,14 @@ function launcher() {
       <div class="starters"><span class="muted">ya da bir örnekle başla</span>
         ${ex.map(([k, l, s]) => `<button class="pill" data-ex="${k}">${esc(l)} <span>${esc(s)}</span></button>`).join("")}
         <button class="pill demo" data-ex="demo_dna" title="Yapay dizi — arayüzü denemek için, biyolojik veri değil">Demo DNA <span>DEMO · yapay</span></button></div>
+      ${typeof openNative === "function" ? `<div class="starters"><span class="muted">yapı ve hizalama araçları</span>
+        <button class="pill" data-native="native.superpose">Yapı süperpozisyonu <span>iki PDB/mmCIF · RMSD</span></button>
+        <button class="pill" data-native="native.conservation">Protein korunumu <span>hizalı FASTA · AMAS</span></button></div>` : ""}
       ${docs.length ? `<div class="recent"><span class="label">Son çalışmalar</span>${docs.slice(0, S.showAllRecent ? 50 : 4).map(id => { const d = S.docs[id];
         return `<button class="rec" data-open="${id}"><b>${esc(d.name)}</b><span>${d.type === "dna" ? "DNA" : "protein"} · ${d.seq.length} · v${d.ver}${d.demo ? " · DEMO" : ""}</span></button>`; }).join("")}
         ${docs.length > 4 && !S.showAllRecent ? `<button class="rec more" id="rec-more">+${docs.length - 4}</button>` : ""}</div>` : ""}
     </div>
-    <footer class="hero-foot"><span>Yerel çalışır · veriler bu bilgisayardan çıkmaz</span><span>EMBOSS 6.6.0 · 5 doğrulanmış araç</span><a href="/classic">Klasik arayüz</a></footer>
+    <footer class="hero-foot"><span>Yerel çalışır · veriler bu bilgisayardan çıkmaz</span><span>EMBOSS 6.6.0 · 5 doğrulanmış araç · 2 yerel araç (PyMOL / Jalview ile doğrulandı)</span><a href="/classic">Klasik arayüz</a></footer>
   </div>`;
 }
 function readRecs(text) {
@@ -338,6 +344,7 @@ function bindLauncher() {
     })).catch(e => toast("Dosya okunamadı: " + e.message));
   };
   $("#file").onchange = e => readFiles(e.target.files);
+  $$("[data-native]").forEach(b => b.onclick = () => openNative(b.dataset.native));
   let depth = 0;
   hero.ondragenter = e => { e.preventDefault(); depth++; comp.classList.add("drag"); };
   hero.ondragover = e => e.preventDefault();
@@ -1438,6 +1445,7 @@ function commands() {
     { l: "Tümünü seç", k: "Ctrl A", off: need(wb), run: () => { S.sel = [0, d.seq.length]; paintRows(); onSelChange(); } },
     { l: "Klasik arayüzü aç", run: () => { location.href = "/classic"; } },
     ...(typeof nextCommands === "function" ? nextCommands() : []),
+    ...(typeof nativeCommands === "function" ? nativeCommands() : []),
   ];
 }
 function openPalette() {

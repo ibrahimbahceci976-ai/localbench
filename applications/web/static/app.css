@@ -527,3 +527,61 @@ a.btn{text-decoration:none}
 .evid .kv,.pv-struct,.ms-side .kv{display:grid;grid-template-columns:96px 1fr;gap:3px 10px}
 .evid .kv dd,.pv-struct dd,.ms-side .kv dd{text-align:left;font-family:var(--ui);margin:0;word-break:break-word}
 .evid .kv dd.mono{font-family:var(--mono);font-size:11.5px}
+
+/* ---------------------------------------------------------------- native tools view (nativetools.js); reuses .rcard/.field/.kpis/.tabs */
+.nt{max-width:1240px;margin:0 auto;padding:18px 22px 40px}
+.nt-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.nt-ver{font-size:11.5px;font-family:var(--mono)}
+.nt-lead{margin:10px 0 14px;color:var(--ink-2);font-size:13px;line-height:1.55;max-width:920px}
+.nt-lead b{color:var(--ink);font-weight:600}
+.nt-cols{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:980px){.nt-cols{grid-template-columns:1fr}}
+.nt .note{font-size:11.5px;color:var(--ink-3);margin:4px 0}
+.nt-form textarea{width:100%;border:1px solid var(--line-2);border-radius:6px;background:#fff;padding:6px 8px;font:11.5px/1.45 var(--mono);resize:vertical}
+.nt-form .field.bad input,.nt-form .field.bad select,.nt-form .field.bad textarea{border-color:var(--danger)}
+.nt-inbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.nt-sum{font-size:11.5px}
+.nt-ex{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.nt-ex .pill{height:26px;font-size:12px}
+.nt-lvl{margin:12px 0 6px}
+.nt-check{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2)}
+.nt-check input{width:auto;height:auto}
+.nt-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.nt-ready{font-size:11.5px}
+.nt-out{min-width:0;display:flex;flex-direction:column;gap:10px}
+.nt-tools-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 6px;font-size:12px}
+.nt-num td,.nt-num th{font-variant-numeric:tabular-nums}
+.nt-bar{display:inline-block;width:46px;height:6px;margin-right:6px;border-radius:3px;background:linear-gradient(90deg,var(--sage) var(--w),var(--line) var(--w));vertical-align:middle}
+.nt-mat{width:auto}.nt-mat td{font-family:var(--mono)}
+.nt-pre{max-height:360px}
+.nt-aln{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.nt-grid{border-collapse:collapse;font:12px/1 var(--mono)}
+.nt-grid td,.nt-grid th{padding:0;text-align:center;min-width:14px;height:17px}
+.nt-grid td{cursor:pointer}
+.nt-grid td.gap{color:var(--ink-3)}
+.nt-grid td.on{background:var(--iris-wash);box-shadow:inset 1px 0 var(--iris),inset -1px 0 var(--iris)}
+.nt-grid .nt-nm{position:sticky;left:0;background:var(--paper);text-align:left;padding:0 8px 0 6px;font-weight:400;color:var(--ink-2);white-space:nowrap;z-index:1;font-family:var(--ui)}
+.nt-grid thead th{position:sticky;top:0;background:var(--paper);font-size:10px;color:var(--ink-3);z-index:2}
+.nt-grid thead th.nt-nm{z-index:3}
+.nt-grid .nt-rul{text-align:left;overflow:visible;white-space:nowrap}
+.nt-sym td{font-weight:600;border-top:1px solid var(--line-2);color:var(--sage-ink)}
+.nt-sc td{height:30px;vertical-align:bottom}
+.nt-sc i{display:block;margin:0 2px;height:var(--h);min-height:1px;background:var(--sage);border-radius:2px 2px 0 0}
+.nt-gp td{font-size:9.5px;color:var(--ink-3)}
+.nt-col{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--porcelain)}
+.nt-col .kv{grid-template-columns:auto 1fr;max-width:420px;margin:6px 0}
+.nt-props{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:5px}
+.nt-props .label{min-width:160px}
+.nt-kv-left dd{text-align:left;font-family:inherit}
+.nt-legend .kv{grid-template-columns:48px 1fr;gap:6px 12px}
+.nt-hist ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.nt-hist li{display:flex;align-items:center;gap:8px}
+.nt-hist summary,.nt-about summary{cursor:pointer}
+.nt-about{margin-top:14px}
+.nt-about .kv{grid-template-columns:110px 1fr;gap:5px 12px;margin-top:8px}
+.nt-lim{margin:4px 0 0;padding-left:18px;font-size:12.5px;color:var(--ink-2)}
+.nt-lim li+li{margin-top:3px}
+.nt-col .kv dd{text-align:left}
+.nt-tools button{height:auto;min-height:24px;padding:3px 10px;white-space:normal;text-align:center}
+@media (max-width:600px){.nt{padding:12px 10px 30px}.nt-props .label{min-width:0;width:100%}}
+.nt .tabs{flex-wrap:wrap}.nt .tabs button{height:auto;min-height:26px}
