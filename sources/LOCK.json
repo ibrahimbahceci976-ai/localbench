@@ -16,5 +16,36 @@
     "sha256": null,
     "url": "https://github.com/galaxyproject/tools-iuc/tree/main/tools/emboss_5",
     "locked": "2026-11-17T21:41:53+00:00"
+  },
+  "molstar": {
+    "version": "5.13.1",
+    "sha256": "08e9292fb427bbebe9e1ecaef9e1b1066e2323dc4327e83692c4a5c3f14fff4e",
+    "integrity": "sha512-iExD98bJN2P4JK6+pVMwdJlPePldBH8oNT0pZhs8ucxOp086NU2b/gThKwYMC3SWkdmv++a1g4fGwKfu4Glx1w==",
+    "url": "https://registry.npmjs.org/molstar/-/molstar-5.13.1.tgz",
+    "license": "MIT (package/LICENSE)",
+    "locked": "2026-12-06T00:30:00+03:00"
+  },
+  "biopython": {
+    "version": "1.85",
+    "sha256": null,
+    "url": "https://pypi.org/project/biopython/1.85/",
+    "license": "Biopython License Agreement / BSD-3-Clause (dist-info LICENSE.rst)",
+    "optional": true,
+    "locked": "2026-12-06T00:20:00+03:00"
+  },
+  "opencloning-linkml (validation only)": {
+    "version": "2.0.1",
+    "sha256": null,
+    "url": "https://pypi.org/project/opencloning-linkml/2.0.1/",
+    "license": "MIT",
+    "optional": true,
+    "locked": "2026-12-06T00:25:00+03:00"
+  },
+  "rea-reverse-engineer-anything (design reference, not shipped)": {
+    "version": "7.0.0 (commit dc9d6d3fe95ccce255aafa2b38352e9607a1f962)",
+    "sha256": null,
+    "url": "https://github.com/morluto/rea",
+    "license": "MIT",
+    "locked": "2026-12-06T00:20:00+03:00"
   }
 }

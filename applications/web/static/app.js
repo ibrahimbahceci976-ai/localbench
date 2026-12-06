@@ -226,6 +226,7 @@ function render() {
   renderRail();
   const sh = $("#shell");
   document.body.classList.toggle("cv-open", !!(S.canvas.open && S.view === "workbench"));
+  if (S.view === "native" && typeof renderNative === "function") { sh.innerHTML = `<div class="view" id="native"></div>`; hideCtx(); renderNative(); return; }
   if (S.view === "launcher" || !doc()) { S.view = "launcher"; sh.innerHTML = `<div class="view" id="launch">${launcher()}</div>`; bindLauncher(); hideCtx(); return; }
   sh.innerHTML = `<div class="split ${S.canvas.open ? "" : "no-canvas"} ${S.pane === "cv" ? "show-canvas" : ""}" id="split"
       style="--wb:${S.canvas.ratio}fr;--cv:${1 - S.canvas.ratio}fr">
@@ -235,15 +236,23 @@ function render() {
   renderWB(); renderCanvas(); bindDivider();
 }
 function renderRail() {
-  const d = doc();
+  const d = doc(), narrow = isNarrow(), cvOn = S.canvas.open && S.view === "workbench";
   const opts = S.order.filter(id => S.docs[id]).map(id => `<option value="${id}" ${id === S.active ? "selected" : ""}>${esc(S.docs[id].name)} · ${S.docs[id].type === "dna" ? "DNA" : "protein"}</option>`).join("");
-  $("#rail").innerHTML = `
+  // wide screens: Kanvas is a show/hide toggle next to the bench (aria-pressed); narrow screens: a page of its own (aria-current)
+  const cvBtn = narrow
+    ? `<button data-nav="canvas" ${S.canvas.open && S.pane === "cv" && S.view === "workbench" ? 'aria-current="page"' : ""} ${d ? "" : "disabled"}>Kanvas</button>`
+    : `<button data-nav="canvas" class="tg" aria-pressed="${cvOn}" title="${cvOn ? "Kanvası gizle" : "Kanvası göster"}" ${d ? "" : "disabled"}>Kanvas<span class="tg-st">${cvOn ? "açık" : "kapalı"}</span></button>`;
+  const rail = $("#rail");
+  rail.classList.remove("menu-open");
+  rail.innerHTML = `
     <button class="brand" id="go-home" aria-label="REA Lab başlangıç"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#233A40"/><path d="M7 5c0 5 10 9 10 14M17 5c0 5-10 9-10 14" stroke="#75A99F" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M8.6 8.5h6.8M8.6 15.5h6.8" stroke="#8B9AC4" stroke-width="1.6" stroke-linecap="round"/></svg>
       <b>REA Lab</b><span>Herkes İçin Biyoinformatik</span></button>
+    <div class="rail-menu" id="rail-menu">
     <nav aria-label="Ana gezinme">
       <button data-nav="launcher" ${S.view === "launcher" ? 'aria-current="page"' : ""}>Başlangıç</button>
-      <button data-nav="workbench" ${S.view === "workbench" && (S.pane !== "cv" || !isNarrow()) ? 'aria-current="page"' : ""} ${d ? "" : "disabled"}>Tezgâh</button>
-      <button data-nav="canvas" aria-pressed="${S.canvas.open}" ${S.canvas.open && (S.pane === "cv" || !isNarrow()) && S.view === "workbench" ? 'aria-current="page"' : ""} ${d ? "" : "disabled"}>Kanvas</button>
+      <button data-nav="workbench" ${S.view === "workbench" && (S.pane !== "cv" || !narrow) ? 'aria-current="page"' : ""} ${d ? "" : "disabled"}>Tezgâh</button>
+      ${cvBtn}
+      ${typeof renderNative === "function" ? `<button data-nav="native" ${S.view === "native" ? 'aria-current="page"' : ""}>Yapı & hizalama</button>` : ""}
     </nav>
     ${opts ? `<select class="doc-switch hide-s" id="doc-switch" aria-label="Etkin belge">${opts}</select>` : ""}
     <span class="grow"></span>
@@ -251,26 +260,55 @@ function renderRail() {
     <button class="btn ghost sm hide-s" id="open-pal" title="Komut arama (Ctrl+K)">Komutlar <kbd>Ctrl K</kbd></button>
     <div class="seg" role="group" aria-label="Arayüz modu">
       <button data-mode="guided" aria-pressed="${S.mode === "guided"}">Rehberli</button><button data-mode="expert" aria-pressed="${S.mode === "expert"}">Uzman</button></div>
-    ${S.view === "workbench" && doc() ? `<button class="btn ghost sm insp-toggle" id="insp-toggle" aria-label="Denetçiyi aç/kapat">Denetçi</button>` : ""}`;
+    </div>
+    ${S.view === "workbench" && doc() ? `<button class="btn ghost sm insp-toggle" id="insp-toggle" aria-label="Denetçiyi aç/kapat" aria-expanded="${!!$("#insp")?.classList.contains("open")}">Denetçi</button>` : ""}
+    <button class="btn ghost sm rail-more" id="rail-more" aria-expanded="false" aria-controls="rail-menu" aria-label="Menü: gezinme, mod, komutlar"><span class="burger" aria-hidden="true"></span>Menü</button>`;
   $("#go-home").onclick = () => { S.view = "launcher"; save(); exitFocus(true); render(); };
   $$("[data-nav]").forEach(b => b.onclick = () => nav(b.dataset.nav));
   $$("[data-mode]").forEach(b => b.onclick = () => { S.mode = b.dataset.mode; save(); render(); toast(S.mode === "expert" ? "Uzman modu: aynı motor, daha yoğun görünüm." : "Rehberli mod: aynı motor, açıklamalı görünüm."); });
   $("#doc-switch") && ($("#doc-switch").onchange = e => { exitFocus(true); S.active = e.target.value; S.sel = null; S.view = "workbench"; save(); render(); });
-  $("#open-pal").onclick = openPalette;
-  $("#insp-toggle") && ($("#insp-toggle").onclick = () => $("#insp")?.classList.toggle("open"));
+  $("#open-pal").onclick = () => { rail.classList.remove("menu-open"); openPalette(); };
+  $("#insp-toggle") && ($("#insp-toggle").onclick = e => { const open = $("#insp")?.classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", !!open); });
+  $("#rail-more").onclick = () => { const o = rail.classList.toggle("menu-open"); $("#rail-more").setAttribute("aria-expanded", o); if (o) $("#rail-menu button")?.focus(); };
   renderJobsInd();
+}
+document.addEventListener("click", e => {          // narrow-screen menu closes on any click outside the rail
+  const r = $("#rail"); if (r && r.classList.contains("menu-open") && !r.contains(e.target)) { r.classList.remove("menu-open"); $("#rail-more")?.setAttribute("aria-expanded", "false"); }
+});
+document.addEventListener("keydown", e => {
+  const r = $("#rail"); if (e.key === "Escape" && r?.classList.contains("menu-open")) { r.classList.remove("menu-open"); $("#rail-more")?.focus(); }
+});
+/* keep the reading position when the bench re-lays out (canvas shown/hidden changes the line width):
+   the selection start, or else the first visible residue, stays at the same height on screen */
+function keepSeqAnchor(fn) {
+  const sv = $("#sv"), wm = $("#wbmain"), d = doc();
+  if (!sv || !d || S.view !== "workbench") return fn();
+  const k = S.sel ? S.sel[0] : Math.floor(sv.scrollTop / L.rowH) * L.per;
+  const off = Math.floor(k / L.per) * L.rowH - sv.scrollTop, page = wm ? wm.scrollTop : 0;
+  fn();
+  const sv2 = $("#sv"), wm2 = $("#wbmain"); if (!sv2) return;
+  if (wm2) wm2.scrollTop = page;
+  sv2.scrollTop = Math.max(0, Math.floor(k / L.per) * L.rowH - off);
+  paintRows(); positionCtx();
 }
 function nav(where) {
   if (where === "launcher") { exitFocus(true); S.view = "launcher"; }
   else if (where === "workbench") { S.view = "workbench"; S.pane = "wb"; }
+  else if (where === "native") { exitFocus(true); S.view = "native"; }
   else if (where === "canvas") {
+    const from = S.view;
     S.view = "workbench";
-    if (isNarrow()) { S.canvas.open = true; S.pane = S.pane === "cv" ? "wb" : "cv"; }
-    else S.canvas.open = !S.canvas.open;
+    if (isNarrow()) { S.canvas.open = true; S.pane = S.pane === "cv" && from === "workbench" ? "wb" : "cv"; }
+    else if (from !== "workbench") S.canvas.open = true;           // coming from another page: show it, never hide it
+    else {
+      S.canvas.open = !S.canvas.open;
+      $$(".toast").forEach(t => t.remove());                   // an earlier "canvas opened" message must not outlive this
+      if (!S.canvas.open) toast(`Kanvas gizlendi · ${S.canvas.items.length} nesne korunuyor.`);
+    }
+    save(); return keepSeqAnchor(render);
   }
   save(); render();
-}
-function renderJobsInd() {
+}function renderJobsInd() {
   const n = S.jobs.filter(j => j.status === "queued" || j.status === "running").length;
   const el = $("#jobs-ind"); if (!el) return;
   el.classList.toggle("on", n > 0); el.querySelector("span").textContent = `${n} iş çalışıyor`;
@@ -293,8 +331,8 @@ function launcher() {
         <textarea id="paste" rows="3" spellcheck="false" placeholder="Bir dizi yapıştır ya da bir dosyayı buraya sürükle…&#10;>ornek_protein&#10;MQIFVKTLTGKTITLEVEPSDTIENVKAKIQ…"></textarea>
         <div class="drop-hint" aria-hidden="true"><span>Dosyayı bırak</span></div>
         <div class="comp-bar">
-          <label class="btn ghost sm comp-file" title="Dosya seç">${ICON.file}<span>Dosya</span><input type="file" id="file" accept=".fa,.fasta,.faa,.fna,.txt" multiple hidden></label>
-          <span class="fmt">FASTA <span class="muted">.fa .fasta .faa .fna .txt</span> · düz dizi</span>
+          <label class="btn ghost sm comp-file" title="Dosya seç">${ICON.file}<span>Dosya</span><input type="file" id="file" accept=".fa,.fasta,.faa,.fna,.txt,.gb,.gbk,.genbank,.dna,.pdb,.cif,.mmcif,.json" multiple hidden></label>
+          <span class="fmt">FASTA · GenBank · SnapGene · PDB/mmCIF <span class="muted">önizlemeli</span> · düz dizi</span>
           <span class="sp"></span>
           <span class="det" id="paste-val" aria-live="polite"></span>
           <button class="go" id="open-paste" disabled aria-label="Tezgâhta aç" title="Tezgâhta aç (Ctrl+Enter)">${ICON.arrow}</button>
@@ -303,11 +341,14 @@ function launcher() {
       <div class="starters"><span class="muted">ya da bir örnekle başla</span>
         ${ex.map(([k, l, s]) => `<button class="pill" data-ex="${k}">${esc(l)} <span>${esc(s)}</span></button>`).join("")}
         <button class="pill demo" data-ex="demo_dna" title="Yapay dizi — arayüzü denemek için, biyolojik veri değil">Demo DNA <span>DEMO · yapay</span></button></div>
+      ${typeof openNative === "function" ? `<div class="starters"><span class="muted">yapı ve hizalama araçları</span>
+        <button class="pill" data-native="native.superpose">Yapı süperpozisyonu <span>iki PDB/mmCIF · RMSD</span></button>
+        <button class="pill" data-native="native.conservation">Protein korunumu <span>hizalı FASTA · AMAS</span></button></div>` : ""}
       ${docs.length ? `<div class="recent"><span class="label">Son çalışmalar</span>${docs.slice(0, S.showAllRecent ? 50 : 4).map(id => { const d = S.docs[id];
         return `<button class="rec" data-open="${id}"><b>${esc(d.name)}</b><span>${d.type === "dna" ? "DNA" : "protein"} · ${d.seq.length} · v${d.ver}${d.demo ? " · DEMO" : ""}</span></button>`; }).join("")}
         ${docs.length > 4 && !S.showAllRecent ? `<button class="rec more" id="rec-more">+${docs.length - 4}</button>` : ""}</div>` : ""}
     </div>
-    <footer class="hero-foot"><span>Yerel çalışır · veriler bu bilgisayardan çıkmaz</span><span>EMBOSS 6.6.0 · 5 doğrulanmış araç</span><a href="/classic">Klasik arayüz</a></footer>
+    <footer class="hero-foot"><span>Yerel çalışır · veriler bu bilgisayardan çıkmaz</span><span>EMBOSS 6.6.0 · 5 doğrulanmış araç · 2 yerel araç (PyMOL / Jalview ile doğrulandı)</span><a href="/classic">Klasik arayüz</a></footer>
   </div>`;
 }
 function readRecs(text) {
@@ -331,11 +372,14 @@ function bindLauncher() {
   go.onclick = () => enterBench(() => openFasta(ta.value, "yapıştırıldı"));
   const readFiles = files => {
     const fs = [...files]; if (!fs.length) return;
+    // 2026-12-06: every file goes through the server-side read-only preview (labkit.js) before it is opened
+    if (typeof previewFiles === "function") return previewFiles(fs);
     Promise.all(fs.map(f => f.text().then(t => ({ f, t })))).then(all => enterBench(() => {
       for (const { f, t } of all) openFasta(t, "dosya: " + f.name);
     })).catch(e => toast("Dosya okunamadı: " + e.message));
   };
   $("#file").onchange = e => readFiles(e.target.files);
+  $$("[data-native]").forEach(b => b.onclick = () => openNative(b.dataset.native));
   let depth = 0;
   hero.ondragenter = e => { e.preventDefault(); depth++; comp.classList.add("drag"); };
   hero.ondragover = e => e.preventDefault();
@@ -951,7 +995,7 @@ function renderResults() {
   const list = jobsForDoc();
   el.innerHTML = `<div class="results-head"><h2>Analizler</h2><span class="muted" style="font-size:12px">${list.length} sonuç</span>
       <span style="flex:1"></span><label style="font-size:12px;color:var(--ink-3)"><input type="checkbox" id="res-all" ${S.resultsAll ? "checked" : ""}> tüm belgeler</label></div>
-    ${list.length ? `<div class="rgrid">${list.map(resultCard).join("")}</div>` :
+    ${list.length ? `<div class="rgrid ${list.length === 1 ? "single" : ""}">${list.map(resultCard).join("")}</div>` :
       `<div class="empty">${S.mode === "guided" ? "Henüz analiz yok. Dizide bir bölge seçin (sürükleyin) ve açılan araç çubuğundan <b>Analiz</b>, <b>Tara</b> ya da <b>Karşılaştır</b>'ı seçin — ya da yukarıdaki düğmelerle tüm diziyi kullanın." : "Analiz yok. Seç → Enter, ya da S / A / X / T kısayolları; Ctrl+K komutlar."}</div>`}`;
   $("#res-all").onchange = e => { S.resultsAll = e.target.checked; save(); renderResults(); };
   bindResults(el);
@@ -993,6 +1037,8 @@ function resultCard(ref) {
     body += `<div class="exp"><span class="label" style="margin-right:4px">Dışa aktar</span>${["csv", "json", "html", "zip"].map(f => `<a class="btn sm" href="/api/jobs/${ref.id}/export/${f}" download>${f.toUpperCase()}</a>`).join("")}
       <span class="muted mono" style="font-size:11px;margin-left:auto" title="Aynı yapılandırma her iki modda aynı dışa aktarımı üretir">config ${esc(j.config?.config_hash || "")}</span></div>`;
   }
+  // evidence layer (labkit.js) is rendered after, and visually apart from, the scientific result
+  if (typeof evidenceBlock === "function" && (j.status === "done" || j.status === "failed")) body += evidenceBlock(ref, j);
   return `<article class="rcard ${wide ? "wide" : ""} ${ALN_ANIM === ref.id ? "flash" : ""}" id="rc-${ref.id}" data-job="${ref.id}">
     <header><b>${esc(TOOL_UI[ref.tool]?.short || name)}</b><span class="muted mono" style="font-size:11.5px">${esc(name)}</span>${statusChip(ref)}${isStale(ref) ? `<span class="chip st-stale" title="Belge bu analizden sonra düzenlendi">önceki sürüm (v${ref.ver})</span>` : ""}
       <span class="sp"></span>${j.status === "done" ? `<button class="btn sm ghost" data-pin="${ref.id}">Kanvasa sabitle</button>` : ""}</header>
@@ -1007,6 +1053,7 @@ function resultBody(ref, j) {
       <div class="kpi"><b>${r.a280_reduced ?? "–"}</b><span>ε280 indirgenmiş</span></div>
       <div class="kpi"><b>${fmt(r.residues, 0)}</b><span>kalıntı</span></div></div>
       ${barChart(r.composition.filter(c => c.number > 0).map(c => ({ k: c.code, v: c.mole_pct })))}
+      <div class="bar-read" aria-live="polite"></div>
       <div class="muted" style="font-size:11.5px">Amino asit bileşimi, mol % (EMBOSS pepstats)</div>
       ${X ? `<pre>${esc(r.properties.map(p => `${p.property.padEnd(12)} ${String(p.number).padStart(4)}  ${fmt(p.mole_pct, 3)}%`).join("\n"))}</pre>` : ""}`).join("");
   if (name === "iep") return R.map(r => `<div class="kpis"><div class="kpi"><b>${fmt(r.isoelectric_point, 3)}</b><span>izoelektrik nokta</span></div></div>
@@ -1094,8 +1141,8 @@ function lineChart(pts, o = {}) {
 }
 function barChart(items) {
   const W = 640, H = 150, Lm = 30, B = 22, Tm = 8, bw = (W - Lm - 6) / Math.max(items.length, 1), ym = Math.max(...items.map(i => i.v), 1);
-  let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="mol yüzde bileşim">`;
-  items.forEach((it, i) => { const h = (H - Tm - B) * it.v / ym; g += `<rect x="${(Lm + i * bw + 2).toFixed(1)}" y="${(H - B - h).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${h.toFixed(1)}" fill="#4E6267" rx="1.5"><title>${esc(it.k)}: ${fmt(it.v, 2)} %</title></rect><text x="${(Lm + i * bw + bw / 2).toFixed(1)}" y="${H - B + 13}" font-size="10" text-anchor="middle" fill="#7C8C8F" font-family="Consolas,monospace">${esc(it.k)}</text>`; });
+  let g = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="mol yüzde bileşim; her çubuk Tab ile seçilip adı ve değeriyle okunur">`;
+  items.forEach((it, i) => { const h = (H - Tm - B) * it.v / ym; g += `<rect class="bar-k" tabindex="0" role="img" aria-label="${esc(it.k)}: ${fmt(it.v, 2)} %" x="${(Lm + i * bw + 2).toFixed(1)}" y="${(H - B - h).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${h.toFixed(1)}" fill="#4E6267" rx="1.5"><title>${esc(it.k)}: ${fmt(it.v, 2)} %</title></rect><text x="${(Lm + i * bw + bw / 2).toFixed(1)}" y="${H - B + 13}" font-size="10" text-anchor="middle" fill="#7C8C8F" font-family="Consolas,monospace">${esc(it.k)}</text>`; });
   return g + `<text x="${Lm - 4}" y="${Tm + 8}" font-size="10" text-anchor="end" fill="#7C8C8F">${fmt(ym, 1)}</text></svg>`;
 }
 
@@ -1286,7 +1333,7 @@ function ensureCanvas() {
   if (!S.canvas.open || (isNarrow() && S.pane !== "cv")) {
     S.canvas.open = true;
     if (isNarrow()) { S.pane = "cv"; }
-    save(); render(); return true;
+    save(); keepSeqAnchor(render); return true;
   }
   return false;
 }
@@ -1433,6 +1480,8 @@ function commands() {
     { l: "Geri al", k: "Ctrl Z", off: !d || !d.history.length ? "düzenleme yok" : null, run: undo },
     { l: "Tümünü seç", k: "Ctrl A", off: need(wb), run: () => { S.sel = [0, d.seq.length]; paintRows(); onSelChange(); } },
     { l: "Klasik arayüzü aç", run: () => { location.href = "/classic"; } },
+    ...(typeof nextCommands === "function" ? nextCommands() : []),
+    ...(typeof nativeCommands === "function" ? nativeCommands() : []),
   ];
 }
 function openPalette() {
@@ -1484,6 +1533,11 @@ document.addEventListener("keydown", e => {
   if (typing) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && S.view === "workbench") { e.preventDefault(); undo(); return; }
   if (e.key === "Escape") { if (LINKMODE) { LINKMODE = false; LINKFROM = null; renderCanvas(); } else if (F.op) exitFocus(); }
+});
+// bar charts: the focused / hovered bar is read out under the chart (name + value), keyboard included
+for (const ev of ["focusin", "mouseover"]) document.addEventListener(ev, e => {
+  const b = e.target.closest && e.target.closest(".bar-k"); if (!b) return;
+  const out = b.closest(".rcard")?.querySelector(".bar-read"); if (out) out.textContent = b.getAttribute("aria-label");
 });
 let rzT = null;
 addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(() => { if (S.view === "workbench") { renderRail(); positionCtx(); drawLinks(); } }, 120); });

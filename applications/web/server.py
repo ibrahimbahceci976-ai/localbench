@@ -9,6 +9,16 @@ Guided and Expert modes are two views over ONE execution API:
   POST /api/jobs/<id>/cancel
   GET  /api/jobs/<id>/export/<fmt> json | csv | html | zip  (identical for identical configurations)
   GET  /api/status                 platform / research status
+  GET  /api/tools/native           native tool specs (+ method, references, validation, interface contract)
+  GET  /api/native/examples        synthetic example inputs for the native tools
+  GET  /api/resources              job admission gate (CPU slots, memory budget)
+  GET  /api/jobs/<id>/file/<name>  one input/output file recorded in the job (e.g. mobile_superposed.pdb)
+  GET  /api/jobs/<id>/evidence     rea-lab.evidence record (with independent cross-checks where available)
+  POST /api/files/preview          {name, data_b64} -> read-only file preview + field report (file never stored)
+  POST /api/projects/validate      {project} -> normalised rea-lab.project JSON
+  POST /api/opencloning/export     {project} -> {opencloning, report}
+  POST /api/opencloning/import     {data} -> {project, report}
+  GET  /static/vendor/molstar/*    Mol* viewer, only if fetched locally (tools/fetch_molstar.py); loaded lazily
 Sequence data never leaves this machine.
 """
 from __future__ import annotations
@@ -29,21 +39,29 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(HERE))
 
-from rea import parsers  # noqa: E402
+from rea import crosscheck, evidence, formats, parsers  # noqa: E402
+from rea import project as projects  # noqa: E402
+from rea.adapters import opencloning  # noqa: E402
 from rea.backends import emboss as emboss_backend  # noqa: E402
 from rea.checkpoint import Checkpoints  # noqa: E402
 from rea.jobs import JobManager  # noqa: E402
+from rea.native import examples_data, registry as native  # noqa: E402
+from rea.native.base import ToolError  # noqa: E402
 from rea.registry.catalog import Catalog  # noqa: E402
 from rea.research.abliteration import AbliterationClient  # noqa: E402
 import exports  # noqa: E402
 
 CATALOG = Catalog()
 JOBS = JobManager(workers=2, catalog=CATALOG)
-MAX_BODY = 5_000_000
+MAX_BODY = 30_000_000          # base64 file previews (formats.MAX_FILE_BYTES = 20 MB) need more than JSON jobs
 INPUTS = ROOT / "validation" / "emboss" / "inputs"
 # fixed whitelist of UI assets (no path is ever built from the request)
 STATIC = {"/static/app.css": ("app.css", "text/css"), "/static/app.js": ("app.js", "text/javascript"),
-          "/static/seqtools.js": ("seqtools.js", "text/javascript")}
+          "/static/seqtools.js": ("seqtools.js", "text/javascript"), "/static/labkit.js": ("labkit.js", "text/javascript"),
+          "/static/nativetools.js": ("nativetools.js", "text/javascript")}
+# optional, locally fetched viewer (never committed, never loaded from the network by the page)
+VENDOR = {"/static/vendor/molstar/molstar.js": ("vendor/molstar/molstar.js", "text/javascript"),
+          "/static/vendor/molstar/molstar.css": ("vendor/molstar/molstar.css", "text/css")}
 
 
 def examples() -> dict:
@@ -53,6 +71,17 @@ def examples() -> dict:
     return {"lysozyme_human": {"label": "İnsan lizozim C (P61626)", "inputs": {"sequence": h}},
             "ubiquitin": {"label": "İnsan ubikuitin", "inputs": {"sequence": u}},
             "lysozyme_pair": {"label": "İnsan ve tavuk lizozim", "inputs": {"asequence": h, "bsequence": c}}}
+
+
+def native_examples() -> dict:
+    s = examples_data.structure_examples()
+    return {"native.superpose": {"helix": {"label": "Sentetik heliks: hareketli kopya üzerine (yapay veri)",
+                                           "inputs": {"mobile": s["helix_b"], "target": s["helix_a"]}},
+                                 "dimer": {"label": "Sentetik dimer: B zinciri A üzerine (yapay veri)",
+                                           "inputs": {"mobile": s["dimer"], "target": s["dimer"]},
+                                           "params": {"mobile_chain": "B", "target_chain": "A"}}},
+            "native.conservation": {"alignment": {"label": "Sentetik protein hizalaması (yapay veri)",
+                                                  "inputs": {"alignment": examples_data.ALIGNMENT}}}}
 
 
 def tool_status(spec) -> dict:
@@ -71,6 +100,23 @@ def tools_payload():
     return out
 
 
+def job_evidence(job: dict) -> dict:
+    """Evidence for a job, cached as evidence.json in the job directory (computed once, deterministic id)."""
+    d = ROOT / job["out_dir"]
+    cache = d / "evidence.json"
+    if cache.exists() and job["status"] in ("done", "failed", "cancelled"):
+        return json.loads(cache.read_text(encoding="utf-8"))
+    if job.get("input_files"):        # native tools: inputs of any type, named in the job record
+        texts = {n: (d / f).read_text(encoding="utf-8") for n, f in sorted(job["input_files"].items())}
+    else:
+        texts = {p.stem: p.read_text(encoding="utf-8") for p in sorted(d.glob("*.fasta"))}
+    payload = exports.scientific_payload(job) if job["status"] == "done" else {}
+    rec = evidence.from_job(job, payload, texts, crosscheck.for_job(job, payload, texts))
+    if job["status"] in ("done", "failed", "cancelled"):
+        cache.write_text(json.dumps(rec, indent=1, ensure_ascii=False), encoding="utf-8")
+    return rec
+
+
 def job_payload(job_id: str) -> dict:
     job = JOBS.get(job_id)
     if job["status"] == "done":
@@ -78,6 +124,11 @@ def job_payload(job_id: str) -> dict:
         job["results"], job["graphs"], job["raw_outputs"] = p["results"], p["graphs"], p["raw_outputs"]
         d = ROOT / job["out_dir"]
         job["stderr"] = (d / "stderr.txt").read_text(encoding="latin-1") if (d / "stderr.txt").exists() else ""
+    if job["status"] in ("done", "failed"):
+        try:
+            job["evidence"] = job_evidence(job)
+        except Exception as e:  # noqa: BLE001 — evidence must never break the scientific result
+            job["evidence_error"] = str(e)
     return job
 
 
@@ -130,8 +181,20 @@ class Handler(BaseHTTPRequestHandler):
             if path in STATIC:
                 name, ctype = STATIC[path]
                 return self._send(200, (HERE / "static" / name).read_text(encoding="utf-8"), ctype)
+            if path in VENDOR:
+                name, ctype = VENDOR[path]
+                f = HERE / "static" / name
+                if not f.is_file():
+                    return self._send(404, {"error": "Mol* not installed; run tools/fetch_molstar.py"})
+                return self._send(200, f.read_bytes(), ctype, {"Cache-Control": "max-age=86400"})
             if path == "/api/tools":
                 return self._send(200, tools_payload())
+            if path == "/api/tools/native":
+                return self._send(200, [native.describe(t) for t in native.ids()])
+            if path == "/api/native/examples":
+                return self._send(200, native_examples())
+            if path == "/api/resources":
+                return self._send(200, JOBS.gate.status())
             if path == "/api/examples":
                 return self._send(200, examples())
             if path == "/api/jobs":
@@ -145,6 +208,21 @@ class Handler(BaseHTTPRequestHandler):
             m = re.fullmatch(r"/api/jobs/([\w-]+)", path)
             if m:
                 return self._send(200, job_payload(m.group(1)))
+            m = re.fullmatch(r"/api/jobs/([\w-]+)/evidence", path)
+            if m:
+                job = JOBS.get(m.group(1))
+                if job["status"] in ("queued", "running"):
+                    return self._send(409, {"error": "job not finished"})
+                return self._send(200, job_evidence(job), extra={
+                    "Content-Disposition": f'attachment; filename="evidence_{job["id"]}.json"'})
+            m = re.fullmatch(r"/api/jobs/([\w-]+)/file/([\w.-]+)", path)
+            if m:   # one input or output file of a job; only names recorded in the job itself are served
+                job = JOBS.get(m.group(1))
+                allowed = set(job.get("outputs") or []) | set((job.get("input_files") or {}).values())
+                if m.group(2) not in allowed or not (ROOT / job["out_dir"] / m.group(2)).is_file():
+                    return self._send(404, {"error": "not found"})
+                return self._send(200, (ROOT / job["out_dir"] / m.group(2)).read_bytes(), "text/plain",
+                                  {"Content-Disposition": f'attachment; filename="{m.group(2)}"'})
             m = re.fullmatch(r"/api/jobs/([\w-]+)/export/(json|csv|html|zip)", path)
             if m:
                 job = JOBS.get(m.group(1))
@@ -172,11 +250,25 @@ class Handler(BaseHTTPRequestHandler):
                 mode = body.get("mode", "expert")
                 if mode not in ("guided", "expert"):
                     raise ValueError("mode must be guided or expert")
-                job = JOBS.submit(body["tool"], body.get("params") or {}, body.get("inputs") or {}, mode)
+                try:
+                    job = JOBS.submit(body["tool"], body.get("params") or {}, body.get("inputs") or {}, mode)
+                except ToolError as e:           # typed error for native tools: {error, code, field}
+                    return self._send(400, {"error": e.message, "code": e.code, "field": e.field})
                 return self._send(201, job)
             m = re.fullmatch(r"/api/jobs/([\w-]+)/cancel", path)
             if m:
                 return self._send(200, {"cancelled": JOBS.cancel(m.group(1))})
+            if path == "/api/files/preview":
+                data = base64.b64decode(body.get("data_b64") or "", validate=True)
+                return self._send(200, formats.read_file(str(body.get("name") or "file")[:200], data))
+            if path == "/api/projects/validate":
+                return self._send(200, projects.loads(json.dumps(body["project"])))
+            if path == "/api/opencloning/export":
+                oc, rep = opencloning.export(body["project"])
+                return self._send(200, {"opencloning": oc, "report": rep})
+            if path == "/api/opencloning/import":
+                p, rep = opencloning.import_(body["data"], str(body.get("title") or "OpenCloning import")[:120])
+                return self._send(200, {"project": p, "report": rep})
             self._send(404, {"error": "not found"})
         except (ValueError, KeyError) as e:
             self._send(400, {"error": str(e)})

@@ -34,6 +34,21 @@ def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _replace(src: str, dst: pathlib.Path, attempts: int = 50, delay: float = 0.02) -> None:
+    """os.replace with a short retry: on Windows it fails with PermissionError (WinError 5/32) while another thread
+    or process has the target open for reading (e.g. a UI poll reading job.json), which marked finished jobs as
+    failed (found 2026-12-06 under the full test suite)."""
+    import time
+    for i in range(attempts):
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if i == attempts - 1:
+                raise
+            time.sleep(delay)
+
+
 def atomic_write_bytes(path: PathLike, data: bytes, *, overwrite: bool = True) -> pathlib.Path:
     """Write via temp file + fsync + os.replace so readers never see a partial file."""
     p = pathlib.Path(path)
@@ -46,7 +61,7 @@ def atomic_write_bytes(path: PathLike, data: bytes, *, overwrite: bool = True) -
             f.write(data)
             f.flush()
             os.fsync(f.fileno())
-        os.replace(tmp, p)
+        _replace(tmp, p)
     except BaseException:
         try:
             os.unlink(tmp)

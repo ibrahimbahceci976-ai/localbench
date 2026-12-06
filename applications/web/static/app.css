@@ -497,3 +497,150 @@ a.btn{text-decoration:none}
   .target{display:none}
   .opbar .tn input[type=range]{width:42vw}
 }
+
+/* ------------------------------------------------------------------ 2026-12-06: file preview, evidence card, structure viewer */
+.pv{width:min(900px,94vw);max-height:80vh;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 30px 70px -30px rgba(24,41,46,.55);overflow:hidden}
+.pv>header,.pv>footer{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.pv>footer{border-top:1px solid var(--line);border-bottom:0}
+.pv .sp{flex:1}
+.pv-body{overflow:auto;padding:4px 14px 12px}
+.pv-file{padding:10px 0;border-bottom:1px solid var(--line)}
+.pv-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.pv-tab{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0}
+.pv-tab th{text-align:left;font-weight:600;color:var(--ink-2);border-bottom:1px solid var(--line);padding:4px 6px}
+.pv-tab td{border-bottom:1px solid var(--line);padding:4px 6px;vertical-align:top}
+.pv-tab tr.bad td{color:var(--danger)}
+.pv-fields summary{cursor:pointer;color:var(--ink-2);font-size:12.5px}
+.fr{margin:4px 0 0 4px;font-size:12px}.fr ul{margin:2px 0 4px 16px;padding:0}
+.fr.lost b{color:var(--danger)}.fr.un b,.fr.unk b{color:var(--amber-ink)}.fr.ok b{color:var(--sage-ink)}
+.warns.err li{color:var(--danger)}
+.pv-act{margin-top:8px}
+.evid{margin-top:10px;padding:8px 10px;border:1px dashed var(--line-2);border-radius:var(--r);background:var(--porcelain);font-size:12.5px}
+.evid summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none}
+.evid summary::-webkit-details-marker{display:none}
+.evid ul{margin:2px 0;padding-left:16px}
+.sv-struct{width:min(1200px,96vw);height:84vh;max-height:none}
+.ms-wrap{flex:1;display:flex;min-height:0}
+.ms-app{flex:1;position:relative;min-width:0;background:#fff}
+.ms-side{width:300px;overflow:auto;padding:10px 12px;border-left:1px solid var(--line);font-size:12.5px}
+@media (max-width:900px){.ms-wrap{flex-direction:column}.ms-side{width:auto;border-left:0;border-top:1px solid var(--line)}}
+.evid .kv,.pv-struct,.ms-side .kv{display:grid;grid-template-columns:96px 1fr;gap:3px 10px}
+.evid .kv dd,.pv-struct dd,.ms-side .kv dd{text-align:left;font-family:var(--ui);margin:0;word-break:break-word}
+.evid .kv dd.mono{font-family:var(--mono);font-size:11.5px}
+
+/* ---------------------------------------------------------------- native tools view (nativetools.js); reuses .rcard/.field/.kpis/.tabs */
+.nt{max-width:1240px;margin:0 auto;padding:18px 22px 40px}
+.nt-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.nt-ver{font-size:11.5px;font-family:var(--mono)}
+.nt-lead{margin:10px 0 14px;color:var(--ink-2);font-size:13px;line-height:1.55;max-width:920px}
+.nt-lead b{color:var(--ink);font-weight:600}
+.nt-cols{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:980px){.nt-cols{grid-template-columns:1fr}}
+.nt .note{font-size:11.5px;color:var(--ink-3);margin:4px 0}
+.nt-form textarea{width:100%;border:1px solid var(--line-2);border-radius:6px;background:#fff;padding:6px 8px;font:11.5px/1.45 var(--mono);resize:vertical}
+.nt-form .field.bad input,.nt-form .field.bad select,.nt-form .field.bad textarea{border-color:var(--danger)}
+.nt-inbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.nt-sum{font-size:11.5px}
+.nt-ex{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.nt-ex .pill{height:26px;font-size:12px}
+.nt-lvl{margin:12px 0 6px}
+.nt-check{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2)}
+.nt-check input{width:auto;height:auto}
+.nt-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.nt-ready{font-size:11.5px}
+.nt-out{min-width:0;display:flex;flex-direction:column;gap:10px}
+.nt-tools-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 6px;font-size:12px}
+.nt-num td,.nt-num th{font-variant-numeric:tabular-nums}
+.nt-bar{display:inline-block;width:46px;height:6px;margin-right:6px;border-radius:3px;background:linear-gradient(90deg,var(--sage) var(--w),var(--line) var(--w));vertical-align:middle}
+.nt-mat{width:auto}.nt-mat td{font-family:var(--mono)}
+.nt-pre{max-height:360px}
+.nt-aln{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.nt-grid{border-collapse:collapse;font:12px/1 var(--mono)}
+.nt-grid td,.nt-grid th{padding:0;text-align:center;min-width:14px;height:17px}
+.nt-grid td{cursor:pointer}
+.nt-grid td.gap{color:var(--ink-3)}
+.nt-grid td.on{background:var(--iris-wash);box-shadow:inset 1px 0 var(--iris),inset -1px 0 var(--iris)}
+.nt-grid .nt-nm{position:sticky;left:0;background:var(--paper);text-align:left;padding:0 8px 0 6px;font-weight:400;color:var(--ink-2);white-space:nowrap;z-index:1;font-family:var(--ui)}
+.nt-grid thead th{position:sticky;top:0;background:var(--paper);font-size:10px;color:var(--ink-3);z-index:2}
+.nt-grid thead th.nt-nm{z-index:3}
+.nt-grid .nt-rul{text-align:left;overflow:visible;white-space:nowrap}
+.nt-sym td{font-weight:600;border-top:1px solid var(--line-2);color:var(--sage-ink)}
+.nt-sc td{height:30px;vertical-align:bottom}
+.nt-sc i{display:block;margin:0 2px;height:var(--h);min-height:1px;background:var(--sage);border-radius:2px 2px 0 0}
+.nt-gp td{font-size:9.5px;color:var(--ink-3)}
+.nt-col{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--porcelain)}
+.nt-col .kv{grid-template-columns:auto 1fr;max-width:420px;margin:6px 0}
+.nt-props{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:5px}
+.nt-props .label{min-width:160px}
+.nt-kv-left dd{text-align:left;font-family:inherit}
+.nt-legend .kv{grid-template-columns:48px 1fr;gap:6px 12px}
+.nt-hist ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.nt-hist li{display:flex;align-items:center;gap:8px}
+.nt-hist summary,.nt-about summary{cursor:pointer}
+.nt-about{margin-top:14px}
+.nt-about .kv{grid-template-columns:110px 1fr;gap:5px 12px;margin-top:8px}
+.nt-lim{margin:4px 0 0;padding-left:18px;font-size:12.5px;color:var(--ink-2)}
+.nt-lim li+li{margin-top:3px}
+.nt-col .kv dd{text-align:left}
+.nt-tools button{height:auto;min-height:24px;padding:3px 10px;white-space:normal;text-align:center}
+@media (max-width:600px){.nt{padding:12px 10px 30px}.nt-props .label{min-width:0;width:100%}}
+.nt .tabs{flex-wrap:wrap}.nt .tabs button{height:auto;min-height:26px}
+/* native: attribution, stale results, sticky run bar, larger grid targets (UX review 2026-12-06) */
+.nt-task{font-size:18px;margin:12px 0 0;font-weight:600;color:var(--ink)}
+.nt-step{font-size:12.5px;font-weight:600;color:var(--ink);margin:12px 0 6px;padding-top:8px;border-top:1px solid var(--line)}
+.nt-step:first-of-type{border-top:0;padding-top:0}
+.nt-step .muted{font-weight:400;font-size:11.5px}
+.nt-src{font-size:12px;color:var(--ink-2);margin:-2px 0 8px}
+.nt-stalebar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 10px;padding:8px 10px;border-radius:6px;border:1px solid var(--line-2);background:var(--porcelain);font-size:12.5px}
+.nt-stalebar b{color:var(--ink)}
+.nt-stale .nt-body{opacity:.5}
+.nt-form .nt-actions{position:sticky;bottom:0;z-index:3;background:var(--paper);margin:12px -14px -12px;padding:10px 14px 12px;border-top:1px solid var(--line);border-radius:0 0 10px 10px}
+.nt-runst{flex-basis:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;min-height:0}
+.nt-runst:empty{display:none}
+.nt-runlbl{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nt-goto{margin-left:auto}
+@media (min-width:981px){.nt-goto{display:none}}
+.nt-primary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 8px;font-size:12px}
+.nt-aboutp{font-size:12.5px;color:var(--ink-2);margin:8px 0;max-width:900px;line-height:1.55}
+.nt-tech{margin-top:8px}
+.nt-grid td,.nt-grid th{min-width:18px;height:20px}
+.nt-grid td.hov{background:rgba(139,154,196,.16)}
+.nt-grid td.on{background:var(--iris-wash)}
+.nt-sym td.uns{color:var(--ink-3);font-weight:400}
+.nt-sym td span{display:block}
+@media (pointer:coarse){.nt-grid td,.nt-grid th{min-width:24px;height:26px}}
+/* rail: Kanvas show/hide toggle + narrow-screen menu (UX review 2026-12-06) */
+.rail-menu{display:contents}
+.rail-more{display:none}
+.rail nav button.tg{display:inline-flex;align-items:center;gap:6px}
+.rail nav .tg-st{font-size:10.5px;padding:1px 6px;border-radius:9px;border:1px solid var(--line-2);color:var(--ink-3);font-weight:400}
+.rail nav .tg[aria-pressed="true"] .tg-st{background:var(--sage-wash);border-color:#BFD8D1;color:var(--sage-ink)}
+.burger{display:inline-block;width:12px;height:9px;border-top:1.6px solid currentColor;border-bottom:1.6px solid currentColor;position:relative;margin-right:2px}
+.burger::after{content:"";position:absolute;left:0;right:0;top:2.2px;border-top:1.6px solid currentColor}
+@media (max-width:860px){
+  .rail{overflow:visible!important;gap:6px}
+  .rail-more{display:inline-flex}
+  .insp-toggle{margin-left:auto}
+  .rail-menu{display:none}
+  .rail.menu-open .rail-menu{display:flex;flex-direction:column;align-items:stretch;gap:8px;position:absolute;top:46px;right:8px;width:min(300px,calc(100vw - 16px));
+    background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px;box-shadow:0 18px 40px -18px rgba(24,41,46,.45);z-index:60}
+  .rail.menu-open .rail-menu nav{flex-direction:column;align-items:stretch}
+  .rail.menu-open .rail-menu nav button{display:flex!important;justify-content:space-between;height:38px;padding:0 10px;text-align:left}
+  .rail.menu-open .rail-menu .grow{display:none}
+  .rail.menu-open .rail-menu .doc-switch{display:block!important;max-width:none;height:36px}
+  .rail.menu-open .rail-menu #open-pal{display:inline-flex!important;height:36px;justify-content:flex-start}
+  .rail.menu-open .rail-menu .seg{align-self:flex-start}
+  .rail.menu-open .rail-menu .seg button{height:32px;padding:0 14px}
+  .rail .insp-toggle,.rail-more{height:36px}
+}
+@media (max-width:420px){.rail .brand{margin-right:auto}.insp-toggle{margin-left:0}}
+.evid-scope{margin:8px 0;padding:7px 9px;border-left:3px solid var(--iris);background:var(--paper);border-radius:4px;font-size:12.5px;line-height:1.5}
+.evid-more{font-size:11px;text-decoration:underline dotted}
+.pv-note{font-size:11.5px;margin:4px 0 0}
+.pv-act{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pv-act .muted{font-size:11.5px;flex:1;min-width:200px}
+/* a lone result spans the full width so charts get room (UX review #6) */
+.rgrid.single>.rcard{grid-column:1/-1}
+.rcard svg text{font-size:11.5px}
+.bar-k:focus{outline:2px solid var(--iris);outline-offset:1px}
+.bar-read{font:12px var(--mono);color:var(--ink-2);min-height:16px}

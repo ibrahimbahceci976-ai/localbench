@@ -14,7 +14,20 @@ from rea import parsers
 from rea.fsutil import ROOT
 
 
+def native_payload(job: dict) -> dict:
+    """Native tools: result.json is already the deterministic scientific record; other outputs are raw text."""
+    d = ROOT / job["out_dir"]
+    env = json.loads((d / "result.json").read_text(encoding="utf-8"))
+    raw = {n: (d / n).read_text(encoding="utf-8") for n in job.get("outputs", []) if n != "result.json"}
+    return {"tool": job["tool"], "engine": f"REA-Lab native {env['tool']} {env['version']} ({env['method']})",
+            "config": job["config"], "results": env["result"], "graphs": {}, "raw_outputs": raw,
+            "notes": [f"Validation: {env['validation'].get('oracle', '')} ({env['validation'].get('golden', '')})."],
+            "warnings": env.get("warnings", []), "references": env.get("references", [])}
+
+
 def scientific_payload(job: dict) -> dict:
+    if job.get("backend", "").startswith("python:"):
+        return native_payload(job)
     d = ROOT / job["out_dir"]
     tool = job["tool"].split(".", 1)[1]
     outputs, graphs = {}, {}
@@ -65,7 +78,12 @@ def to_csv(job) -> str:
     w = csv.writer(buf, lineterminator="\n")
     w.writerow(["# tool", p["tool"], "config_hash", p["config"]["config_hash"]])
     r = p["results"]
-    if tool == "pepstats":
+    if job.get("backend", "").startswith("python:"):
+        from rea.native import registry as native
+        head, rows = native.get(job["tool"]).table(r)
+        w.writerow(head)
+        w.writerows(rows)
+    elif tool == "pepstats":
         w.writerow(["sequence", "molecular_weight", "residues", "charge", "isoelectric_point", "a280_reduced",
                     "a280_cystine", "inclusion_body_improbability"])
         for x in r:

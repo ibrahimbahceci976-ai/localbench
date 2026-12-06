@@ -1,0 +1,42 @@
+{
+ "preview_fasta_10MB_1000rec": {
+  "ms": 725.0,
+  "peak_MiB": 20.0,
+  "records": 1000
+ },
+ "preview_protein_fasta_2000x400aa": {
+  "ms": 47.1,
+  "peak_MiB": 2.2
+ },
+ "preview_genbank_200kb_1000features": {
+  "ms": 206.2,
+  "peak_MiB": 4.6,
+  "features": 1000
+ },
+ "project_roundtrip_200kb": {
+  "ms": 236.4,
+  "peak_MiB": 2.3
+ },
+ "opencloning_roundtrip_200kb": {
+  "ms": 722.4,
+  "peak_MiB": 4.9
+ },
+ "crosscheck_needle_lysozyme_biopython": {
+  "ms": 4.8,
+  "peak_MiB": 8.1
+ },
+ "evidence_record_50_results": {
+  "ms": 1.2,
+  "peak_MiB": 0.0
+ },
+ "_machine": {
+  "platform": "Windows-10-10.0.19045-SP0",
+  "python": "3.11.9",
+  "cpu": "Intel64 Family 6 Model 60 Stepping 3, GenuineIntel",
+  "logical_cpus": 8
+ },
+ "_not_measured_here": [
+  "Mol* load/render time and GPU behaviour on the 'old GPU' target: measured once in the Claude desktop browser pane only (see REA_NEXT_STATUS.md)",
+  "browser memory use"
+ ]
+}

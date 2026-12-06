@@ -1,0 +1,3 @@
+pytest
+# optional second reference + SnapGene .dna reading (Biopython License / BSD-3, see THIRD_PARTY_NOTICES.md)
+biopython==1.85

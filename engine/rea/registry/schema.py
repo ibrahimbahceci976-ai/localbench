@@ -8,7 +8,9 @@ from __future__ import annotations
 import dataclasses as dc
 from typing import Any, Optional
 
-PARAM_TYPES = ("sequence", "file", "boolean", "integer", "float", "choice", "string", "output", "graph")
+PARAM_TYPES = ("sequence", "file", "boolean", "integer", "float", "choice", "string", "output", "graph",
+               "structure", "alignment")       # structure/alignment: inputs of native tools (text, not parameters)
+INPUT_TYPES = ("sequence", "structure", "alignment")
 LEVELS = ("parameter", "standard", "additional", "advanced")  # ACD prompting levels; Guided shows the first two
 
 

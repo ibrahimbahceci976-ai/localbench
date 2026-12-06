@@ -7,13 +7,19 @@ PROTEIN = set("ACDEFGHIKLMNPQRSTVWYBZJXUO*")   # EMBOSS protein alphabet incl. B
 NUCLEOTIDE = set("ACGTUNRYKMSWBDHV")
 
 
+def _upper(s: str) -> str:
+    """ASCII-only upper-casing: str.upper() maps Turkish dotless 'ı' to 'I', which would hide an invalid letter."""
+    return re.sub(r"[a-z]+", lambda m: m.group(0).upper(), s)
+
+
 def parse_fasta(text: str, max_records: int = 1000, max_residues: int = 2_000_000) -> list[tuple[str, str]]:
-    text = (text or "").replace("\r", "")
+    # BOM and old-Mac CR line endings: normalise instead of merging lines (P0 audit 2026-12-06)
+    text = (text or "").lstrip("﻿").replace("\r\n", "\n").replace("\r", "\n")
     records: list[tuple[str, str]] = []
     if not text.strip():
         raise ValueError("empty sequence input")
     if not text.lstrip().startswith(">"):
-        seq = re.sub(r"[\s\d]", "", text).upper()
+        seq = _upper(re.sub(r"[\s\d]", "", text))
         records = [("query", seq)]
     else:
         name, buf = None, []
@@ -23,7 +29,7 @@ def parse_fasta(text: str, max_records: int = 1000, max_residues: int = 2_000_00
                     records.append((name, "".join(buf)))
                 name, buf = line[1:].strip() or f"seq{len(records) + 1}", []
             else:
-                buf.append(re.sub(r"[\s\d]", "", line).upper())
+                buf.append(_upper(re.sub(r"[\s\d]", "", line)))
         if name is not None:
             records.append((name, "".join(buf)))
     if len(records) > max_records:

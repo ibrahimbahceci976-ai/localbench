@@ -1,0 +1,185 @@
+"""Versioned evidence record for every analysis (P1). Standard library only.
+
+Design notes
+------------
+The record separates *what was computed* (``results``) from *how much it can be trusted* (``verification``),
+borrowing the evidence discipline of REA (Reverse Engineer Anything, MIT, github.com/morluto/rea):
+every conclusion carries its authority, limitations and unknowns, and an independent check only counts when it
+was actually executed. No REA code is copied; only the idea of these fields.
+
+Verification states (never upgraded without an executed check):
+
+* ``cross-checked``   – an independent second implementation ran on the same input *in this process* and agreed
+                        within the stated tolerance;
+* ``disagreement``    – the second implementation ran and did not agree;
+* ``reference-only``  – the reference engine ran; no independent check ran for this result;
+* ``not-run``         – nothing was executed (e.g. a failed job).
+
+Release-time golden tests are recorded as context (``verification.release_validation``) and never change the
+status of an individual run.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from typing import Optional
+
+SCHEMA = "rea-lab.evidence"
+SCHEMA_VERSION = "1.0.0"
+STATUSES = ("cross-checked", "disagreement", "reference-only", "not-run")
+REQUIRED = ("schema", "schema_version", "evidence_id", "tool", "input", "parameters", "results", "warnings",
+            "limitations", "verification", "provenance")
+
+
+def canonical(obj) -> bytes:
+    return json.dumps(obj, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+
+
+def make(tool: dict, inputs: dict, parameters: dict, results: list, *, warnings=(), limitations=(),
+         verification: Optional[dict] = None, provenance: Optional[dict] = None, unknowns=()) -> dict:
+    """Build a record; ``evidence_id`` is the sha256 of the scientific content (not of timestamps)."""
+    ver = verification or {"status": "not-run", "checks": []}
+    if ver["status"] not in STATUSES:
+        raise ValueError(f"unknown verification status {ver['status']!r}")
+    rec = {"schema": SCHEMA, "schema_version": SCHEMA_VERSION, "tool": tool, "input": inputs,
+           "parameters": parameters, "results": results, "warnings": list(warnings),
+           "limitations": list(limitations), "unknowns": list(unknowns), "verification": ver,
+           "provenance": provenance or {}}
+    core = {k: rec[k] for k in ("tool", "input", "parameters", "results", "verification")}
+    rec["evidence_id"] = "ev-" + hashlib.sha256(canonical(core)).hexdigest()[:20]
+    validate(rec)
+    return rec
+
+
+def validate(rec: dict) -> None:
+    """Structural validation (mirrors schemas/evidence-1.0.schema.json). Raises ValueError."""
+    missing = [k for k in REQUIRED if k not in rec]
+    if missing:
+        raise ValueError(f"evidence record missing: {', '.join(missing)}")
+    if rec["schema"] != SCHEMA or not str(rec["schema_version"]).startswith("1."):
+        raise ValueError("not a rea-lab.evidence 1.x record")
+    for k in ("id", "version", "engine"):
+        if k not in rec["tool"]:
+            raise ValueError(f"tool.{k} required")
+    for r in rec["results"]:
+        if not {"name", "value", "unit"} <= set(r):
+            raise ValueError("each result needs name, value and unit (unit may be null for dimensionless)")
+    v = rec["verification"]
+    if v.get("status") not in STATUSES:
+        raise ValueError("verification.status invalid")
+    if v["status"] in ("cross-checked", "disagreement"):
+        if not v.get("checks") or not all(c.get("executed") is True for c in v["checks"]):
+            raise ValueError("cross-checked/disagreement requires executed checks")
+    if v["status"] == "cross-checked" and not all(c.get("agree") for c in v["checks"]):
+        raise ValueError("cross-checked requires every executed check to agree")
+
+
+# ---------------------------------------------------------------- EMBOSS jobs → evidence
+UNITS = {"molecular_weight": "Da", "residues": "residues", "average_residue_weight": "Da", "charge": "e",
+         "isoelectric_point": "pH", "a280_reduced": "M^-1 cm^-1", "a280_cystine": "M^-1 cm^-1",
+         "a280_1mgml_reduced": "(mg/ml)^-1 cm^-1", "a280_1mgml_cystine": "(mg/ml)^-1 cm^-1",
+         "inclusion_body_improbability": None, "score": "score units", "length": "columns",
+         "identity_pct": "%", "similarity_pct": "%", "gaps_pct": "%", "identity": "columns", "gaps": "columns"}
+RELEASE_VALIDATION = {"suite": "references/golden/emboss", "description": "23 golden cases reproduced byte-for-byte "
+                      "when EMBOSS 6.6.0 was built for this installation", "applies_to": "engine build, not this run"}
+LIMITATIONS = {
+    "pepstats": ["Molecular weight uses average isotopic masses from EMBOSS Eamino.dat; no post-translational "
+                 "modifications, no disulfide water loss unless stated.",
+                 "Charge and pI use EMBOSS pK values (Epk.dat); other tools (ExPASy, Biopython) use other pK sets "
+                 "and give different pI values."],
+    "iep": ["pI from EMBOSS pK set (Epk.dat); not comparable digit-for-digit with ExPASy/Bjellqvist values."],
+    "needle": ["Global alignment score depends on matrix and gap parameters; end gaps are not penalised "
+               "(EMBOSS default endweight=N)."],
+    "water": ["Local alignment reports only the best-scoring region."],
+    "pepinfo": ["Hydropathy profile values depend on the window; edge positions are undefined and removed."],
+}
+
+
+def _results_of(tool: str, parsed) -> list:
+    out = []
+    if tool in ("pepstats",):
+        for r in parsed or []:
+            for k in ("molecular_weight", "residues", "average_residue_weight", "charge", "isoelectric_point",
+                      "a280_reduced", "a280_cystine", "inclusion_body_improbability"):
+                out.append({"name": k, "value": r.get(k), "unit": UNITS.get(k), "subject": r["sequence"]})
+    elif tool == "iep":
+        for r in parsed or []:
+            out.append({"name": "isoelectric_point", "value": r["isoelectric_point"], "unit": "pH", "subject": r["sequence"]})
+    elif tool in ("needle", "water"):
+        for r in parsed or []:
+            subj = f"{r['seq_a']} vs {r['seq_b']}"
+            for k in ("score", "length", "identity", "identity_pct", "similarity_pct", "gaps", "gaps_pct"):
+                out.append({"name": k, "value": r.get(k), "unit": UNITS.get(k), "subject": subj})
+            out.append({"name": "matrix", "value": r.get("matrix"), "unit": None, "subject": subj})
+    elif tool == "pepinfo":
+        n = len((parsed or {}).get("sections", []))
+        out.append({"name": "profile_sections", "value": n, "unit": "sections", "subject": "query"})
+    return out
+
+
+NATIVE_LIMITATIONS = {
+    "native.superpose": ["Rigid-body fit only (no flexible or sequence-based alignment); atoms are paired by "
+                         "residue number and atom name, or by file order.",
+                         "Outlier rejection uses a relative cutoff (distance / RMSD), as PyMOL align; PyMOL's fit "
+                         "command truncates the cutoff to an integer, REA-Lab does not.",
+                         "Model 1 only; the first alternate location of each atom is used."],
+    "native.conservation": ["AMAS property conservation only (no entropy- or substitution-matrix-based scores).",
+                            "Ambiguous residues follow Jalview 2.11.5.3 behaviour (see method notes); results for "
+                            "columns dominated by B/Z/X are not biologically meaningful."],
+}
+
+
+def from_native_job(job: dict, payload: dict, inputs_text: dict, checks: Optional[list] = None) -> dict:
+    """Evidence for a native (in-process) tool job."""
+    from .native import registry as native
+    tool = native.get(job["tool"])
+    cfg = job.get("config", {})
+    inputs = {name: {"sha256": cfg.get("inputs_sha256", {}).get(name), "bytes": len(text.encode("utf-8"))}
+              for name, text in sorted(inputs_text.items())}
+    release = {"suite": tool.validation.get("golden"), "description": f"oracle: {tool.validation.get('oracle')}",
+               "applies_to": "implementation release, not this run"}
+    if job.get("status") != "done":
+        ver, results = {"status": "not-run", "checks": [], "release_validation": release}, []
+    else:
+        results = tool.evidence_results(payload.get("results") or {})
+        executed = [c for c in (checks or []) if c.get("executed")]
+        status = ("cross-checked" if all(c["agree"] for c in executed) else "disagreement") if executed else "reference-only"
+        ver = {"status": status, "checks": checks or [], "release_validation": release}
+    unknowns = [] if any(c.get("executed") for c in (checks or [])) else \
+        [f"no independent second implementation ran for {job['tool']} in this process"]
+    return make(
+        tool={"id": job["tool"], "version": cfg.get("version", tool.spec.version),
+              "engine": f"REA-Lab native ({tool.method})"},
+        inputs=inputs, parameters=cfg.get("params", {}), results=results, warnings=job.get("warnings", []),
+        limitations=NATIVE_LIMITATIONS.get(job["tool"], []), verification=ver, unknowns=unknowns,
+        provenance={"job_id": job["id"], "config_hash": cfg.get("config_hash"), "created": job.get("finished"),
+                    "sources": list(tool.references) + [c["reference"] for c in (checks or []) if c.get("executed")]})
+
+
+def from_job(job: dict, payload: dict, inputs_text: dict, checks: Optional[list] = None) -> dict:
+    """Evidence for a finished/failed EMBOSS job. ``checks`` are results of independent second references."""
+    if job.get("backend", "").startswith("python:"):
+        return from_native_job(job, payload, inputs_text, checks)
+    tool = job["tool"].split(".", 1)[1]
+    cfg = job.get("config", {})
+    inputs = {name: {"sha256": cfg.get("inputs_sha256", {}).get(name),
+                     "records": text.count(">"), "residues": sum(len(l.strip()) for l in text.splitlines()
+                                                                   if not l.startswith(">"))}
+              for name, text in sorted(inputs_text.items())}
+    if job.get("status") != "done":
+        ver = {"status": "not-run", "checks": [], "release_validation": RELEASE_VALIDATION}
+        results = []
+    else:
+        results = _results_of(tool, payload.get("results"))
+        executed = [c for c in (checks or []) if c.get("executed")]
+        status = ("cross-checked" if all(c["agree"] for c in executed) else "disagreement") if executed else "reference-only"
+        ver = {"status": status, "checks": checks or [], "release_validation": RELEASE_VALIDATION}
+    unknowns = [] if checks else [f"no independent second reference available for {tool} in this installation"]
+    return make(
+        tool={"id": job["tool"], "version": cfg.get("version", "6.6.0"), "engine": "EMBOSS 6.6.0 (built from official source)",
+              "argv": job.get("argv")},
+        inputs=inputs, parameters=cfg.get("params", {}), results=results,
+        warnings=job.get("warnings", []), limitations=LIMITATIONS.get(tool, []), verification=ver, unknowns=unknowns,
+        provenance={"job_id": job["id"], "config_hash": cfg.get("config_hash"), "created": job.get("finished"),
+                    "sources": ["EMBOSS 6.6.0 — sources/LOCK.json (sha256 7184a763…)"]
+                    + [c["reference"] for c in (checks or []) if c.get("executed")]})
