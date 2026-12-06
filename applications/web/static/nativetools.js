@@ -20,11 +20,11 @@ const NTX = { specs: null, examples: null, loading: null, loadErr: null, err: nu
 
 /* ---------------------------------------------------------------- texts (UI language; engine messages stay English) */
 const NT_TXT = {
-  "native.superpose": { title: "Yapı süperpozisyonu (RMSD)", short: "İki protein yapısını üst üste getirir, RMSD ve atom uzaklıklarını raporlar.",
+  "native.superpose": { title: "Yapı süperpozisyonu (RMSD)", task: "İki yapıyı karşılaştır", short: "İki protein yapısını üst üste getirir, RMSD ve atom uzaklıklarını raporlar.",
     guided: "Hareketli yapı, hedef yapının üzerine en küçük kareler yöntemiyle taşınır (katı cisim: yalnızca döndürme + öteleme). " +
       "Ardından uzaklığı “eşik × RMSD” değerini aşan atom çiftleri elenir ve fit tekrarlanır; bu döngü PyMOL'ün align/fit davranışıyla aynıdır.",
     empty: "İki yapı verin (PDB veya mmCIF) ya da bir örnekle başlayın. Sonuçta RMSD, elenen atomlar ve her atom çiftinin uzaklığı gösterilir." },
-  "native.conservation": { title: "Protein korunumu (AMAS)", short: "Hizalanmış protein dizilerinde her sütunun fizikokimyasal korunumunu puanlar.",
+  "native.conservation": { title: "Protein korunumu (AMAS)", task: "Hizalamadaki korunumu puanla", short: "Hizalanmış protein dizilerinde her sütunun fizikokimyasal korunumunu puanlar.",
     guided: "Her sütunda, 10 fizikokimyasal özellikten (hidrofobik, polar, küçük…) kaçının sütundaki tüm kalıntılarda aynı kaldığı sayılır. " +
       "Sonuç Jalview'in korunum satırıyla birebir aynıdır.",
     empty: "Hizalanmış protein dizilerini (hizalı FASTA) yapıştırın, bir dosya seçin ya da örnekle başlayın. Sonuçta her sütunun skoru hizalamanın altında gösterilir." },
@@ -128,6 +128,34 @@ const ntIns = (id = NT.tool) => (NT.inputs[id] ||= {});
 const ntPar = (id = NT.tool) => (NT.params[id] ||= {});
 function ntVal(spec, p) { const v = ntPar(spec.id)[p.name]; return v === undefined ? p.default : v; }
 
+/* which run does a result belong to? Each job ref keeps the readable input name and a fingerprint of the form
+   (inputs + effective parameters) at submit time; when the form no longer matches, the result is shown as
+   "Önceki sonuç · <name>" instead of silently looking current. */
+const NT_HC = {};
+function ntHash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + ":" + s.length; }
+function ntHashCached(key, s) { const c = NT_HC[key]; if (c && c.s === s) return c.h; return (NT_HC[key] = { s, h: ntHash(s) }).h; }
+function ntFp(spec) {
+  const ins = {}, ps = {};
+  for (const p of spec.params) {
+    if (NT_INPUT_TYPES.includes(p.type)) ins[p.name] = ntHashCached(`${spec.id}:${p.name}`, ntIns(spec.id)[p.name] || "");
+    else ps[p.name] = ntVal(spec, p);
+  }
+  return ntHash(JSON.stringify([ins, ps]));
+}
+function ntInputLabel(spec) {
+  const nm = NT.names[spec.id] || {};
+  const parts = spec.params.filter(p => NT_INPUT_TYPES.includes(p.type) && (ntIns(spec.id)[p.name] || "").trim())
+    .map(p => nm[p.name] || "yapıştırılmış metin");
+  const uniq = [...new Set(parts)];
+  return uniq.length === 1 ? uniq[0] : parts.join(" → ");
+}
+const ntRef = id => NT.jobs.find(r => r.id === id);
+function ntIsStale(spec, ref) { return !!(ref && ref.fp && ref.fp !== ntFp(spec)); }
+function ntStaleCheck(spec) {         // re-render the result only when the stale state actually flips
+  const s = ntIsStale(spec, ntRef(NT.current[spec.id]));
+  if (s !== NTX.lastStale) { NTX.lastStale = s; ntRefreshOut(); } else ntRunStatus(spec);
+}
+
 async function ntLoad() {
   if (NTX.specs) return;
   NTX.loading ||= Promise.all([api("/api/tools/native"), api("/api/native/examples")])
@@ -152,20 +180,22 @@ function renderNative() {
     return;
   }
   const spec = ntSpec(); NT.tool = spec.id;
-  const t = NT_TXT[spec.id] || { title: spec.name, short: spec.purpose, guided: "", empty: "" };
+  const t = NT_TXT[spec.id] || { title: spec.name, short: spec.purpose, guided: "", empty: "" }, guided = S.mode === "guided";
+  NTX.lastStale = ntIsStale(spec, ntRef(NT.current[spec.id]));
   el.innerHTML = `<div class="nt">
     <div class="nt-head">
       <div class="seg nt-tools" role="tablist" aria-label="Yerel araçlar">${NTX.specs.map(s => `<button role="tab" data-nttool="${s.id}" aria-selected="${s.id === spec.id}" aria-pressed="${s.id === spec.id}">${esc(NT_TXT[s.id]?.title || s.name)}</button>`).join("")}</div>
-      <span class="muted nt-ver">${esc(spec.id)} ${esc(spec.version)} · yerel, standart kütüphane</span>
+      ${guided ? "" : `<span class="muted nt-ver">${esc(spec.id)} ${esc(spec.version)} · yerel, standart kütüphane</span>`}
     </div>
-    <p class="nt-lead"><b>${esc(t.short)}</b>${S.mode === "guided" && t.guided ? ` ${esc(t.guided)}` : ""}</p>
+    ${guided ? `<h2 class="nt-task">${esc(t.task)}</h2>` : ""}
+    <p class="nt-lead"><b>${esc(t.short)}</b>${guided && t.guided ? ` ${esc(t.guided)}` : ""}</p>
     <div class="nt-cols">
       <section class="rcard nt-form" aria-label="Girdiler ve parametreler">${ntForm(spec)}</section>
       <section class="nt-out" aria-live="polite"><div id="nt-res">${ntResult(spec)}</div><div id="nt-hist">${ntHistory(spec)}</div></section>
     </div>
     ${ntAbout(spec)}
   </div>`;
-  ntBindForm(spec); ntBindResult(spec);
+  ntBindForm(spec); ntBindResult(spec); ntRunStatus(spec);
   ntEnsureJob(spec);
 }
 function ntRefreshOut() {
@@ -177,6 +207,19 @@ function ntRefreshOut() {
   open.forEach(k => { const d = $(`#nt-res details[data-k="${k}"]`); if (d) d.open = true; });
   ntBindResult(spec);
   const run = $("#nt-run"); if (run) run.disabled = !ntReady(spec) || NTX.busy;
+  ntRunStatus(spec);
+}
+/* one line under the Run button (sticky): what the last run was, its state and its headline value */
+function ntRunStatus(spec) {
+  const el = $("#nt-runst"); if (!el) return;
+  const id = NT.current[spec.id], ref = ntRef(id), j = id && NTX.jd[id];
+  if (!id || !j) { el.innerHTML = ""; return; }
+  const st = NT_ST[j.status] || ["", j.status], stale = ntIsStale(spec, ref);
+  const head = j.status === "done" ? (spec.id === "native.superpose" ? `RMSD ${esc(j.results?.rmsd)} Å` : `ortalama skor ${esc(j.results?.mean_score ?? "–")}`) : "";
+  el.innerHTML = `<span class="chip ${stale ? "st-stale" : st[0]}">${stale ? "önceki sonuç" : st[1]}</span>
+    <span class="nt-runlbl" title="${esc(ref?.label || id)}">${esc(ref?.label || id)}</span>${head ? ` · <b class="mono">${head}</b>` : ""}
+    <button class="btn sm ghost nt-goto" data-ntgoto>Sonuca git</button>`;
+  el.querySelector("[data-ntgoto]").onclick = () => $("#nt-res")?.scrollIntoView({ block: "start" });
 }
 
 /* ---------------------------------------------------------------- form */
@@ -191,14 +234,16 @@ function ntForm(spec) {
   const err = NTX.err && NTX.err.tool === spec.id ? NTX.err : null;
   return `
     ${exs.length ? `<div class="nt-ex"><span class="label">Örnekler</span>${exs.map(([k, x]) => `<button class="pill demo" data-ntex="${esc(k)}" title="${esc(x.label)}">${esc(NT_EX[k] || x.label)} <span>DEMO · yapay</span></button>`).join("")}</div>` : ""}
+    ${guided ? `<div class="nt-step">1 · Girdiler</div>` : ""}
     ${ins.map(p => ntInputField(spec, p, err)).join("")}
-    ${groups.map(([h, list]) => `${h ? `<div class="label nt-lvl">${esc(h)}</div>` : `<div class="label nt-lvl">Ayarlar</div>`}${list.map(p => ntParamField(spec, p, err)).join("")}`).join("")}
+    ${groups.map(([h, list]) => `${h ? `<div class="label nt-lvl">${esc(h)}</div>` : `<div class="nt-step">2 · Ayarlar <span class="muted">isteğe bağlı · varsayılanlar ${spec.id === "native.superpose" ? "PyMOL" : "Jalview"} ile aynı</span></div>`}${list.map(p => ntParamField(spec, p, err)).join("")}`).join("")}
     ${guided && hidden.length ? `<p class="note nt-hidden">İleri ayarlar Uzman modunda: ${hidden.map(p => `${esc(ntParamLabel(p.name))} = <span class="mono">${esc(ntShowVal(p, ntVal(spec, p)))}</span>`).join(", ")}.</p>` : ""}
     ${err && !err.field ? `<div class="warns err" role="alert">${ntErrText(err)}</div>` : ""}
     <div class="nt-actions">
       <button class="btn primary" id="nt-run" ${ntReady(spec) && !NTX.busy ? "" : "disabled"}>${NTX.busy ? "Gönderiliyor…" : "Çalıştır"}</button>
       <button class="btn ghost sm" id="nt-reset" title="Parametreleri varsayılana döndür">Varsayılanlar</button>
       <span class="muted nt-ready">${esc(ntReadyText(spec))}</span>
+      <div class="nt-runst" id="nt-runst" aria-live="polite"></div>
     </div>`;
 }
 function ntShowVal(p, v) {
@@ -295,7 +340,8 @@ function ntBindForm(spec) {
     NTX.err = null; ntSave(); renderNative(); toast(`Örnek yüklendi: ${NT_EX[b.dataset.ntex] || x.label}. Yapay veri; biyolojik sonuç değildir.`);
   });
   $$("[data-ntin]").forEach(ta => {
-    ta.oninput = () => { ntSetInput(spec, ta.dataset.ntin, ta.value, ""); ntRefreshField(spec, ta.dataset.ntin); };
+    ta.oninput = () => { ntSetInput(spec, ta.dataset.ntin, ta.value, ""); ntRefreshField(spec, ta.dataset.ntin);
+      clearTimeout(NTX.staleT); NTX.staleT = setTimeout(() => ntStaleCheck(spec), 250); };
   });
   $$("[data-ntfile]").forEach(b => b.onclick = () => {
     const i = document.createElement("input"); i.type = "file"; i.accept = b.dataset.accept;
@@ -315,7 +361,7 @@ function ntBindForm(spec) {
     else if (p.type === "integer" || p.type === "float") { if (c.value.trim() === "") delete P[p.name]; else P[p.name] = Number(c.value); }
     else P[p.name] = c.value.trim();
     if (NTX.err && NTX.err.field === p.name) { NTX.err = null; c.closest(".field").classList.remove("bad"); c.closest(".field").querySelector(".nt-ferr")?.remove(); }
-    ntSave();
+    ntSave(); ntStaleCheck(spec);
   });
   $("#nt-run").onclick = () => ntRun(spec);
   $("#nt-reset").onclick = () => { NT.params[spec.id] = {}; NTX.err = null; ntSave(); renderNative(); };
@@ -343,8 +389,9 @@ async function ntRun(spec) {
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { NTX.err = { tool: spec.id, message: d.error || r.statusText, code: d.code || (r.status === 413 ? "resource" : "invalid_input"), field: d.field || null }; return; }
     NTX.jd[d.id] = d;
-    const nm = Object.values(NT.names[spec.id] || {}).filter(Boolean)[0] || "yapıştırılmış girdi";
-    NT.jobs = [{ id: d.id, tool: spec.id, created: d.created, label: nm }, ...NT.jobs.filter(j => j.id !== d.id)].slice(0, 30);
+    NT.jobs = [{ id: d.id, tool: spec.id, created: d.created, label: ntInputLabel(spec), fp: ntFp(spec) },
+      ...NT.jobs.filter(j => j.id !== d.id)].slice(0, 30);
+    NTX.lastStale = false;
     NT.current[spec.id] = d.id; ntSave(); ntPoll();
   } catch (e) { NTX.err = { tool: spec.id, message: "Sunucuya ulaşılamadı: " + e.message, code: "internal", field: null }; }
   finally { NTX.busy = false; if (S.view === "native") renderNative(); }
@@ -392,29 +439,43 @@ const NT_ST = { queued: ["st-running", "kuyrukta"], running: ["st-running", "ça
 function ntResult(spec) {
   const id = NT.current[spec.id];
   if (!id) return `<div class="empty nt-empty">${esc(NT_TXT[spec.id]?.empty || "Henüz sonuç yok.")}</div>`;
-  const j = NTX.jd[id] || { status: "loading" }, st = NT_ST[j.status] || ["", j.status];
+  const j = NTX.jd[id] || { status: "loading" }, st = NT_ST[j.status] || ["", j.status], ref = ntRef(id);
+  const label = ref?.label || "adı kaydedilmemiş girdi", stale = ntIsStale(spec, ref);
+  const ev = () => typeof evidenceBlock === "function" ? evidenceBlock({ id }, j, label) : "";
   const head = `<header><b>${esc(NT_TXT[spec.id]?.title || spec.id)}</b><span class="chip ${st[0]}">${st[1]}</span>
+    ${stale ? `<span class="chip st-stale">önceki sonuç</span>` : ""}
     ${j.runtime_s != null ? `<span class="src">${esc(j.runtime_s)} s</span>` : ""}
     ${S.mode === "expert" && j.config ? `<span class="src" title="yapılandırma hash'i">${esc(j.config.config_hash)}</span>` : ""}
-    <span class="sp"></span><span class="src">${esc(id)}</span></header>`;
-  if (j.status === "loading") return `<div class="rcard">${head}<div class="muted">İş kaydı okunuyor…</div></div>`;
-  if (j.status === "missing") return `<div class="rcard">${head}<div class="empty">Bu iş sunucuda bulunamadı (${esc(ntMsg(j.error))}). Yeniden çalıştırabilirsiniz.</div></div>`;
+    <span class="sp"></span><span class="src" title="iş kimliği (dışa aktarımlarda da bu kimlik/hash kullanılır)">${esc(id)}</span></header>
+    <div class="nt-src">Girdi: <b>${esc(label)}</b>${j.config?.params ? ` <span class="muted">· ${esc(ntParamSummary(spec, j.config.params))}</span>` : ""}</div>
+    ${stale ? `<div class="nt-stalebar" role="status"><b>Önceki sonuç · ${esc(label)}</b>
+      <span>Formdaki girdi veya ayarlar bu çalışmadan sonra değişti; aşağıdaki değerler formdaki yeni girdiye ait değil.</span>
+      <button class="btn sm primary" data-ntrerun ${ntReady(spec) ? "" : "disabled"}>Yeni girdiyle çalıştır</button></div>` : ""}`;
+  const card = inner => `<div class="rcard ${stale ? "nt-stale" : ""}">${head}${inner}</div>`;
+  if (j.status === "loading") return card(`<div class="muted">İş kaydı okunuyor…</div>`);
+  if (j.status === "missing") return card(`<div class="empty">Bu iş sunucuda bulunamadı (${esc(ntMsg(j.error))}). Yeniden çalıştırabilirsiniz.</div>`);
   if (ntLive(j)) return `<div class="rcard" aria-busy="true">${head}<p class="muted">${j.status === "queued"
     ? "Kuyrukta: kaynak kapısı boş bir CPU yuvası ya da yeterli bellek bekliyor olabilir." : "Hesaplanıyor…"}</p>
     <button class="btn sm" data-ntcancel="${esc(id)}" ${j.status === "running" ? 'disabled title="Çalışmaya başlamış yerel iş durdurulamaz"' : ""}>İptal</button></div>`;
-  if (j.status === "cancelled") return `<div class="rcard">${head}<div class="empty">İş başlamadan iptal edildi.</div></div>`;
-  if (j.status === "failed") return `<div class="rcard">${head}${ntFailure(j)}${typeof evidenceBlock === "function" ? evidenceBlock({ id }, j) : ""}</div>`;
+  if (j.status === "cancelled") return card(`<div class="empty">İş başlamadan iptal edildi.</div>`);
+  if (j.status === "failed") return card(ntFailure(j) + ev());
   const body = spec.id === "native.superpose" ? ntSuperpose(j) : ntConservation(j);
-  return `<div class="rcard">${head}
+  return card(`
     ${(j.warnings || []).length ? `<ul class="warns">${j.warnings.map(w => `<li title="${esc(w)}">${esc(ntMsg(w))}</li>`).join("")}</ul>` : ""}
-    ${body}
+    <div class="nt-body">${body}</div>
     <div class="exp"><span class="label">Dışa aktar</span>
       ${["csv", "json", "html", "zip"].map(f => `<a class="btn sm" href="/api/jobs/${esc(id)}/export/${f}" download>${f.toUpperCase()}</a>`).join("")}
-      ${spec.id === "native.superpose" ? ntSupButtons(j) : ""}</div>
-    ${typeof evidenceBlock === "function" ? evidenceBlock({ id }, j) : ""}
-  </div>`;
+      ${spec.id === "native.superpose" ? ntSupDownload(j) : ""}</div>
+    ${ev()}`);
 }
-function ntFailure(j) {
+function ntParamSummary(spec, p) {
+  if (spec.id === "native.superpose") {
+    const at = NT_PARAM.atoms.ch[p.atoms] || p.atoms;
+    return `${at.replace(" (önerilen)", "")} · zincir ${p.mobile_chain || "tümü"} → ${p.target_chain || "tümü"} · eşik ${p.cutoff} × RMSD · ${p.cycles} döngü`
+      + (S.mode === "expert" ? ` · eşleştirme ${p.match} · HETATM ${p.include_hetatm ? "dahil" : "hariç"}` : "");
+  }
+  return `boşluk sınırı %${p.max_gap_pct}`;
+}function ntFailure(j) {
   const d = j.error_detail || { code: /^\[Errno|Traceback/.test(j.error || "") ? "internal" : null, message: j.error, field: null };
   let extra = "";
   if (d.code === "resource") {
@@ -452,7 +513,9 @@ function ntSuperpose(j) {
   const tabs = [["rej", "Eleme geçmişi", () => ntRejTable(r)], ["pairs", `Atom çiftleri (${r.n_pairs})`, () => ntPairTable(j)]];
   tabs.push(["tf", "Dönüşüm", () => ntTransform(r)]);
   if (!guided) tabs.push(["json", "Ham sonuç", () => ntRawJson(r, "pairs")]);
-  return ntKpis(kp) + shape + interp + ntTabs("sup", tabs);
+  const view = `<div class="nt-primary"><button class="btn sm sage" data-ntview="${esc(j.id)}">3B karşılaştır</button>
+    <span class="muted">hedef ve taşınmış hareketli yapı Mol* içinde üst üste</span></div>`;
+  return ntKpis(kp) + view + shape + interp + ntTabs("sup", tabs);
 }
 function ntRejTable(r) {
   if (!(r.rejections || []).length) return `<div class="empty">Hiçbir çift elenmedi${r.cycles_run === 0 ? " (döngü sayısı 0 ya da eşik 0: eleme kapalı)" : ": tüm uzaklıklar eşik × RMSD sınırının altında"}.</div>`;
@@ -489,10 +552,9 @@ function ntRawJson(r, listKey) {
   const n = (r[listKey] || []).length, cut = n > 50 ? { ...r, [listKey]: r[listKey].slice(0, 50) } : r;
   return `<pre class="nt-pre">${esc(JSON.stringify(cut, null, 1))}</pre>${n > 50 ? `<p class="note">${listKey} listesinin ilk 50 öğesi gösteriliyor; tamamı JSON dışa aktarımında.</p>` : ""}`;
 }
-function ntSupButtons(j) {
+function ntSupDownload(j) {
   const has = (j.outputs || []).includes("mobile_superposed.pdb");
-  return `<button class="btn sm" data-ntdl="${esc(j.id)}" ${has ? "" : 'disabled title="Taşınmış yapı yalnızca PDB girdisi için yazılır"'}>Taşınmış yapı (PDB)</button>
-    <button class="btn sm" data-ntview="${esc(j.id)}">Mol* ile üst üste göster</button>`;
+  return `<button class="btn sm" data-ntdl="${esc(j.id)}" ${has ? "" : 'disabled title="Taşınmış yapı yalnızca PDB girdisi için yazılır"'}>Taşınmış yapı (PDB)</button>`;
 }
 
 /* conservation */
@@ -518,13 +580,13 @@ function ntGrid(j) {
   const nav = r.n_columns > NT_PAGE.cols ? `<div class="nt-tools-row"><button class="btn sm ghost" data-ntcol0="${esc(key)}:${Math.max(0, start - NT_PAGE.cols)}" ${start ? "" : "disabled"}>‹ önceki</button>
     <span class="muted">sütun ${start + 1}–${end} / ${r.n_columns}</span>
     <button class="btn sm ghost" data-ntcol0="${esc(key)}:${start + NT_PAGE.cols}" ${end < r.n_columns ? "" : "disabled"}>sonraki ›</button></div>` : "";
-  const cell = (c, inner, cls = "") => `<td class="${cls}${sel === c.column ? " on" : ""}" data-ntc="${esc(key)}:${c.column}">${inner}</td>`;
+  const cell = (c, inner, cls = "") => `<td class="${cls}${sel === c.column ? " on" : ""}${c.score == null ? " uns" : ""}" data-ntc="${esc(key)}:${c.column}">${inner}</td>`;
   const ruler = cols.map(c => `<th class="nt-rul">${c.column % 10 === 0 || c.column === start + 1 ? c.column : ""}</th>`).join("");
   return `${nav}<div class="nt-aln" role="region" aria-label="Hizalama ve sütun skorları" tabindex="0"><table class="nt-grid">
     <thead><tr><th class="nt-nm"></th>${ruler}</tr></thead><tbody>
     ${rows.map(x => `<tr><th class="nt-nm" title="${esc(x.name)}">${esc(x.name.slice(0, 18))}</th>${cols.map(c => { const ch = x.seq[c.column - 1] ?? "-";
       return cell(c, esc(ch), /[-.]/.test(ch) ? "gap" : ""); }).join("")}</tr>`).join("")}
-    <tr class="nt-sym"><th class="nt-nm">Sembol</th>${cols.map(c => cell(c, esc(c.symbol))).join("")}</tr>
+    <tr class="nt-sym"><th class="nt-nm">Sembol</th>${cols.map(c => cell(c, `<span title="Sütun ${c.column}: ${c.score == null ? "puanlanmadı (boşluk %" + c.gap_pct + ")" : "skor " + c.score + "/10"}">${esc(c.symbol)}</span>`)).join("")}</tr>
     <tr class="nt-sc"><th class="nt-nm">Skor</th>${cols.map(c => cell(c, c.score == null ? "" : `<i style="--h:${c.score * 10}%"></i>`)).join("")}</tr>
     ${S.mode === "expert" ? `<tr class="nt-gp"><th class="nt-nm">Boşluk %</th>${cols.map(c => cell(c, esc(Math.round(c.gap_pct)))).join("")}</tr>` : ""}
     </tbody></table></div>
@@ -577,16 +639,23 @@ function ntHistory(spec) {
       return `<li><button class="btn sm ${NT.current[spec.id] === ref.id ? "" : "ghost"}" data-ntopen="${esc(ref.id)}">${esc(ref.label || ref.id)}</button>
         <span class="chip ${st[0]}">${st[1]}</span><span class="src">${esc(ref.id)}</span></li>`; }).join("")}</ul></details>`;
 }
+const NT_ABOUT = {
+  "native.superpose": "Yöntem: en küçük kareler katı cisim süperpozisyonu (Horn kuaterniyon yöntemi) ve PyMOL'ün aykırı çift eleme döngüsü. Doğrulama: aynı girdiler PyMOL 3.1.0 ile çalıştırıldı; 129 durumda RMSD farkı en fazla 0.00008 Å. Her çalışmada son fit ayrıca Biopython ile yeniden hesaplanır (kurulu ise).",
+  "native.conservation": "Yöntem: AMAS fizikokimyasal korunum (Livingstone & Barton 1993; özellik tablosu Taylor 1986). Doğrulama: aynı girdiler Jalview 2.11.5.3 ile çalıştırıldı; 104 durumun hepsinde sütun sembolleri birebir aynı. Bu çalışma için ikinci bağımsız hesap yoktur.",
+};
 function ntAbout(spec) {
-  return `<details class="rcard nt-about" data-k="about" ${S.mode === "expert" ? "" : "open"}><summary><span class="label">Yöntem, doğrulama ve sınırlamalar</span></summary>
-    <dl class="kv nt-kv-left"><dt>Yöntem</dt><dd>${esc(spec.method)}</dd>
+  const tech = `<dl class="kv nt-kv-left"><dt>Yöntem</dt><dd>${esc(spec.method)}</dd>
       <dt>Doğrulama</dt><dd>${esc(spec.validation?.oracle || "")} · golden: <span class="mono">${esc(spec.validation?.golden || "")}</span></dd>
       <dt>Durum</dt><dd>${Object.entries(spec.status || {}).map(([k, v]) => `${esc(k)}: ${esc(v)}`).join("<br>")}</dd>
       <dt>Kaynaklar</dt><dd>${(spec.references || []).map(esc).join("<br>")}</dd>
-      <dt>Sınırlar</dt><dd>en fazla ${esc(spec.resources?.max_input_mb)} MB girdi · zaman aşımı ${esc(spec.resources?.timeout_s)} s</dd></dl>
-    <div class="label" style="margin-top:8px">Sınırlamalar</div><ul class="nt-lim">${(NT_LIMITS[spec.id] || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>`;
+      <dt>Sürüm</dt><dd class="mono">${esc(spec.id)} ${esc(spec.version)}</dd></dl>`;
+  const guided = S.mode === "guided";
+  return `<details class="rcard nt-about" data-k="about" ${guided ? "open" : ""}><summary><span class="label">Yöntem, doğrulama ve sınırlamalar</span></summary>
+    ${guided ? `<p class="nt-aboutp">${esc(NT_ABOUT[spec.id] || "")}</p>` : tech}
+    <p class="note">Sınırlar: en fazla ${esc(spec.resources?.max_input_mb)} MB girdi · zaman aşımı ${esc(spec.resources?.timeout_s)} s.</p>
+    <div class="label" style="margin-top:8px">Sınırlamalar</div><ul class="nt-lim">${(NT_LIMITS[spec.id] || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    ${guided ? `<details class="nt-tech"><summary class="muted">Teknik ayrıntılar (İngilizce, kaynak dosyalar)</summary>${tech}</details>` : ""}</details>`;
 }
-
 /* ---------------------------------------------------------------- result interactions */
 function ntBindResult(spec) {
   $$("[data-nttab]").forEach(b => b.onclick = () => { const [k, v] = b.dataset.nttab.split(":"); NTX.tab[k] = v; ntRefreshOut(); });
@@ -594,6 +663,13 @@ function ntBindResult(spec) {
   $$("[data-ntonly]").forEach(c => c.onchange = () => { NTX.only[c.dataset.ntonly] = c.checked; ntRefreshOut(); });
   $$("[data-ntmore]").forEach(b => b.onclick = () => { const k = b.dataset.ntmore; NTX.page[k] = (NTX.page[k] || (k.endsWith(":pairs") ? NT_PAGE.pairs : NT_PAGE.table)) * 4; ntRefreshOut(); });
   $$("[data-ntcol0]").forEach(b => b.onclick = () => { const [k, v] = b.dataset.ntcol0.split(":"); NTX.page[k + ":c0"] = +v; ntRefreshOut(); });
+  $$(".nt-grid").forEach(g => {       // column cursor: hovering any cell lights the whole column
+    let hov = null;
+    const set = k => { if (k === hov) return; $$(".hov", g).forEach(x => x.classList.remove("hov")); hov = k;
+      if (k) $$(`[data-ntc="${k}"]`, g).forEach(x => x.classList.add("hov")); };
+    g.onmouseover = e => set(e.target.closest("[data-ntc]")?.dataset.ntc || null);
+    g.onmouseleave = () => set(null);
+  });
   $$("[data-ntc]").forEach(td => td.onclick = () => { const [k, v] = td.dataset.ntc.split(":"); NTX.col[k] = NTX.col[k] === +v ? null : +v; ntRefreshOut(); });
   $$("[data-ntopen]").forEach(b => b.onclick = () => { NT.current[spec.id] = b.dataset.ntopen; ntSave(); ntEnsureJob(spec); ntRefreshOut(); });
   $$("[data-ntcancel]").forEach(b => b.onclick = async () => {
@@ -607,6 +683,7 @@ function ntBindResult(spec) {
     catch (e) { toast("İndirilemedi: " + e.message); }
   });
   $$("[data-ntview]").forEach(b => b.onclick = () => ntOverlay(NTX.jd[b.dataset.ntview]));
+  $$("[data-ntrerun]").forEach(b => b.onclick = () => ntRun(spec));
 }
 async function ntOverlay(j) {
   const r = j.results || {}, tName = j.input_files?.target, sup = (j.outputs || []).includes("mobile_superposed.pdb");

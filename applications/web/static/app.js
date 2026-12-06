@@ -236,15 +236,22 @@ function render() {
   renderWB(); renderCanvas(); bindDivider();
 }
 function renderRail() {
-  const d = doc();
+  const d = doc(), narrow = isNarrow(), cvOn = S.canvas.open && S.view === "workbench";
   const opts = S.order.filter(id => S.docs[id]).map(id => `<option value="${id}" ${id === S.active ? "selected" : ""}>${esc(S.docs[id].name)} · ${S.docs[id].type === "dna" ? "DNA" : "protein"}</option>`).join("");
-  $("#rail").innerHTML = `
+  // wide screens: Kanvas is a show/hide toggle next to the bench (aria-pressed); narrow screens: a page of its own (aria-current)
+  const cvBtn = narrow
+    ? `<button data-nav="canvas" ${S.canvas.open && S.pane === "cv" && S.view === "workbench" ? 'aria-current="page"' : ""} ${d ? "" : "disabled"}>Kanvas</button>`
+    : `<button data-nav="canvas" class="tg" aria-pressed="${cvOn}" title="${cvOn ? "Kanvası gizle" : "Kanvası göster"}" ${d ? "" : "disabled"}>Kanvas<span class="tg-st">${cvOn ? "açık" : "kapalı"}</span></button>`;
+  const rail = $("#rail");
+  rail.classList.remove("menu-open");
+  rail.innerHTML = `
     <button class="brand" id="go-home" aria-label="REA Lab başlangıç"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#233A40"/><path d="M7 5c0 5 10 9 10 14M17 5c0 5-10 9-10 14" stroke="#75A99F" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M8.6 8.5h6.8M8.6 15.5h6.8" stroke="#8B9AC4" stroke-width="1.6" stroke-linecap="round"/></svg>
       <b>REA Lab</b><span>Herkes İçin Biyoinformatik</span></button>
+    <div class="rail-menu" id="rail-menu">
     <nav aria-label="Ana gezinme">
       <button data-nav="launcher" ${S.view === "launcher" ? 'aria-current="page"' : ""}>Başlangıç</button>
-      <button data-nav="workbench" ${S.view === "workbench" && (S.pane !== "cv" || !isNarrow()) ? 'aria-current="page"' : ""} ${d ? "" : "disabled"}>Tezgâh</button>
-      <button data-nav="canvas" aria-pressed="${S.canvas.open}" ${S.canvas.open && (S.pane === "cv" || !isNarrow()) && S.view === "workbench" ? 'aria-current="page"' : ""} ${d ? "" : "disabled"}>Kanvas</button>
+      <button data-nav="workbench" ${S.view === "workbench" && (S.pane !== "cv" || !narrow) ? 'aria-current="page"' : ""} ${d ? "" : "disabled"}>Tezgâh</button>
+      ${cvBtn}
       ${typeof renderNative === "function" ? `<button data-nav="native" ${S.view === "native" ? 'aria-current="page"' : ""}>Yapı & hizalama</button>` : ""}
     </nav>
     ${opts ? `<select class="doc-switch hide-s" id="doc-switch" aria-label="Etkin belge">${opts}</select>` : ""}
@@ -253,27 +260,55 @@ function renderRail() {
     <button class="btn ghost sm hide-s" id="open-pal" title="Komut arama (Ctrl+K)">Komutlar <kbd>Ctrl K</kbd></button>
     <div class="seg" role="group" aria-label="Arayüz modu">
       <button data-mode="guided" aria-pressed="${S.mode === "guided"}">Rehberli</button><button data-mode="expert" aria-pressed="${S.mode === "expert"}">Uzman</button></div>
-    ${S.view === "workbench" && doc() ? `<button class="btn ghost sm insp-toggle" id="insp-toggle" aria-label="Denetçiyi aç/kapat">Denetçi</button>` : ""}`;
+    </div>
+    ${S.view === "workbench" && doc() ? `<button class="btn ghost sm insp-toggle" id="insp-toggle" aria-label="Denetçiyi aç/kapat" aria-expanded="${!!$("#insp")?.classList.contains("open")}">Denetçi</button>` : ""}
+    <button class="btn ghost sm rail-more" id="rail-more" aria-expanded="false" aria-controls="rail-menu" aria-label="Menü: gezinme, mod, komutlar"><span class="burger" aria-hidden="true"></span>Menü</button>`;
   $("#go-home").onclick = () => { S.view = "launcher"; save(); exitFocus(true); render(); };
   $$("[data-nav]").forEach(b => b.onclick = () => nav(b.dataset.nav));
   $$("[data-mode]").forEach(b => b.onclick = () => { S.mode = b.dataset.mode; save(); render(); toast(S.mode === "expert" ? "Uzman modu: aynı motor, daha yoğun görünüm." : "Rehberli mod: aynı motor, açıklamalı görünüm."); });
   $("#doc-switch") && ($("#doc-switch").onchange = e => { exitFocus(true); S.active = e.target.value; S.sel = null; S.view = "workbench"; save(); render(); });
-  $("#open-pal").onclick = openPalette;
-  $("#insp-toggle") && ($("#insp-toggle").onclick = () => $("#insp")?.classList.toggle("open"));
+  $("#open-pal").onclick = () => { rail.classList.remove("menu-open"); openPalette(); };
+  $("#insp-toggle") && ($("#insp-toggle").onclick = e => { const open = $("#insp")?.classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", !!open); });
+  $("#rail-more").onclick = () => { const o = rail.classList.toggle("menu-open"); $("#rail-more").setAttribute("aria-expanded", o); if (o) $("#rail-menu button")?.focus(); };
   renderJobsInd();
+}
+document.addEventListener("click", e => {          // narrow-screen menu closes on any click outside the rail
+  const r = $("#rail"); if (r && r.classList.contains("menu-open") && !r.contains(e.target)) { r.classList.remove("menu-open"); $("#rail-more")?.setAttribute("aria-expanded", "false"); }
+});
+document.addEventListener("keydown", e => {
+  const r = $("#rail"); if (e.key === "Escape" && r?.classList.contains("menu-open")) { r.classList.remove("menu-open"); $("#rail-more")?.focus(); }
+});
+/* keep the reading position when the bench re-lays out (canvas shown/hidden changes the line width):
+   the selection start, or else the first visible residue, stays at the same height on screen */
+function keepSeqAnchor(fn) {
+  const sv = $("#sv"), wm = $("#wbmain"), d = doc();
+  if (!sv || !d || S.view !== "workbench") return fn();
+  const k = S.sel ? S.sel[0] : Math.floor(sv.scrollTop / L.rowH) * L.per;
+  const off = Math.floor(k / L.per) * L.rowH - sv.scrollTop, page = wm ? wm.scrollTop : 0;
+  fn();
+  const sv2 = $("#sv"), wm2 = $("#wbmain"); if (!sv2) return;
+  if (wm2) wm2.scrollTop = page;
+  sv2.scrollTop = Math.max(0, Math.floor(k / L.per) * L.rowH - off);
+  paintRows(); positionCtx();
 }
 function nav(where) {
   if (where === "launcher") { exitFocus(true); S.view = "launcher"; }
   else if (where === "workbench") { S.view = "workbench"; S.pane = "wb"; }
   else if (where === "native") { exitFocus(true); S.view = "native"; }
   else if (where === "canvas") {
+    const from = S.view;
     S.view = "workbench";
-    if (isNarrow()) { S.canvas.open = true; S.pane = S.pane === "cv" ? "wb" : "cv"; }
-    else S.canvas.open = !S.canvas.open;
+    if (isNarrow()) { S.canvas.open = true; S.pane = S.pane === "cv" && from === "workbench" ? "wb" : "cv"; }
+    else if (from !== "workbench") S.canvas.open = true;           // coming from another page: show it, never hide it
+    else {
+      S.canvas.open = !S.canvas.open;
+      $$(".toast").forEach(t => t.remove());                   // an earlier "canvas opened" message must not outlive this
+      if (!S.canvas.open) toast(`Kanvas gizlendi · ${S.canvas.items.length} nesne korunuyor.`);
+    }
+    save(); return keepSeqAnchor(render);
   }
   save(); render();
-}
-function renderJobsInd() {
+}function renderJobsInd() {
   const n = S.jobs.filter(j => j.status === "queued" || j.status === "running").length;
   const el = $("#jobs-ind"); if (!el) return;
   el.classList.toggle("on", n > 0); el.querySelector("span").textContent = `${n} iş çalışıyor`;
@@ -960,7 +995,7 @@ function renderResults() {
   const list = jobsForDoc();
   el.innerHTML = `<div class="results-head"><h2>Analizler</h2><span class="muted" style="font-size:12px">${list.length} sonuç</span>
       <span style="flex:1"></span><label style="font-size:12px;color:var(--ink-3)"><input type="checkbox" id="res-all" ${S.resultsAll ? "checked" : ""}> tüm belgeler</label></div>
-    ${list.length ? `<div class="rgrid">${list.map(resultCard).join("")}</div>` :
+    ${list.length ? `<div class="rgrid ${list.length === 1 ? "single" : ""}">${list.map(resultCard).join("")}</div>` :
       `<div class="empty">${S.mode === "guided" ? "Henüz analiz yok. Dizide bir bölge seçin (sürükleyin) ve açılan araç çubuğundan <b>Analiz</b>, <b>Tara</b> ya da <b>Karşılaştır</b>'ı seçin — ya da yukarıdaki düğmelerle tüm diziyi kullanın." : "Analiz yok. Seç → Enter, ya da S / A / X / T kısayolları; Ctrl+K komutlar."}</div>`}`;
   $("#res-all").onchange = e => { S.resultsAll = e.target.checked; save(); renderResults(); };
   bindResults(el);
@@ -1018,6 +1053,7 @@ function resultBody(ref, j) {
       <div class="kpi"><b>${r.a280_reduced ?? "–"}</b><span>ε280 indirgenmiş</span></div>
       <div class="kpi"><b>${fmt(r.residues, 0)}</b><span>kalıntı</span></div></div>
       ${barChart(r.composition.filter(c => c.number > 0).map(c => ({ k: c.code, v: c.mole_pct })))}
+      <div class="bar-read" aria-live="polite"></div>
       <div class="muted" style="font-size:11.5px">Amino asit bileşimi, mol % (EMBOSS pepstats)</div>
       ${X ? `<pre>${esc(r.properties.map(p => `${p.property.padEnd(12)} ${String(p.number).padStart(4)}  ${fmt(p.mole_pct, 3)}%`).join("\n"))}</pre>` : ""}`).join("");
   if (name === "iep") return R.map(r => `<div class="kpis"><div class="kpi"><b>${fmt(r.isoelectric_point, 3)}</b><span>izoelektrik nokta</span></div></div>
@@ -1105,8 +1141,8 @@ function lineChart(pts, o = {}) {
 }
 function barChart(items) {
   const W = 640, H = 150, Lm = 30, B = 22, Tm = 8, bw = (W - Lm - 6) / Math.max(items.length, 1), ym = Math.max(...items.map(i => i.v), 1);
-  let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="mol yüzde bileşim">`;
-  items.forEach((it, i) => { const h = (H - Tm - B) * it.v / ym; g += `<rect x="${(Lm + i * bw + 2).toFixed(1)}" y="${(H - B - h).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${h.toFixed(1)}" fill="#4E6267" rx="1.5"><title>${esc(it.k)}: ${fmt(it.v, 2)} %</title></rect><text x="${(Lm + i * bw + bw / 2).toFixed(1)}" y="${H - B + 13}" font-size="10" text-anchor="middle" fill="#7C8C8F" font-family="Consolas,monospace">${esc(it.k)}</text>`; });
+  let g = `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="mol yüzde bileşim; her çubuk Tab ile seçilip adı ve değeriyle okunur">`;
+  items.forEach((it, i) => { const h = (H - Tm - B) * it.v / ym; g += `<rect class="bar-k" tabindex="0" role="img" aria-label="${esc(it.k)}: ${fmt(it.v, 2)} %" x="${(Lm + i * bw + 2).toFixed(1)}" y="${(H - B - h).toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${h.toFixed(1)}" fill="#4E6267" rx="1.5"><title>${esc(it.k)}: ${fmt(it.v, 2)} %</title></rect><text x="${(Lm + i * bw + bw / 2).toFixed(1)}" y="${H - B + 13}" font-size="10" text-anchor="middle" fill="#7C8C8F" font-family="Consolas,monospace">${esc(it.k)}</text>`; });
   return g + `<text x="${Lm - 4}" y="${Tm + 8}" font-size="10" text-anchor="end" fill="#7C8C8F">${fmt(ym, 1)}</text></svg>`;
 }
 
@@ -1297,7 +1333,7 @@ function ensureCanvas() {
   if (!S.canvas.open || (isNarrow() && S.pane !== "cv")) {
     S.canvas.open = true;
     if (isNarrow()) { S.pane = "cv"; }
-    save(); render(); return true;
+    save(); keepSeqAnchor(render); return true;
   }
   return false;
 }
@@ -1497,6 +1533,11 @@ document.addEventListener("keydown", e => {
   if (typing) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && S.view === "workbench") { e.preventDefault(); undo(); return; }
   if (e.key === "Escape") { if (LINKMODE) { LINKMODE = false; LINKFROM = null; renderCanvas(); } else if (F.op) exitFocus(); }
+});
+// bar charts: the focused / hovered bar is read out under the chart (name + value), keyboard included
+for (const ev of ["focusin", "mouseover"]) document.addEventListener(ev, e => {
+  const b = e.target.closest && e.target.closest(".bar-k"); if (!b) return;
+  const out = b.closest(".rcard")?.querySelector(".bar-read"); if (out) out.textContent = b.getAttribute("aria-label");
 });
 let rzT = null;
 addEventListener("resize", () => { clearTimeout(rzT); rzT = setTimeout(() => { if (S.view === "workbench") { renderRail(); positionCtx(); drawLinks(); } }, 120); });

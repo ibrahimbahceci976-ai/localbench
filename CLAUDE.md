@@ -11,7 +11,7 @@ Yerel çalışan, CPU-only protein biyoinformatiği platformu (bitirme projesi).
 ## Komutlar
 - Kurulum: `python -m venv .venv` ; `.venv\Scripts\python.exe -m pip install -r requirements-dev.txt` (pytest + isteğe bağlı Biopython 1.85)
 - Mol* (isteğe bağlı yapı görüntüleyici, git-ignore): `.venv\Scripts\python.exe tools/fetch_molstar.py`
-- Test: `.venv\Scripts\python.exe -m pytest` (2026-12-06: 394 test; 393 geçer, 1 atlanır — resmi OpenCloning doğrulaması için `REA_OC_PYTHON`)
+- Test: `.venv\Scripts\python.exe -m pytest` (2026-12-06: 395 test; 394 geçer, 1 atlanır — resmi OpenCloning doğrulaması için `REA_OC_PYTHON`)
 - Yerel araçlar (`engine/rea/native`, standart kütüphane): `native.superpose` (PyMOL 3.1.0 oracle), `native.conservation` (Jalview 2.11.5.3 oracle); golden: `references/golden/native`, rapor: `reports/NATIVE_TOOLS.md`. Golden dosyalar sessizce yeniden üretilmez. Arayüz: `applications/web/static/nativetools.js` ("Yapı & hizalama" görünümü).
 - Çalıştır: `.venv\Scripts\python.exe applications/web/server.py` → http://127.0.0.1:8770
 - CLI: `PYTHONPATH=engine`, sonra `python -m rea.cli status`

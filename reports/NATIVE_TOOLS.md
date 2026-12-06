@@ -136,3 +136,23 @@ python -I validation/native/make_golden_conservation.py <jalview-all-2.11.5.3-j1
 - Çalışmaya başlamış yerel iş durdurulamaz (arka uç sınırlaması); iptal düğmesi bu durumda devre dışı.
 - Uçtan uca tarayıcı testleri elle/aracıyla yapıldı; depoda tarayıcı otomasyonu (Playwright vb.) yok.
 - `research/state.db` sunucu testleri tarafından değiştiriliyor (önceden var olan durum); commit'e alınmadı.
+
+## 9. Bağımsız kullanılabilirlik incelemesine göre düzeltmeler (2026-12-06, üçüncü tur)
+
+Kaynak: dış inceleme ("REA-Lab | Bağımsız ürün ve kullanılabilirlik incelemesi", 1366 × 768 ve 390 × 740). Görsel tema değişmedi, animasyon eklenmedi, bilimsel hesap değişmedi.
+
+| # | Bulgu | Düzeltme |
+|---|---|---|
+| 1 | Girdi değişince eski sonuç güncelmiş gibi duruyor | Her iş kaydı girdi adını ve form parmak izini (girdiler + etkin parametreler) saklar. Form değişince sonuç "Önceki sonuç · <ad>" bandıyla soluklaşır, "Yeni girdiyle çalıştır" düğmesi çıkar. Sonuç başlığında "Girdi: <ad> · ayar özeti". |
+| 2 | Üst çubuk dar ekranda taşıyor | ≤860 px'de ikincil eylemler "Menü" açılır listesinde (Esc / dışarı tıklama kapatır). 360 ve 390 px'de tüm eylemler erişilebilir, yatay taşma yok. |
+| 3 | Çalıştır ve iş durumu görünmüyor | Çalıştır çubuğu formun altına yapışkan; altında iş durumu, girdi adı, ana değer ve dar ekranda "Sonuca git". 1366 × 768'de kaydırmadan görünür. |
+| 4 | Kanvas düğmesi belirsiz, kapanınca yanlış bildirim | Geniş ekranda göster/gizle anahtarı (`aria-pressed`, "açık/kapalı"); gizleyince "Kanvas gizlendi · N nesne korunuyor." |
+| 5 | Kanıt kartı ne kontrol edildiğini söylemiyor | "Bu çalışmada ne kontrol edildi?" cümlesi: yöntem, kapsam, girdi adı; "yalnızca referans" durumunda ikinci kontrol olmadığı açıkça yazılı. |
+| 6 | Tek sonuç dar sütunda, grafik klavyeyle okunamıyor | Tek sonuç tam genişlik; bileşim çubukları Tab ile seçilir, ad ve değer grafiğin altında okunur (`aria-live`). |
+| 7 | "3B karşılaştır" indirmeler arasında | RMSD değerlerinin hemen altına taşındı; dışa aktarma satırında yalnız PDB indirme kaldı. |
+| 8 | Rehberli form motor sürümüyle başlıyor | Rehberli modda görev başlığı ("İki yapıyı karşılaştır" / "Hizalamadaki korunumu puanla") ve "1 · Girdiler / 2 · Ayarlar" adımları; sürüm ve parametre anahtarları "Yöntem" içindeki teknik ayrıntılara taşındı. |
+| 9 | Dosya önizlemesinde 3B aç ile tezgâha alma karışıyor | "3B aç (Mol*)" (seçim gerekmez) ile "Seçili zincirleri tezgâha al" ayrıldı; uzunluk sütununun nasıl sayıldığı not edildi. |
+| 10 | Kanvas açılıp kapanınca okuma konumu kayboluyor | Seçimin (ya da ilk görünen kalıntının) satır konumu ve sayfa kaydırması yeniden çizimde korunur. |
+| – | AMAS hücreleri küçük, puanlanmamış sütun belirsiz | Hücreler 18 × 20 px (dokunmatikte 24 × 26); puanlanmamış sütunlar ayrı biçimde ve açıklamalı; sütun üzerine gelince vurgulanır. |
+
+**Testler:** 395 test (394 geçer, 1 atlanır); yeni: sonucun girdiye bağlanması (parmak izi, etiket, eski kayıtlar). Tarayıcı: 1366 × 768, 390 × 740, 360 × 740 (menü, Kanvas anahtarı, konum koruma, eski sonuç bandı, grafik odağı, PDB önizleme, AMAS); konsol hatası yok.

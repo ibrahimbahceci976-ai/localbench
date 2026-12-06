@@ -67,16 +67,20 @@ function showPreview(list) {
         ${p.records.map((r, ri) => { const ok = !r.problems.some(x => /empty|invalid/.test(x)) && r.type !== "invalid";
           return `<tr class="${ok ? "" : "bad"}"><td><input type="checkbox" data-pick="${fi}:${ri}" ${ok && !p.structure && r.type !== "ambiguous" ? "checked" : ""} ${ok ? "" : "disabled"} aria-label="${esc(r.id)} aç"></td>
           <td class="mono">${esc(r.id)}</td><td>${esc(r.description || "")}${r.circular ? ' <span class="chip plain">dairesel</span>' : ""}${r.features?.length ? ` <span class="muted">${r.features.length} özellik</span>` : ""}</td>
-          <td>${esc(KIND_TR[r.type] || r.type)}</td><td class="mono">${r.length}</td><td class="muted">${esc(r.problems.map(trMsg).join("; ") || "uygun")}</td></tr>`; }).join("")}</tbody></table>` : ""}
+          <td>${esc(KIND_TR[r.type] || r.type)}</td><td class="mono">${r.length}</td><td class="muted">${esc(r.problems.map(trMsg).join("; ") || "uygun")}</td></tr>`; }).join("")}</tbody></table>
+        <p class="pv-note muted">Uzunluk, boşluklar ve rakamlar (konum numaraları) çıkarıldıktan sonra kalan karakter sayısıdır. Geçersiz karakterler de bu sayıya girer, “Durum” sütununda gösterilir ve böyle bir kayıt açılamaz.</p>` : ""}
       <details class="pv-fields"><summary>Alan raporu: korunan / desteklenmeyen / bilinmeyen / kaybolan</summary>
         ${fieldList("Korunan", p.fields.preserved, "ok")}${fieldList("Desteklenmeyen (ham olarak saklanır, yorumlanmaz)", p.fields.unsupported, "un")}
         ${fieldList("Bilinmeyen", p.fields.unknown, "unk")}${fieldList("Kaybolan", p.fields.lost, "lost")}</details>
-      ${p.structure ? `<div class="pv-act"><button class="btn sm sage" data-struct="${fi}">Yapıyı görüntüle (Mol*)</button></div>` : ""}
+      ${p.structure ? `<div class="pv-act"><button class="btn sm sage" data-struct="${fi}">3B aç (Mol*)</button>
+        <span class="muted">Yalnızca görüntüler; seçim gerekmez. Zincir dizilerini düzenlemek için yukarıdaki tablodan zincir seçip “Seçili zincirleri tezgâha al”ı kullanın.</span></div>` : ""}
     </section>`).join("")}</div>
-    <footer><span class="muted" id="pv-n"></span><span class="sp"></span><button class="btn" data-x>Vazgeç</button><button class="btn primary" id="pv-open">Seçilenleri tezgâhta aç</button></footer></div>`;
+    <footer><span class="muted" id="pv-n"></span><span class="sp"></span><button class="btn" data-x>Vazgeç</button><button class="btn primary" id="pv-open">${list.some(p => p.structure) ? "Seçili zincirleri tezgâha al" : "Seçilenleri tezgâhta aç"}</button></footer></div>`;
   document.body.appendChild(back);
   const close = () => back.remove();
-  const count = () => { const n = $$("[data-pick]:checked", back).length; $("#pv-n", back).textContent = `${n} kayıt seçili`; $("#pv-open", back).disabled = !n; };
+  const count = () => { const n = $$("[data-pick]:checked", back).length, st = list.some(p => p.structure);
+    $("#pv-n", back).textContent = n ? `${n} ${st ? "kayıt/zincir" : "kayıt"} seçili` : `Tezgâha almak için tablodan en az bir ${st ? "zincir" : "kayıt"} seçin${st ? " (3B görüntüleme için seçim gerekmez)" : ""}.`;
+    $("#pv-open", back).disabled = !n; };
   $$("[data-x]", back).forEach(b => b.onclick = close);
   back.onclick = e => { if (e.target === back) close(); };
   back.onkeydown = e => { if (e.key === "Escape") close(); };
@@ -166,15 +170,29 @@ async function openStructure(st) {
 
 /* ---------------------------------------------------------------- evidence card (P1) — separate from the science */
 const EV_TR = { "cross-checked": ["st-done", "bağımsız kontrol: uyumlu"], disagreement: ["st-failed", "bağımsız kontrol: UYUMSUZ"],
-  "reference-only": ["st-preview", "yalnızca referans motor"], "not-run": ["st-unsupported", "çalıştırılmadı"] };
-function evidenceBlock(ref, j) {
+  "reference-only": ["st-preview", "ikinci kontrol yok · yalnızca referans motor"], "not-run": ["st-unsupported", "çalıştırılmadı"] };
+/* plain-language scope of the evidence status: what was (and was not) checked for THIS run */
+function evidenceScope(v, label) {
+  const ran = v.checks.filter(c => c.executed), refs = [...new Set(ran.map(c => c.reference.split(/[ (:]/)[0]))].join(", ");
+  const who = label ? ` (girdi: ${label})` : "";
+  const by = {
+    "cross-checked": `Bu çalışmanın sonucu${who}, aynı girdiyle bağımsız ikinci bir uygulamada (${refs}) yeniden hesaplandı ve tolerans içinde uyuştu: ${ran.map(c => c.name).join(", ")}. Kontrol edilmeyen değerler aşağıda “çalıştırılmadı” olarak listelenir.`,
+    disagreement: `Bu çalışmanın sonucu${who} bağımsız ikinci uygulamada (${refs}) yeniden hesaplandı ve en az bir değer UYUŞMADI. Uyuşmayan değeri aşağıda görün; sonucu kullanmadan önce inceleyin.`,
+    "reference-only": `Bu çalışma${who} için ikinci bağımsız hesap yapılmadı; değerler yalnızca referans motordan geliyor. Motorun bu sürümü önceden doğrulandı (aşağıda), ama bu doğrulama bu çalışmayı değil yazılım sürümünü kapsar.`,
+    "not-run": `Çalışma tamamlanmadığı için${who} hiçbir kontrol yapılmadı.`,
+  };
+  return by[v.status] || "";
+}
+function evidenceBlock(ref, j, label) {
   const e = j.evidence;
   if (!e) return j.evidence_error ? `<div class="muted" style="font-size:11.5px">Kanıt kaydı oluşturulamadı: ${esc(j.evidence_error)}</div>` : "";
   const v = e.verification, st = EV_TR[v.status] || ["", v.status];
+  if (label === undefined && typeof srcLabel === "function" && ref.docId) label = srcLabel(ref);
   const checks = v.checks.map(c => c.executed
     ? `<li>${esc(c.name)}${c.subject ? ` (${esc(c.subject)})` : ""}: motor ${esc(c.engine_value)} · referans ${esc(c.reference_value)} · tolerans ${esc(c.tolerance)} → <b>${c.agree ? "uyumlu" : "uyumsuz"}</b><br><span class="muted">${esc(c.reference)}</span></li>`
     : `<li class="muted">${esc(c.name)}: çalıştırılmadı — ${esc(c.reason)}</li>`).join("");
-  return `<details class="evid"><summary><span class="label">Kanıt kartı</span><span class="chip ${st[0]}">${st[1]}</span><span class="muted mono" style="font-size:11px">${esc(e.evidence_id)}</span></summary>
+  return `<details class="evid"><summary><span class="label">Kanıt kartı</span><span class="chip ${st[0]}" title="${esc(evidenceScope(v, label))}">${st[1]}</span><span class="muted evid-more">ne kontrol edildi?</span><span class="muted mono" style="font-size:11px">${esc(e.evidence_id)}</span></summary>
+    <div class="evid-scope"><b>Bu çalışmada ne kontrol edildi?</b> ${esc(evidenceScope(v, label))}</div>
     <dl class="kv"><dt>Araç</dt><dd>${esc(e.tool.id)} · ${esc(e.tool.engine)}</dd>
       <dt>Girdi</dt><dd class="mono">${Object.entries(e.input).map(([k, x]) => `${esc(k)}: ${esc((x.sha256 || "").slice(0, 16))}… ${x.records != null ? `(${x.records} kayıt, ${x.residues} harf)` : `(${x.bytes} bayt)`}`).join("<br>")}</dd>
       <dt>Parametreler</dt><dd class="mono">${esc(JSON.stringify(e.parameters))}</dd>

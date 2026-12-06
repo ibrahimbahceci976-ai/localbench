@@ -102,3 +102,25 @@ console.log(JSON.stringify(ctx.out));"""
     assert out["m1"].startswith("Hareketli yapı: 3 alternatif konum")
     assert out["m2"] == "Aykırı çift eşiği (RMSD katı) en fazla 100.0 olabilir."
     assert "zincir Z" in out["m3"] and out["m4"] == "something new"
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not available")
+def test_native_result_is_tied_to_its_input():
+    """A result keeps the name + fingerprint of the input it was run on; changing input or settings marks it stale."""
+    expr = r"""
+const spec={id:'t',params:[{name:'mobile',type:'structure'},{name:'target',type:'structure'},{name:'cutoff',type:'float',default:2}]};
+ntIns('t').mobile='AAA'; ntIns('t').target='BBB'; NT.names.t={mobile:'Heliks',target:'Heliks'};
+const ref={fp:ntFp(spec)}; const r={label:ntInputLabel(spec), fresh:ntIsStale(spec,ref)};
+ntIns('t').mobile='CCC'; r.input=ntIsStale(spec,ref); ntIns('t').mobile='AAA'; r.back=ntIsStale(spec,ref);
+ntPar('t').cutoff=1.5; r.param=ntIsStale(spec,ref); ntPar('t').cutoff=2; r.same=ntIsStale(spec,ref);
+NT.names.t={mobile:'Dimer'}; r.two=ntInputLabel(spec); r.legacy=ntIsStale(spec,{}); this.out=r;"""
+    js = f"""
+const vm=require('vm'),fs=require('fs');
+const store={{}};const ctx={{localStorage:{{getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v}},console}};
+vm.createContext(ctx);vm.runInContext(fs.readFileSync({json.dumps(str(STATIC / 'nativetools.js'))},'utf8')+';'+{json.dumps(expr)},ctx);
+console.log(JSON.stringify(ctx.out));"""
+    out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8", check=True).stdout)
+    assert out["label"] == "Heliks" and out["two"] == "Dimer → yapıştırılmış metin"
+    assert out["fresh"] is False and out["input"] is True and out["back"] is False
+    assert out["param"] is True and out["same"] is False      # default value set explicitly = same run
+    assert out["legacy"] is False                              # refs saved before fingerprints never look stale
