@@ -1,0 +1,12 @@
+# Optional DNA / cloning libraries (kurulum: .venv\Scripts\python.exe -m pip install -r requirements-lib.txt)
+# Geliştirme + doğrulama ortamı içindir; çekirdek uygulama (standart kütüphane) bunlara ihtiyaç duymaz ve
+# taşınabilir pakete girmez. Lisans kaydı: THIRD_PARTY_NOTICES.md. Doğrulama: tests/test_third_party_libs.py
+-r requirements-dev.txt
+pydna==5.5.7               # klonlama: Gibson, Golden Gate, PCR, kesip yapıştırma (BSD)
+primer3-py==2.4.0          # primer tasarımı, Tm (GPL-2.0-or-later: dağıtımdan önce karar gerekir)
+dnachisel==3.2.16          # kodon optimizasyonu, kısıt çözümü (MIT)
+dna_features_viewer==3.1.5 # özellik haritası çizimi (MIT)
+matplotlib==3.11.2         # dna_features_viewer çizim motoru (PSF tarzı)
+bcbio-gff==0.7.1           # GFF3 okuma/yazma (Biopython License)
+# Restriksiyon (Bio.Restriction), MeltingTemp, EMBL ve .ab1 okuyucuları Biopython'un kendisindedir.
+# Haritanın tarayıcı tarafı (SeqViz, MIT): .venv\Scripts\python.exe tools/fetch_seqviz.py

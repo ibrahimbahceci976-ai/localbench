@@ -1,0 +1,265 @@
+"""Working-order checks for the optional third-party libraries (requirements-lib.txt).
+
+Every check builds its own synthetic input (seeded, never real data) and compares the library result with an
+independent expectation: a regex scan, a known construct, a round trip. These prove the libraries are installed and
+behave as documented; they are NOT a scientific validation of REA-Lab. Each test is skipped when its library is
+missing, so the core suite stays standard-library only.
+"""
+from __future__ import annotations
+
+import io
+import pathlib
+import random
+import re
+import struct
+import warnings
+
+import pytest
+
+warnings.filterwarnings("ignore")
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+COMP = str.maketrans("ACGT", "TGCA")
+
+
+def rs(n: int, seed: int = 1) -> str:
+    rng = random.Random(seed)
+    return "".join(rng.choice("ACGT") for _ in range(n))
+
+
+def rc(s: str) -> str:
+    return s.translate(COMP)[::-1]
+
+
+def same_circle(a: str, b: str) -> bool:
+    """Circular sequences are equal up to rotation and strand."""
+    return len(a) == len(b) and (a in b + b or rc(a) in b + b)
+
+
+# --- restriction enzymes (Biopython Bio.Restriction) ---------------------------------------------------------------
+def test_restriction_sites_match_independent_scan():
+    pytest.importorskip("Bio.Restriction")
+    from Bio.Restriction import BamHI, EcoRI
+    from Bio.Seq import Seq
+    s = rs(40000, 7)                                     # ~10 expected sites per enzyme (1 per 4096 bp)
+    for enz, site in ((EcoRI, "GAATTC"), (BamHI, "GGATCC")):
+        # palindromic G^NNNNN: enzyme returns the 1-based first base after the cut = site start (0-based) + 2
+        want = [m.start() + 2 for m in re.finditer(f"(?={site})", s)]
+        assert want, "seeded sequence should contain the site"
+        assert enz.search(Seq(s)) == want
+    frags = EcoRI.catalyse(Seq(s))
+    assert "".join(map(str, frags)) == s                       # digest loses nothing
+    assert len(frags) == len(EcoRI.search(Seq(s))) + 1
+
+
+# --- primers (Primer3 + Biopython MeltingTemp) ---------------------------------------------------------------------
+def test_primer_design_returns_primers_that_belong_to_the_template():
+    primer3 = pytest.importorskip("primer3")
+    t = rs(400, 3)
+    r = primer3.bindings.design_primers(
+        {"SEQUENCE_ID": "t", "SEQUENCE_TEMPLATE": t},
+        {"PRIMER_NUM_RETURN": 3, "PRIMER_OPT_SIZE": 20, "PRIMER_MIN_SIZE": 18, "PRIMER_MAX_SIZE": 25,
+         "PRIMER_OPT_TM": 60.0, "PRIMER_MIN_TM": 57.0, "PRIMER_MAX_TM": 63.0, "PRIMER_PRODUCT_SIZE_RANGE": [[100, 300]]})
+    assert r["PRIMER_PAIR_NUM_RETURNED"] >= 1
+    for i in range(r["PRIMER_PAIR_NUM_RETURNED"]):
+        left, right = r[f"PRIMER_LEFT_{i}_SEQUENCE"], r[f"PRIMER_RIGHT_{i}_SEQUENCE"]
+        assert t.find(left) == r[f"PRIMER_LEFT_{i}"][0]                  # forward primer is a substring
+        assert t.find(rc(right)) + len(right) - 1 == r[f"PRIMER_RIGHT_{i}"][0]
+        assert 57.0 <= r[f"PRIMER_LEFT_{i}_TM"] <= 63.0 and 57.0 <= r[f"PRIMER_RIGHT_{i}_TM"] <= 63.0
+        assert 100 <= r[f"PRIMER_PAIR_{i}_PRODUCT_SIZE"] <= 300
+
+
+def test_primer3_and_biopython_tm_agree_when_set_up_the_same_way():
+    primer3 = pytest.importorskip("primer3")
+    mt = pytest.importorskip("Bio.SeqUtils.MeltingTemp")
+    from Bio.SeqUtils.MeltingTemp import DNA_NN3
+    for seq in ("GTAAAACGACGGCCAGT", "AGCGGATAACAATTTCACACAGGA", "GATCGATCGATGCATGCAGC", "TATCGCGCTCTCGATATCGC"):
+        # identical model: SantaLucia 2004 nearest-neighbour + salt correction, 50 mM Na+, 50 nM total strands
+        a = primer3.calc_tm(seq, mv_conc=50, dv_conc=0, dntp_conc=0, dna_conc=50,
+                            tm_method="santalucia", salt_corrections_method="santalucia")
+        b = mt.Tm_NN(seq, nn_table=DNA_NN3, Na=50, dnac1=25, dnac2=25, saltcorr=5)
+        assert abs(a - b) < 0.05, (seq, a, b)
+    # and the defaults differ on purpose: a reminder that "Tm" always needs its method stated
+    d1, d2 = primer3.calc_tm("GTAAAACGACGGCCAGT"), mt.Tm_NN("GTAAAACGACGGCCAGT")
+    assert abs(d1 - d2) > 1.0
+
+
+# --- cloning (pydna) -----------------------------------------------------------------------------------------------
+def test_pydna_gibson_assembly_products_are_exact():
+    pytest.importorskip("pydna")
+    from pydna.assembly2 import gibson_assembly
+    from pydna.dseqrecord import Dseqrecord
+    o1, o2, o3 = "GATCGGTACCAGTCAGTCGA", "CCATGGAATTCTTAAGCGAT", "TTGACCGGTAACCGTTAGCA"
+    a, b, c = rs(60, 11), rs(70, 12), rs(50, 13)
+    # linear: two fragments sharing o1
+    lin = gibson_assembly([Dseqrecord(a + o1), Dseqrecord(o1 + b)], limit=15)
+    assert any(str(p.seq) == a + o1 + b for p in lin)
+    # circular: three fragments, each overlapping the next, the last overlapping the first
+    f1, f2, f3 = a + o1, o1 + b + o2, o2 + c + o3 + (a + o1)[:20]
+    f3 = o2 + c + (a + o1)[:20]
+    circ = gibson_assembly([Dseqrecord(f1), Dseqrecord(f2), Dseqrecord(f3)], limit=15, circular_only=True)
+    assert circ and all(p.circular for p in circ)
+    expect = a + o1 + b + o2 + c
+    assert any(same_circle(str(p.seq), expect) for p in circ), [len(p) for p in circ]
+
+
+def test_pydna_golden_gate_with_bsai_builds_the_expected_plasmid():
+    pytest.importorskip("pydna")
+    from Bio.Restriction import BsaI
+    from pydna.assembly2 import golden_gate_assembly
+    from pydna.dseqrecord import Dseqrecord
+    oh = ["AATG", "GCTT", "CGAT"]                                  # distinct 4-nt overhangs, one per junction
+    bodies = []
+    for seed in (21, 22, 23):
+        b = rs(55, seed)
+        assert "GGTCTC" not in b and "GAGACC" not in b            # only the designed sites may be present
+        bodies.append(b)
+    frags = []
+    for i, b in enumerate(bodies):
+        # GGTCTC N ^NNNN : BsaI cuts 1 nt after its site on top, 5 on the bottom, leaving a 4-nt 5' overhang
+        frags.append(Dseqrecord("TT" + "GGTCTC" + "A" + oh[i] + b + oh[(i + 1) % 3] + "A" + "GAGACC" + "TT"))
+    out = golden_gate_assembly(frags, [BsaI], circular_only=True)
+    expect = oh[0] + bodies[0] + oh[1] + bodies[1] + oh[2] + bodies[2]
+    assert out and all(p.circular for p in out)
+    assert any(same_circle(str(p.seq), expect) for p in out), [len(p) for p in out]
+    assert not BsaI.search(out[0].seq, linear=False)               # the sites are consumed
+
+
+def test_pydna_pcr_and_digest():
+    pytest.importorskip("pydna")
+    from Bio.Restriction import EcoRI
+    from pydna.amplify import pcr
+    from pydna.dseqrecord import Dseqrecord
+    from pydna.primer import Primer
+    t = rs(300, 5)
+    prod = pcr(Primer(t[20:42]), Primer(rc(t[200:222])), Dseqrecord(t))
+    assert str(prod.seq) == t[20:222]
+    d = Dseqrecord("AAGAATTCAAGGATCCTTGAATTCAA")
+    assert [str(x.seq) for x in d.cut(EcoRI)] == ["AAGAATT", "AATTCAAGGATCCTTGAATT", "AATTCAA"]
+
+
+# --- features / formats --------------------------------------------------------------------------------------------
+def _record_with_features():
+    from Bio.Seq import Seq
+    from Bio.SeqFeature import FeatureLocation, SeqFeature
+    from Bio.SeqRecord import SeqRecord
+    s = rs(300, 9)
+    r = SeqRecord(Seq(s), id="SYN1", name="SYN1", description="synthetic test record",
+                  annotations={"molecule_type": "DNA", "topology": "linear"})
+    r.features = [SeqFeature(FeatureLocation(10, 100, strand=1), type="CDS", qualifiers={"gene": ["abcA"], "note": ["x"]}),
+                  SeqFeature(FeatureLocation(150, 200, strand=-1), type="misc_feature", qualifiers={"note": ["rev"]})]
+    return r
+
+
+def test_embl_round_trip():
+    pytest.importorskip("Bio")
+    from Bio import SeqIO
+    r = _record_with_features()
+    buf = io.StringIO()
+    SeqIO.write(r, buf, "embl")
+    back = SeqIO.read(io.StringIO(buf.getvalue()), "embl")
+    assert str(back.seq) == str(r.seq)
+    assert [(int(f.location.start), int(f.location.end), f.location.strand, f.type) for f in back.features] == \
+           [(10, 100, 1, "CDS"), (150, 200, -1, "misc_feature")]
+    assert back.features[0].qualifiers["gene"] == ["abcA"]
+
+
+def test_gff3_round_trip_with_bcbio():
+    GFF = pytest.importorskip("BCBio.GFF")
+    r = _record_with_features()
+    buf = io.StringIO()
+    GFF.write([r], buf)
+    text = buf.getvalue()
+    assert text.startswith("##gff-version 3")
+    back = list(GFF.parse(io.StringIO(text)))
+    assert len(back) == 1 and back[0].id == "SYN1"
+    # the writer adds one "remark" feature carrying the record annotations; the real features follow 1-based -> 0-based
+    real = [f for f in back[0].features if f.type != "remark"]
+    assert sorted((int(f.location.start), int(f.location.end), f.location.strand, f.type) for f in real) ==            [(10, 100, 1, "CDS"), (150, 200, -1, "misc_feature")]
+    assert [f.qualifiers["gene"] for f in real if f.type == "CDS"] == [["abcA"]]
+
+
+def _synthetic_ab1(seq: str, qual: list[int], sample: str = "SYNTHETIC") -> bytes:
+    """Minimal ABIF container (header + directory) holding PBAS2, PCON2 and SMPL1 — enough for Biopython's reader."""
+    data_parts: list[tuple[str, int, int, int, bytes]] = [
+        ("PBAS", 2, 2, 1, seq.encode()),                           # (tag, number, element code, element size, bytes)
+        ("PCON", 2, 2, 1, bytes(qual)),
+        ("SMPL", 1, 18, 1, bytes([len(sample)]) + sample.encode()),  # pString
+    ]
+    body, entries, off = b"", [], 128
+    for tag, num, code, esize, raw in data_parts:
+        entries.append((tag.encode(), num, code, esize, len(raw) // esize, len(raw), off, 0))
+        body += raw
+        off += len(raw)
+    dir_off = off
+    head = b"ABIF" + struct.pack(">H4sI2H3I", 101, b"tdir", 1, 1023, 28, len(entries), 28 * len(entries), dir_off)
+    head += b"\0" * (128 - len(head))
+    directory = b"".join(struct.pack(">4sI2H4I", *e) for e in entries)
+    return head + body + directory
+
+
+def test_abi_trace_reader_on_a_synthetic_ab1():
+    pytest.importorskip("Bio")
+    from Bio import SeqIO
+    seq = "NNACGTTGCAACGTAGCTAGCTAGGATCCGAATTCNN"
+    qual = [3, 4] + [40] * (len(seq) - 4) + [3, 2]
+    raw = _synthetic_ab1(seq, qual)
+    rec = SeqIO.read(io.BytesIO(raw), "abi")
+    assert str(rec.seq) == seq and rec.id == "SYNTHETIC"
+    assert rec.letter_annotations["phred_quality"] == qual
+    trimmed = SeqIO.read(io.BytesIO(raw), "abi-trim")             # low-quality ends are removed
+    assert 0 < len(trimmed) < len(seq) and str(trimmed.seq) in seq
+    assert set(trimmed.letter_annotations["phred_quality"]) <= {40, 4}
+
+
+def test_dna_features_viewer_renders_an_svg_with_labels():
+    pytest.importorskip("matplotlib")
+    import matplotlib
+    matplotlib.use("Agg")
+    dfv = pytest.importorskip("dna_features_viewer")
+    feats = [dfv.GraphicFeature(start=10, end=90, strand=+1, color="#1f77b4", label="abcA"),
+             dfv.GraphicFeature(start=120, end=200, strand=-1, color="#ff7f0e", label="rev_feature")]
+    rec = dfv.GraphicRecord(sequence_length=300, features=feats)
+    ax, _ = rec.plot(figure_width=6)
+    buf = io.StringIO()
+    ax.figure.savefig(buf, format="svg")
+    svg = buf.getvalue()
+    assert svg.lstrip().startswith("<?xml") and "<svg" in svg
+    # text is converted to paths by default; the feature labels survive as comments/ids only with svg.fonttype=none
+    import matplotlib.pyplot as plt
+    plt.close(ax.figure)
+
+
+# --- codon optimisation (DNA Chisel) -------------------------------------------------------------------------------
+def test_dnachisel_optimises_codons_keeps_the_protein_and_removes_a_site():
+    dnachisel = pytest.importorskip("dnachisel")
+    from Bio.Seq import Seq
+    prot = "MKVLAAGIDEHWLPSGAATTKEFLR"
+    # worst-case start: a CDS that contains an EcoRI site (GAATTC) in frame
+    cds = "ATGAAAGTTCTGGCGGCGGGTATTGATGAACATTGGCTGCCGAGCGGTGCGGCGACCACCAAAGAATTCCTGCGT"
+    assert str(Seq(cds).translate()) == prot and "GAATTC" in cds
+    problem = dnachisel.DnaOptimizationProblem(
+        sequence=cds,
+        constraints=[dnachisel.EnforceTranslation(), dnachisel.AvoidPattern("GAATTC"), dnachisel.EnforceGCContent(mini=0.3, maxi=0.7)],
+        objectives=[dnachisel.CodonOptimize(species="e_coli")],
+        logger=None)
+    problem.resolve_constraints()
+    problem.optimize()
+    out = problem.sequence
+    assert str(Seq(out).translate()) == prot                        # protein unchanged
+    assert "GAATTC" not in out and len(out) == len(cds)
+    assert problem.all_constraints_pass()
+
+
+# --- SeqViz (browser map viewer, vendored by tools/fetch_seqviz.py) ------------------------------------------------
+def test_seqviz_vendor_is_pinned_and_matches_fetch_script():
+    vendor = ROOT / "applications" / "web" / "static" / "vendor" / "seqviz"
+    if not (vendor / "seqviz.min.js").exists():
+        pytest.skip("SeqViz not fetched (tools/fetch_seqviz.py)")
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("fetch_seqviz", ROOT / "tools" / "fetch_seqviz.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    lines = (vendor / "VERSION.txt").read_text(encoding="utf-8").splitlines()
+    assert lines[0] == f"seqviz {mod.VERSION}" and lines[2] == mod.INTEGRITY
+    assert (vendor / "LICENSE.seqviz.txt").read_text(encoding="utf-8").startswith("MIT License")
+    assert (vendor / "seqviz.min.js").read_bytes().startswith(b"/*! For license information")

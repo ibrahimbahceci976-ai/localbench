@@ -1,6 +1,6 @@
 # Üçüncü taraf bileşenler ve lisans kayıtları
 
-Son güncelleme: 2026-12-06 (dal `gece/2026-12-06-rea-next`). Etiketler bir rapordan kopyalanmadı: her satır,
+Son güncelleme: 2026-12-10 (dal `gece/2026-12-10-kutuphaneler`). Etiketler bir rapordan kopyalanmadı: her satır,
 kullanılan sabit sürümün kendi LICENSE dosyasından veya paket meta verisinden okundu. "Kontrol edilmedi" yazan yerler
 açık iştir. Bu dosya hukuki görüş değildir.
 
@@ -16,14 +16,22 @@ açık iştir. Bu dosya hukuki görüş değildir.
 | PyMOL open-source | 3.1.0 (conda-forge `pymol-open-source-3.1.0-py311hcdc2de3_9`, `_cmd.pyd` sha256 golden içinde) | **Yalnız doğrulama oracle'ı**: `native.superpose` golden çıktıları ürün dışında PyMOL çalıştırılarak üretildi (`validation/native/make_golden_superpose.py`). Kod kopyalanmadı; aykırı nokta eleme döngüsünün davranışı yeniden uygulandı | "Open-Source PyMOL Copyright Notice" (BSD tarzı, izin verici; paket içindeki `pymol_path/LICENSE` okundu) | Ürünle dağıtılmıyor, bağımlılık değil |
 | Jalview | 2.11.5.3 (`jalview-all-2.11.5.3-j1.8.jar`, sha256 golden içinde) | **Yalnız doğrulama oracle'ı**: `native.conservation` golden çıktıları jar çalıştırılarak üretildi (`validation/native/BatchCons.java` kendi yazdığımız sürücü). Kod kopyalanmadı. Özellik tablosu (`engine/rea/native/data/amas_properties.json`) olgusal bilimsel veridir (Taylor 1986; Livingstone & Barton 1993) | GPL-3.0 (Jalview dağıtımı) | Ürünle dağıtılmıyor, bağımlılık değil. GPL kodu REA-Lab'a girmedi |
 | Biopython `SVDSuperimposer` | 1.85 (yukarıdaki satır) | İsteğe bağlı ikinci referans: `native.superpose` son fit RMSD'si için bağımsız çapraz kontrol | (yukarıdaki satır) | Yoksa kontrol "çalışmadı" olarak raporlanır |
+| pydna | 5.5.7 | İsteğe bağlı (`requirements-lib.txt`): klonlama (Gibson, Golden Gate, PCR, kesip yapıştırma). Henüz arayüze bağlanmadı | "BSD" (paket METADATA, `License` alanı; sürüm 5.5.7) | Yalnızca geliştirme/doğrulama ortamı. Bağımlılıkları: `opencloning-linkml` 0.4.9 (MIT), `networkx` (BSD-3), `pydantic` (MIT), `regex`, `seguid`, `pydivsufsort`, `prettytable`, `appdirs`, `pyfiglet` (hepsi izin verici; tek tek LICENSE dosyaları okunmadı, yalnızca paket meta verisi). Not: `opencloning-linkml` burada 0.4.9; resmî doğrulama ayrı sanal ortamdaki 2.0.1 ile yapılır (`REA_OC_PYTHON`), ikisi karıştırılmamalı |
+| primer3-py | 2.4.0 | İsteğe bağlı: primer tasarımı ve Tm (libprimer3 üzerinden). Henüz arayüze bağlanmadı | **GPL-2.0-or-later** (paket METADATA `License-Expression`) | **Ürünle dağıtılmaz.** GPL kütüphanesidir; REA-Lab'a bağlanıp birlikte dağıtılırsa EMBOSS ile aynı GPL yükümlülükleri doğar → aşağıdaki "ürün kararı bekleyen" listesine eklendi. Karar verilene dek yalnızca geliştirme/doğrulama ortamında |
+| DNA Chisel | 3.2.16 | İsteğe bağlı: kodon optimizasyonu, kısıt çözümü. Henüz arayüze bağlanmadı | MIT (paket METADATA). Kodon tabloları `python-codon-tables` 0.1.18: CC0-1.0 | Yalnızca geliştirme/doğrulama ortamı |
+| DNA Features Viewer | 3.1.5 | İsteğe bağlı: özellik haritasını SVG/PNG çizmek. Henüz arayüze bağlanmadı | MIT (paket METADATA). Çizim motoru `matplotlib` 3.11.2: "License agreement for matplotlib versions 1.3.0 and later" (PSF tarzı) | Yalnızca geliştirme/doğrulama ortamı |
+| bcbio-gff | 0.7.1 | İsteğe bağlı: GFF3 okuma/yazma | "Biopython License" (paket METADATA) | Yalnızca geliştirme/doğrulama ortamı |
+| SeqViz | 3.10.26, npm sha512 `XkfVYVd1…` (`tools/fetch_seqviz.py`) | İsteğe bağlı: dairesel/doğrusal plazmit haritası (tarayıcı). Sunucu izin listesinde, henüz arayüzde kullanılmıyor | MIT, "Copyright (c) 2019 Lattice Automation" (tarball içindeki `package/LICENSE`) | Repoya girmez (git-ignore, ~0,6 MB). `seqviz.min.js` içine React/ReactDOM (MIT, Meta) gömülüdür; başlıkları `seqviz.min.js.LICENSE.txt` olarak yanında saklanır. Çalışırken ağ isteği yapmadığı tarayıcıda doğrulandı |
+| Bio.Restriction, MeltingTemp, EMBL ve `.ab1` okuyucuları | Biopython 1.85 (yukarıdaki satır) | Yeni bağımlılık yok: zaten kurulu Biopython'un parçaları | Biopython License | — |
 
-## Kullanılmayanlar (bu tur)
-- **pydna** ve **OpenCloning backend**: ikinci referans adayı; lisans ve bağımlılık ağacı bu turda kontrol edilmedi, kurulmadı.
-- **SeqViz**: değerlendirme ertelendi (mevcut DNA görünümü korunuyor); lisansı bu turda kontrol edilmedi.
+## Kullanılmayanlar
+- **OpenCloning backend** ve **Open Vector Editor** (MIT, 4,5 MB paket + yazı tipleri): kurulmadı. SeqViz harita ihtiyacını hafifçe karşılıyor; düzenleme gerekirse OVE ayrıca değerlendirilir.
+- **pLannotate** (otomatik anotasyon): lisans riski nedeniyle kurulmadı; otomatik anotasyon için kendi özellik kütüphanemiz gerekebilir.
 - Ticari rakiplerin kapalı kodu veya kısıtlı kıyaslama verisi kullanılmadı. SnapGene `.dna` desteği yalnızca Biopython'un
   açık kaynak okuyucusu ve sentetik test dosyalarıyla yapıldı; paket türü etiketleri topluluk belgelerinden alındı ve
   "bilinmeyen/desteklenmeyen" raporlamasında yalnızca açıklama amaçlıdır.
 
 ## Ürün kararı bekleyen (kesinleşmemiş)
+- Primer3 (primer3-py, GPL-2.0-or-later) ürüne bağlanacak mı, yoksa yalnızca doğrulama oracle'ı olarak mı kalacak? (EMBOSS ile aynı GPL sorusu)
 - EMBOSS ikililerini REA-Lab paketiyle dağıtmak mı, yoksa kullanıcının ayrı kurmasını mı istemek (GPL-2 yükümlülükleri).
 - Mol* paketinin içindeki alt bağımlılıkların lisans envanteri çıkarılmadan dağıtılan pakete girmesi.

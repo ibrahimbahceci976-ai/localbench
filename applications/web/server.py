@@ -19,6 +19,7 @@ Guided and Expert modes are two views over ONE execution API:
   POST /api/opencloning/export     {project} -> {opencloning, report}
   POST /api/opencloning/import     {data} -> {project, report}
   GET  /static/vendor/molstar/*    Mol* viewer, only if fetched locally (tools/fetch_molstar.py); loaded lazily
+  GET  /static/vendor/seqviz/*     SeqViz map viewer, only if fetched locally (tools/fetch_seqviz.py)
 Sequence data never leaves this machine.
 """
 from __future__ import annotations
@@ -61,7 +62,11 @@ STATIC = {"/static/app.css": ("app.css", "text/css"), "/static/app.js": ("app.js
           "/static/nativetools.js": ("nativetools.js", "text/javascript")}
 # optional, locally fetched viewer (never committed, never loaded from the network by the page)
 VENDOR = {"/static/vendor/molstar/molstar.js": ("vendor/molstar/molstar.js", "text/javascript"),
-          "/static/vendor/molstar/molstar.css": ("vendor/molstar/molstar.css", "text/css")}
+          "/static/vendor/molstar/molstar.css": ("vendor/molstar/molstar.css", "text/css"),
+          # SeqViz map viewer (MIT, React bundled): tools/fetch_seqviz.py; page loads it lazily, only for a map view
+          "/static/vendor/seqviz/seqviz.min.js": ("vendor/seqviz/seqviz.min.js", "text/javascript"),
+          "/static/vendor/seqviz/seqviz.min.js.LICENSE.txt": ("vendor/seqviz/seqviz.min.js.LICENSE.txt", "text/plain"),
+          "/static/vendor/seqviz/LICENSE.seqviz.txt": ("vendor/seqviz/LICENSE.seqviz.txt", "text/plain")}
 
 
 def examples() -> dict:
@@ -185,7 +190,7 @@ class Handler(BaseHTTPRequestHandler):
                 name, ctype = VENDOR[path]
                 f = HERE / "static" / name
                 if not f.is_file():
-                    return self._send(404, {"error": "Mol* not installed; run tools/fetch_molstar.py"})
+                    return self._send(404, {"error": "viewer not installed; run tools/fetch_molstar.py or tools/fetch_seqviz.py"})
                 return self._send(200, f.read_bytes(), ctype, {"Cache-Control": "max-age=86400"})
             if path == "/api/tools":
                 return self._send(200, tools_payload())
