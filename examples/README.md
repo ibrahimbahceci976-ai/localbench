@@ -9,6 +9,24 @@ Aşağıdaki "beklenen" değerler elle yazılmadı: `tools/make_examples.py` dos
 .venv/Scripts/python.exe -I tools/make_examples.py
 ```
 
+## Kitaplık kaydı: `manifest.json`
+
+Dosyaların yanında `manifest.json` duruyor (şema `rea-lab.examples`). Uygulama örnek listesini oradan
+okuyor: başlangıç ekranındaki hazır örnekler, Protokol sekmesindeki örnek seçicisi ve protokol
+paketinin adımları hep aynı kayda bakıyor. **Yeni örnek eklemek için** dosyayı bu klasöre koymak ve
+manifest'e bir kayıt yazmak yeterli; arayüzde ya da sunucuda değişiklik gerekmiyor. Kaydın alanları:
+`id`, `label`, `kind` (`protein`/`dna`/`mixed`), `inputs` (araç girdisi → dosya yolu), `source`,
+`synthetic`, `starter` (başlangıç ekranında görünsün mü), `scenario` (bilerek bozuk girdi mi), `note`.
+
+Protokol paketi (`library/protocols/referans.json`) bu manifest ile `EXPECTED.json`'dan üretiliyor:
+
+```
+.venv/Scripts/python.exe -I tools/make_protocol_pack.py
+```
+
+Paket, üretildiği `EXPECTED.json` dosyasının `sha256` özetini saklıyor; beklenen değerler değişip paket
+yenilenmezse testler bunu yakalıyor (`tests/test_protocols.py`).
+
 ## 1. Protein (gerçek UniProt dizileri)
 
 | Dosya | Kaynak | Önerilen araç | Beklenen sonuç |

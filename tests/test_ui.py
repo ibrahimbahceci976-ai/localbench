@@ -124,3 +124,45 @@ console.log(JSON.stringify(ctx.out));"""
     assert out["fresh"] is False and out["input"] is True and out["back"] is False
     assert out["param"] is True and out["same"] is False      # default value set explicitly = same run
     assert out["legacy"] is False                              # refs saved before fingerprints never look stale
+
+def test_protocol_module_is_served_and_loaded_before_app(base):
+    s, ct, body = get(base + "/static/protocol.js")
+    assert s == 200 and "javascript" in ct and "renderProtocol" in body
+    _, _, index = get(base + "/")
+    assert index.index("/static/protocol.js") < index.index("/static/app.js")
+    assert "https://" not in body and "http://" not in body        # no remote URL in the page code
+
+
+def run_node(path, expr):
+    """Run pure helpers of one static module in node; returns whatever the snippet puts in this.out."""
+    js = f"""
+const vm=require('vm'),fs=require('fs');
+const store={{}};const ctx={{localStorage:{{getItem:k=>store[k]||null,setItem:(k,v)=>store[k]=v}},console}};
+vm.createContext(ctx);vm.runInContext(fs.readFileSync({json.dumps(str(path))},'utf8')+';'+{json.dumps(expr)},ctx);
+console.log(JSON.stringify(ctx.out));"""
+    return json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8", check=True).stdout)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not available")
+def test_interface_can_translate_everything_the_protocol_engine_reports():
+    """The engine returns codes and English field names; the interface must have Turkish text for all of them.
+
+    Checked against what rea.protocols actually produces, not against a list repeated in the test, so a new
+    skip reason or a new scientific field cannot reach the screen untranslated.
+    """
+    sys.path.insert(0, str(ROOT / "engine"))
+    from rea import protocols as pr
+    pack = pr.load("referans")
+    codes = {p["reason"] for k in ("protein", "dna", "mixed") for p in pr.plan(pack, k) if p["reason"]}
+    fields = set()
+    for st in pack["steps"]:
+        expect = st["expect"]
+        actual = {"status": expect["status"], "warnings": expect.get("warnings") or [],
+                  "results": expect.get("result"), "error": expect.get("error")}
+        fields |= {r["field"] for r in pr.compare(expect, actual)["rows"]}
+    out = run_node(STATIC / "protocol.js", "this.out={skip:Object.keys(PR_SKIP),field:Object.keys(PR_FIELD),"
+                                           "status:Object.keys(PR_STATUS),src:Object.keys(PR_SRC)};")
+    assert not codes - set(out["skip"]), f"untranslated skip reason(s): {sorted(codes - set(out['skip']))}"
+    assert not fields - set(out["field"]), f"untranslated field(s): {sorted(fields - set(out['field']))}"
+    assert {"done", "rejected", "failed"} <= set(out["status"])
+    assert set(out["src"]) == {"pack", "doc", "example", "text"}

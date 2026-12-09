@@ -227,6 +227,7 @@ function render() {
   const sh = $("#shell");
   document.body.classList.toggle("cv-open", !!(S.canvas.open && S.view === "workbench"));
   if (S.view === "native" && typeof renderNative === "function") { sh.innerHTML = `<div class="view" id="native"></div>`; hideCtx(); renderNative(); return; }
+  if (S.view === "protocol" && typeof renderProtocol === "function") { sh.innerHTML = `<div class="view" id="protocol"></div>`; hideCtx(); renderProtocol(); return; }
   if (S.view === "launcher" || !doc()) { S.view = "launcher"; sh.innerHTML = `<div class="view" id="launch">${launcher()}</div>`; bindLauncher(); hideCtx(); return; }
   sh.innerHTML = `<div class="split ${S.canvas.open ? "" : "no-canvas"} ${S.pane === "cv" ? "show-canvas" : ""}" id="split"
       style="--wb:${S.canvas.ratio}fr;--cv:${1 - S.canvas.ratio}fr">
@@ -253,6 +254,7 @@ function renderRail() {
       <button data-nav="workbench" ${S.view === "workbench" && (S.pane !== "cv" || !narrow) ? 'aria-current="page"' : ""} ${d ? "" : "disabled"}>Tezgâh</button>
       ${cvBtn}
       ${typeof renderNative === "function" ? `<button data-nav="native" ${S.view === "native" ? 'aria-current="page"' : ""}>Yapı & hizalama</button>` : ""}
+      ${typeof renderProtocol === "function" ? `<button data-nav="protocol" ${S.view === "protocol" ? 'aria-current="page"' : ""}>Protokol</button>` : ""}
     </nav>
     ${opts ? `<select class="doc-switch hide-s" id="doc-switch" aria-label="Etkin belge">${opts}</select>` : ""}
     <span class="grow"></span>
@@ -295,6 +297,7 @@ function nav(where) {
   if (where === "launcher") { exitFocus(true); S.view = "launcher"; }
   else if (where === "workbench") { S.view = "workbench"; S.pane = "wb"; }
   else if (where === "native") { exitFocus(true); S.view = "native"; }
+  else if (where === "protocol") { exitFocus(true); S.view = "protocol"; }
   else if (where === "canvas") {
     const from = S.view;
     S.view = "workbench";
@@ -319,8 +322,9 @@ const LOGO = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" heigh
 let PLACE = false;
 function launcher() {
   const docs = S.order.filter(id => S.docs[id]);
-  const ex = [["ubiquitin", "Ubikuitin", "protein · 76 aa"], ["lysozyme_human", "İnsan lizozim", "protein · 148 aa"],
-              ["lysozyme_chicken", "Tavuk lizozim", "protein · 147 aa"]];
+  // starters come from examples/manifest.json (kind + measured counts included): adding an example is a
+  // file plus one manifest record, with nothing to change here
+  const ex = Object.entries(EXAMPLES).filter(([, e]) => e.starter).map(([k, e]) => [k, e.label, exSub(e)]);
   return `<div class="hero" id="hero">
     <div class="hero-in">
       <div class="hero-mark">${LOGO}<span>REA Lab</span></div>
@@ -344,6 +348,9 @@ function launcher() {
       ${typeof openNative === "function" ? `<div class="starters"><span class="muted">yapı ve hizalama araçları</span>
         <button class="pill" data-native="native.superpose">Yapı süperpozisyonu <span>iki PDB/mmCIF · RMSD</span></button>
         <button class="pill" data-native="native.conservation">Protein korunumu <span>hizalı FASTA · AMAS</span></button></div>` : ""}
+      ${typeof openProtocol === "function" ? `<div class="starters"><span class="muted">adım adım protokol</span>
+        <button class="pill" data-protocol="pack">Uygulamayı sına <span>kayıtlı değerlerle karşılaştırmalı koşu</span></button>
+        <button class="pill" data-protocol="text">Aynı adımları kendi dizimde koştur <span>aynı motor · karşılaştırma yok</span></button></div>` : ""}
       ${docs.length ? `<div class="recent"><span class="label">Son çalışmalar</span>${docs.slice(0, S.showAllRecent ? 50 : 4).map(id => { const d = S.docs[id];
         return `<button class="rec" data-open="${id}"><b>${esc(d.name)}</b><span>${d.type === "dna" ? "DNA" : "protein"} · ${d.seq.length} · v${d.ver}${d.demo ? " · DEMO" : ""}</span></button>`; }).join("")}
         ${docs.length > 4 && !S.showAllRecent ? `<button class="rec more" id="rec-more">+${docs.length - 4}</button>` : ""}</div>` : ""}
@@ -380,6 +387,7 @@ function bindLauncher() {
   };
   $("#file").onchange = e => readFiles(e.target.files);
   $$("[data-native]").forEach(b => b.onclick = () => openNative(b.dataset.native));
+  $$("[data-protocol]").forEach(b => b.onclick = () => { PR.src.mode = b.dataset.protocol; prSave(); openProtocol(); });
   let depth = 0;
   hero.ondragenter = e => { e.preventDefault(); depth++; comp.classList.add("drag"); };
   hero.ondragover = e => e.preventDefault();
@@ -397,10 +405,18 @@ function enterBench(fn) {
   PLACE = !reduced();
   if (hero && !reduced()) { hero.classList.add("leaving"); setTimeout(render, 170); } else render();
 }
+// sub-label of an example pill: kind + the counts the server measured in the file (never typed here)
+function exSub(e) {
+  const st = Object.values(e.stats || {})[0] || {}, kind = e.kind === "dna" ? "DNA" : "protein";
+  if (st.records > 1) return `${kind} · ${st.records} dizi`;
+  return st.residues ? `${kind} · ${st.residues} ${e.kind === "dna" ? "nt" : "aa"}` : kind;
+}
 function openExample(k) {
   if (k === "demo_dna") return openFasta(DEMO_DNA, "DEMO (yapay)", true);
-  if (k === "lysozyme_chicken") return openFasta(EXAMPLES.lysozyme_pair.inputs.bsequence, "örnek: validation/emboss/inputs");
-  return openFasta(EXAMPLES[k].inputs.sequence, "örnek: " + EXAMPLES[k].label);
+  const e = EXAMPLES[k];
+  if (!e) throw new Error("Örnek bulunamadı: " + k);
+  const text = e.inputs.sequence || e.inputs.asequence || Object.values(e.inputs)[0];
+  return openFasta(text, "örnek: " + e.label, !!e.synthetic);
 }
 
 /* ---------------------------------------------------------------- workbench */
@@ -1482,6 +1498,7 @@ function commands() {
     { l: "Klasik arayüzü aç", run: () => { location.href = "/classic"; } },
     ...(typeof nextCommands === "function" ? nextCommands() : []),
     ...(typeof nativeCommands === "function" ? nativeCommands() : []),
+    ...(typeof protocolCommands === "function" ? protocolCommands() : []),
   ];
 }
 function openPalette() {

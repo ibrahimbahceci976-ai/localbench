@@ -2,7 +2,11 @@
 
 Guided and Expert modes are two views over ONE execution API:
   GET  /api/tools                  tool specs (+ guided overlay, status labels)
-  GET  /api/examples               example inputs
+  GET  /api/examples               example data sets (examples/manifest.json, texts included)
+  GET  /api/protocols              protocol packs: ordered runs over this same job API
+  GET  /api/protocols/<id>         one pack (+ own_plan: which steps fit a sequence the user brings)
+  POST /api/protocols/<id>/steps/<step>   {} | {example} | {text} -> one real job, compared when the
+                                   pack's own input was used (library/protocols/*.json)
   POST /api/jobs                   {tool, params, inputs, mode} -> job
   GET  /api/jobs                   recent jobs
   GET  /api/jobs/<id>              job + parsed results + raw outputs + graphs
@@ -39,7 +43,8 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(HERE))
 
-from rea import crosscheck, evidence, formats, parsers  # noqa: E402
+from rea import crosscheck, evidence, formats, parsers, protocols  # noqa: E402
+from rea import examples as example_sets  # noqa: E402
 from rea import project as projects  # noqa: E402
 from rea.adapters import opencloning  # noqa: E402
 from rea.backends import emboss as emboss_backend  # noqa: E402
@@ -54,23 +59,20 @@ import exports  # noqa: E402
 CATALOG = Catalog()
 JOBS = JobManager(workers=2, catalog=CATALOG)
 MAX_BODY = 30_000_000          # base64 file previews (formats.MAX_FILE_BYTES = 20 MB) need more than JSON jobs
-INPUTS = ROOT / "validation" / "emboss" / "inputs"
+PROTOCOL_STEP_TIMEOUT = 180     # one protocol step is one ordinary job; jobs carry their own timeout too
 # fixed whitelist of UI assets (no path is ever built from the request)
 STATIC = {"/static/app.css": ("app.css", "text/css"), "/static/app.js": ("app.js", "text/javascript"),
           "/static/seqtools.js": ("seqtools.js", "text/javascript"), "/static/labkit.js": ("labkit.js", "text/javascript"),
-          "/static/nativetools.js": ("nativetools.js", "text/javascript")}
+          "/static/nativetools.js": ("nativetools.js", "text/javascript"),
+          "/static/protocol.js": ("protocol.js", "text/javascript")}
 # optional, locally fetched viewer (never committed, never loaded from the network by the page)
 VENDOR = {"/static/vendor/molstar/molstar.js": ("vendor/molstar/molstar.js", "text/javascript"),
           "/static/vendor/molstar/molstar.css": ("vendor/molstar/molstar.css", "text/css")}
 
 
 def examples() -> dict:
-    h = (INPUTS / "lysozyme_human.fasta").read_text()
-    c = (INPUTS / "lysozyme_chicken.fasta").read_text()
-    u = ">UBIQ_HUMAN Ubiquitin (Homo sapiens)\nMQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG\n"
-    return {"lysozyme_human": {"label": "İnsan lizozim C (P61626)", "inputs": {"sequence": h}},
-            "ubiquitin": {"label": "İnsan ubikuitin", "inputs": {"sequence": u}},
-            "lysozyme_pair": {"label": "İnsan ve tavuk lizozim", "inputs": {"asequence": h, "bsequence": c}}}
+    """Example data sets as described in examples/manifest.json (one place to add a new one)."""
+    return example_sets.load()
 
 
 def native_examples() -> dict:
@@ -115,6 +117,45 @@ def job_evidence(job: dict) -> dict:
     if job["status"] in ("done", "failed", "cancelled"):
         cache.write_text(json.dumps(rec, indent=1, ensure_ascii=False), encoding="utf-8")
     return rec
+
+
+def run_protocol_step(pid: str, sid: str, body: dict) -> dict:
+    """Run one protocol step as an ordinary job and, when the pack's own input was used, compare it.
+
+    There is no separate test path: the step goes through JobManager exactly like a run started from
+    the bench, so a protocol result and a hand-started run of the same configuration are the same job.
+    An input the engine refuses is not an error of the protocol — for a scenario step it is the
+    expected outcome, so it is reported as status "rejected" with the engine's message.
+    """
+    pack = protocols.load(pid)                       # KeyError -> 404
+    step = protocols.step(pack, sid)                 # KeyError -> 404
+    own = None
+    if isinstance(body.get("text"), str):
+        own = ("text", body["text"])
+    elif body.get("example"):
+        own = ("example", str(body["example"]))
+    inputs, source = protocols.resolve_inputs(step, own, example_sets.load())
+    out = {"protocol": pack["id"], "step": step["id"], "tool": step["tool"], "params": step["params"],
+           "scenario": bool(step.get("scenario")), "input": source, "compared": own is None}
+    try:
+        job = JOBS.wait(JOBS.submit(step["tool"], step["params"], inputs, "expert")["id"],
+                        timeout=PROTOCOL_STEP_TIMEOUT)
+    except ValueError as e:                          # input refused before any process started
+        actual = {"status": "rejected", "error": str(e), "warnings": [], "results": None}
+    except ToolError as e:                           # native tools report typed errors
+        actual = {"status": "rejected", "error": e.message, "warnings": [], "results": None}
+    else:
+        results = exports.scientific_payload(job)["results"] if job["status"] == "done" else None
+        actual = {"status": job["status"], "error": job.get("error"),
+                  "warnings": job.get("warnings") or [], "results": results}
+        out.update(job_id=job["id"], runtime_s=job.get("runtime_s"), peak_mem_mb=job.get("peak_mem_mb"),
+                   config_hash=(job.get("config") or {}).get("config_hash"))
+    out.update(status=actual["status"], error=actual["error"],
+               warnings=actual["warnings"], results=actual["results"])
+    if own is None:
+        out["expect"] = step["expect"]
+        out["check"] = protocols.compare(step["expect"], actual, pack.get("tolerance", protocols.TOLERANCE))
+    return out
 
 
 def job_payload(job_id: str) -> dict:
@@ -197,6 +238,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, JOBS.gate.status())
             if path == "/api/examples":
                 return self._send(200, examples())
+            if path == "/api/protocols":
+                return self._send(200, protocols.catalogue())
+            m = re.fullmatch(r"/api/protocols/([\w-]+)", path)
+            if m:
+                pack = protocols.load(m.group(1))
+                # which steps fit a sequence the user brings; the interface turns the codes into text
+                pack["own_plan"] = {k: protocols.plan(pack, k) for k in ("protein", "dna")}
+                return self._send(200, pack)
             if path == "/api/jobs":
                 return self._send(200, [{k: j[k] for k in ("id", "tool", "mode", "status", "created", "runtime_s")}
                                         for j in JOBS.state.jobs(50)])
@@ -258,6 +307,12 @@ class Handler(BaseHTTPRequestHandler):
             m = re.fullmatch(r"/api/jobs/([\w-]+)/cancel", path)
             if m:
                 return self._send(200, {"cancelled": JOBS.cancel(m.group(1))})
+            m = re.fullmatch(r"/api/protocols/([\w-]+)/steps/([\w-]+)", path)
+            if m:
+                try:
+                    return self._send(200, run_protocol_step(m.group(1), m.group(2), body))
+                except KeyError as e:                # unknown pack, step or example id
+                    return self._send(404, {"error": f"not found: {e}"})
             if path == "/api/files/preview":
                 data = base64.b64decode(body.get("data_b64") or "", validate=True)
                 return self._send(200, formats.read_file(str(body.get("name") or "file")[:200], data))
