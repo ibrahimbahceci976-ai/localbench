@@ -68,19 +68,29 @@ def test_primer_design_returns_primers_that_belong_to_the_template():
         assert 100 <= r[f"PRIMER_PAIR_{i}_PRODUCT_SIZE"] <= 300
 
 
-def test_primer3_and_biopython_tm_agree_when_set_up_the_same_way():
+def test_primer3_and_biopython_tm_agree_when_conditions_are_the_same():
+    """Tm is only comparable with its conditions stated. Sources (read from the libraries, not from memory):
+    primer3 tm_method='santalucia' = SantaLucia (1998) unified nearest-neighbour table, salt_corrections_method=
+    'santalucia' = SantaLucia (1998) salt correction (primer3 oligotm.h). Biopython DNA_NN3 = Allawi & SantaLucia
+    (1997) table (its default; DNA_NN4 would be SantaLucia & Hicks 2004), saltcorr=5 = SantaLucia (1998) deltaS
+    correction. The two tables give the same Tm to <0.05 C on the sequences below, which is what is asserted - not
+    that the two papers are the same."""
     primer3 = pytest.importorskip("primer3")
     mt = pytest.importorskip("Bio.SeqUtils.MeltingTemp")
-    from Bio.SeqUtils.MeltingTemp import DNA_NN3
-    for seq in ("GTAAAACGACGGCCAGT", "AGCGGATAACAATTTCACACAGGA", "GATCGATCGATGCATGCAGC", "TATCGCGCTCTCGATATCGC"):
-        # identical model: SantaLucia 2004 nearest-neighbour + salt correction, 50 mM Na+, 50 nM total strands
-        a = primer3.calc_tm(seq, mv_conc=50, dv_conc=0, dntp_conc=0, dna_conc=50,
-                            tm_method="santalucia", salt_corrections_method="santalucia")
+    from Bio.SeqUtils.MeltingTemp import DNA_NN3, DNA_NN4
+    seqs = ("GTAAAACGACGGCCAGT", "AGCGGATAACAATTTCACACAGGA", "GATCGATCGATGCATGCAGC", "TATCGCGCTCTCGATATCGC")
+    for seq in seqs:
+        # same conditions: 50 mM Na+, no Mg2+, no dNTPs, 50 nM total strands (25 + 25 in Biopython's notation)
+        a = primer3.calc_tm(seq, mv_conc=50, dv_conc=0, dntp_conc=0, dna_conc=50)
         b = mt.Tm_NN(seq, nn_table=DNA_NN3, Na=50, dnac1=25, dnac2=25, saltcorr=5)
         assert abs(a - b) < 0.05, (seq, a, b)
-    # and the defaults differ on purpose: a reminder that "Tm" always needs its method stated
-    d1, d2 = primer3.calc_tm("GTAAAACGACGGCCAGT"), mt.Tm_NN("GTAAAACGACGGCCAGT")
-    assert abs(d1 - d2) > 1.0
+    s = seqs[0]
+    # the "default" gap (54.7 vs 49.2 C) is NOT a method difference: primer3's defaults add Mg2+ 1.5 mM and dNTP 0.6 mM
+    assert primer3.calc_tm(s) - primer3.calc_tm(s, dv_conc=0, dntp_conc=0) > 4.0
+    assert abs(primer3.calc_tm(s, dv_conc=0, dntp_conc=0) - mt.Tm_NN(s)) < 0.05     # Biopython's default is that model
+    # and the choice of table / method does matter: always state it next to a Tm
+    assert abs(mt.Tm_NN(s, nn_table=DNA_NN4, Na=50, dnac1=25, dnac2=25, saltcorr=5) - mt.Tm_NN(s)) > 0.1
+    assert primer3.calc_tm(s, dv_conc=0, dntp_conc=0, tm_method="breslauer") - primer3.calc_tm(s, dv_conc=0, dntp_conc=0) > 5
 
 
 # --- cloning (pydna) -----------------------------------------------------------------------------------------------
@@ -263,3 +273,59 @@ def test_seqviz_vendor_is_pinned_and_matches_fetch_script():
     assert lines[0] == f"seqviz {mod.VERSION}" and lines[2] == mod.INTEGRITY
     assert (vendor / "LICENSE.seqviz.txt").read_text(encoding="utf-8").startswith("MIT License")
     assert (vendor / "seqviz.min.js").read_bytes().startswith(b"/*! For license information")
+
+
+# --- SeqViz must never talk to the internet ------------------------------------------------------------------------
+# The vendored bundle can load Roboto Mono from fonts.googleapis.com on render() and fetch NCBI/iGEM records when an
+# `accession` is passed (found in review, reproduced in a browser). Two layers: labkit.drawSeqMap forces
+# disableExternalFonts and drops `accession`; the server's Content-Security-Policy makes the browser refuse any
+# non-local origin even if someone bypasses the wrapper.
+import json as _json  # noqa: E402
+import shutil as _shutil  # noqa: E402
+import subprocess as _subprocess  # noqa: E402
+import threading as _threading  # noqa: E402
+import urllib.request as _urlreq  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def web_base():
+    import server
+    srv = server.ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
+    _threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{srv.server_address[1]}"
+    srv.shutdown()
+
+
+def _csp(url):
+    with _urlreq.urlopen(url) as r:
+        return r.headers.get_all("Content-Security-Policy") or []
+
+
+def test_html_pages_carry_one_strict_csp_and_json_does_not(web_base):
+    for path in ("/", "/classic"):
+        h = _csp(web_base + path)
+        assert len(h) == 1, "exactly one CSP header (a second one would only intersect and hide mistakes)"
+        pol = h[0]
+        assert "default-src 'none'" in pol and "connect-src 'self'" in pol and "font-src 'self' data:" in pol
+        assert "http:" not in pol and "https:" not in pol and "*" not in pol, "no external origin may ever be allowed"
+        assert "frame-src 'none'" in pol and "object-src 'none'" in pol and "base-uri 'none'" in pol
+    assert "'unsafe-inline'" not in _csp(web_base + "/")[0].split("script-src")[1].split(";")[0]
+    assert "'unsafe-inline'" in _csp(web_base + "/classic")[0].split("script-src")[1].split(";")[0]   # inline script
+    assert _csp(web_base + "/api/tools") == []
+
+
+@pytest.mark.skipif(_shutil.which("node") is None, reason="node not available")
+def test_seqviz_wrapper_forces_safe_options():
+    src = (ROOT / "applications" / "web" / "static" / "labkit.js").read_text(encoding="utf-8")
+    m = re.search(r"function seqVizOptions\(opts\) \{.*?\n\}\n", src, re.S)
+    assert m, "seqVizOptions missing"
+    js = f"{m.group(0)}\nconst cases=[{{name:'a',seq:'ACGT',accession:'XX_1'}},{{seq:'A',disableExternalFonts:false}},{{}}];\n" \
+         "console.log(JSON.stringify(cases.map(seqVizOptions)));"
+    out = _json.loads(_subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert all(o["disableExternalFonts"] is True and "accession" not in o for o in out)
+    assert out[0]["name"] == "a" and out[1]["seq"] == "A"          # everything else passes through untouched
+    # the viewer is created only via drawSeqMap, and it always calls render() (nothing mounts before)
+    assert "sv.Viewer(el, seqVizOptions(opts))" in src and "viewer.render()" in src
+    others = [f.name for f in (ROOT / "applications" / "web" / "static").glob("*.js") if f.name != "labkit.js"]
+    assert not [n for n in others if ".Viewer(" in (ROOT / "applications/web/static" / n).read_text(encoding="utf-8")
+                and "seqviz" in (ROOT / "applications/web/static" / n).read_text(encoding="utf-8")]

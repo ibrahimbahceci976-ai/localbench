@@ -5,7 +5,11 @@
 
 Only dist/seqviz.min.js (self-contained: React is bundled) and the licence files are extracted to
 applications/web/static/vendor/seqviz/ (git-ignored build output, ~0.6 MB). The tarball is verified against the
-npm sha512 integrity pinned below; on a mismatch nothing is written. Browser use: `window.seqviz.Viewer(el, opts)`.
+npm sha512 integrity pinned below; on a mismatch nothing is written.
+
+IMPORTANT: the bundle loads Google Fonts on render() and can fetch NCBI/iGEM records when an `accession` is given. Never call
+`window.seqviz.Viewer` directly: use labkit.js `drawSeqMap`, which forces `disableExternalFonts` and drops `accession`
+(the server's Content-Security-Policy is the second line of defence).
 """
 from __future__ import annotations
 

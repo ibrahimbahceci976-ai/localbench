@@ -130,6 +130,33 @@ function loadMolstar() {
   });
   return MOLSTAR;
 }
+/* SeqViz (plasmid map, vendored by tools/fetch_seqviz.py). It is created ONLY through drawSeqMap: the bundle contains
+   code that would load Roboto Mono from fonts.googleapis.com on render() and fetch an NCBI/iGEM record when an
+   `accession` is given, so disableExternalFonts is forced on and `accession` is dropped (the server CSP blocks both
+   anyway). No sequence ever leaves this computer. */
+let SEQVIZ = null;
+function loadSeqViz() {
+  if (SEQVIZ) return SEQVIZ;
+  SEQVIZ = new Promise((res, rej) => {
+    const s = document.createElement("script"); s.src = "/static/vendor/seqviz/seqviz.min.js";
+    s.onload = () => window.seqviz ? res(window.seqviz) : rej(new Error("SeqViz yüklenemedi"));
+    s.onerror = () => { SEQVIZ = null; rej(new Error("SeqViz bu kurulumda yok. Kurmak için: .venv\\Scripts\\python.exe tools/fetch_seqviz.py")); };
+    document.head.appendChild(s);
+  });
+  return SEQVIZ;
+}
+function seqVizOptions(opts) {          // pure, testable: what is actually handed to SeqViz
+  const o = Object.assign({}, opts);
+  delete o.accession;                  // would make SeqViz fetch from NCBI / iGEM
+  o.disableExternalFonts = true;       // would make SeqViz load Google Fonts
+  return o;
+}
+async function drawSeqMap(el, opts) {
+  const sv = await loadSeqViz();
+  const viewer = sv.Viewer(el, seqVizOptions(opts));
+  viewer.render();                     // nothing is mounted (or drawn) before render()
+  return viewer;
+}
 async function openStructure(st) {
   STRUCT = st;
   const back = document.createElement("div");

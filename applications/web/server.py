@@ -60,6 +60,14 @@ INPUTS = ROOT / "validation" / "emboss" / "inputs"
 STATIC = {"/static/app.css": ("app.css", "text/css"), "/static/app.js": ("app.js", "text/javascript"),
           "/static/seqtools.js": ("seqtools.js", "text/javascript"), "/static/labkit.js": ("labkit.js", "text/javascript"),
           "/static/nativetools.js": ("nativetools.js", "text/javascript")}
+# Content-Security-Policy for the HTML pages. Everything (script, style, font, fetch/XHR, image) may only come from this
+# server: even a vendored library that tries to reach Google Fonts, NCBI or a CORS proxy (SeqViz bundles such code)
+# is stopped by the browser. 'unsafe-eval' is required by Mol* (WebAssembly / new Function); the classic page keeps
+# its inline script. No external origin is ever allowed.
+CSP = ("default-src 'none'; script-src 'self' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; "
+       "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self' blob:; "
+       "object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'")
+CSP_CLASSIC = CSP.replace("script-src 'self'", "script-src 'self' 'unsafe-inline'")
 # optional, locally fetched viewer (never committed, never loaded from the network by the page)
 VENDOR = {"/static/vendor/molstar/molstar.js": ("vendor/molstar/molstar.js", "text/javascript"),
           "/static/vendor/molstar/molstar.css": ("vendor/molstar/molstar.css", "text/css"),
@@ -169,7 +177,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
-        for k, v in (extra or {}).items():
+        headers = {"Content-Security-Policy": CSP} if ctype == "text/html" else {}
+        headers.update(extra or {})          # one value per header: a second CSP header would only intersect
+        for k, v in headers.items():
             self.send_header(k, v)
         self.end_headers()
         self.wfile.write(data)
@@ -182,7 +192,8 @@ class Handler(BaseHTTPRequestHandler):
             if path in ("/", "/index.html"):
                 return self._send(200, (HERE / "static" / "index.html").read_text(encoding="utf-8"), "text/html")
             if path == "/classic":   # previous single-page UI, kept unchanged
-                return self._send(200, (HERE / "static" / "classic.html").read_text(encoding="utf-8"), "text/html")
+                return self._send(200, (HERE / "static" / "classic.html").read_text(encoding="utf-8"), "text/html",
+                                  {"Content-Security-Policy": CSP_CLASSIC})
             if path in STATIC:
                 name, ctype = STATIC[path]
                 return self._send(200, (HERE / "static" / name).read_text(encoding="utf-8"), ctype)
