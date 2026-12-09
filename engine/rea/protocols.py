@@ -127,7 +127,15 @@ def resolve_inputs(st: dict, own=None, catalogue_: dict | None = None) -> tuple[
 
     ``own`` is ``None`` (the step's own example), ``("example", id)`` or ``("text", fasta)``. Inputs the
     user's choice does not cover keep coming from the step's example, so a pair alignment still has its
-    second sequence. The second return value records what was used, for the run report.
+    second sequence. How much a choice covers differs on purpose:
+
+    * ``("text", …)`` fills the one input named by the step's ``substitute`` field. A pair alignment
+      therefore runs the user's sequence against the pack's second sequence.
+    * ``("example", id)`` fills every input the picked example has in common with the step's one, so a
+      pair example replaces *both* sequences of an alignment - the user picked a pair, they get the pair.
+
+    The second return value records what was used (``substituted`` lists the inputs that were filled),
+    so the report and the interface can say which half of a pair came from where.
     """
     cat = catalogue_ if catalogue_ is not None else ex.load()
     entry = cat[st["example"]]                       # KeyError -> unknown example -> 404

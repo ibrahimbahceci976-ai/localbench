@@ -387,7 +387,7 @@ function bindLauncher() {
   };
   $("#file").onchange = e => readFiles(e.target.files);
   $$("[data-native]").forEach(b => b.onclick = () => openNative(b.dataset.native));
-  $$("[data-protocol]").forEach(b => b.onclick = () => { PR.src.mode = b.dataset.protocol; prSave(); openProtocol(); });
+  $$("[data-protocol]").forEach(b => b.onclick = () => { prUseSource(b.dataset.protocol); openProtocol(); });
   let depth = 0;
   hero.ondragenter = e => { e.preventDefault(); depth++; comp.classList.add("drag"); };
   hero.ondragover = e => e.preventDefault();

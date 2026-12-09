@@ -129,11 +129,20 @@ def run_protocol_step(pid: str, sid: str, body: dict) -> dict:
     """
     pack = protocols.load(pid)                       # KeyError -> 404
     step = protocols.step(pack, sid)                 # KeyError -> 404
+    # only an empty body means "the pack's own example": a malformed field is reported, never silently
+    # turned into a self-check run of a different sequence
     own = None
-    if isinstance(body.get("text"), str):
+    if "text" in body:
+        if not isinstance(body["text"], str):
+            raise ValueError("'text' must be a sequence as text")
         own = ("text", body["text"])
-    elif body.get("example"):
-        own = ("example", str(body["example"]))
+    elif "example" in body:
+        if not isinstance(body["example"], str) or not body["example"].strip():
+            raise ValueError("'example' must be the id of an example")
+        own = ("example", body["example"].strip())
+    extra = set(body) - {"text", "example"}
+    if extra:
+        raise ValueError("unexpected field(s): " + ", ".join(sorted(extra)))
     inputs, source = protocols.resolve_inputs(step, own, example_sets.load())
     out = {"protocol": pack["id"], "step": step["id"], "tool": step["tool"], "params": step["params"],
            "scenario": bool(step.get("scenario")), "input": source, "compared": own is None}

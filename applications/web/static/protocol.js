@@ -9,12 +9,23 @@
    Uses app.js helpers: $, $$, esc, fmt, S, save, render, api, toast, download, trMsg, doc, fastaOf,
    openFasta, TOOL_UI, EXAMPLES; T (seqtools) for sequence-kind detection. */
 
-const PR_KEY = "rea-lab-protocol-v1";
+const PR_KEY = "rea-lab-protocol-v1";          // lasting: which pack, which source mode, which example
+const PR_TEXT_KEY = "rea-lab-protocol-text";   // this browser session only: the sequence someone pasted
 const PR_MAX_ROWS = 60;                // comparison rows shown per step before the rest is summarised
-const PR = Object.assign({ pack: "referans", src: { mode: "pack", example: "", text: "" } },
-  (() => { try { return JSON.parse(localStorage.getItem(PR_KEY)) || {}; } catch (e) { return {}; } })());
+/* A pasted sequence is somebody's data, so it stays out of lasting storage: only the choices are kept.
+   An earlier build of this view wrote the sequence into PR_KEY; that field is dropped here and the
+   record is written back at once, so a shared demo profile cannot show it to the next user. */
+const PR = (() => {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(PR_KEY)) || {}; } catch (e) { /* unreadable: defaults */ }
+  const st = Object.assign({ pack: "referans" }, saved);
+  st.src = Object.assign({ mode: "pack", example: "" }, saved.src);
+  delete st.src.text;
+  return st;
+})();
 // not persisted: a run is always made again rather than remembered
-const PRX = { list: null, pack: null, loadErr: null, runs: {}, busy: false, stop: false, open: {}, ranAs: null };
+const PRX = { list: null, pack: null, loadErr: null, runs: {}, busy: false, stop: false, open: {},
+              ranAs: null, text: null, frozen: null };
 
 /* ---------------------------------------------------------------- texts (UI language; engine messages stay English) */
 const PR_LEAD = "Uygulamanın kendi kendini sınaması ve istediğiniz bir dizi üzerinde aynı adımları sırayla koşturması. " +
@@ -31,6 +42,8 @@ const PR_SKIP = {
   "kind:dna": "Yalnızca DNA girdisi için.",
   "kind:protein": "Yalnızca protein girdisi için.",
   "kind:mixed": "Yalnızca paketin uyumsuz çifti için.",
+  "no-input": "Önce bir dizi girin.",                       // nothing chosen yet: the plan is empty
+  "kind:?": "Dizinin türü anlaşılamadı (protein mi DNA mı?).",
 };
 const PR_FIELD = {
   status: "Durum", error: "Geri çevirme mesajı", warnings: "Uyarılar", records: "Kayıt sayısı", sections: "Tarama bölümleri",
@@ -48,6 +61,29 @@ const PR_INPUT = { sequence: "dizi", asequence: "birinci dizi", bsequence: "ikin
 const PR_STATUS = { done: "tamam", rejected: "geri çevrildi", failed: "başarısız", cancelled: "iptal", running: "çalışıyor", queued: "sırada" };
 
 function prSave() { try { localStorage.setItem(PR_KEY, JSON.stringify(PR)); } catch (e) { /* storage full: the run still works */ } }
+prSave();                              // drop a sequence an older build left in lasting storage
+/* The sequence itself lives in memory, mirrored into session storage so a reload does not lose it.
+   Session storage is emptied when the browser session ends; nothing here outlives it. */
+function prText() {
+  if (PRX.text === null) { try { PRX.text = sessionStorage.getItem(PR_TEXT_KEY) || ""; } catch (e) { PRX.text = ""; } }
+  return PRX.text;
+}
+function prSetText(v) {
+  PRX.text = v || "";
+  try { PRX.text ? sessionStorage.setItem(PR_TEXT_KEY, PRX.text) : sessionStorage.removeItem(PR_TEXT_KEY); }
+  catch (e) { /* no session storage: the run still works, a reload loses the text */ }
+}
+/* One report describes one input. While a run is going, and while its results are on the screen, the
+   source cannot be changed: otherwise step 1 would answer for sequence A and step 2 for sequence B. */
+function prLocked() { return PRX.busy || Object.values(PRX.runs).some(Boolean); }
+/* Why a step is not running, in Turkish. A code the interface has no sentence for still gets one:
+   a machine code on the screen tells the person in front of it nothing. */
+function prSkipText(reason) {
+  if (!reason) return "";
+  if (PR_SKIP[reason]) return PR_SKIP[reason];
+  if (reason.indexOf("kind:") === 0) return "Bu adım bu girdi türüyle çalışmaz.";
+  return "Bu adım bu girdi için koşmuyor.";
+}
 function prFieldLabel(f) { return PR_FIELD[f] || f; }
 function prToolLabel(t) { return (typeof TOOL_UI === "object" && TOOL_UI[t] ? TOOL_UI[t].short : null) || t.replace(/^emboss\./, "EMBOSS "); }
 function prExLabel(id) { return EXAMPLES[id] ? EXAMPLES[id].label : id; }
@@ -58,8 +94,14 @@ function prNum(v) {
   return String(v);
 }
 
+/* Entry from outside the view (launcher card, command palette): choosing a source starts a new report,
+   so whatever an earlier input produced is dropped instead of being mixed into it. */
+function prUseSource(mode) {
+  PR.src.mode = mode; prSave();
+  PRX.runs = {}; PRX.open = {}; PRX.ranAs = null; PRX.frozen = null;
+}
 function openProtocol(pid) {
-  if (pid) { PR.pack = pid; PRX.pack = null; PRX.runs = {}; }
+  if (pid) { PR.pack = pid; PRX.pack = null; PRX.runs = {}; PRX.ranAs = null; PRX.frozen = null; }
   prSave(); S.view = "protocol"; save(); render();
 }
 
@@ -79,7 +121,7 @@ function prKind() {
   const m = PR.src.mode;
   if (m === "pack") return null;
   if (m === "example") return EXAMPLES[PR.src.example] ? EXAMPLES[PR.src.example].kind : null;
-  const text = m === "doc" ? (doc() ? doc().seq : "") : PR.src.text;
+  const text = m === "doc" ? (doc() ? doc().seq : "") : prText();
   if (!text.trim()) return null;
   const recs = T.parseFasta(text).filter(r => r.seq);
   const seq = recs.length ? recs[0].seq : text;
@@ -90,28 +132,29 @@ function prBody() {
   if (m === "pack") return {};
   if (m === "example") return { example: PR.src.example };
   if (m === "doc") { const d = doc(); return { text: d ? fastaOf(d) : "" }; }
-  return { text: PR.src.text };
+  return { text: prText() };
 }
 function prSourceText() {
   const m = PR.src.mode, d = doc();
   if (m === "pack") return "paketin kendi örnekleri · karşılaştırmalı";
   if (m === "example") return PR.src.example ? `örnek: ${prExLabel(PR.src.example)}` : "örnek seçilmedi";
   if (m === "doc") return d ? `belge: ${d.name} (${d.seq.length} ${d.type === "dna" ? "nt" : "aa"})` : "tezgâhta belge yok";
-  const n = T.parseFasta(PR.src.text).filter(r => r.seq).length;
-  return PR.src.text.trim() ? `kendi dizim · ${n || 1} kayıt` : "dizi girilmedi";
+  const n = T.parseFasta(prText()).filter(r => r.seq).length;
+  return prText().trim() ? `kendi dizim · ${n || 1} kayıt` : "dizi girilmedi";
 }
 function prReady() {
   const m = PR.src.mode;
   if (m === "pack") return true;
   if (m === "example") return !!EXAMPLES[PR.src.example];
   if (m === "doc") return !!doc();
-  return !!PR.src.text.trim();
+  return !!prText().trim();
 }
 /* Which steps will run, and why the others will not. The server decides for its own input (own_plan);
    for the pack every step runs. */
 function prPlan() {
   const pack = PRX.pack;
   if (PR.src.mode === "pack") return pack.steps.map(s => ({ step: s.id, run: true, reason: null }));
+  if (!prReady()) return pack.steps.map(s => ({ step: s.id, run: false, reason: "no-input" }));
   const kind = prKind();
   if (!kind || !pack.own_plan[kind]) return pack.steps.map(s => ({ step: s.id, run: false, reason: `kind:${kind || "?"}` }));
   return pack.own_plan[kind];
@@ -135,7 +178,7 @@ function prRowSrc(st, r) {
 
 /* ---------------------------------------------------------------- running */
 async function prRunStep(id) {
-  const body = prBody();
+  const body = PRX.frozen ? PRX.frozen.body : prBody();   // one run, one input: never re-read the form
   PRX.runs[id] = { state: "running" };
   prPaintRow(id);
   try {
@@ -153,26 +196,38 @@ async function prRun(onlyNext) {
   if (PRX.busy || !prReady()) return;
   const plan = prPlan().filter(p => p.run);
   if (!plan.length) return toast("Bu girdi için koşturulacak adım yok.");
-  const pending = plan.filter(p => !PRX.runs[p.step] || PRX.runs[p.step].state === "error");
+  // a step that has not finished is still pending: "queued" from an earlier call must not block it
+  const pending = plan.filter(p => {
+    const r = PRX.runs[p.step];
+    return !r || r.state === "error" || r.state === "queued";
+  });
   const queue = onlyNext ? pending.slice(0, 1) : pending;
   if (!queue.length) return toast("Tüm adımlar koştu. Yeniden koşmak için “Sıfırla”.");
-  PRX.busy = true; PRX.stop = false; PRX.ranAs = prSourceText();
-  for (const p of plan) if (!PRX.runs[p.step]) PRX.runs[p.step] = { state: "queued" };
-  prPaintSteps(); prPaintBar();
+  // the input is copied once and the form is locked, so every step of one report answers for one sequence
+  if (!PRX.frozen) PRX.frozen = { body: prBody(), label: prSourceText(), mode: PR.src.mode };
+  PRX.busy = true; PRX.stop = false; PRX.ranAs = PRX.frozen.label;
+  for (const p of queue) if (!PRX.runs[p.step]) PRX.runs[p.step] = { state: "queued" };
+  prPaintSrc(); prPaintSteps(); prPaintBar();
   for (const p of queue) {
-    if (PRX.stop) { PRX.runs[p.step] = undefined; break; }
+    if (PRX.stop) break;
     await prRunStep(p.step);
     prPaintBar();
   }
   PRX.busy = false; PRX.stop = false;
-  prPaintBar(); prPaintFoot();
+  // a step that never started shows as "not run", not as waiting for ever
+  for (const p of queue) if (PRX.runs[p.step] && PRX.runs[p.step].state === "queued") delete PRX.runs[p.step];
+  prPaintSrc(); prPaintSteps(); prPaintBar(); prPaintFoot();
   if (!onlyNext) {
     const s = prTally();
     if (s.compared) toast(s.failed ? `${s.failed} adım kayıtlı değerlerden ayrıldı.` : `${s.passed}/${s.ran} adım kayıtlı değerleri yeniden üretti.`);
     else toast(`${s.ran} adım tamamlandı.`);
   }
 }
-function prReset() { PRX.runs = {}; PRX.open = {}; PRX.ranAs = null; renderProtocol(); }
+function prReset() {
+  if (PRX.busy) return toast("Koşu sürüyor: önce “Durdur”.");
+  PRX.runs = {}; PRX.open = {}; PRX.ranAs = null; PRX.frozen = null;   // input unlocked again
+  renderProtocol();
+}
 function prTally() {
   const rs = Object.values(PRX.runs).filter(Boolean);
   const done = rs.filter(r => r.state === "done");
@@ -211,7 +266,7 @@ function renderProtocol() {
         beklenen değerler <code>${esc(p.source || "")}</code> (sha256 ${esc(String(p.source_sha256 || "").slice(0, 12))}…) ·
         ${esc(p.engine || "")}</p>
     </div>
-    <section class="rcard pr-src" aria-label="Girdi kaynağı">${prSourceForm()}</section>
+    <section class="rcard pr-src" id="pr-src" aria-label="Girdi kaynağı">${prSourceForm()}</section>
     <div class="pr-bar" id="pr-bar">${prBar()}</div>
     <div class="pr-steps" id="pr-steps">${prSteps()}</div>
     <div class="pr-foot" id="pr-foot" role="status" aria-live="polite">${prFoot()}</div>
@@ -225,21 +280,29 @@ function prSourceForm() {
     .map(([k, e]) => `<option value="${esc(k)}" ${k === PR.src.example ? "selected" : ""}>${esc(e.label)} · ${esc(kinds[e.kind] || e.kind)}</option>`).join("");
   const scen = Object.entries(EXAMPLES).filter(([, e]) => e.scenario)
     .map(([k, e]) => `<option value="${esc(k)}" ${k === PR.src.example ? "selected" : ""}>${esc(e.label)}</option>`).join("");
+  const lock = prLocked();
+  const pair = m === "example" && EXAMPLES[PR.src.example] && Object.keys(EXAMPLES[PR.src.example].inputs).length > 1;
   return `<div class="pr-srchead"><b>Girdi kaynağı</b><span class="muted">${esc(prSourceText())}</span></div>
     <div class="pr-modes" role="radiogroup" aria-label="Girdi kaynağı">
-      ${Object.entries(PR_SRC).map(([k, t]) => `<label class="pr-mode ${k === m ? "on" : ""}" title="${esc(t.h)}">
-        <input type="radio" name="pr-src" value="${k}" ${k === m ? "checked" : ""} ${k === "doc" && !d ? "disabled" : ""}>
+      ${Object.entries(PR_SRC).map(([k, t]) => `<label class="pr-mode ${k === m ? "on" : ""} ${lock ? "off" : ""}" title="${esc(t.h)}">
+        <input type="radio" name="pr-src" value="${k}" ${k === m ? "checked" : ""} ${(k === "doc" && !d) || lock ? "disabled" : ""}>
         <b>${esc(t.l)}</b><span>${esc(t.h)}</span></label>`).join("")}
     </div>
     ${m === "example" ? `<label class="pr-pick">Örnek
-      <select id="pr-ex"><option value="">— seçin —</option>${opts}
-        <optgroup label="bilerek bozuk örnekler">${scen}</optgroup></select></label>` : ""}
+      <select id="pr-ex" ${lock ? "disabled" : ""}><option value="">— seçin —</option>${opts}
+        <optgroup label="bilerek bozuk örnekler">${scen}</optgroup></select></label>
+      ${pair ? `<p class="muted pr-note">Bu örnek iki dizili: hizalama adımlarında <b>her iki dizi de</b> bu örnekten gelir.
+        Yalnız birinci diziyi değiştirmek için “Kendi dizim” kutusunu kullanın.</p>` : ""}` : ""}
     ${m === "text" ? `<label class="pr-pick">Dizi (FASTA ya da düz dizi)
-      <textarea id="pr-text" rows="4" spellcheck="false" placeholder=">benim_dizim&#10;MKVLA…">${esc(PR.src.text)}</textarea></label>
-      <label class="btn ghost sm pr-file">Dosya seç<input type="file" id="pr-fi" accept=".fa,.fasta,.faa,.fna,.txt" hidden></label>` : ""}
+      <textarea id="pr-text" rows="4" spellcheck="false" ${prLocked() ? "disabled" : ""}
+        placeholder=">benim_dizim&#10;MKVLA…">${esc(prText())}</textarea></label>
+      <label class="btn ghost sm pr-file ${prLocked() ? "off" : ""}">Dosya seç<input type="file" id="pr-fi"
+        accept=".fa,.fasta,.faa,.fna,.txt" ${prLocked() ? "disabled" : ""} hidden></label>` : ""}
     ${m === "doc" && !d ? `<p class="muted">Tezgâhta açık belge yok: önce bir dizi açın.</p>` : ""}
     ${m !== "pack" ? `<p class="muted pr-note">Kendi girdinizde karşılaştırma yapılmaz: kayıtlı değerler yalnızca paketin örnekleri için geçerlidir.
-      Araçlar, parametreler ve iş motoru aynıdır.</p>` : ""}`;
+      Araçlar, parametreler ve iş motoru aynıdır.</p>` : ""}
+    ${lock ? `<p class="muted pr-note">Girdi bu koşu için kilitli: bir rapor tek bir girdiyi anlatır.
+      Başka bir diziyle koşmak için <b>Sıfırla</b>.</p>` : ""}`;
 }
 function prBar() {
   const plan = prPlan(), will = plan.filter(p => p.run).length, t = prTally();
@@ -248,7 +311,7 @@ function prBar() {
       <button class="btn" id="pr-all" ${PRX.busy || !prReady() || !will ? "disabled" : ""}>Tümünü koştur</button>
       <button class="btn ghost" id="pr-next" ${PRX.busy || !prReady() || !will ? "disabled" : ""}>Tek adım</button>
       <button class="btn ghost" id="pr-stop" ${PRX.busy ? "" : "disabled"}>Durdur</button>
-      <button class="btn ghost sm" id="pr-reset" ${Object.keys(PRX.runs).length ? "" : "disabled"}>Sıfırla</button>
+      <button class="btn ghost sm" id="pr-reset" ${prLocked() && !PRX.busy ? "" : "disabled"}>Sıfırla</button>
       <span class="grow"></span>
       <span class="muted">${will} adım koşacak${plan.length - will ? ` · ${plan.length - will} adım bu girdiye uymuyor` : ""}</span>
     </div>
@@ -272,7 +335,7 @@ function prRow(st, plan, i) {
       ${prChip(st, r, skip)}
       <button class="btn ghost sm pr-more" data-prmore="${esc(st.id)}" aria-expanded="${open}">${open ? "Gizle" : "Ayrıntı"}</button>
     </div>
-    ${skip ? `<p class="pr-skip muted">${esc(PR_SKIP[plan.reason] || plan.reason || "")}</p>` : ""}
+    ${skip ? `<p class="pr-skip muted">${esc(prSkipText(plan.reason))}</p>` : ""}
     ${open ? prDetail(st, r) : ""}
   </article>`;
 }
@@ -361,23 +424,38 @@ function prPaintRow(id) {
   el.outerHTML = prRow(prStep(id), plan, i);
   prBindSteps();
 }
+// repainted whenever the lock changes, so the form on the screen really is the one that is locked
+function prPaintSrc() { const el = $("#pr-src"); if (el) { el.innerHTML = prSourceForm(); prBindSrc(); } }
 function prPaintBar() { const el = $("#pr-bar"); if (el) { el.innerHTML = prBar(); prBindBar(); } }
 function prPaintFoot() { const el = $("#pr-foot"); if (el) { el.innerHTML = prFoot(); prBindFoot(); } }
 
 /* ---------------------------------------------------------------- binding */
 function prBind() {
   $$("[data-prpack]").forEach(b => b.onclick = () => openProtocol(b.dataset.prpack));
-  $$('input[name="pr-src"]').forEach(r => r.onchange = () => { PR.src.mode = r.value; prSave(); PRX.runs = {}; PRX.open = {}; renderProtocol(); });
-  $("#pr-ex") && ($("#pr-ex").onchange = e => { PR.src.example = e.target.value; prSave(); PRX.runs = {}; prPaintBar(); prPaintSteps(); prPaintFoot(); });
+  prBindSrc(); prBindBar(); prBindSteps(); prBindFoot();
+}
+function prBindSrc() {
+  // every source change is refused while a report is on the screen (prLocked), so results and the
+  // summary always describe the one input they were made with
+  $$('input[name="pr-src"]').forEach(r => r.onchange = () => {
+    if (prLocked()) return renderProtocol();
+    PR.src.mode = r.value; prSave(); PRX.open = {}; renderProtocol();
+  });
+  $("#pr-ex") && ($("#pr-ex").onchange = e => {
+    if (prLocked()) return renderProtocol();
+    PR.src.example = e.target.value; prSave(); renderProtocol();
+  });
   const ta = $("#pr-text");
-  if (ta) ta.oninput = () => { PR.src.text = ta.value; prSave(); PRX.runs = {}; prPaintBar(); prPaintFoot(); };
+  if (ta) ta.oninput = () => {
+    if (prLocked()) { ta.value = prText(); return; }
+    prSetText(ta.value); prPaintBar(); prPaintFoot();
+  };
   const fi = $("#pr-fi");
   if (fi) fi.onchange = e => {
-    const f = e.target.files[0]; if (!f) return;
-    f.text().then(t => { PR.src.text = t; prSave(); PRX.runs = {}; renderProtocol(); toast(`${f.name} okundu.`); })
+    const f = e.target.files[0]; if (!f || prLocked()) return;
+    f.text().then(t => { prSetText(t); renderProtocol(); toast(`${f.name} okundu.`); })
       .catch(err => toast("Dosya okunamadı: " + err.message));
   };
-  prBindBar(); prBindSteps(); prBindFoot();
 }
 function prBindBar() {
   $("#pr-all") && ($("#pr-all").onclick = () => prRun(false));
@@ -395,9 +473,9 @@ function prBindFoot() { $("#pr-dl") && ($("#pr-dl").onclick = prDownload); }
 
 function prOpenInBench(id) {
   const st = prStep(id), r = PRX.runs[id];
-  const mode = r && r.state === "done" ? r.out.input.mode : PR.src.mode;
+  const mode = r && r.state === "done" ? r.out.input.mode : (PRX.frozen ? PRX.frozen.mode : PR.src.mode);
   let text = "", label = "";
-  if (mode === "text") { text = prBody().text; label = "protokol girdisi"; }
+  if (mode === "text") { text = (PRX.frozen ? PRX.frozen.body : prBody()).text; label = "protokol girdisi"; }
   else {
     const eid = (r && r.state === "done" ? r.out.input.example : null) || (mode === "example" ? PR.src.example : st.example);
     const e = EXAMPLES[eid]; if (!e) return toast("Örnek bulunamadı.");
@@ -412,7 +490,9 @@ function prDownload() {
   const out = {
     protocol: PRX.pack.id, title: PRX.pack.title, engine: PRX.pack.engine,
     source: PRX.pack.source, source_sha256: PRX.pack.source_sha256, tolerance: PRX.pack.tolerance,
-    input: PRX.ranAs || prSourceText(), compared: PR.src.mode === "pack",
+    // the input the steps actually ran on, not whatever the form says now
+    input: PRX.ranAs || prSourceText(),
+    compared: PRX.frozen ? !Object.keys(PRX.frozen.body).length : PR.src.mode === "pack",
     run_at: new Date().toISOString(),
     summary: { planned: prPlan().filter(p => p.run).length, ran: t.ran, compared: t.compared, passed: t.passed,
                failed: t.failed, warned: t.warned, request_errors: t.errored, runtime_s: +t.runtime.toFixed(3) },
@@ -433,7 +513,7 @@ function prDownload() {
 
 /* ---------------------------------------------------------------- command palette (app.js) */
 function protocolCommands() {
-  return [{ l: "Protokol — uygulamayı sına (paketin kendi örnekleriyle)", run: () => { PR.src.mode = "pack"; prSave(); openProtocol(); } },
+  return [{ l: "Protokol — uygulamayı sına (paketin kendi örnekleriyle)", run: () => { prUseSource("pack"); openProtocol(); } },
     { l: "Protokol — aynı adımları tezgâhtaki belgede koştur", off: doc() ? null : "belge yok",
-      run: () => { PR.src.mode = "doc"; prSave(); openProtocol(); } }];
+      run: () => { prUseSource("doc"); openProtocol(); } }];
 }

@@ -109,6 +109,11 @@ def test_pack_input_is_the_steps_own_example():
 
 
 def test_chosen_example_replaces_only_what_it_covers():
+    """A single sequence fills the first half of a pair; a pair example fills both halves.
+
+    Both are on purpose, and the interface says which happened (source["substituted"]), because
+    "the second sequence always comes from the pack" would be wrong for the second case.
+    """
     st = pr.step(PACK, "lizozim_needle")             # asequence + bsequence
     inputs, source = pr.resolve_inputs(st, ("example", "ubiquitin"), CAT)
     assert inputs["asequence"] == CAT["ubiquitin"]["inputs"]["sequence"]
@@ -324,6 +329,25 @@ def test_a_scenario_step_refuses_the_users_own_input(base):
     with pytest.raises(urllib.error.HTTPError) as e:
         post(base, f"/api/protocols/{PACK_ID}/steps/hata_bos", {"text": ">x\nMKVLAGIWSTR\n"})
     assert e.value.code == 400 and "scenario" in json.loads(e.value.read())["error"]
+
+
+@pytest.mark.parametrize("body,says", [
+    ({"text": 5}, "text"),                     # a number where the sequence should be
+    ({"text": None}, "text"),                  # an empty field from a form
+    ({"example": ""}, "example"),              # nothing picked in the example list
+    ({"example": 7}, "example"),
+    ({"sequence": ">x\nMKV"}, "unexpected"),   # the right idea under the wrong field name
+])
+@emboss
+def test_a_malformed_request_is_refused_instead_of_quietly_running_the_example(base, body, says):
+    """A broken field must never be read as "run your own example and compare it".
+
+    Otherwise the screen would show a self-check that passes while the sequence the user handed over
+    was never looked at.
+    """
+    with pytest.raises(urllib.error.HTTPError) as e:
+        post(base, f"/api/protocols/{PACK_ID}/steps/lizozim_pepstats", body)
+    assert e.value.code == 400 and says in json.loads(e.value.read())["error"]
 
 
 @emboss
