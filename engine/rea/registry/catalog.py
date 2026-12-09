@@ -9,7 +9,7 @@ from __future__ import annotations
 import pathlib
 from typing import Optional
 
-from ..fsutil import ROOT, atomic_write_json, read_json, sha256_file
+from ..fsutil import ROOT, atomic_write_json, read_json, rel, sha256_file
 from .acd import parse_acd
 from .schema import ToolSpec
 
@@ -28,7 +28,17 @@ class Catalog:
         acd = ACD_DIR / f"{name}.acd"
         cache = REG_DIR / f"emboss.{name}.json"
         cached = read_json(cache)
-        if cached and cached.get("source", {}).get("acd_sha256") == sha256_file(acd):
+        if not acd.exists():
+            # `sources/emboss/` is git-ignored (rebuild: tools/build_emboss.sh), so a fresh clone or the
+            # portable build has only the committed spec cache. Serving it keeps the whole catalogue — and
+            # with it the UI and the file preview, which need no EMBOSS at all — alive; the backend status
+            # still reports the missing binaries as "unavailable" (found 2026-12-09: /api/tools answered 500).
+            if not cached:
+                raise FileNotFoundError(
+                    f"{rel(acd)} is missing and {rel(cache)} holds no cached spec; "
+                    f"rebuild the ACD sources with tools/build_emboss.sh")
+            spec = ToolSpec.from_dict(cached)
+        elif cached and cached.get("source", {}).get("acd_sha256") == sha256_file(acd):
             spec = ToolSpec.from_dict(cached)
         else:
             spec = parse_acd(acd)
