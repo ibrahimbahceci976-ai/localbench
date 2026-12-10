@@ -40,3 +40,6 @@ Thumbs.db
 
 # Mol* viewer build (tools/fetch_molstar.py; ~5 MB build output)
 applications/web/static/vendor/
+
+# CI: EMBOSS veri dosyaları (tools/fetch_emboss_acd.py --data-prefix)
+.ci-emboss/
