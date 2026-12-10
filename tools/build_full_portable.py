@@ -1,0 +1,212 @@
+"""Build the full portable Windows package: every installed component, nothing to install on the target machine.
+
+    .venv\\Scripts\\python.exe tools\\build_full_portable.py [OUT_DIR]        (default: exports\\)
+
+Writes OUT_DIR/REA-Lab/ (the unpacked package) and OUT_DIR/REA-Lab_tasinabilir_tam.zip. Everything comes from what is
+already installed and tested on this machine (nothing is downloaded here):
+  python\\      CPython 3.11 (copied from the .venv's base install) + the .venv packages (Biopython, pydna, primer3-py,
+                DNA Chisel, DNA Features Viewer, bcbio-gff, pytest ...)
+  python313\\   CPython 3.13 (base of .venv-oc) + the .venv-oc packages: OpenCloning backend, edlib (local build)
+  toolchains\\plannotate\\  pLannotate site-packages incl. databases, BLAST+, DIAMOND, ripgrep, Infernal (+ msys-2.0.dll),
+                pLannotate source (GPL-3.0) and licence files; the venv itself is not copied (it is not relocatable)
+  references\\emboss-6.6.0  EMBOSS binaries + data (without the TAXONOMY/OBO databases the five tools never read)
+  applications\\web\\static\\vendor  Mol*, SeqViz, Open Vector Editor
+  + every file tracked by git (working tree), launchers and BENI OKU.txt.
+The lighter tools/build_portable.py (embeddable Python, EMBOSS only) is unchanged.
+"""
+from __future__ import annotations
+
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import zipfile
+
+SRC = pathlib.Path(__file__).resolve().parents[1]
+OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else SRC / "exports"
+PKG = OUT / "REA-Lab"
+ZIP = OUT / "REA-Lab_tasinabilir_tam.zip"
+PYC = shutil.ignore_patterns("__pycache__", "*.pyc")
+STDLIB_SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", "site-packages", "test", "idlelib", "tkinter",
+                                     "turtledemo", "ensurepip", "lib2to3")
+SITE_SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", "pip", "pip-*.dist-info")
+
+MAIN_BAT = r"""@echo off
+rem REA-Lab - tasinabilir surum. Kurulum gerekmez.
+title REA-Lab
+cd /d "%~dp0"
+set PYTHONHOME=
+set "PYTHONPATH=%~dp0engine"
+set PYTHONNOUSERSITE=1
+set PYTHONDONTWRITEBYTECODE=1
+echo REA-Lab baslatiliyor... Tarayici kendiliginden acilacak.
+echo Kapatmak icin bu pencereyi kapatin.
+echo.
+"%~dp0python\python.exe" -s applications\web\server.py %*
+if errorlevel 1 echo. & echo Bir hata olustu. Bu pencerenin ekran goruntusunu gonderebilirsiniz.
+pause
+"""
+
+CHECK_BAT = r"""@echo off
+rem Kurulu her bileseni calistirip bagimsiz bir beklentiyle karsilastirir (2-5 dakika). Internete cikmaz.
+title REA-Lab bilesen kontrolu
+cd /d "%~dp0"
+set PYTHONHOME=
+set PYTHONPATH=
+set PYTHONUTF8=1
+set PYTHONDONTWRITEBYTECODE=1
+"%~dp0python\python.exe" -s tools\portable_check.py %*
+pause
+"""
+
+PLANNOTATE_BAT = r"""@echo off
+rem pLannotate: plazmit dosyasini (FASTA veya GenBank) bu dosyanin uzerine surukleyip birakin.
+rem Dosya verilmezse ornek plazmit (pXampl3) kullanilir. Sonuc: ciktilar\pLannotate\ klasoru.
+title pLannotate
+cd /d "%~dp0"
+set PYTHONHOME=
+set PYTHONPATH=
+set "IN=%~1"
+if "%IN%"=="" set "IN=%~dp0toolchains\plannotate\testdata\pXampl3.fa"
+echo Girdi: %IN%
+echo Calisiyor (bir plazmit icin genellikle 15-60 saniye)...
+"%~dp0python\python.exe" -I -S tools\plannotate_win.py "%IN%" "%~dp0ciktilar\pLannotate"
+if errorlevel 1 (echo. & echo Bir hata olustu.) else (echo. & echo Bitti: %~dp0ciktilar\pLannotate)
+pause
+"""
+
+OPENCLONING_BAT = r"""@echo off
+rem OpenCloning backend (API sunucusu) - yalnizca bu bilgisayarda: http://127.0.0.1:8000
+rem Not: /docs sayfasi Swagger arayuzunu internetten (CDN) yukler; API'nin kendisi yereldir.
+title OpenCloning backend
+cd /d "%~dp0"
+set PYTHONHOME=
+set PYTHONPATH=
+echo OpenCloning backend: http://127.0.0.1:8000/version   (kapatmak icin pencereyi kapatin)
+"%~dp0python313\python.exe" -I -X utf8 -m uvicorn opencloning.main:app --host 127.0.0.1 --port 8000
+pause
+"""
+
+README = """REA-Lab - tam tasinabilir surum (10 Aralik 2026)
+================================================
+
+Kurulum gerekmez. Windows 10 / 11 (64 bit) icindir. Icindeki her bilesen kurulu ve test edilmistir.
+
+CALISTIRMA
+1. Zip dosyasina sag tiklayin -> "Tumunu ayikla..." (zip'in icinden dogrudan calistirmayin).
+   En guvenlisi kisa bir yol: ornegin C:\\REA-Lab  (bosluk veya Turkce karakter olsa da calisir; pLannotate bu
+   durumda Windows'un kisa yol adlarini kullanir).
+2. "REA-Lab-Baslat.bat" -> uygulama. Tarayici http://127.0.0.1:8770 adresinde acilir.
+3. "Bilesen-Kontrol.bat" -> butun bilesenleri gercekten calistirip sonuclari beklenenlerle karsilastirir
+   (2-5 dakika). Sonunda "SONUC: 8/8 bilesen calisiyor" yazmalidir.
+4. "pLannotate.bat" -> otomatik plazmit anotasyonu. Bir FASTA/GenBank dosyasini bu dosyanin uzerine surukleyin;
+   sonuc (GenBank + CSV) ciktilar\\pLannotate klasorune yazilir.
+5. "OpenCloning-Sunucu.bat" -> OpenCloning klonlama sunucusu (API), yalnizca 127.0.0.1:8000.
+
+Windows "Bilgisayariniz korundu" uyarisi gosterirse: "Ek bilgi" -> "Yine de calistir".
+
+GIZLILIK
+Program yalnizca bu bilgisayarda calisir ve yalnizca 127.0.0.1 (yerel) adresini dinler. Istisnalar:
+- OpenCloning'in "veri tabanindan getir" uc noktalari (NCBI, Addgene, iGEM...) tasarimi geregi internete gider;
+  kesim, PCR, Gibson, Sanger hizalama gibi islemler yereldir.
+- OpenCloning'in /docs sayfasi Swagger arayuzunu internetten yukler.
+pLannotate calismalari internete cikmaz (BLAST+ kullanim raporu kapali).
+
+ICERIK
+- python\\               Python 3.11 + Biopython, pydna, primer3-py, DNA Chisel, DNA Features Viewer, bcbio-gff
+- python313\\            Python 3.13 + OpenCloning backend 3.0.0 (edlib bu bilgisayarda derlendi)
+- toolchains\\plannotate\\ pLannotate 1.2.5 + veri tabanlari, BLAST+ 2.17, DIAMOND 2.2.9, Infernal 1.1.5, ripgrep 16;
+                        kaynak kod ve lisanslar: toolchains\\plannotate\\source, toolchains\\plannotate\\licenses
+- references\\emboss-6.6.0 EMBOSS 6.6.0 (resmi kaynaktan derlendi)
+- engine\\, applications\\ REA-Lab kaynak kodu;  tests\\ otomatik testler;  THIRD_PARTY_NOTICES.md lisans kayitlari
+
+LISANS NOTU
+Bu paket degerlendirme icindir; baskalarina dagitilmadan once lisans kararlari verilmelidir: primer3-py (GPL-2.0+),
+EMBOSS (GPL-2), pLannotate ve DIAMOND (GPL-3.0); pLannotate'in SnapGene ve FPbase veri derlemelerinin lisansi
+belirtilmemistir. Ayrinti: THIRD_PARTY_NOTICES.md
+"""
+
+
+def tracked_files() -> list[str]:
+    out = subprocess.run(["git", "-C", str(SRC), "ls-files", "-z"], capture_output=True, check=True).stdout
+    return [f for f in out.decode("utf-8").split("\0") if f]
+
+
+def copy_python(base: pathlib.Path, dst: pathlib.Path, site: pathlib.Path) -> None:
+    dst.mkdir(parents=True)
+    for f in base.iterdir():
+        if f.is_file() and (f.suffix.lower() == ".dll" or f.name in ("python.exe", "pythonw.exe", "LICENSE.txt")):
+            shutil.copy2(f, dst / f.name)
+    shutil.copytree(base / "DLLs", dst / "DLLs", ignore=PYC)
+    shutil.copytree(base / "Lib", dst / "Lib", ignore=STDLIB_SKIP)
+    shutil.copytree(site, dst / "Lib" / "site-packages", ignore=SITE_SKIP)
+
+
+def main() -> int:
+    if PKG.exists():
+        shutil.rmtree(PKG)
+    PKG.mkdir(parents=True)
+    oc_base = subprocess.run([str(SRC / ".venv-oc" / "Scripts" / "python.exe"), "-I", "-c",
+                              "import sys; print(sys.base_prefix)"], capture_output=True, text=True,
+                             check=True).stdout.strip()
+    print("python 3.11 ...", flush=True)
+    copy_python(pathlib.Path(sys.base_prefix), PKG / "python", SRC / ".venv" / "Lib" / "site-packages")
+    print("python 3.13 + OpenCloning ...", flush=True)
+    copy_python(pathlib.Path(oc_base), PKG / "python313", SRC / ".venv-oc" / "Lib" / "site-packages")
+
+    print("pLannotate ...", flush=True)
+    T, D = SRC / "toolchains" / "plannotate", PKG / "toolchains" / "plannotate"
+    shutil.copytree(T / "venv" / "Lib" / "site-packages", D / "site-packages", ignore=SITE_SKIP)
+    shutil.copytree(T / "bin", D / "bin")
+    shutil.copytree(T / "infernal" / "bin", D / "infernal" / "bin")
+    shutil.copy2(SRC / "toolchains" / "msys64" / "usr" / "bin" / "msys-2.0.dll", D / "infernal" / "bin")
+    shutil.copytree(T / "testdata", D / "testdata")
+    (D / "source").mkdir()
+    shutil.copy2(T / "pLannotate-fa77888.tar.gz", D / "source")
+    lic = D / "licenses"
+    lic.mkdir()
+    shutil.copy2(T / "bin" / "LICENSE.blast.txt", lic / "BLAST+_public_domain.txt")
+    shutil.copy2(T / "build" / "infernal-1.1.5" / "LICENSE", lic / "Infernal_BSD.txt")
+    rg = T / "downloads" / "rg" / "ripgrep-16.0.0-x86_64-pc-windows-msvc"
+    for n in ("COPYING", "LICENSE-MIT", "UNLICENSE"):
+        if (rg / n).is_file():
+            shutil.copy2(rg / n, lic / f"ripgrep_{n}.txt")
+    (lic / "DIAMOND_GPL-3.0.txt").write_text(
+        "DIAMOND 2.2.9 (https://github.com/bbuchfink/diamond) is licensed under the GNU General Public License v3.0.\n"
+        "Source code: https://github.com/bbuchfink/diamond/archive/refs/tags/v2.2.9.tar.gz\n"
+        "Full licence text: https://www.gnu.org/licenses/gpl-3.0.txt\n", encoding="utf-8")
+
+    print("EMBOSS, viewers, tracked files ...", flush=True)
+    shutil.copytree(SRC / "references" / "emboss-6.6.0", PKG / "references" / "emboss-6.6.0",
+                    ignore=shutil.ignore_patterns("TAXONOMY", "OBO", "__pycache__"))
+    for tl in ("pepstats", "iep", "pepinfo", "needle", "water"):
+        rel = pathlib.Path("sources/emboss/EMBOSS-6.6.0/emboss/acd") / f"{tl}.acd"
+        (PKG / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(SRC / rel, PKG / rel)
+    shutil.copytree(SRC / "applications" / "web" / "static" / "vendor",
+                    PKG / "applications" / "web" / "static" / "vendor", dirs_exist_ok=True)
+    for rel in tracked_files():
+        (PKG / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(SRC / rel, PKG / rel)
+
+    for name, text in (("REA-Lab-Baslat.bat", MAIN_BAT), ("Bilesen-Kontrol.bat", CHECK_BAT),
+                       ("pLannotate.bat", PLANNOTATE_BAT), ("OpenCloning-Sunucu.bat", OPENCLONING_BAT)):
+        (PKG / name).write_text(text, encoding="ascii", newline="\r\n")
+    (PKG / "BENI OKU.txt").write_text(README, encoding="utf-8-sig", newline="\r\n")
+
+    print("zip ...", flush=True)
+    tmp = ZIP.with_suffix(".tmp")
+    n = 0
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=6, allowZip64=True) as z:
+        for p in sorted(PKG.rglob("*")):
+            if p.is_file():
+                z.write(p, p.relative_to(OUT).as_posix())
+                n += 1
+    os.replace(tmp, ZIP)
+    print(f"{ZIP}: {n} files, {ZIP.stat().st_size / 1e6:.0f} MB")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

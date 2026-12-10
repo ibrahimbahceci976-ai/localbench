@@ -24,9 +24,29 @@ import shutil
 import sys
 import tempfile
 
+def _short(p: pathlib.Path) -> pathlib.Path:
+    """Windows 8.3 form of an existing path (ASCII, no spaces) where the volume keeps 8.3 names, else unchanged.
+    pLannotate pastes its paths into command lines, so a folder like 'C:\\Users\\Ali Veli\\İndirilenler' breaks it."""
+    import ctypes
+    buf = ctypes.create_unicode_buffer(32768)
+    n = ctypes.windll.kernel32.GetShortPathNameW(str(p), buf, len(buf))
+    return pathlib.Path(buf.value) if 0 < n < len(buf) else p
+
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+if " " in str(ROOT) or not str(ROOT).isascii():
+    ROOT = _short(ROOT)
 TOOLS = ROOT / "toolchains" / "plannotate"
 PATHS = [TOOLS / "bin", TOOLS / "infernal" / "bin", ROOT / "toolchains" / "msys64" / "usr" / "bin"]
+
+# Portable package (tools/build_portable.py): no venv; pLannotate's packages sit in their own folder and go in front
+# of anything else on sys.path (the main REA-Lab packages pin different numpy/Biopython versions).
+_SITE = TOOLS / "site-packages"
+if _SITE.is_dir():
+    import site
+    _before = list(sys.path)
+    site.addsitedir(str(_SITE))
+    sys.path[:] = [x for x in sys.path if x not in _before] + _before
 
 
 class _ClosedTempFile:
@@ -64,8 +84,9 @@ class _SubprocessWin:
 
 
 def _prepare(workdir: pathlib.Path) -> None:
-    if " " in str(ROOT):
-        sys.exit("pLannotate's command lines cannot handle spaces in the REA-Lab path")
+    if " " in str(ROOT) or " " in str(workdir):
+        sys.exit("pLannotate cannot handle spaces in paths and this drive has no 8.3 short names: "
+                 "move the REA-Lab folder to a path without spaces, e.g. C:\\REA-Lab")
     os.environ["PATH"] = os.pathsep.join([str(p) for p in PATHS] + [os.environ.get("PATH", "")])
     os.environ["BLAST_USAGE_REPORT"] = "false"
     tempfile.tempdir = str(workdir)
@@ -84,7 +105,7 @@ def run(inp: str, outdir: str, linear: bool = False) -> dict:
                if not shutil.which(t, path=os.pathsep.join(str(p) for p in PATHS))]
     if missing:
         sys.exit(f"missing tools {missing}: run tools/setup_plannotate.py")
-    work = pathlib.Path(tempfile.mkdtemp(prefix="plann_"))
+    work = pathlib.Path(tempfile.mkdtemp(prefix="plann_", dir=_short(pathlib.Path(tempfile.gettempdir()))))
     try:
         _prepare(work)
         import plannotate.resources as rsc
@@ -110,7 +131,7 @@ def selftest(names: list[str] | None = None) -> dict:
     own test suite records (tests/test_data/example_fasta_annotations.json, produced on Linux by the authors)."""
     import json
     snap = json.loads((TOOLS / "testdata" / "example_fasta_annotations.json").read_text(encoding="utf-8"))["examples"]
-    work = pathlib.Path(tempfile.mkdtemp(prefix="plann_"))
+    work = pathlib.Path(tempfile.mkdtemp(prefix="plann_", dir=_short(pathlib.Path(tempfile.gettempdir()))))
     try:
         _prepare(work)
         from Bio import SeqIO
