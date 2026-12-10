@@ -329,3 +329,51 @@ def test_seqviz_wrapper_forces_safe_options():
     others = [f.name for f in (ROOT / "applications" / "web" / "static").glob("*.js") if f.name != "labkit.js"]
     assert not [n for n in others if ".Viewer(" in (ROOT / "applications/web/static" / n).read_text(encoding="utf-8")
                 and "seqviz" in (ROOT / "applications/web/static" / n).read_text(encoding="utf-8")]
+
+
+# --- Open Vector Editor: pinned build, fixed whitelist, one sanctioned entry point ---------------------------------
+def _fetch_ove():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("fetch_ove", ROOT / "tools" / "fetch_ove.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def test_ove_fetch_script_rejects_a_wrong_tarball_and_server_whitelist_matches_it(tmp_path):
+    m = _fetch_ove()
+    bad = tmp_path / "bad.tgz"
+    bad.write_bytes(b"not the pinned tarball")
+    with pytest.raises(SystemExit) as e:
+        m.main(["x", str(bad)])
+    assert "integrity mismatch" in str(e.value)
+    assert m.INTEGRITY.startswith("sha512-") and m.VERSION in m.URL
+    import server
+    served = {k.rsplit("/", 1)[1] for k in server.VENDOR if k.startswith("/static/vendor/ove/")}
+    assert served == set(m.FILES) | {"LICENSE.ove.txt"}, "server whitelist and fetch list must be the same fixed set"
+    assert not any(n.endswith((".map", ".eot")) or n == "VERSION.txt" for n in served)
+
+
+def test_ove_is_served_only_through_the_whitelist(web_base):
+    ove = ROOT / "applications" / "web" / "static" / "vendor" / "ove"
+    if not (ove / "open-vector-editor.min.js").is_file():
+        pytest.skip("run tools/fetch_ove.py first")
+    for name, ctype in (("main.css", "text/css"), ("open-vector-editor.min.js", "text/javascript"),
+                        ("ubuntu-mono-latin-400-normal.18e32d9d.woff2", "font/woff2")):
+        with _urlreq.urlopen(f"{web_base}/static/vendor/ove/{name}") as r:
+            assert r.status == 200 and r.headers["Content-Type"].startswith(ctype)
+    for bad in ("VERSION.txt", "open-vector-editor.min.js.map", "icons-16.2368f88a.eot", "%2e%2e/%2e%2e/server.py"):
+        with pytest.raises(Exception) as e:
+            _urlreq.urlopen(f"{web_base}/static/vendor/ove/{bad}")
+        assert getattr(e.value, "code", None) == 404
+
+
+def test_ove_is_opened_only_via_the_wrapper_and_pinned_version_matches_the_install():
+    js = (ROOT / "applications" / "web" / "static" / "labkit.js").read_text(encoding="utf-8")
+    assert "async function drawSeqEditor" in js and "/static/vendor/ove/open-vector-editor.min.js" in js
+    for f in (ROOT / "applications" / "web" / "static").glob("*.js"):
+        if f.name != "labkit.js":
+            assert "createVectorEditor" not in f.read_text(encoding="utf-8")
+    v = ROOT / "applications" / "web" / "static" / "vendor" / "ove" / "VERSION.txt"
+    if v.is_file():
+        assert v.read_text(encoding="utf-8").splitlines()[0] == f"open-vector-editor {_fetch_ove().VERSION}"

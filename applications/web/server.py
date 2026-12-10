@@ -75,6 +75,15 @@ VENDOR = {"/static/vendor/molstar/molstar.js": ("vendor/molstar/molstar.js", "te
           "/static/vendor/seqviz/seqviz.min.js": ("vendor/seqviz/seqviz.min.js", "text/javascript"),
           "/static/vendor/seqviz/seqviz.min.js.LICENSE.txt": ("vendor/seqviz/seqviz.min.js.LICENSE.txt", "text/plain"),
           "/static/vendor/seqviz/LICENSE.seqviz.txt": ("vendor/seqviz/LICENSE.seqviz.txt", "text/plain")}
+# Open Vector Editor (MIT): tools/fetch_ove.py. The exact same fixed file list as the fetch script, nothing else is served.
+_OVE_TYPES = {"js": "text/javascript", "css": "text/css", "woff": "font/woff", "woff2": "font/woff2", "ttf": "font/ttf"}
+for _n in ("open-vector-editor.min.js", "main.css", "icons-16.13933033.ttf", "icons-16.1645f50f.woff",
+           "icons-20.1ef633d3.woff", "icons-20.57b3e708.ttf", "ubuntu-mono-all-400-normal.c879328b.woff",
+           "ubuntu-mono-cyrillic-400-normal.c367f416.woff2", "ubuntu-mono-cyrillic-ext-400-normal.eda1c494.woff2",
+           "ubuntu-mono-greek-400-normal.22f3bfc9.woff2", "ubuntu-mono-greek-ext-400-normal.b3459900.woff2",
+           "ubuntu-mono-latin-400-normal.18e32d9d.woff2", "ubuntu-mono-latin-ext-400-normal.b56e2315.woff2"):
+    VENDOR["/static/vendor/ove/" + _n] = ("vendor/ove/" + _n, _OVE_TYPES[_n.rsplit(".", 1)[1]])
+VENDOR["/static/vendor/ove/LICENSE.ove.txt"] = ("vendor/ove/LICENSE.ove.txt", "text/plain")
 
 
 def examples() -> dict:
@@ -173,7 +182,7 @@ class Handler(BaseHTTPRequestHandler):
     def _send(self, code, body, ctype="application/json", extra=None):
         data = body if isinstance(body, bytes) else (body if isinstance(body, str) else json.dumps(body)).encode("utf-8")
         self.send_response(code)
-        self.send_header("Content-Type", ctype + ("; charset=utf-8" if not ctype.endswith("zip") else ""))
+        self.send_header("Content-Type", ctype + ("; charset=utf-8" if ctype.startswith(("text/", "application/json")) else ""))
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -201,7 +210,7 @@ class Handler(BaseHTTPRequestHandler):
                 name, ctype = VENDOR[path]
                 f = HERE / "static" / name
                 if not f.is_file():
-                    return self._send(404, {"error": "viewer not installed; run tools/fetch_molstar.py or tools/fetch_seqviz.py"})
+                    return self._send(404, {"error": "viewer not installed; run tools/fetch_molstar.py, tools/fetch_seqviz.py or tools/fetch_ove.py"})
                 return self._send(200, f.read_bytes(), ctype, {"Cache-Control": "max-age=86400"})
             if path == "/api/tools":
                 return self._send(200, tools_payload())

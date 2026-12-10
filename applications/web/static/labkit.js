@@ -157,6 +157,28 @@ async function drawSeqMap(el, opts) {
   viewer.render();                     // nothing is mounted (or drawn) before render()
   return viewer;
 }
+/* Open Vector Editor (full editor, vendored by tools/fetch_ove.py). Opened ONLY through drawSeqEditor. The bundle has a
+   sequence-alignment tool that POSTs to http://j5server.teselagen.com; nothing here enables it, and the server CSP
+   (connect-src 'self') would refuse the request anyway. */
+let OVE = null;
+function loadOVE() {
+  if (OVE) return OVE;
+  OVE = new Promise((res, rej) => {
+    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "/static/vendor/ove/main.css";
+    document.head.appendChild(css);
+    const s = document.createElement("script"); s.src = "/static/vendor/ove/open-vector-editor.min.js";
+    s.onload = () => window.createVectorEditor ? res(window.createVectorEditor) : rej(new Error("Open Vector Editor yüklenemedi"));
+    s.onerror = () => { OVE = null; rej(new Error("Open Vector Editor bu kurulumda yok. Kurmak için: .venv\\Scripts\\python.exe tools/fetch_ove.py")); };
+    document.head.appendChild(s);
+  });
+  return OVE;
+}
+async function drawSeqEditor(el, seqData) {
+  const create = await loadOVE();
+  const editor = create(el, { editorName: "rea", doNotUseAbsolutePositioning: true });
+  editor.updateEditor({ sequenceData: seqData, annotationVisibility: { features: true, translations: false, parts: false, orfs: false, cutsites: false, primers: false } });
+  return editor;
+}
 async function openStructure(st) {
   STRUCT = st;
   const back = document.createElement("div");
