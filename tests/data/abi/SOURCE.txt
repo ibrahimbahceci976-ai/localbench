@@ -1,0 +1,7 @@
+Real Sanger traces (ABIF), copied unchanged from the Biopython test suite:
+  https://github.com/biopython/biopython/tree/biopython-185/Tests/Abi
+  3730.ab1  sha256 e4663e4db40232576ccdda5b878dddb01ef80a3d1b032941ba053146ce53f77b  (ABI 3730xl, sample 226032_C-ME-18_pCAGseqF)
+  310.ab1   sha256 0a395d39520d24a89af4c77dd55fd7fb632e732a6da807ceb6ead0c2465cb887  (ABI 310, sample D11F)
+Licence: Biopython License Agreement / BSD-3-Clause (the Biopython repository's LICENSE.rst).
+Expected values in tests/test_third_party_libs.py come from (a) an independent stdlib ABIF directory reader in the test
+and (b) the values Biopython itself records for these files in Tests/test_SeqIO_AbiIO.py at the same tag.

@@ -139,14 +139,19 @@ def test_opencloning_unknown_parts_kept_verbatim():
     assert any("TemplateSequence" in x for x in rep["unsupported"])
 
 
-@pytest.mark.skipif(not os.environ.get("REA_OC_PYTHON"), reason="set REA_OC_PYTHON to a python with opencloning-linkml==2.0.1")
+# the official OpenCloning model: REA_OC_PYTHON, or the separate venv from requirements-opencloning.txt
+_OC_DEFAULT = ROOT / ".venv-oc" / "Scripts" / "python.exe"
+OC_PYTHON = os.environ.get("REA_OC_PYTHON") or (str(_OC_DEFAULT) if _OC_DEFAULT.is_file() else "")
+
+
+@pytest.mark.skipif(not OC_PYTHON, reason="install .venv-oc (requirements-opencloning.txt) or set REA_OC_PYTHON")
 def test_export_validates_against_official_opencloning_model(tmp_path):
     oc, _ = OC.export(project_with_protein_and_dna())
     f = tmp_path / "oc.json"
     f.write_text(json.dumps(oc), encoding="utf-8")
     code = ("import json,sys;from opencloning_linkml.datamodel import CloningStrategy;"
             "CloningStrategy.model_validate(json.load(open(sys.argv[1],encoding='utf-8')));print('ok')")
-    r = subprocess.run([os.environ["REA_OC_PYTHON"], "-c", code, str(f)], capture_output=True, text=True)
+    r = subprocess.run([OC_PYTHON, "-c", code, str(f)], capture_output=True, text=True)
     assert r.stdout.strip() == "ok", r.stderr
 
 

@@ -377,3 +377,195 @@ def test_ove_is_opened_only_via_the_wrapper_and_pinned_version_matches_the_insta
     v = ROOT / "applications" / "web" / "static" / "vendor" / "ove" / "VERSION.txt"
     if v.is_file():
         assert v.read_text(encoding="utf-8").splitlines()[0] == f"open-vector-editor {_fetch_ove().VERSION}"
+
+
+# --- real Sanger traces (not synthetic): two public ABIF files from the Biopython test suite ---------------------
+ABI_DIR = ROOT / "tests" / "data" / "abi"
+ABI_SHA256 = {"3730.ab1": "e4663e4db40232576ccdda5b878dddb01ef80a3d1b032941ba053146ce53f77b",
+              "310.ab1": "0a395d39520d24a89af4c77dd55fd7fb632e732a6da807ceb6ead0c2465cb887"}
+
+
+def _abif_tags(data: bytes) -> dict:
+    """Independent minimal ABIF reader (stdlib only). The header holds one directory entry (at byte 6) whose
+    element count and data offset point at N 28-byte entries; an item of <= 4 bytes is stored inline."""
+    import struct
+    assert data[:4] == b"ABIF"
+    n = struct.unpack(">I", data[18:22])[0]
+    off = struct.unpack(">I", data[26:30])[0]
+    tags = {}
+    for i in range(n):
+        e = off + 28 * i
+        name, num, _etype, _esize, _count, size, doffset = struct.unpack(">4sIHHIII", data[e:e + 24])
+        raw = data[e + 20:e + 24] if size <= 4 else data[doffset:doffset + size]
+        tags[f"{name.decode('latin-1')}{num}"] = raw[:size]
+    return tags
+
+
+@pytest.mark.parametrize("name, sample, model, head", [
+    ("3730.ab1", "226032_C-ME-18_pCAGseqF", b"3730", "GGGCGAGCKYYAYATTTTGGCAAGAATTGAGCTCTATGGCC"),
+    ("310.ab1", "D11F", b"310 ", "TGATNTTNACNNTTTTGAANCANTGAGTTAATAGCAATNC"),
+])
+def test_real_ab1_traces_read_the_same_by_biopython_and_an_independent_reader(name, sample, model, head):
+    import hashlib
+    SeqIO = pytest.importorskip("Bio.SeqIO")
+    f = ABI_DIR / name
+    data = f.read_bytes()
+    assert hashlib.sha256(data).hexdigest() == ABI_SHA256[name], "test file changed"
+    tags = _abif_tags(data)
+    rec = SeqIO.read(str(f), "abi")
+    # independent reader vs Biopython
+    assert str(rec.seq) == tags["PBAS2"].decode("ascii")
+    assert rec.letter_annotations["phred_quality"] == list(tags["PCON2"])
+    assert rec.annotations["machine_model"] == tags["MODL1"] == model
+    assert rec.id == tags["SMPL1"][1:].decode() == sample            # pString: first byte is the length
+    # values Biopython records for the same files (Tests/test_SeqIO_AbiIO.py, tag biopython-185)
+    assert str(rec.seq).startswith(head)
+    assert len(rec.seq) == len(rec.letter_annotations["phred_quality"]) > 500
+    # the raw traces are there (4 analysed channels), so a viewer could draw them
+    assert all(f"DATA{i}" in rec.annotations["abif_raw"] for i in (9, 10, 11, 12))
+
+
+# --- OpenCloning backend (separate venv) and edlib built locally with zig --------------------------------------
+import os as _os  # noqa: E402
+import socket as _socket  # noqa: E402
+import time as _time  # noqa: E402
+
+OC_PY = _os.environ.get("REA_OC_PYTHON") or str(ROOT / ".venv-oc" / "Scripts" / "python.exe")
+_has_oc = pathlib.Path(OC_PY).is_file() and _subprocess.run(
+    [OC_PY, "-c", "import edlib, opencloning"], capture_output=True).returncode == 0 if pathlib.Path(OC_PY).is_file() else False
+needs_oc = pytest.mark.skipif(not _has_oc, reason="OpenCloning venv not installed (requirements-opencloning.txt)")
+
+
+@needs_oc
+def test_locally_built_edlib_matches_plain_edit_distance():
+    code = r"""
+import edlib, random, json
+def lev(a, b, infix=False):
+    p = [0] * (len(b) + 1) if infix else list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        c = [i]
+        for j, y in enumerate(b, 1):
+            c.append(min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (x != y)))
+        p = c
+    return min(p) if infix else p[-1]
+r = random.Random(11); bad = 0
+for _ in range(200):
+    a = ''.join(r.choice('ACGT') for _ in range(r.randint(1, 50)))
+    b = ''.join(r.choice('ACGT') for _ in range(r.randint(1, 70)))
+    bad += edlib.align(a, b)['editDistance'] != lev(a, b)
+    bad += edlib.align(a, b, mode='HW')['editDistance'] != lev(a, b, infix=True)
+print(json.dumps({'bad': bad, 'readme': edlib.align('ACTG', 'CACTRT', mode='HW', task='path')}))
+"""
+    out = _json.loads(_subprocess.run([OC_PY, "-I", "-c", code], capture_output=True, text=True, check=True).stdout)
+    assert out["bad"] == 0
+    # the example from edlib's own README
+    assert out["readme"] == {"editDistance": 1, "alphabetLength": 5, "locations": [[1, 3], [1, 4]], "cigar": "3=1I"}
+
+
+@pytest.fixture(scope="module")
+def oc_base():
+    if not _has_oc:
+        pytest.skip("OpenCloning venv not installed")
+    with _socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    env = dict(_os.environ, PYTHONUTF8="1")
+    proc = _subprocess.Popen([OC_PY, "-m", "uvicorn", "opencloning.main:app", "--host", "127.0.0.1", "--port", str(port),
+                              "--log-level", "warning"], env=env, stdout=_subprocess.DEVNULL, stderr=_subprocess.DEVNULL)
+    base = f"http://127.0.0.1:{port}"
+    for _ in range(120):
+        try:
+            _urlreq.urlopen(base + "/version", timeout=1)
+            break
+        except Exception:
+            _time.sleep(0.5)
+    yield base
+    proc.terminate()
+    proc.wait(timeout=20)
+
+
+def _oc_post(base, path, body, query=""):
+    req = _urlreq.Request(base + path + query, data=_json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    with _urlreq.urlopen(req, timeout=120) as r:
+        return _json.load(r)
+
+
+def _oc_seq(base, seq):
+    out = _oc_post(base, "/manually_typed", {"source": {"id": 1, "type": "ManuallyTypedSource", "input": []},
+                                            "sequence": {"id": 2, "type": "ManuallyTypedSequence", "sequence": seq,
+                                                         "circular": False}})
+    s = out["sequences"][0]
+    s["id"] = 2
+    return s
+
+
+def test_opencloning_backend_runs_and_digests_like_an_independent_scan(oc_base):
+    import io
+    from Bio import SeqIO
+    with _urlreq.urlopen(oc_base + "/version") as r:
+        v = _json.load(r)
+    assert v["backend_version"] == "3.0.0"
+    seq = rs(1500, 5).replace("GAATTC", "GAATTG")
+    seq = seq[:300] + "GAATTC" + seq[306:900] + "GAATTC" + seq[906:]
+    sites = [m.start() for m in re.finditer("GAATTC", seq)]
+    assert sites == [300, 900]
+    out = _oc_post(oc_base, "/restriction", {"source": {"id": 3, "type": "RestrictionEnzymeDigestionSource",
+                                                          "input": [{"type": "SourceInput", "sequence": 2}]},
+                                               "sequences": [_oc_seq(oc_base, seq)]}, "?restriction_enzymes=EcoRI")
+    frags = [str(SeqIO.read(io.StringIO(s["file_content"]), "genbank").seq) for s in out["sequences"]]
+    # G^AATTC: cuts after +1 on the top strand; fragments carry the 4-nt AATT overhang (shown on both neighbours)
+    assert len(frags) == 3
+    assert frags[0].startswith(seq[:20]) and frags[0].endswith("GAATT") and len(frags[0]) == 301 + 4
+    assert len(frags[1]) == 600 + 4 and len(frags[2]) == 1500 - 901
+
+
+def test_opencloning_sanger_alignment_places_a_real_reverse_trace(oc_base):
+    from Bio import SeqIO
+    from Bio.Seq import Seq
+    trace = str(SeqIO.read(str(ABI_DIR / "3730.ab1"), "abi").seq)
+    ref = rs(400, 8) + trace[60:560] + rs(400, 9)
+    a, b = _oc_post(oc_base, "/align_sanger", {"sequence": _oc_seq(oc_base, ref),
+                                               "traces": [str(Seq(trace).reverse_complement())]})
+    assert a.replace("-", "") == ref and b.replace("-", "") == trace      # orientation recovered (edlib)
+    i, same = 0, 0
+    for x, y in zip(a, b):
+        if x != "-":
+            same += 400 <= i < 900 and x == y
+            i += 1
+    assert same == 500
+
+
+# --- pLannotate on Windows: same annotations as pLannotate's own expected results ------------------------------
+PL_PY = ROOT / "toolchains" / "plannotate" / "venv" / "Scripts" / "python.exe"
+PL_READY = PL_PY.is_file() and (ROOT / "toolchains" / "plannotate" / "infernal" / "bin" / "cmscan.exe").is_file() \
+    and (ROOT / "toolchains" / "plannotate" / "testdata" / "example_fasta_annotations.json").is_file()
+
+
+@pytest.mark.skipif(not PL_READY, reason="pLannotate not installed (tools/setup_plannotate.py)")
+def test_plannotate_on_windows_reproduces_its_own_expected_annotations():
+    # all four engines: pBTK562 = SnapGene features (blastn) + FPbase and Swiss-Prot (diamond) + Rfam (cmscan);
+    # pCMVR8.74 = 7 Swiss-Prot hits, whose name lookup used to exceed cmd.exe's line limit (wrapper fix 4).
+    # The full set of 10 example plasmids was compared once by hand: 10/10 identical.
+    names = ["pBTK562.fa", "pCMVR8.74.fa"]
+    r = _subprocess.run([str(PL_PY), "-I", str(ROOT / "tools" / "plannotate_win.py"), "--selftest", *names],
+                        capture_output=True, text=True, timeout=900)
+    assert r.returncode == 0, r.stderr[-2000:]
+    out = _json.loads(r.stdout.strip().splitlines()[-1])
+    for n in names:
+        assert out[n]["identical"], (n, out[n]["missing"], out[n]["extra"])
+
+
+@pytest.mark.skipif(not PL_READY, reason="pLannotate not installed (tools/setup_plannotate.py)")
+def test_plannotate_wrapper_writes_genbank_and_csv(tmp_path):
+    fa = ROOT / "toolchains" / "plannotate" / "testdata" / "pXampl3.fa"
+    r = _subprocess.run([str(PL_PY), "-I", str(ROOT / "tools" / "plannotate_win.py"), str(fa), str(tmp_path)],
+                        capture_output=True, text=True, timeout=900)
+    assert r.returncode == 0, r.stderr[-2000:]
+    from Bio import SeqIO
+    rec = SeqIO.read(str(tmp_path / "pXampl3_pLann.gbk"), "genbank")
+    names = {f.qualifiers.get("label", [""])[0] for f in rec.features}
+    snap = _json.loads((ROOT / "toolchains" / "plannotate" / "testdata" / "example_fasta_annotations.json")
+                       .read_text(encoding="utf-8"))["examples"]["pXampl3.fa"]["annotations"]
+    expected = {a["Feature"] + (" (fragment)" if a["fragment"] else "") for a in snap}
+    assert names == expected and {"araC", "ori", "f1 ori", "5S rRNA"} <= names      # 5S rRNA comes from Rfam
+    assert (tmp_path / "pXampl3_pLann.csv").read_text(encoding="utf-8").startswith("sseqid,")

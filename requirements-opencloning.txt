@@ -2,11 +2,11 @@
 # Biopython >= 1.87 / pydna 5.5.17b1, which would break the pinned golden-validation stack of the main .venv.
 #
 #   py -3.13 -m venv .venv-oc
+#   .venv-oc\Scripts\python.exe tools\build_edlib_windows.py .venv-oc\Scripts\python.exe   (Windows: edlib, see below)
 #   .venv-oc\Scripts\python.exe -m pip install -r requirements-opencloning.txt
-#   set PYTHONUTF8=1       (the package reads UTF-8 files; Windows' default codec fails to import it)
+#   set PYTHONUTF8=1 & .venv-oc\Scripts\python.exe -m uvicorn opencloning.main:app --host 127.0.0.1 --port 8790
 #
-# KNOWN GAP (Windows): `edlib` (hard dependency, imported at start-up by opencloning/dna_utils.py) has no wheels at all
-# and needs a C++ compiler (Microsoft C++ Build Tools). Until it is installed the backend packages are present and
-# `opencloning-linkml` works (that is what the official-schema test uses), but `import opencloning.main` fails.
+# edlib (hard dependency) has no Windows wheels on PyPI; tools/build_edlib_windows.py builds it from the pinned PyPI
+# source with the Zig C++ compiler from PyPI (no admin rights, no Visual Studio) and installs it first.
+# PYTHONUTF8=1 is needed because the package reads UTF-8 data files with the platform default codec.
 opencloning==3.0.0
-# edlib>=1.3.9   <- needs MSVC Build Tools on Windows; uncomment after installing them
