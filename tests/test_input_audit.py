@@ -135,6 +135,7 @@ def test_no_password_means_local_only(monkeypatch):
         server.main(["--host", "0.0.0.0", "--port", "0", "--no-browser"])
 
 
+@pytest.mark.skipif(not E.available("needle"), reason="EMBOSS reference binaries not built")
 def test_dna_alignment_with_explicit_protein_matrix_is_flagged(jm):
     w = jm.configure("emboss.needle", {"datafile": "EBLOSUM62"}, {"asequence": DNA, "bsequence": DNA[10:70]})["warnings"]
     assert any("explicitly chosen matrix EBLOSUM62" in x for x in w)

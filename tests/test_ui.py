@@ -9,6 +9,8 @@ import urllib.request
 
 import pytest
 
+from rea.backends import emboss as E
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 STATIC = ROOT / "applications" / "web" / "static"
 
@@ -63,6 +65,7 @@ console.log(JSON.stringify({{n:a.cols.length,c15:a.cols[15],c16:a.cols[16],end:[
 
 @pytest.mark.skipif(not (ROOT / "references/emboss-xcheck/bin/transeq.exe").exists() or shutil.which("node") is None,
                     reason="cross-check binaries (tools/build_xcheck.sh) or node not available")
+@pytest.mark.skipif(not E.available("pepstats"), reason="EMBOSS reference binaries not built")
 def test_client_transforms_match_emboss_revseq_transeq():
     r = subprocess.run([sys.executable, "-I", str(ROOT / "validation" / "ui_transforms_xcheck.py")],
                        capture_output=True, text=True, timeout=600)

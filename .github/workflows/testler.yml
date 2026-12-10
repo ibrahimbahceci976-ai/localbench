@@ -1,0 +1,78 @@
+# REA-Lab testleri. İki iş:
+#   testler         — EMBOSS olmadan, saf Python. Hızlı; EMBOSS'a bağlı testler kendiliğinden atlanır.
+#   emboss-referans — EMBOSS 6.6.0'ı Windows'taki ile AYNI resmî kaynaktan (sha256 doğrulanır) ve aynı configure
+#                     seçenekleriyle derler, sonra tüm takımı çalıştırır. Golden karşılaştırmaları bu işte koşar.
+# OpenCloning ve pLannotate testleri ayrı ortamlar gerektirir; CI'da kendiliğinden atlanırlar.
+name: testler
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testler:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --upgrade pip
+      - run: pip install -r requirements-dev.txt -r requirements-lib.txt
+      - name: pytest (EMBOSS'suz)
+        run: python -m pytest -q -rs
+
+  emboss-referans:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: EMBOSS 6.6.0 önbelleği
+        id: emboss-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/emboss
+          key: emboss-6.6.0-${{ runner.os }}-7184a763
+
+      - name: EMBOSS 6.6.0 derle (resmî kaynak, sha256 sabit)
+        if: steps.emboss-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSLo EMBOSS-6.6.0.tar.gz https://ftp.ebi.ac.uk/pub/software/unix/EMBOSS/EMBOSS-6.6.0.tar.gz
+          echo "7184a763d39ad96bb598bfd531628a34aa53e474db9e7cac4416c2a40ab10c6e  EMBOSS-6.6.0.tar.gz" | sha256sum -c -
+          tar -xzf EMBOSS-6.6.0.tar.gz
+          cd EMBOSS-6.6.0
+          # deployment/Dockerfile ile aynı seçenekler. Windows'a özgü 0001 yamasına Linux'ta gerek yok.
+          ./configure --prefix="$HOME/emboss" --without-x --disable-shared --enable-static --without-pngdriver \
+            --without-hpdf --without-mysql --without-postgresql --without-java --without-auth \
+            CFLAGS="-O2 -std=gnu11 -fcommon -w"
+          make -j"$(nproc)" -C ajax
+          make -j"$(nproc)" -C plplot
+          make -j"$(nproc)" -C nucleus
+          for t in pepstats iep pepinfo needle water; do make -C emboss "$t"; done
+          mkdir -p "$HOME/emboss/bin" "$HOME/emboss/share/EMBOSS/acd" "$HOME/emboss/share/EMBOSS/data"
+          for t in pepstats iep pepinfo needle water; do
+            cp "emboss/.libs/$t" "$HOME/emboss/bin/" 2>/dev/null || cp "emboss/$t" "$HOME/emboss/bin/"
+          done
+          find emboss/acd -maxdepth 1 -type f ! -name "Makefile*" -exec cp {} "$HOME/emboss/share/EMBOSS/acd/" \;
+          cp -r emboss/data/. "$HOME/emboss/share/EMBOSS/data/"
+          cp plplot/lib/*.fnt "$HOME/emboss/share/EMBOSS/"
+
+      - name: EMBOSS sürümü
+        run: "$HOME/emboss/bin/pepstats -version"
+
+      - run: pip install -r requirements-dev.txt -r requirements-lib.txt
+
+      - name: pytest (EMBOSS referansı ile)
+        env:
+          REA_EMBOSS_PREFIX: /home/runner/emboss
+        run: python -m pytest -q -rs
