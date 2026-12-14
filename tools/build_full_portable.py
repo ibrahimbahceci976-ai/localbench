@@ -128,9 +128,14 @@ belirtilmemistir. Ayrinti: THIRD_PARTY_NOTICES.md
 """
 
 
+# The repository's own launcher expects a developer's .venv and a system Python; in the package it sits next to
+# REA-Lab-Baslat.bat and is the one a first-time user is as likely to double-click, so it is left out.
+SKIP_TRACKED = {"REA-Lab.bat"}
+
+
 def tracked_files() -> list[str]:
     out = subprocess.run(["git", "-C", str(SRC), "ls-files", "-z"], capture_output=True, check=True).stdout
-    return [f for f in out.decode("utf-8").split("\0") if f]
+    return [f for f in out.decode("utf-8").split("\0") if f and f not in SKIP_TRACKED]
 
 
 def copy_python(base: pathlib.Path, dst: pathlib.Path, site: pathlib.Path) -> None:
