@@ -1,0 +1,354 @@
+{
+ "schema": "rea-lab.protocol",
+ "schema_version": "1.0.0",
+ "id": "referans",
+ "title": "Referans doğrulama",
+ "description": "Motorun kendi ürettiği 15 koşu: 8 tanesi kayıtlı değerleri yeniden üretir, 7 tanesi uygulamanın bozuk ya da uyumsuz girdiyi nasıl geri çevirdiğini gösterir. Beklenen değerler examples/EXPECTED.json'dan alındı, elle yazılmadı.",
+ "engine": "EMBOSS 6.6.0 reference backend",
+ "generated_by": "tools/make_protocol_pack.py",
+ "source": "examples/EXPECTED.json",
+ "source_sha256": "f272f52ecf78be11e689593a5bb4856561d110bc6b16d94ed74876d5e8243ae5",
+ "tolerance": 1e-06,
+ "steps": [
+  {
+   "id": "lizozim_pepstats",
+   "tool": "emboss.pepstats",
+   "example": "lysozyme_human",
+   "params": {},
+   "kind": "protein",
+   "scenario": false,
+   "substitute": "sequence",
+   "expect": {
+    "status": "done",
+    "warnings": [],
+    "result": [
+     {
+      "sequence": "LYSC_HUMAN",
+      "molecular_weight": 16537.02,
+      "residues": 148.0,
+      "charge": 9.5,
+      "isoelectric_point": 9.3229,
+      "a280_reduced": 36440.0,
+      "a280_cystine": 36940.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "ubikuitin_pepstats",
+   "tool": "emboss.pepstats",
+   "example": "ubiquitin",
+   "params": {},
+   "kind": "protein",
+   "scenario": false,
+   "substitute": "sequence",
+   "expect": {
+    "status": "done",
+    "warnings": [],
+    "result": [
+     {
+      "sequence": "UBIQ_HUMAN",
+      "molecular_weight": 8564.84,
+      "residues": 76.0,
+      "charge": 0.5,
+      "isoelectric_point": 7.0114,
+      "a280_reduced": 1490.0,
+      "a280_cystine": 1490.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "lizozim_iep",
+   "tool": "emboss.iep",
+   "example": "lysozyme_human",
+   "params": {},
+   "kind": "protein",
+   "scenario": false,
+   "substitute": "sequence",
+   "expect": {
+    "status": "done",
+    "warnings": [],
+    "result": [
+     {
+      "sequence": "LYSC_HUMAN",
+      "isoelectric_point": 9.3229
+     }
+    ]
+   }
+  },
+  {
+   "id": "lizozim_pepinfo",
+   "tool": "emboss.pepinfo",
+   "example": "lysozyme_human",
+   "params": {},
+   "kind": "protein",
+   "scenario": false,
+   "substitute": "sequence",
+   "expect": {
+    "status": "done",
+    "warnings": [],
+    "result": {
+     "sections": [
+      "Tiny residues",
+      "Small residues",
+      "Aliphatic residues",
+      "Aromatic residues",
+      "Non-polar residues",
+      "Polar residues",
+      "Charged residues",
+      "Positive residues",
+      "Negative residues"
+     ]
+    }
+   }
+  },
+  {
+   "id": "lizozim_needle",
+   "tool": "emboss.needle",
+   "example": "lysozyme_pair",
+   "params": {},
+   "kind": "protein",
+   "scenario": false,
+   "substitute": "asequence",
+   "expect": {
+    "status": "done",
+    "warnings": [],
+    "result": [
+     {
+      "matrix": "EBLOSUM62",
+      "length": 148,
+      "identity_pct": 56.8,
+      "similarity_pct": 75.0,
+      "gaps_pct": 0.7,
+      "score": 476.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "lizozim_water",
+   "tool": "emboss.water",
+   "example": "lysozyme_pair",
+   "params": {},
+   "kind": "protein",
+   "scenario": false,
+   "substitute": "asequence",
+   "expect": {
+    "status": "done",
+    "warnings": [],
+    "result": [
+     {
+      "matrix": "EBLOSUM62",
+      "length": 146,
+      "identity_pct": 57.5,
+      "similarity_pct": 75.3,
+      "gaps_pct": 0.7,
+      "score": 477.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "coklu_pepstats",
+   "tool": "emboss.pepstats",
+   "example": "multi_protein",
+   "params": {},
+   "kind": "protein",
+   "scenario": false,
+   "substitute": "sequence",
+   "expect": {
+    "status": "done",
+    "warnings": [],
+    "result": [
+     {
+      "sequence": "LYSC_HUMAN",
+      "molecular_weight": 16537.02,
+      "residues": 148.0,
+      "charge": 9.5,
+      "isoelectric_point": 9.3229,
+      "a280_reduced": 36440.0,
+      "a280_cystine": 36940.0
+     },
+     {
+      "sequence": "LYSC_CHICK",
+      "molecular_weight": 16238.65,
+      "residues": 147.0,
+      "charge": 9.5,
+      "isoelectric_point": 9.2076,
+      "a280_reduced": 37470.0,
+      "a280_cystine": 37970.0
+     },
+     {
+      "sequence": "UBIQ_HUMAN",
+      "molecular_weight": 8564.84,
+      "residues": 76.0,
+      "charge": 0.5,
+      "isoelectric_point": 7.0114,
+      "a280_reduced": 1490.0,
+      "a280_cystine": 1490.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "dna_needle",
+   "tool": "emboss.needle",
+   "example": "dna_pair",
+   "params": {},
+   "kind": "dna",
+   "scenario": false,
+   "substitute": "asequence",
+   "expect": {
+    "status": "done",
+    "warnings": [
+     "nucleotide alignment: EMBOSS uses the EDNAFULL matrix (the protein default EBLOSUM62 is not applied)"
+    ],
+    "result": [
+     {
+      "matrix": "EDNAFULL",
+      "length": 285,
+      "identity_pct": 98.6,
+      "similarity_pct": 98.6,
+      "gaps_pct": 0.0,
+      "score": 1389.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "hata_gecersiz",
+   "tool": "emboss.pepstats",
+   "example": "err_invalid_chars",
+   "params": {},
+   "kind": "protein",
+   "scenario": true,
+   "substitute": null,
+   "expect": {
+    "status": "rejected",
+    "warnings": [],
+    "error": "sequence 'gecersiz' contains invalid characters: -?"
+   }
+  },
+  {
+   "id": "hata_bos",
+   "tool": "emboss.pepstats",
+   "example": "err_empty",
+   "params": {},
+   "kind": "protein",
+   "scenario": true,
+   "substitute": null,
+   "expect": {
+    "status": "rejected",
+    "warnings": [],
+    "error": "sequence 'bos_kayit' is empty"
+   }
+  },
+  {
+   "id": "uyari_ic_stop",
+   "tool": "emboss.pepstats",
+   "example": "warn_internal_stop",
+   "params": {},
+   "kind": "protein",
+   "scenario": true,
+   "substitute": null,
+   "expect": {
+    "status": "done",
+    "warnings": [
+     "sequence 'ic_stop' contains an internal stop '*'; EMBOSS counts it as a residue"
+    ],
+    "result": [
+     {
+      "sequence": "ic_stop",
+      "molecular_weight": 1451.51,
+      "residues": 13.0,
+      "charge": 2.0,
+      "isoelectric_point": 11.6501,
+      "a280_reduced": 5500.0,
+      "a280_cystine": 5500.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "uyari_belirsiz",
+   "tool": "emboss.pepstats",
+   "example": "warn_ambiguous",
+   "params": {},
+   "kind": "protein",
+   "scenario": true,
+   "substitute": null,
+   "expect": {
+    "status": "done",
+    "warnings": [
+     "sequence 'belirsiz' contains 4 ambiguous residue(s) (B/Z/J/X); values that depend on them are approximate"
+    ],
+    "result": [
+     {
+      "sequence": "belirsiz",
+      "molecular_weight": 1490.59,
+      "residues": 13.0,
+      "charge": 1.0,
+      "isoelectric_point": 8.994,
+      "a280_reduced": 0.0,
+      "a280_cystine": 0.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "hata_pepinfo_kisa",
+   "tool": "emboss.pepinfo",
+   "example": "err_short_window",
+   "params": {},
+   "kind": "protein",
+   "scenario": true,
+   "substitute": null,
+   "expect": {
+    "status": "rejected",
+    "warnings": [],
+    "error": "hydropathy window (9) is longer than sequence 'kisa' (5 residues); use a window <= sequence length"
+   }
+  },
+  {
+   "id": "hata_dna_protein_hizalama",
+   "tool": "emboss.needle",
+   "example": "mixed_pair",
+   "params": {},
+   "kind": "mixed",
+   "scenario": true,
+   "substitute": null,
+   "expect": {
+    "status": "rejected",
+    "warnings": [],
+    "error": "cannot align a nucleotide sequence with a protein sequence; translate the DNA first or use two sequences of the same type"
+   }
+  },
+  {
+   "id": "uyari_dna_pepstats",
+   "tool": "emboss.pepstats",
+   "example": "dna_orf",
+   "params": {},
+   "kind": "dna",
+   "scenario": true,
+   "substitute": null,
+   "expect": {
+    "status": "done",
+    "warnings": [
+     "sequence 'DEMO_ORF yapay test dizisi - biyolojik veri DEGIL' looks like DNA/RNA but a protein is expected"
+    ],
+    "result": [
+     {
+      "sequence": "DEMO_ORF",
+      "molecular_weight": 23160.82,
+      "residues": 285.0,
+      "charge": 0.0,
+      "isoelectric_point": 5.1089,
+      "a280_reduced": 0.0,
+      "a280_cystine": 4000.0
+     }
+    ]
+   }
+  }
+ ]
+}

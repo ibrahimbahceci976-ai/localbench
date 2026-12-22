@@ -14,8 +14,9 @@
 <div class="ctx" id="ctx" role="toolbar" aria-label="Seçim eylemleri" hidden></div>
 <div id="layer"></div>
 <script src="/static/seqtools.js"></script>
-<!-- nativetools.js before app.js: app.js renders as soon as /api/tools answers and checks for renderNative -->
+<!-- view modules before app.js: app.js renders as soon as /api/tools answers and checks for renderNative / renderProtocol -->
 <script src="/static/nativetools.js"></script>
+<script src="/static/protocol.js"></script>
 <script src="/static/app.js"></script>
 <script src="/static/labkit.js"></script>
 </body>

@@ -1,0 +1,183 @@
+{
+ "schema": "rea-lab.examples",
+ "schema_version": "1.0.0",
+ "note": "Örnek veri kataloğu. Yeni örnek eklemek için: dosyayı examples/ altına koy, buraya bir kayıt ekle. Motor, sunucu ve arayüzde başka hiçbir yer değişmez. Dosyalar tools/make_examples.py tarafından üretilir; beklenen değerler examples/EXPECTED.json içindedir.",
+ "examples": [
+  {
+   "id": "lysozyme_human",
+   "label": "İnsan lizozim C (P61626)",
+   "kind": "protein",
+   "inputs": {"sequence": "protein/01_lizozim_insan.fasta"},
+   "source": "UniProt P61626 · öncül dizi, 148 aa",
+   "synthetic": false,
+   "starter": true,
+   "scenario": false,
+   "note": "Fizikokimyasal profil ve pI için referans örnek; EXPECTED.json'daki değerler bu dosyadan üretildi."
+  },
+  {
+   "id": "lysozyme_chicken",
+   "label": "Tavuk lizozim C (P00698)",
+   "kind": "protein",
+   "inputs": {"sequence": "protein/02_lizozim_tavuk.fasta"},
+   "source": "UniProt P00698 · 147 aa",
+   "synthetic": false,
+   "starter": true,
+   "scenario": false,
+   "note": "İnsan lizozimiyle hizalama örneği: iki dizi yakın akraba, özdeşlik %56,8."
+  },
+  {
+   "id": "ubiquitin",
+   "label": "İnsan ubikuitin",
+   "kind": "protein",
+   "inputs": {"sequence": "protein/03_ubikuitin_insan.fasta"},
+   "source": "olgun ubikuitin, 76 aa",
+   "synthetic": false,
+   "starter": true,
+   "scenario": false,
+   "note": "Küçük ve çok çalışılmış bir protein; molekül ağırlığı ExPASy ProtParam ile aynı çıkar (8564,84 Da)."
+  },
+  {
+   "id": "multi_protein",
+   "label": "Üç protein tek dosyada",
+   "kind": "protein",
+   "inputs": {"sequence": "protein/04_coklu_protein.fasta"},
+   "source": "yukarıdaki üç dizi birleştirilmiş",
+   "synthetic": false,
+   "starter": false,
+   "scenario": false,
+   "note": "Çok kayıtlı dosyada her dizi için ayrı sonuç üretildiğini gösterir."
+  },
+  {
+   "id": "lysozyme_pair",
+   "label": "İnsan ve tavuk lizozim (hizalama çifti)",
+   "kind": "protein",
+   "inputs": {"asequence": "protein/01_lizozim_insan.fasta", "bsequence": "protein/02_lizozim_tavuk.fasta"},
+   "source": "UniProt P61626 ve P00698",
+   "synthetic": false,
+   "starter": false,
+   "scenario": false,
+   "note": "needle (global) ve water (yerel) hizalama örneği."
+  },
+  {
+   "id": "dna_orf",
+   "label": "Yapay ORF (demo DNA)",
+   "kind": "dna",
+   "inputs": {"sequence": "dna/01_demo_orf_yapay.fasta"},
+   "source": "arayüzdeki demo dizi · 285 nt",
+   "synthetic": true,
+   "starter": false,
+   "scenario": false,
+   "note": "Yapay dizi, biyolojik veri değil. Çevirisi ve ters tümleyeni EMBOSS transeq/revseq ile doğrulandı."
+  },
+  {
+   "id": "dna_orf_variant",
+   "label": "Yapay ORF · sessiz varyant",
+   "kind": "dna",
+   "inputs": {"sequence": "dna/02_demo_orf_varyant_yapay.fasta"},
+   "source": "yapay · 30/90/150/210. bazlarda transisyon",
+   "synthetic": true,
+   "starter": false,
+   "scenario": false,
+   "note": "Dört değişikliğin dördü de kodonun üçüncü pozisyonunda; protein aynı kalır."
+  },
+  {
+   "id": "dna_orf_rna",
+   "label": "Yapay ORF · RNA yazımı",
+   "kind": "dna",
+   "inputs": {"sequence": "dna/03_demo_orf_rna_yapay.fasta"},
+   "source": "yapay · aynı dizinin U'lu yazımı",
+   "synthetic": true,
+   "starter": false,
+   "scenario": false,
+   "note": "RNA olarak tanınır, çevirisi DNA sürümüyle aynı proteini verir."
+  },
+  {
+   "id": "dna_iupac",
+   "label": "Yapay ORF · IUPAC belirsiz bazlar",
+   "kind": "dna",
+   "inputs": {"sequence": "dna/04_iupac_belirsiz_yapay.fasta"},
+   "source": "yapay · R, Y, N içerir",
+   "synthetic": true,
+   "starter": false,
+   "scenario": false,
+   "note": "Tek anlamlı belirsiz kodonlar çevrilir, diğerleri X olur."
+  },
+  {
+   "id": "dna_pair",
+   "label": "Yapay ORF ve varyantı (hizalama çifti)",
+   "kind": "dna",
+   "inputs": {"asequence": "dna/01_demo_orf_yapay.fasta", "bsequence": "dna/02_demo_orf_varyant_yapay.fasta"},
+   "source": "yapay diziler",
+   "synthetic": true,
+   "starter": false,
+   "scenario": false,
+   "note": "Nükleotit hizalaması EDNAFULL matrisiyle yapılır; özdeşlik %98,6."
+  },
+  {
+   "id": "mixed_pair",
+   "label": "Protein + DNA (uyumsuz çift)",
+   "kind": "mixed",
+   "inputs": {"asequence": "protein/01_lizozim_insan.fasta", "bsequence": "dna/01_demo_orf_yapay.fasta"},
+   "source": "UniProt P61626 ve yapay ORF",
+   "synthetic": false,
+   "starter": false,
+   "scenario": true,
+   "note": "Senaryo: uygulamanın protein ile DNA'yı hizalamayı reddettiğini gösterir."
+  },
+  {
+   "id": "err_invalid_chars",
+   "label": "Geçersiz karakter içeren dizi",
+   "kind": "protein",
+   "inputs": {"sequence": "hatali/01_gecersiz_karakter.fasta"},
+   "source": "yapay hata senaryosu",
+   "synthetic": true,
+   "starter": false,
+   "scenario": true,
+   "note": "Senaryo: '-' ve '?' karakterleri yüzünden reddedilmeli."
+  },
+  {
+   "id": "err_empty",
+   "label": "Boş kayıt",
+   "kind": "protein",
+   "inputs": {"sequence": "hatali/02_bos_kayit.fasta"},
+   "source": "yapay hata senaryosu",
+   "synthetic": true,
+   "starter": false,
+   "scenario": true,
+   "note": "Senaryo: başlık var, dizi yok; reddedilmeli."
+  },
+  {
+   "id": "warn_internal_stop",
+   "label": "İç stop kodonu (*)",
+   "kind": "protein",
+   "inputs": {"sequence": "hatali/03_ic_stop_kodonu.fasta"},
+   "source": "yapay uyarı senaryosu",
+   "synthetic": true,
+   "starter": false,
+   "scenario": true,
+   "note": "Senaryo: sonuç üretilir ama EMBOSS'un stop'u kalıntı saydığı uyarısı verilmeli."
+  },
+  {
+   "id": "warn_ambiguous",
+   "label": "Belirsiz amino asitler (B/Z/J/X)",
+   "kind": "protein",
+   "inputs": {"sequence": "hatali/04_belirsiz_aminoasit.fasta"},
+   "source": "yapay uyarı senaryosu",
+   "synthetic": true,
+   "starter": false,
+   "scenario": true,
+   "note": "Senaryo: sonuç üretilir, belirsiz kalıntılara bağlı değerlerin yaklaşık olduğu uyarısı verilmeli."
+  },
+  {
+   "id": "err_short_window",
+   "label": "Hidropati penceresinden kısa dizi",
+   "kind": "protein",
+   "inputs": {"sequence": "hatali/05_pepinfo_icin_kisa.fasta"},
+   "source": "yapay hata senaryosu",
+   "synthetic": true,
+   "starter": false,
+   "scenario": true,
+   "note": "Senaryo: 5 kalıntılık dizi 9'luk pencereye sığmaz; pepinfo reddetmeli."
+  }
+ ]
+}
