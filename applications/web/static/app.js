@@ -228,6 +228,7 @@ function render() {
   document.body.classList.toggle("cv-open", !!(S.canvas.open && S.view === "workbench"));
   if (S.view === "native" && typeof renderNative === "function") { sh.innerHTML = `<div class="view" id="native"></div>`; hideCtx(); renderNative(); return; }
   if (S.view === "protocol" && typeof renderProtocol === "function") { sh.innerHTML = `<div class="view" id="protocol"></div>`; hideCtx(); renderProtocol(); return; }
+  if (S.view === "compare" && typeof renderCompare === "function") { sh.innerHTML = `<div class="view" id="compare"></div>`; hideCtx(); renderCompare(); return; }
   if (S.view === "map" && typeof renderPlasmid === "function") { sh.innerHTML = `<div class="view" id="plasmid"></div>`; hideCtx(); renderPlasmid(); return; }
   if (S.view === "launcher" || !doc()) { S.view = "launcher"; sh.innerHTML = `<div class="view" id="launch">${launcher()}</div>`; bindLauncher(); hideCtx(); return; }
   sh.innerHTML = `<div class="split ${S.canvas.open ? "" : "no-canvas"} ${S.pane === "cv" ? "show-canvas" : ""}" id="split"
@@ -257,6 +258,7 @@ function renderRail() {
       ${typeof renderPlasmid === "function" ? `<button data-nav="map" ${S.view === "map" ? 'aria-current="page"' : ""}>Harita</button>` : ""}
       ${typeof renderNative === "function" ? `<button data-nav="native" ${S.view === "native" ? 'aria-current="page"' : ""}>Yapı & hizalama</button>` : ""}
       ${typeof renderProtocol === "function" ? `<button data-nav="protocol" ${S.view === "protocol" ? 'aria-current="page"' : ""}>Protokol</button>` : ""}
+      ${typeof renderCompare === "function" ? `<button data-nav="compare" ${S.view === "compare" ? 'aria-current="page"' : ""}>Karşılaştır</button>` : ""}
     </nav>
     ${opts ? `<select class="doc-switch hide-s" id="doc-switch" aria-label="Etkin belge">${opts}</select>` : ""}
     <span class="grow"></span>
@@ -300,6 +302,7 @@ function nav(where) {
   else if (where === "workbench") { S.view = "workbench"; S.pane = "wb"; }
   else if (where === "native") { exitFocus(true); S.view = "native"; }
   else if (where === "protocol") { exitFocus(true); S.view = "protocol"; }
+  else if (where === "compare") { exitFocus(true); S.view = "compare"; }
   else if (where === "map") { exitFocus(true); S.view = "map"; }
   else if (where === "canvas") {
     const from = S.view;
@@ -1053,7 +1056,7 @@ function resultCard(ref) {
     else if (tab === "raw") body += Object.entries(j.raw_outputs || {}).map(([k, v]) => `<div class="label" style="margin-top:6px">${esc(k)}</div><pre>${esc(v)}</pre>`).join("");
     else body += `<pre>${esc(JSON.stringify({ argv: j.argv, exit_code: j.exit_code, runtime_s: j.runtime_s, peak_mem_mb: j.peak_mem_mb, input_bytes: j.input_bytes, warnings: j.warnings, config: j.config, stderr: j.stderr }, null, 1))}</pre>`;
     if (!X && t.guided?.interpret?.length) body += `<ul class="interp">${t.guided.interpret.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
-    body += `<div class="exp"><span class="label" style="margin-right:4px">Dışa aktar</span>${["csv", "json", "html", "zip"].map(f => `<a class="btn sm" href="/api/jobs/${ref.id}/export/${f}" download>${f.toUpperCase()}</a>`).join("")}
+    body += `<div class="exp"><a class="btn sm primary" href="/api/jobs/${ref.id}/report" target="_blank" rel="noopener" title="Tek tıkla açılan, kanıt ve iki motor tolerans tablosu dahil HTML koşu raporu">Koşu raporu</a><span class="label" style="margin-left:6px;margin-right:4px">Dışa aktar</span>${["csv", "json", "html", "zip"].map(f => `<a class="btn sm" href="/api/jobs/${ref.id}/export/${f}" download>${f.toUpperCase()}</a>`).join("")}
       <span class="muted mono" style="font-size:11px;margin-left:auto" title="Aynı yapılandırma her iki modda aynı dışa aktarımı üretir">config ${esc(j.config?.config_hash || "")}</span></div>`;
   }
   // evidence layer (labkit.js) is rendered after, and visually apart from, the scientific result

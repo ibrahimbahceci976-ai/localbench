@@ -37,14 +37,14 @@ import pathlib
 import re
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(HERE))
 
-from rea import crosscheck, evidence, formats, parsers, protocols  # noqa: E402
+from rea import crosscheck, evidence, formats, parsers, protocols, report  # noqa: E402
 from rea import examples as example_sets  # noqa: E402
 from rea import project as projects  # noqa: E402
 from rea.adapters import opencloning  # noqa: E402
@@ -69,7 +69,8 @@ STATIC = {"/static/app.css": ("app.css", "text/css"), "/static/app.js": ("app.js
           "/static/plasmid.js": ("plasmid.js", "text/javascript"),
           "/static/digest.js": ("digest.js", "text/javascript"),
           "/static/orf.js": ("orf.js", "text/javascript"),
-          "/static/primer.js": ("primer.js", "text/javascript")}
+          "/static/primer.js": ("primer.js", "text/javascript"),
+          "/static/compare.js": ("compare.js", "text/javascript")}
 # Content-Security-Policy for the HTML pages. Everything (script, style, font, fetch/XHR, image) may only come from this
 # server: even a vendored library that tries to reach Google Fonts, NCBI or a CORS proxy (SeqViz bundles such code)
 # is stopped by the browser. 'unsafe-eval' is required by Mol* (WebAssembly / new Function); the classic page keeps
@@ -157,16 +158,21 @@ def tools_payload():
     return out
 
 
+def job_input_texts(job: dict) -> dict:
+    """Original input texts of a job: named input_files for native tools, the *.fasta files for EMBOSS jobs."""
+    d = ROOT / job["out_dir"]
+    if job.get("input_files"):
+        return {n: (d / f).read_text(encoding="utf-8") for n, f in sorted(job["input_files"].items())}
+    return {p.stem: p.read_text(encoding="utf-8") for p in sorted(d.glob("*.fasta"))}
+
+
 def job_evidence(job: dict) -> dict:
     """Evidence for a job, cached as evidence.json in the job directory (computed once, deterministic id)."""
     d = ROOT / job["out_dir"]
     cache = d / "evidence.json"
     if cache.exists() and job["status"] in ("done", "failed", "cancelled"):
         return json.loads(cache.read_text(encoding="utf-8"))
-    if job.get("input_files"):        # native tools: inputs of any type, named in the job record
-        texts = {n: (d / f).read_text(encoding="utf-8") for n, f in sorted(job["input_files"].items())}
-    else:
-        texts = {p.stem: p.read_text(encoding="utf-8") for p in sorted(d.glob("*.fasta"))}
+    texts = job_input_texts(job)
     payload = exports.scientific_payload(job) if job["status"] == "done" else {}
     rec = evidence.from_job(job, payload, texts, crosscheck.for_job(job, payload, texts))
     if job["status"] in ("done", "failed", "cancelled"):
@@ -333,6 +339,18 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(409, {"error": "job not finished"})
                 return self._send(200, job_evidence(job), extra={
                     "Content-Disposition": f'attachment; filename="evidence_{job["id"]}.json"'})
+            m = re.fullmatch(r"/api/jobs/([\w-]+)/report", path)
+            if m:   # one-click standalone HTML run report (job record + evidence, no recomputation)
+                job = JOBS.get(m.group(1))
+                if job["status"] in ("queued", "running"):
+                    return self._send(409, {"error": "job not finished"})
+                ev = job_evidence(job)
+                payload = exports.scientific_payload(job) if job["status"] == "done" else {}
+                page = report.build(job, payload, ev, job_input_texts(job))
+                cfg_hash = (job.get("config") or {}).get("config_hash") or "run"
+                name = re.sub(r"[^\w.-]", "_", f"{job['tool'].split('.')[1]}_{cfg_hash}_report.html")
+                disp = "attachment" if parse_qs(urlparse(self.path).query).get("download") == ["1"] else "inline"
+                return self._send(200, page, "text/html", {"Content-Disposition": f'{disp}; filename="{name}"'})
             m = re.fullmatch(r"/api/jobs/([\w-]+)/file/([\w.-]+)", path)
             if m:   # one input or output file of a job; only names recorded in the job itself are served
                 job = JOBS.get(m.group(1))
