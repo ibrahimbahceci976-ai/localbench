@@ -90,6 +90,32 @@ MKLLAAGIDQHW-LPS
 """
 
 
+PLASMID_NAME = "sentetik-ornek-plazmit"
+PLASMID_LENGTH = 3000
+# (position 1-based, site) planted so a digest has something to show; the rest of the sequence is pseudo-random
+PLASMID_SITES = [(401, "GAATTC"), (1201, "GGATCC"), (1601, "GAATTC"), (2101, "AAGCTT"), (2601, "CTGCAG")]
+
+
+def plasmid_sequence() -> str:
+    """Deterministic synthetic plasmid sequence (same Lehmer generator as the map view's drawing example).
+
+    Pseudo-random bases with a few planted restriction sites. It is an example for drawing and digesting,
+    not a real plasmid and not a biological claim."""
+    x, out = 20261222, []
+    while len(out) < PLASMID_LENGTH:
+        x = (x * 48271) % 2147483647
+        out.append("ACGT"[x % 4])
+    for pos, site in PLASMID_SITES:
+        out[pos - 1: pos - 1 + len(site)] = list(site)
+    return "".join(out)
+
+
+def plasmid_fasta() -> str:
+    seq = plasmid_sequence()
+    lines = "\n".join(seq[i: i + 70] for i in range(0, len(seq), 70))
+    return f">{PLASMID_NAME} sentetik örnek ({PLASMID_LENGTH} bp, dairesel)\n{lines}\n"
+
+
 def write_examples(dst: pathlib.Path) -> list:
     dst.mkdir(parents=True, exist_ok=True)
     written = []
@@ -99,6 +125,9 @@ def write_examples(dst: pathlib.Path) -> list:
         written.append(p)
     p = dst / "alignment_synthetic.fasta"
     p.write_text(ALIGNMENT, encoding="utf-8", newline="\n")
+    written.append(p)
+    p = dst / "plasmid_synthetic.fasta"
+    p.write_text(plasmid_fasta(), encoding="utf-8", newline="\n")
     written.append(p)
     return written
 

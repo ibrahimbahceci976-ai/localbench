@@ -13,6 +13,7 @@ from rea.jobs import JobManager
 from rea.native import examples_data, registry
 from rea.native.base import RESULT_SCHEMA, ToolError
 from rea.registry.catalog import Catalog
+from rea.registry.schema import INPUT_TYPES
 from rea.scheduler import ResourceExhausted, ResourceGate
 from rea.state import State
 
@@ -28,7 +29,7 @@ def jm(tmp_path):
 
 # ---------------------------------------------------------------- registry / catalogue
 def test_registry_and_catalogue():
-    assert registry.ids() == ["native.conservation", "native.superpose"]
+    assert registry.ids() == ["native.conservation", "native.restriction", "native.superpose"]
     c = Catalog()
     assert [s.id for s in c.all()] == ["emboss.pepstats", "emboss.iep", "emboss.pepinfo", "emboss.needle",
                                        "emboss.water"]           # EMBOSS list (current UI) unchanged
@@ -46,7 +47,7 @@ def test_every_native_tool_follows_the_contract():
         s = t.spec
         assert s.id == tid and s.backend.startswith("python:") and s.version and s.purpose
         assert t.method and t.references and t.validation.get("golden")
-        assert any(p.type in ("structure", "alignment") for p in s.params)
+        assert any(p.type in INPUT_TYPES for p in s.params)
         for p in s.params:
             assert p.label, f"{tid}.{p.name} needs a label for the UI"
             if p.type == "choice":
@@ -171,10 +172,14 @@ def _get(base, path, raw=False):
 
 def test_http_native_tools_examples_and_resources(base):
     tools = _get(base, "/api/tools/native")
-    assert [t["id"] for t in tools] == ["native.conservation", "native.superpose"]
+    assert [t["id"] for t in tools] == ["native.conservation", "native.restriction", "native.superpose"]
     assert all({"params", "method", "references", "validation", "interface"} <= set(t) for t in tools)
     ex = _get(base, "/api/native/examples")
-    assert set(ex) == {"native.superpose", "native.conservation"}
+    assert set(ex) == {"native.superpose", "native.conservation", "native.restriction"}
+    enz = _get(base, "/api/native/enzymes")
+    assert len(enz["enzymes"]) == 78 and enz["max_per_digest"] == 20
+    eco = next(e for e in enz["enzymes"] if e["name"] == "EcoRI")
+    assert eco["site"] == "GAATTC" and eco["end"] == "5' overhang" and eco["palindromic"] is True
     assert {"cpu_slots", "budget_mb"} <= set(_get(base, "/api/resources"))
     assert [t["id"] for t in _get(base, "/api/tools")][0] == "emboss.pepstats"    # EMBOSS listing unchanged
 
@@ -212,6 +217,34 @@ def test_http_conservation_job_and_typed_error(base):
     assert p["results"]["symbols"] and p["evidence"]["verification"]["status"] == "reference-only"
     code, err = _post(base, "/api/jobs", {"tool": "native.conservation", "inputs": {"alignment": "not fasta"}})
     assert code == 400 and err["code"] == "invalid_input" and err["field"] == "alignment"
+
+
+def test_http_restriction_job_gel_and_exports(base):
+    import server
+    ex = _get(base, "/api/native/examples")["native.restriction"]["plasmid"]
+    code, job = _post(base, "/api/jobs", {"tool": "native.restriction", "inputs": ex["inputs"],
+                                          "params": ex["params"]})
+    assert code == 201
+    server.JOBS.wait(job["id"])
+    p = _get(base, f"/api/jobs/{job['id']}")
+    assert p["status"] == "done", p.get("error")
+    r = p["results"]
+    assert r["length"] == 3000 and r["circular"] is True
+    assert r["cuts"] == [158, 402, 1202, 1602, 1870, 2102, 2200, 2421, 2729]
+    assert r["n_cuts"] == 9 and r["n_fragments"] == 9                # circular: cuts == fragments
+    assert r["fragment_sizes"] == [800, 429, 400, 308, 268, 244, 232, 221, 98]
+    assert sum(r["fragment_sizes"]) == 3000                          # nothing lost, nothing double counted
+    assert {e["enzyme"]: e["cuts"] for e in r["per_enzyme"]} == {"EcoRI": 4, "HindIII": 2, "BamHI": 3}
+    bands = r["gel"]["bands"]
+    assert [b["label"] for b in bands] == ["800", "429", "400", "308", "268", "244", "232", "221", "98"]
+    assert bands[0]["rf"] < bands[-1]["rf"]                           # the long fragment runs the shortest way
+    assert bands[0]["intensity"] == 1.0 and r["gel"]["hidden_fragments"] == []
+    assert p["evidence"]["verification"]["status"] == "reference-only"
+    csv = _get(base, f"/api/jobs/{job['id']}/export/csv", raw=True).decode()
+    assert csv.splitlines()[1].startswith("fragment,start,end,length_bp,form")
+    code, err = _post(base, "/api/jobs", {"tool": "native.restriction", "inputs": ex["inputs"],
+                                          "params": {"enzymes": "NoSuchI"}})
+    assert code == 400 and err["code"] == "invalid_parameter" and err["field"] == "enzymes"
 
 
 # ---------------------------------------------------------------- UI integration support (2026-12-06)

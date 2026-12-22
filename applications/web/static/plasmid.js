@@ -17,6 +17,9 @@
      - Open Vector Editor range (vendor/ove 18.3.6): 0-based and inclusive at both ends (its range length is
        end - start + 1), so the OVE end is one less than the SeqViz end.
 
+   digest.js, when it is loaded, adds the "Kesim ve sanal jel" panel under the map and hands the engine's cut
+   sites back as extra annotations (dgMapAnnotations); without it the map view works exactly as before.
+
    Uses app.js helpers ($, $$, esc, S, doc, save, render, toast, download, addDoc, T) and labkit.js
    (drawSeqMap, drawSeqEditor). All logic sits in pure helpers (pmParseLoc, pmSpan, pmLabel, pmAnnotations,
    pmSeqVizProps, pmOveData, pmStats, pmDemo) which are tested in node: tests/test_plasmid_map.py. */
@@ -120,13 +123,15 @@ function pmAnnotations(d) {
   annotations.sort((a, b) => a.start - b.start || a.end - b.end);
   return { annotations, skipped };
 }
-function pmSeqVizProps(d, shape) {
+/* `extra` carries annotations the engine computed (restriction cut sites from digest.js). They are appended
+   as ordinary annotations; the viewer's own site search stays off either way (enzymes: []). */
+function pmSeqVizProps(d, shape, extra) {
   const linear = shape === "linear";
   return {
     name: (d && d.name) || "dizi",
     seq: (d && d.seq) || "",
     seqType: d && d.type === "protein" ? "aa" : "dna",
-    annotations: pmAnnotations(d).annotations,
+    annotations: pmAnnotations(d).annotations.concat(Array.isArray(extra) ? extra : []),
     enzymes: [],                   // cut sites come from the engine, never from the viewer
     translations: [],              // reading frames come from the engine, never from the viewer
     viewer: linear ? "linear" : "circular",
@@ -242,6 +247,7 @@ function renderPlasmid() {
         ${ann.skipped.map(s => `<tr><td>${esc(s.name)}</td><td class="mono">${esc(s.key)}</td>
           <td class="mono">${esc(s.raw)}</td><td class="muted">${esc(s.reason)}</td></tr>`).join("")}
       </tbody></table></section>` : ""}
+    <div id="pm-digest"></div>
     <section class="rcard pm-lim" aria-label="Sınırlar"><h3>Sınırlar</h3>
       <ul class="pm-lims">${PM_LIMITS.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>
   </div>`;
@@ -250,6 +256,7 @@ function renderPlasmid() {
     PM.shape = b.dataset.pmshape; PMX.err = null; PMX.drawn = ""; pmSave(); renderPlasmid();
   });
   $("#pm-svg") && ($("#pm-svg").onclick = pmExportSvg);
+  if (typeof renderDigest === "function") renderDigest(d);      // digest.js, optional module
   if (d.type !== "protein") pmDraw(d);
 }
 const PM_LEAD = "Belgedeki özellikler yerel görüntüleyicide çizilir. Bilimi motor hesaplar: kesim yerleri ve " +
@@ -257,13 +264,15 @@ const PM_LEAD = "Belgedeki özellikler yerel görüntüleyicide çizilir. Bilimi
 
 async function pmDraw(d) {
   const el = $("#pm-canvas"); if (!el) return;
-  const key = [d.id, d.ver, PM.shape].join("|");
+  // cut sites, when a digest job has run, come from digest.js; they are part of the redraw key
+  const extra = typeof dgMapAnnotations === "function" ? dgMapAnnotations(d) : [];
+  const key = [d.id, d.ver, PM.shape, typeof dgMapKey === "function" ? dgMapKey(d) : "-"].join("|");
   if (PMX.drawn === key || PMX.busy) return;
   PMX.busy = true;
   try {
     el.innerHTML = "";
     if (PM.shape === "editor") PMX.editor = await drawSeqEditor(el, pmOveData(d));
-    else PMX.viewer = await drawSeqMap(el, pmSeqVizProps(d, PM.shape));
+    else PMX.viewer = await drawSeqMap(el, pmSeqVizProps(d, PM.shape, extra));
     PMX.drawn = key; PMX.err = null;
   } catch (e) {
     PMX.err = e && e.message ? e.message : String(e);

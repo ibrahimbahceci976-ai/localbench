@@ -1,0 +1,4597 @@
+{
+ "cases": [
+  {
+   "circular": false,
+   "cuts": [
+    19,
+    38,
+    295
+   ],
+   "enzyme": "AatII",
+   "sequence": "AatII-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    19,
+    38,
+    295
+   ],
+   "enzyme": "AatII",
+   "sequence": "AatII-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    114,
+    126,
+    216,
+    335
+   ],
+   "enzyme": "AatII",
+   "sequence": "AatII-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    114,
+    126,
+    216,
+    335
+   ],
+   "enzyme": "AatII",
+   "sequence": "AatII-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "AatII",
+   "sequence": "AatII-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    3
+   ],
+   "enzyme": "AatII",
+   "sequence": "AatII-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    28,
+    196,
+    232,
+    296
+   ],
+   "enzyme": "AccI",
+   "sequence": "AccI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    28,
+    196,
+    232,
+    296
+   ],
+   "enzyme": "AccI",
+   "sequence": "AccI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    152,
+    162,
+    303
+   ],
+   "enzyme": "AccI",
+   "sequence": "AccI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    152,
+    162,
+    303
+   ],
+   "enzyme": "AccI",
+   "sequence": "AccI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "AccI",
+   "sequence": "AccI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    200
+   ],
+   "enzyme": "AccI",
+   "sequence": "AccI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    84,
+    180,
+    227
+   ],
+   "enzyme": "AfeI",
+   "sequence": "AfeI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    84,
+    180,
+    227
+   ],
+   "enzyme": "AfeI",
+   "sequence": "AfeI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    111,
+    207,
+    303
+   ],
+   "enzyme": "AfeI",
+   "sequence": "AfeI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    111,
+    207,
+    303
+   ],
+   "enzyme": "AfeI",
+   "sequence": "AfeI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "AfeI",
+   "sequence": "AfeI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    1
+   ],
+   "enzyme": "AfeI",
+   "sequence": "AfeI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    152,
+    294,
+    353
+   ],
+   "enzyme": "AflII",
+   "sequence": "AflII-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    152,
+    294,
+    353
+   ],
+   "enzyme": "AflII",
+   "sequence": "AflII-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    360,
+    383
+   ],
+   "enzyme": "AflII",
+   "sequence": "AflII-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    360,
+    383
+   ],
+   "enzyme": "AflII",
+   "sequence": "AflII-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "AflII",
+   "sequence": "AflII-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "AflII",
+   "sequence": "AflII-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    27,
+    287,
+    293,
+    353
+   ],
+   "enzyme": "AflIII",
+   "sequence": "AflIII-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    27,
+    287,
+    293,
+    353
+   ],
+   "enzyme": "AflIII",
+   "sequence": "AflIII-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    66,
+    296,
+    351,
+    358
+   ],
+   "enzyme": "AflIII",
+   "sequence": "AflIII-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    66,
+    296,
+    351,
+    358
+   ],
+   "enzyme": "AflIII",
+   "sequence": "AflIII-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "AflIII",
+   "sequence": "AflIII-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "AflIII",
+   "sequence": "AflIII-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    128,
+    172,
+    330
+   ],
+   "enzyme": "AgeI",
+   "sequence": "AgeI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    128,
+    172,
+    330
+   ],
+   "enzyme": "AgeI",
+   "sequence": "AgeI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    138,
+    239,
+    389
+   ],
+   "enzyme": "AgeI",
+   "sequence": "AgeI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    138,
+    239,
+    389
+   ],
+   "enzyme": "AgeI",
+   "sequence": "AgeI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "AgeI",
+   "sequence": "AgeI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "AgeI",
+   "sequence": "AgeI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    86,
+    220,
+    241,
+    316
+   ],
+   "enzyme": "AluI",
+   "sequence": "AluI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    86,
+    220,
+    241,
+    316
+   ],
+   "enzyme": "AluI",
+   "sequence": "AluI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    81,
+    150,
+    339,
+    369,
+    373
+   ],
+   "enzyme": "AluI",
+   "sequence": "AluI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    81,
+    150,
+    339,
+    369,
+    373
+   ],
+   "enzyme": "AluI",
+   "sequence": "AluI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "AluI",
+   "sequence": "AluI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    1
+   ],
+   "enzyme": "AluI",
+   "sequence": "AluI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    35,
+    57,
+    292
+   ],
+   "enzyme": "ApaI",
+   "sequence": "ApaI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    35,
+    57,
+    292
+   ],
+   "enzyme": "ApaI",
+   "sequence": "ApaI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    131,
+    225,
+    373
+   ],
+   "enzyme": "ApaI",
+   "sequence": "ApaI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    131,
+    225,
+    373
+   ],
+   "enzyme": "ApaI",
+   "sequence": "ApaI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    12
+   ],
+   "enzyme": "ApaI",
+   "sequence": "ApaI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    3,
+    12
+   ],
+   "enzyme": "ApaI",
+   "sequence": "ApaI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    137,
+    257,
+    304
+   ],
+   "enzyme": "ApaLI",
+   "sequence": "ApaLI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    137,
+    257,
+    304
+   ],
+   "enzyme": "ApaLI",
+   "sequence": "ApaLI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    87,
+    99,
+    139
+   ],
+   "enzyme": "ApaLI",
+   "sequence": "ApaLI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    87,
+    99,
+    139
+   ],
+   "enzyme": "ApaLI",
+   "sequence": "ApaLI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "ApaLI",
+   "sequence": "ApaLI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "ApaLI",
+   "sequence": "ApaLI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    83,
+    213,
+    320
+   ],
+   "enzyme": "AscI",
+   "sequence": "AscI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    83,
+    213,
+    320
+   ],
+   "enzyme": "AscI",
+   "sequence": "AscI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    169,
+    305,
+    335
+   ],
+   "enzyme": "AscI",
+   "sequence": "AscI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    169,
+    305,
+    335
+   ],
+   "enzyme": "AscI",
+   "sequence": "AscI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "AscI",
+   "sequence": "AscI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "AscI",
+   "sequence": "AscI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    107,
+    252,
+    361
+   ],
+   "enzyme": "AseI",
+   "sequence": "AseI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    107,
+    252,
+    361
+   ],
+   "enzyme": "AseI",
+   "sequence": "AseI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    5,
+    12,
+    183
+   ],
+   "enzyme": "AseI",
+   "sequence": "AseI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    5,
+    12,
+    183
+   ],
+   "enzyme": "AseI",
+   "sequence": "AseI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "AseI",
+   "sequence": "AseI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    200
+   ],
+   "enzyme": "AseI",
+   "sequence": "AseI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    60,
+    339
+   ],
+   "enzyme": "AvrII",
+   "sequence": "AvrII-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    60,
+    339
+   ],
+   "enzyme": "AvrII",
+   "sequence": "AvrII-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    90,
+    198,
+    308
+   ],
+   "enzyme": "AvrII",
+   "sequence": "AvrII-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    90,
+    198,
+    308
+   ],
+   "enzyme": "AvrII",
+   "sequence": "AvrII-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "AvrII",
+   "sequence": "AvrII-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "AvrII",
+   "sequence": "AvrII-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    256,
+    350,
+    372
+   ],
+   "enzyme": "BamHI",
+   "sequence": "BamHI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    256,
+    350,
+    372
+   ],
+   "enzyme": "BamHI",
+   "sequence": "BamHI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    206,
+    268,
+    391
+   ],
+   "enzyme": "BamHI",
+   "sequence": "BamHI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    206,
+    268,
+    391
+   ],
+   "enzyme": "BamHI",
+   "sequence": "BamHI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "BamHI",
+   "sequence": "BamHI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "BamHI",
+   "sequence": "BamHI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    77,
+    241,
+    277
+   ],
+   "enzyme": "BbsI",
+   "sequence": "BbsI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    77,
+    241,
+    277
+   ],
+   "enzyme": "BbsI",
+   "sequence": "BbsI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    268,
+    342,
+    392
+   ],
+   "enzyme": "BbsI",
+   "sequence": "BbsI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    268,
+    342,
+    392
+   ],
+   "enzyme": "BbsI",
+   "sequence": "BbsI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "BbsI",
+   "sequence": "BbsI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    6
+   ],
+   "enzyme": "BbsI",
+   "sequence": "BbsI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    9,
+    145,
+    382
+   ],
+   "enzyme": "BclI",
+   "sequence": "BclI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    9,
+    145,
+    382
+   ],
+   "enzyme": "BclI",
+   "sequence": "BclI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    45,
+    145,
+    341
+   ],
+   "enzyme": "BclI",
+   "sequence": "BclI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    45,
+    145,
+    341
+   ],
+   "enzyme": "BclI",
+   "sequence": "BclI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    110
+   ],
+   "enzyme": "BclI",
+   "sequence": "BclI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    110,
+    199
+   ],
+   "enzyme": "BclI",
+   "sequence": "BclI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    173,
+    360
+   ],
+   "enzyme": "BglII",
+   "sequence": "BglII-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    173,
+    360
+   ],
+   "enzyme": "BglII",
+   "sequence": "BglII-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    227,
+    262,
+    280
+   ],
+   "enzyme": "BglII",
+   "sequence": "BglII-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    227,
+    262,
+    280
+   ],
+   "enzyme": "BglII",
+   "sequence": "BglII-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "BglII",
+   "sequence": "BglII-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "BglII",
+   "sequence": "BglII-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    26,
+    47,
+    369
+   ],
+   "enzyme": "BsaI",
+   "sequence": "BsaI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    26,
+    47,
+    369
+   ],
+   "enzyme": "BsaI",
+   "sequence": "BsaI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    13,
+    305,
+    329
+   ],
+   "enzyme": "BsaI",
+   "sequence": "BsaI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    13,
+    305,
+    329
+   ],
+   "enzyme": "BsaI",
+   "sequence": "BsaI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "BsaI",
+   "sequence": "BsaI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    5
+   ],
+   "enzyme": "BsaI",
+   "sequence": "BsaI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    131,
+    179,
+    199,
+    329
+   ],
+   "enzyme": "BsiWI",
+   "sequence": "BsiWI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    131,
+    179,
+    199,
+    329
+   ],
+   "enzyme": "BsiWI",
+   "sequence": "BsiWI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    9,
+    325,
+    377
+   ],
+   "enzyme": "BsiWI",
+   "sequence": "BsiWI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    9,
+    325,
+    377
+   ],
+   "enzyme": "BsiWI",
+   "sequence": "BsiWI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "BsiWI",
+   "sequence": "BsiWI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "BsiWI",
+   "sequence": "BsiWI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    215,
+    354,
+    359
+   ],
+   "enzyme": "BsmAI",
+   "sequence": "BsmAI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    215,
+    354,
+    359
+   ],
+   "enzyme": "BsmAI",
+   "sequence": "BsmAI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    34,
+    135,
+    261
+   ],
+   "enzyme": "BsmAI",
+   "sequence": "BsmAI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    34,
+    135,
+    261
+   ],
+   "enzyme": "BsmAI",
+   "sequence": "BsmAI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "BsmAI",
+   "sequence": "BsmAI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    4
+   ],
+   "enzyme": "BsmAI",
+   "sequence": "BsmAI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    104,
+    225,
+    282
+   ],
+   "enzyme": "BsmBI",
+   "sequence": "BsmBI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    104,
+    225,
+    282
+   ],
+   "enzyme": "BsmBI",
+   "sequence": "BsmBI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    184,
+    217,
+    304
+   ],
+   "enzyme": "BsmBI",
+   "sequence": "BsmBI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    184,
+    217,
+    304
+   ],
+   "enzyme": "BsmBI",
+   "sequence": "BsmBI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "BsmBI",
+   "sequence": "BsmBI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    5
+   ],
+   "enzyme": "BsmBI",
+   "sequence": "BsmBI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    102,
+    130,
+    209
+   ],
+   "enzyme": "BspEI",
+   "sequence": "BspEI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    102,
+    130,
+    209
+   ],
+   "enzyme": "BspEI",
+   "sequence": "BspEI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    27,
+    220,
+    234
+   ],
+   "enzyme": "BspEI",
+   "sequence": "BspEI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    27,
+    220,
+    234
+   ],
+   "enzyme": "BspEI",
+   "sequence": "BspEI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "BspEI",
+   "sequence": "BspEI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "BspEI",
+   "sequence": "BspEI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    74,
+    140,
+    293
+   ],
+   "enzyme": "BspMI",
+   "sequence": "BspMI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    74,
+    140,
+    293
+   ],
+   "enzyme": "BspMI",
+   "sequence": "BspMI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    218,
+    326
+   ],
+   "enzyme": "BspMI",
+   "sequence": "BspMI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    218,
+    326,
+    397
+   ],
+   "enzyme": "BspMI",
+   "sequence": "BspMI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "BspMI",
+   "sequence": "BspMI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    8
+   ],
+   "enzyme": "BspMI",
+   "sequence": "BspMI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    35,
+    42,
+    142
+   ],
+   "enzyme": "BsrGI",
+   "sequence": "BsrGI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    35,
+    42,
+    142
+   ],
+   "enzyme": "BsrGI",
+   "sequence": "BsrGI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    60,
+    154,
+    250
+   ],
+   "enzyme": "BsrGI",
+   "sequence": "BsrGI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    60,
+    154,
+    250
+   ],
+   "enzyme": "BsrGI",
+   "sequence": "BsrGI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "BsrGI",
+   "sequence": "BsrGI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "BsrGI",
+   "sequence": "BsrGI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    166,
+    199,
+    364
+   ],
+   "enzyme": "BstEII",
+   "sequence": "BstEII-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    166,
+    199,
+    364
+   ],
+   "enzyme": "BstEII",
+   "sequence": "BstEII-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    37,
+    300,
+    352
+   ],
+   "enzyme": "BstEII",
+   "sequence": "BstEII-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    37,
+    300,
+    352
+   ],
+   "enzyme": "BstEII",
+   "sequence": "BstEII-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "BstEII",
+   "sequence": "BstEII-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    198
+   ],
+   "enzyme": "BstEII",
+   "sequence": "BstEII-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    99,
+    184,
+    369
+   ],
+   "enzyme": "BstZ17I",
+   "sequence": "BstZ17I-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    99,
+    184,
+    369
+   ],
+   "enzyme": "BstZ17I",
+   "sequence": "BstZ17I-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    55,
+    106,
+    273
+   ],
+   "enzyme": "BstZ17I",
+   "sequence": "BstZ17I-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    55,
+    106,
+    273
+   ],
+   "enzyme": "BstZ17I",
+   "sequence": "BstZ17I-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "BstZ17I",
+   "sequence": "BstZ17I-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    1
+   ],
+   "enzyme": "BstZ17I",
+   "sequence": "BstZ17I-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    179,
+    211,
+    385
+   ],
+   "enzyme": "ClaI",
+   "sequence": "ClaI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    179,
+    211,
+    385
+   ],
+   "enzyme": "ClaI",
+   "sequence": "ClaI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    122,
+    325,
+    338
+   ],
+   "enzyme": "ClaI",
+   "sequence": "ClaI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    122,
+    325,
+    338
+   ],
+   "enzyme": "ClaI",
+   "sequence": "ClaI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "ClaI",
+   "sequence": "ClaI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    200
+   ],
+   "enzyme": "ClaI",
+   "sequence": "ClaI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    61,
+    275,
+    363
+   ],
+   "enzyme": "DraI",
+   "sequence": "DraI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    61,
+    275,
+    363
+   ],
+   "enzyme": "DraI",
+   "sequence": "DraI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    10,
+    51,
+    229,
+    273
+   ],
+   "enzyme": "DraI",
+   "sequence": "DraI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    10,
+    51,
+    229,
+    273
+   ],
+   "enzyme": "DraI",
+   "sequence": "DraI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "DraI",
+   "sequence": "DraI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    1
+   ],
+   "enzyme": "DraI",
+   "sequence": "DraI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    151,
+    194,
+    213
+   ],
+   "enzyme": "DraIII",
+   "sequence": "DraIII-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    151,
+    194,
+    213
+   ],
+   "enzyme": "DraIII",
+   "sequence": "DraIII-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    21,
+    91,
+    300
+   ],
+   "enzyme": "DraIII",
+   "sequence": "DraIII-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    21,
+    91,
+    300
+   ],
+   "enzyme": "DraIII",
+   "sequence": "DraIII-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "DraIII",
+   "sequence": "DraIII-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    2
+   ],
+   "enzyme": "DraIII",
+   "sequence": "DraIII-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    40,
+    48,
+    140
+   ],
+   "enzyme": "EagI",
+   "sequence": "EagI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    40,
+    48,
+    140
+   ],
+   "enzyme": "EagI",
+   "sequence": "EagI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    18,
+    33,
+    270
+   ],
+   "enzyme": "EagI",
+   "sequence": "EagI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    18,
+    33,
+    270
+   ],
+   "enzyme": "EagI",
+   "sequence": "EagI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "EagI",
+   "sequence": "EagI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "EagI",
+   "sequence": "EagI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    58,
+    153,
+    307,
+    312
+   ],
+   "enzyme": "EcoNI",
+   "sequence": "EcoNI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    58,
+    153,
+    307,
+    312
+   ],
+   "enzyme": "EcoNI",
+   "sequence": "EcoNI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    17,
+    155,
+    332
+   ],
+   "enzyme": "EcoNI",
+   "sequence": "EcoNI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    17,
+    155,
+    332
+   ],
+   "enzyme": "EcoNI",
+   "sequence": "EcoNI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "EcoNI",
+   "sequence": "EcoNI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    200
+   ],
+   "enzyme": "EcoNI",
+   "sequence": "EcoNI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    14,
+    87,
+    178
+   ],
+   "enzyme": "EcoRI",
+   "sequence": "EcoRI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    14,
+    87,
+    178
+   ],
+   "enzyme": "EcoRI",
+   "sequence": "EcoRI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    30,
+    90,
+    214
+   ],
+   "enzyme": "EcoRI",
+   "sequence": "EcoRI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    30,
+    90,
+    214
+   ],
+   "enzyme": "EcoRI",
+   "sequence": "EcoRI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "EcoRI",
+   "sequence": "EcoRI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "EcoRI",
+   "sequence": "EcoRI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    178,
+    199,
+    331
+   ],
+   "enzyme": "EcoRV",
+   "sequence": "EcoRV-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    178,
+    199,
+    331
+   ],
+   "enzyme": "EcoRV",
+   "sequence": "EcoRV-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    49,
+    104
+   ],
+   "enzyme": "EcoRV",
+   "sequence": "EcoRV-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    49,
+    104
+   ],
+   "enzyme": "EcoRV",
+   "sequence": "EcoRV-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "EcoRV",
+   "sequence": "EcoRV-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    1
+   ],
+   "enzyme": "EcoRV",
+   "sequence": "EcoRV-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    7,
+    56,
+    342
+   ],
+   "enzyme": "FseI",
+   "sequence": "FseI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    7,
+    56,
+    342
+   ],
+   "enzyme": "FseI",
+   "sequence": "FseI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    163,
+    240,
+    390
+   ],
+   "enzyme": "FseI",
+   "sequence": "FseI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    163,
+    240,
+    390
+   ],
+   "enzyme": "FseI",
+   "sequence": "FseI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "FseI",
+   "sequence": "FseI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    3
+   ],
+   "enzyme": "FseI",
+   "sequence": "FseI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    49,
+    359,
+    363
+   ],
+   "enzyme": "HaeIII",
+   "sequence": "HaeIII-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    49,
+    359,
+    363
+   ],
+   "enzyme": "HaeIII",
+   "sequence": "HaeIII-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    148,
+    190,
+    214,
+    364
+   ],
+   "enzyme": "HaeIII",
+   "sequence": "HaeIII-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    148,
+    190,
+    214,
+    364
+   ],
+   "enzyme": "HaeIII",
+   "sequence": "HaeIII-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    34
+   ],
+   "enzyme": "HaeIII",
+   "sequence": "HaeIII-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    1,
+    34
+   ],
+   "enzyme": "HaeIII",
+   "sequence": "HaeIII-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    11,
+    83,
+    293,
+    377
+   ],
+   "enzyme": "HgaI",
+   "sequence": "HgaI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    11,
+    83,
+    293,
+    377
+   ],
+   "enzyme": "HgaI",
+   "sequence": "HgaI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    73,
+    149,
+    281
+   ],
+   "enzyme": "HgaI",
+   "sequence": "HgaI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    73,
+    149,
+    281
+   ],
+   "enzyme": "HgaI",
+   "sequence": "HgaI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    136
+   ],
+   "enzyme": "HgaI",
+   "sequence": "HgaI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    8,
+    136
+   ],
+   "enzyme": "HgaI",
+   "sequence": "HgaI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    322,
+    341,
+    355
+   ],
+   "enzyme": "HincII",
+   "sequence": "HincII-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    322,
+    341,
+    355
+   ],
+   "enzyme": "HincII",
+   "sequence": "HincII-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    42,
+    101,
+    206
+   ],
+   "enzyme": "HincII",
+   "sequence": "HincII-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    42,
+    101,
+    206
+   ],
+   "enzyme": "HincII",
+   "sequence": "HincII-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    17
+   ],
+   "enzyme": "HincII",
+   "sequence": "HincII-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    1,
+    17
+   ],
+   "enzyme": "HincII",
+   "sequence": "HincII-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    17,
+    94,
+    154
+   ],
+   "enzyme": "HindIII",
+   "sequence": "HindIII-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    17,
+    94,
+    154
+   ],
+   "enzyme": "HindIII",
+   "sequence": "HindIII-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    82,
+    219,
+    262
+   ],
+   "enzyme": "HindIII",
+   "sequence": "HindIII-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    82,
+    219,
+    262
+   ],
+   "enzyme": "HindIII",
+   "sequence": "HindIII-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "HindIII",
+   "sequence": "HindIII-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "HindIII",
+   "sequence": "HindIII-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    40,
+    111,
+    325
+   ],
+   "enzyme": "HpaI",
+   "sequence": "HpaI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    40,
+    111,
+    325
+   ],
+   "enzyme": "HpaI",
+   "sequence": "HpaI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    66,
+    291
+   ],
+   "enzyme": "HpaI",
+   "sequence": "HpaI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    66,
+    291
+   ],
+   "enzyme": "HpaI",
+   "sequence": "HpaI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "HpaI",
+   "sequence": "HpaI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    1
+   ],
+   "enzyme": "HpaI",
+   "sequence": "HpaI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    82,
+    131,
+    205
+   ],
+   "enzyme": "KasI",
+   "sequence": "KasI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    82,
+    131,
+    205
+   ],
+   "enzyme": "KasI",
+   "sequence": "KasI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    66,
+    211,
+    268
+   ],
+   "enzyme": "KasI",
+   "sequence": "KasI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    66,
+    211,
+    268
+   ],
+   "enzyme": "KasI",
+   "sequence": "KasI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "KasI",
+   "sequence": "KasI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "KasI",
+   "sequence": "KasI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    46,
+    93,
+    193
+   ],
+   "enzyme": "KpnI",
+   "sequence": "KpnI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    46,
+    93,
+    193
+   ],
+   "enzyme": "KpnI",
+   "sequence": "KpnI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    121,
+    200,
+    271
+   ],
+   "enzyme": "KpnI",
+   "sequence": "KpnI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    121,
+    200,
+    271
+   ],
+   "enzyme": "KpnI",
+   "sequence": "KpnI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "KpnI",
+   "sequence": "KpnI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    3
+   ],
+   "enzyme": "KpnI",
+   "sequence": "KpnI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    189,
+    333,
+    357
+   ],
+   "enzyme": "MfeI",
+   "sequence": "MfeI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    189,
+    333,
+    357
+   ],
+   "enzyme": "MfeI",
+   "sequence": "MfeI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    66,
+    112,
+    151
+   ],
+   "enzyme": "MfeI",
+   "sequence": "MfeI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    66,
+    112,
+    151
+   ],
+   "enzyme": "MfeI",
+   "sequence": "MfeI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "MfeI",
+   "sequence": "MfeI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "MfeI",
+   "sequence": "MfeI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    204,
+    239,
+    330
+   ],
+   "enzyme": "MluI",
+   "sequence": "MluI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    204,
+    239,
+    330
+   ],
+   "enzyme": "MluI",
+   "sequence": "MluI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    108,
+    139,
+    240
+   ],
+   "enzyme": "MluI",
+   "sequence": "MluI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    108,
+    139,
+    240
+   ],
+   "enzyme": "MluI",
+   "sequence": "MluI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "MluI",
+   "sequence": "MluI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "MluI",
+   "sequence": "MluI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    56,
+    184,
+    272,
+    312
+   ],
+   "enzyme": "MlyI",
+   "sequence": "MlyI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    56,
+    184,
+    272,
+    312
+   ],
+   "enzyme": "MlyI",
+   "sequence": "MlyI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    28,
+    212,
+    231,
+    259,
+    287
+   ],
+   "enzyme": "MlyI",
+   "sequence": "MlyI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    28,
+    212,
+    231,
+    259,
+    287
+   ],
+   "enzyme": "MlyI",
+   "sequence": "MlyI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "MlyI",
+   "sequence": "MlyI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    8
+   ],
+   "enzyme": "MlyI",
+   "sequence": "MlyI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    17,
+    112,
+    270
+   ],
+   "enzyme": "MscI",
+   "sequence": "MscI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    17,
+    112,
+    270
+   ],
+   "enzyme": "MscI",
+   "sequence": "MscI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    30,
+    177,
+    223,
+    298
+   ],
+   "enzyme": "MscI",
+   "sequence": "MscI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    30,
+    177,
+    223,
+    298
+   ],
+   "enzyme": "MscI",
+   "sequence": "MscI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "MscI",
+   "sequence": "MscI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    1
+   ],
+   "enzyme": "MscI",
+   "sequence": "MscI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    21,
+    94,
+    326
+   ],
+   "enzyme": "NaeI",
+   "sequence": "NaeI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    21,
+    94,
+    326
+   ],
+   "enzyme": "NaeI",
+   "sequence": "NaeI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    25,
+    94,
+    343
+   ],
+   "enzyme": "NaeI",
+   "sequence": "NaeI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    25,
+    94,
+    343
+   ],
+   "enzyme": "NaeI",
+   "sequence": "NaeI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "NaeI",
+   "sequence": "NaeI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    1
+   ],
+   "enzyme": "NaeI",
+   "sequence": "NaeI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    64,
+    189,
+    338
+   ],
+   "enzyme": "NarI",
+   "sequence": "NarI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    64,
+    189,
+    338
+   ],
+   "enzyme": "NarI",
+   "sequence": "NarI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    117,
+    160,
+    394
+   ],
+   "enzyme": "NarI",
+   "sequence": "NarI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    117,
+    160,
+    394
+   ],
+   "enzyme": "NarI",
+   "sequence": "NarI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "NarI",
+   "sequence": "NarI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    200
+   ],
+   "enzyme": "NarI",
+   "sequence": "NarI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    83,
+    191,
+    257
+   ],
+   "enzyme": "NcoI",
+   "sequence": "NcoI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    83,
+    191,
+    257
+   ],
+   "enzyme": "NcoI",
+   "sequence": "NcoI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    21,
+    51,
+    131
+   ],
+   "enzyme": "NcoI",
+   "sequence": "NcoI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    21,
+    51,
+    131
+   ],
+   "enzyme": "NcoI",
+   "sequence": "NcoI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "NcoI",
+   "sequence": "NcoI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "NcoI",
+   "sequence": "NcoI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    67,
+    198,
+    393
+   ],
+   "enzyme": "NdeI",
+   "sequence": "NdeI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    67,
+    198,
+    393
+   ],
+   "enzyme": "NdeI",
+   "sequence": "NdeI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    10,
+    283,
+    356,
+    396
+   ],
+   "enzyme": "NdeI",
+   "sequence": "NdeI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    10,
+    283,
+    356,
+    396
+   ],
+   "enzyme": "NdeI",
+   "sequence": "NdeI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "NdeI",
+   "sequence": "NdeI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    200
+   ],
+   "enzyme": "NdeI",
+   "sequence": "NdeI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    28,
+    73,
+    218
+   ],
+   "enzyme": "NheI",
+   "sequence": "NheI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    28,
+    73,
+    218
+   ],
+   "enzyme": "NheI",
+   "sequence": "NheI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    123,
+    155,
+    241
+   ],
+   "enzyme": "NheI",
+   "sequence": "NheI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    123,
+    155,
+    241
+   ],
+   "enzyme": "NheI",
+   "sequence": "NheI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "NheI",
+   "sequence": "NheI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "NheI",
+   "sequence": "NheI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    183,
+    218,
+    321
+   ],
+   "enzyme": "NotI",
+   "sequence": "NotI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    183,
+    218,
+    321
+   ],
+   "enzyme": "NotI",
+   "sequence": "NotI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    25,
+    70,
+    107
+   ],
+   "enzyme": "NotI",
+   "sequence": "NotI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    25,
+    70,
+    107
+   ],
+   "enzyme": "NotI",
+   "sequence": "NotI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "NotI",
+   "sequence": "NotI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "NotI",
+   "sequence": "NotI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    110,
+    208,
+    252
+   ],
+   "enzyme": "NruI",
+   "sequence": "NruI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    110,
+    208,
+    252
+   ],
+   "enzyme": "NruI",
+   "sequence": "NruI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    11,
+    280,
+    338
+   ],
+   "enzyme": "NruI",
+   "sequence": "NruI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    11,
+    280,
+    338
+   ],
+   "enzyme": "NruI",
+   "sequence": "NruI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "NruI",
+   "sequence": "NruI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    1
+   ],
+   "enzyme": "NruI",
+   "sequence": "NruI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    6,
+    50,
+    177
+   ],
+   "enzyme": "NsiI",
+   "sequence": "NsiI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    6,
+    50,
+    177
+   ],
+   "enzyme": "NsiI",
+   "sequence": "NsiI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    157,
+    201,
+    320
+   ],
+   "enzyme": "NsiI",
+   "sequence": "NsiI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    157,
+    201,
+    320
+   ],
+   "enzyme": "NsiI",
+   "sequence": "NsiI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "NsiI",
+   "sequence": "NsiI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    3
+   ],
+   "enzyme": "NsiI",
+   "sequence": "NsiI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    230,
+    248,
+    299
+   ],
+   "enzyme": "PacI",
+   "sequence": "PacI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    230,
+    248,
+    299
+   ],
+   "enzyme": "PacI",
+   "sequence": "PacI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    131,
+    221,
+    281
+   ],
+   "enzyme": "PacI",
+   "sequence": "PacI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    131,
+    221,
+    281
+   ],
+   "enzyme": "PacI",
+   "sequence": "PacI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "PacI",
+   "sequence": "PacI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    2
+   ],
+   "enzyme": "PacI",
+   "sequence": "PacI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    157,
+    200,
+    392
+   ],
+   "enzyme": "PflMI",
+   "sequence": "PflMI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    157,
+    200,
+    392
+   ],
+   "enzyme": "PflMI",
+   "sequence": "PflMI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    31,
+    63,
+    322,
+    378
+   ],
+   "enzyme": "PflMI",
+   "sequence": "PflMI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    31,
+    63,
+    322,
+    378
+   ],
+   "enzyme": "PflMI",
+   "sequence": "PflMI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "PflMI",
+   "sequence": "PflMI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    2
+   ],
+   "enzyme": "PflMI",
+   "sequence": "PflMI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    180,
+    387
+   ],
+   "enzyme": "PmeI",
+   "sequence": "PmeI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    180,
+    387
+   ],
+   "enzyme": "PmeI",
+   "sequence": "PmeI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    24,
+    147,
+    284
+   ],
+   "enzyme": "PmeI",
+   "sequence": "PmeI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    24,
+    147,
+    284
+   ],
+   "enzyme": "PmeI",
+   "sequence": "PmeI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "PmeI",
+   "sequence": "PmeI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    1
+   ],
+   "enzyme": "PmeI",
+   "sequence": "PmeI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    38,
+    70,
+    165
+   ],
+   "enzyme": "PstI",
+   "sequence": "PstI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    38,
+    70,
+    165
+   ],
+   "enzyme": "PstI",
+   "sequence": "PstI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    80,
+    131,
+    351
+   ],
+   "enzyme": "PstI",
+   "sequence": "PstI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    80,
+    131,
+    351
+   ],
+   "enzyme": "PstI",
+   "sequence": "PstI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "PstI",
+   "sequence": "PstI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    3
+   ],
+   "enzyme": "PstI",
+   "sequence": "PstI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    41,
+    91,
+    301
+   ],
+   "enzyme": "PvuI",
+   "sequence": "PvuI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    41,
+    91,
+    301
+   ],
+   "enzyme": "PvuI",
+   "sequence": "PvuI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    68,
+    204,
+    331
+   ],
+   "enzyme": "PvuI",
+   "sequence": "PvuI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    68,
+    204,
+    331
+   ],
+   "enzyme": "PvuI",
+   "sequence": "PvuI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "PvuI",
+   "sequence": "PvuI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    2
+   ],
+   "enzyme": "PvuI",
+   "sequence": "PvuI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    70,
+    235,
+    258
+   ],
+   "enzyme": "PvuII",
+   "sequence": "PvuII-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    70,
+    235,
+    258
+   ],
+   "enzyme": "PvuII",
+   "sequence": "PvuII-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    73,
+    96,
+    249
+   ],
+   "enzyme": "PvuII",
+   "sequence": "PvuII-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    73,
+    96,
+    249
+   ],
+   "enzyme": "PvuII",
+   "sequence": "PvuII-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    151
+   ],
+   "enzyme": "PvuII",
+   "sequence": "PvuII-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    1,
+    151
+   ],
+   "enzyme": "PvuII",
+   "sequence": "PvuII-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    76,
+    347,
+    357
+   ],
+   "enzyme": "RsaI",
+   "sequence": "RsaI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    76,
+    347,
+    357
+   ],
+   "enzyme": "RsaI",
+   "sequence": "RsaI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    35,
+    140,
+    215,
+    343
+   ],
+   "enzyme": "RsaI",
+   "sequence": "RsaI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    35,
+    140,
+    215,
+    343
+   ],
+   "enzyme": "RsaI",
+   "sequence": "RsaI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    94,
+    193
+   ],
+   "enzyme": "RsaI",
+   "sequence": "RsaI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    1,
+    94,
+    193
+   ],
+   "enzyme": "RsaI",
+   "sequence": "RsaI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    161,
+    181,
+    187,
+    390
+   ],
+   "enzyme": "SacI",
+   "sequence": "SacI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    161,
+    181,
+    187,
+    390
+   ],
+   "enzyme": "SacI",
+   "sequence": "SacI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    18,
+    31,
+    299
+   ],
+   "enzyme": "SacI",
+   "sequence": "SacI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    18,
+    31,
+    299
+   ],
+   "enzyme": "SacI",
+   "sequence": "SacI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    154
+   ],
+   "enzyme": "SacI",
+   "sequence": "SacI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    3,
+    154
+   ],
+   "enzyme": "SacI",
+   "sequence": "SacI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    87,
+    203,
+    219,
+    341
+   ],
+   "enzyme": "SacII",
+   "sequence": "SacII-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    87,
+    203,
+    219,
+    341
+   ],
+   "enzyme": "SacII",
+   "sequence": "SacII-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    109,
+    132,
+    141
+   ],
+   "enzyme": "SacII",
+   "sequence": "SacII-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    109,
+    132,
+    141
+   ],
+   "enzyme": "SacII",
+   "sequence": "SacII-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "SacII",
+   "sequence": "SacII-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    2
+   ],
+   "enzyme": "SacII",
+   "sequence": "SacII-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    119,
+    368,
+    393
+   ],
+   "enzyme": "SalI",
+   "sequence": "SalI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    119,
+    368,
+    393
+   ],
+   "enzyme": "SalI",
+   "sequence": "SalI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    36,
+    232,
+    351
+   ],
+   "enzyme": "SalI",
+   "sequence": "SalI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    36,
+    232,
+    351
+   ],
+   "enzyme": "SalI",
+   "sequence": "SalI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "SalI",
+   "sequence": "SalI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "SalI",
+   "sequence": "SalI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    61,
+    103,
+    391
+   ],
+   "enzyme": "SapI",
+   "sequence": "SapI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    61,
+    103,
+    391
+   ],
+   "enzyme": "SapI",
+   "sequence": "SapI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    18,
+    87,
+    377
+   ],
+   "enzyme": "SapI",
+   "sequence": "SapI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    18,
+    87,
+    377
+   ],
+   "enzyme": "SapI",
+   "sequence": "SapI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    103
+   ],
+   "enzyme": "SapI",
+   "sequence": "SapI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    5,
+    103
+   ],
+   "enzyme": "SapI",
+   "sequence": "SapI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    272,
+    313,
+    362
+   ],
+   "enzyme": "SbfI",
+   "sequence": "SbfI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    272,
+    313,
+    362
+   ],
+   "enzyme": "SbfI",
+   "sequence": "SbfI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    120,
+    220,
+    310
+   ],
+   "enzyme": "SbfI",
+   "sequence": "SbfI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    120,
+    220,
+    310
+   ],
+   "enzyme": "SbfI",
+   "sequence": "SbfI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "SbfI",
+   "sequence": "SbfI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    3
+   ],
+   "enzyme": "SbfI",
+   "sequence": "SbfI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    117,
+    226,
+    283
+   ],
+   "enzyme": "ScaI",
+   "sequence": "ScaI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    117,
+    226,
+    283
+   ],
+   "enzyme": "ScaI",
+   "sequence": "ScaI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    189,
+    201,
+    306
+   ],
+   "enzyme": "ScaI",
+   "sequence": "ScaI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    189,
+    201,
+    306
+   ],
+   "enzyme": "ScaI",
+   "sequence": "ScaI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "ScaI",
+   "sequence": "ScaI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    1
+   ],
+   "enzyme": "ScaI",
+   "sequence": "ScaI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    178,
+    252,
+    374,
+    390
+   ],
+   "enzyme": "SfoI",
+   "sequence": "SfoI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    178,
+    252,
+    374,
+    390
+   ],
+   "enzyme": "SfoI",
+   "sequence": "SfoI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    61,
+    291,
+    302
+   ],
+   "enzyme": "SfoI",
+   "sequence": "SfoI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    61,
+    291,
+    302
+   ],
+   "enzyme": "SfoI",
+   "sequence": "SfoI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    153
+   ],
+   "enzyme": "SfoI",
+   "sequence": "SfoI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    1,
+    153
+   ],
+   "enzyme": "SfoI",
+   "sequence": "SfoI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    245,
+    261,
+    367
+   ],
+   "enzyme": "SmaI",
+   "sequence": "SmaI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    245,
+    261,
+    367
+   ],
+   "enzyme": "SmaI",
+   "sequence": "SmaI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    55,
+    249,
+    263
+   ],
+   "enzyme": "SmaI",
+   "sequence": "SmaI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    55,
+    249,
+    263
+   ],
+   "enzyme": "SmaI",
+   "sequence": "SmaI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "SmaI",
+   "sequence": "SmaI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    1
+   ],
+   "enzyme": "SmaI",
+   "sequence": "SmaI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    60,
+    111,
+    266
+   ],
+   "enzyme": "SnaBI",
+   "sequence": "SnaBI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    60,
+    111,
+    266
+   ],
+   "enzyme": "SnaBI",
+   "sequence": "SnaBI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    91,
+    104,
+    291
+   ],
+   "enzyme": "SnaBI",
+   "sequence": "SnaBI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    91,
+    104,
+    291
+   ],
+   "enzyme": "SnaBI",
+   "sequence": "SnaBI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "SnaBI",
+   "sequence": "SnaBI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    1
+   ],
+   "enzyme": "SnaBI",
+   "sequence": "SnaBI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    181,
+    196,
+    367
+   ],
+   "enzyme": "SpeI",
+   "sequence": "SpeI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    181,
+    196,
+    367
+   ],
+   "enzyme": "SpeI",
+   "sequence": "SpeI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    81,
+    284,
+    311
+   ],
+   "enzyme": "SpeI",
+   "sequence": "SpeI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    81,
+    284,
+    311
+   ],
+   "enzyme": "SpeI",
+   "sequence": "SpeI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "SpeI",
+   "sequence": "SpeI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "SpeI",
+   "sequence": "SpeI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    102,
+    269,
+    298
+   ],
+   "enzyme": "SphI",
+   "sequence": "SphI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    102,
+    269,
+    298
+   ],
+   "enzyme": "SphI",
+   "sequence": "SphI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    16,
+    142,
+    322
+   ],
+   "enzyme": "SphI",
+   "sequence": "SphI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    16,
+    142,
+    322
+   ],
+   "enzyme": "SphI",
+   "sequence": "SphI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "SphI",
+   "sequence": "SphI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    3
+   ],
+   "enzyme": "SphI",
+   "sequence": "SphI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    71,
+    216,
+    229
+   ],
+   "enzyme": "SrfI",
+   "sequence": "SrfI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    71,
+    216,
+    229
+   ],
+   "enzyme": "SrfI",
+   "sequence": "SrfI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    108,
+    241,
+    345
+   ],
+   "enzyme": "SrfI",
+   "sequence": "SrfI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    108,
+    241,
+    345
+   ],
+   "enzyme": "SrfI",
+   "sequence": "SrfI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "SrfI",
+   "sequence": "SrfI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    1
+   ],
+   "enzyme": "SrfI",
+   "sequence": "SrfI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    86,
+    281,
+    320
+   ],
+   "enzyme": "SspI",
+   "sequence": "SspI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    86,
+    281,
+    320
+   ],
+   "enzyme": "SspI",
+   "sequence": "SspI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    237,
+    351,
+    358
+   ],
+   "enzyme": "SspI",
+   "sequence": "SspI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    237,
+    351,
+    358
+   ],
+   "enzyme": "SspI",
+   "sequence": "SspI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "SspI",
+   "sequence": "SspI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    1
+   ],
+   "enzyme": "SspI",
+   "sequence": "SspI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    82,
+    105,
+    173
+   ],
+   "enzyme": "StuI",
+   "sequence": "StuI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    82,
+    105,
+    173
+   ],
+   "enzyme": "StuI",
+   "sequence": "StuI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    77,
+    188,
+    327
+   ],
+   "enzyme": "StuI",
+   "sequence": "StuI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    77,
+    188,
+    327
+   ],
+   "enzyme": "StuI",
+   "sequence": "StuI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "StuI",
+   "sequence": "StuI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    1
+   ],
+   "enzyme": "StuI",
+   "sequence": "StuI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    70,
+    376
+   ],
+   "enzyme": "SwaI",
+   "sequence": "SwaI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    70,
+    376
+   ],
+   "enzyme": "SwaI",
+   "sequence": "SwaI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    89,
+    322,
+    350
+   ],
+   "enzyme": "SwaI",
+   "sequence": "SwaI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    89,
+    322,
+    350
+   ],
+   "enzyme": "SwaI",
+   "sequence": "SwaI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "SwaI",
+   "sequence": "SwaI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    1
+   ],
+   "enzyme": "SwaI",
+   "sequence": "SwaI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    129,
+    244,
+    370
+   ],
+   "enzyme": "XbaI",
+   "sequence": "XbaI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    129,
+    244,
+    370
+   ],
+   "enzyme": "XbaI",
+   "sequence": "XbaI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    32,
+    39,
+    383
+   ],
+   "enzyme": "XbaI",
+   "sequence": "XbaI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    32,
+    39,
+    383
+   ],
+   "enzyme": "XbaI",
+   "sequence": "XbaI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "XbaI",
+   "sequence": "XbaI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "XbaI",
+   "sequence": "XbaI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    269,
+    351
+   ],
+   "enzyme": "XhoI",
+   "sequence": "XhoI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    269,
+    351
+   ],
+   "enzyme": "XhoI",
+   "sequence": "XhoI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    29,
+    266,
+    381
+   ],
+   "enzyme": "XhoI",
+   "sequence": "XhoI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    29,
+    266,
+    381
+   ],
+   "enzyme": "XhoI",
+   "sequence": "XhoI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "XhoI",
+   "sequence": "XhoI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "XhoI",
+   "sequence": "XhoI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    136,
+    268,
+    333
+   ],
+   "enzyme": "XmaI",
+   "sequence": "XmaI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    136,
+    268,
+    333
+   ],
+   "enzyme": "XmaI",
+   "sequence": "XmaI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    108,
+    208,
+    348
+   ],
+   "enzyme": "XmaI",
+   "sequence": "XmaI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    108,
+    208,
+    348
+   ],
+   "enzyme": "XmaI",
+   "sequence": "XmaI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "XmaI",
+   "sequence": "XmaI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    199
+   ],
+   "enzyme": "XmaI",
+   "sequence": "XmaI-origin"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    52,
+    76,
+    343
+   ],
+   "enzyme": "ZraI",
+   "sequence": "ZraI-r0"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    52,
+    76,
+    343
+   ],
+   "enzyme": "ZraI",
+   "sequence": "ZraI-r0"
+  },
+  {
+   "circular": false,
+   "cuts": [
+    57,
+    194,
+    212
+   ],
+   "enzyme": "ZraI",
+   "sequence": "ZraI-r1"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    57,
+    194,
+    212
+   ],
+   "enzyme": "ZraI",
+   "sequence": "ZraI-r1"
+  },
+  {
+   "circular": false,
+   "cuts": [],
+   "enzyme": "ZraI",
+   "sequence": "ZraI-origin"
+  },
+  {
+   "circular": true,
+   "cuts": [
+    1
+   ],
+   "enzyme": "ZraI",
+   "sequence": "ZraI-origin"
+  }
+ ],
+ "enzymes": [
+  "AatII",
+  "AccI",
+  "AfeI",
+  "AflII",
+  "AflIII",
+  "AgeI",
+  "AluI",
+  "ApaI",
+  "ApaLI",
+  "AscI",
+  "AseI",
+  "AvrII",
+  "BamHI",
+  "BbsI",
+  "BclI",
+  "BglII",
+  "BsaI",
+  "BsiWI",
+  "BsmAI",
+  "BsmBI",
+  "BspEI",
+  "BspMI",
+  "BsrGI",
+  "BstEII",
+  "BstZ17I",
+  "ClaI",
+  "DraI",
+  "DraIII",
+  "EagI",
+  "EcoNI",
+  "EcoRI",
+  "EcoRV",
+  "FseI",
+  "HaeIII",
+  "HgaI",
+  "HincII",
+  "HindIII",
+  "HpaI",
+  "KasI",
+  "KpnI",
+  "MfeI",
+  "MluI",
+  "MlyI",
+  "MscI",
+  "NaeI",
+  "NarI",
+  "NcoI",
+  "NdeI",
+  "NheI",
+  "NotI",
+  "NruI",
+  "NsiI",
+  "PacI",
+  "PflMI",
+  "PmeI",
+  "PstI",
+  "PvuI",
+  "PvuII",
+  "RsaI",
+  "SacI",
+  "SacII",
+  "SalI",
+  "SapI",
+  "SbfI",
+  "ScaI",
+  "SfoI",
+  "SmaI",
+  "SnaBI",
+  "SpeI",
+  "SphI",
+  "SrfI",
+  "SspI",
+  "StuI",
+  "SwaI",
+  "XbaI",
+  "XhoI",
+  "XmaI",
+  "ZraI"
+ ],
+ "generator": "tools/make_restriction_golden.py",
+ "note": "Cut positions are 1-based positions of the base immediately 3' of the top-strand cut, as returned by Bio.Restriction.search(). Sequences are random with planted sites.",
+ "oracle": "Biopython 1.85 Bio.Restriction",
+ "schema": "rea-lab.restriction-golden",
+ "schema_version": "1.0.0",
+ "seed": 20261222,
+ "sequences": {
+  "AatII-origin": "GTCCGAGGGTGACCCAAATACCCAGTATACGCACATCTTAGACAACCGGAAAGCTCTGATAGCGAAAAAACGTCAAAGGAAAGCGACAGCATTCTGCGCTTTTAAGTGAATCAGGAGACACTTGTTCCACATAGCGACCACGACATGATGCTTGCTTGTCTTCAACATAGCGCAACAAGGTAGTAAGATACAAATCCGAC",
+  "AatII-r0": "TCACTCTACGCTCGACGTCACTGGAAAAAAAAGACGTCTAAACAAGCTTAAAATATTTCATTTACATACTCAGCGCCCCCTGACGGTTGCGGATTGTCGCGAAGATAACCTCCCGCCGTCGGACTCAGGCAACGTCACAATTGACCGTTTTATGAAGGGTGTCTTTTGAGGGCGTTTGCATTTTGTTGGCTAGGGGTTAAGTGAACTGAGCCCGGCTAGCAGCGTAGCGAGTCGTAATCAGGAGCGCAATGAGACCTGACCTTGCCCAGCGTTTTGTCCCCGTCCACATGACGTCCTCTCGTGGGGCCCTAAGAAGCACTGGCAGTCGATTATGAGAATACGGGATTCAACAAACGTGCACCGGTCATGGTTGTAGATGACTAAGACATGACCAGATCCG",
+  "AatII-r1": "AACCAGTTATCGGGCTCCTATTCTGCGGCTGTACGCCTTCTCCCGGAGATGCCCTAGGCGGAAGGAAGAAGAGCACCCCGTGTACTGCCGAAGTGTGTCCACTAGGCTGACGTCAAAAGAGACGTCAGATGAGGGGCTGGGTCGTGCGGCATATATCGCCTTCACTCTTAATTCTGAAAGGACGCGTTTACCAAGCTTTCACCCGCTATCGACGTCAGCGTTGCAGTTTATTAATTAGGCAGATCACGAAAGTACGGTAAGGTCCAACCACTTACTGCACCGGATAAGGCTGGGTCATAGATTTCCCTTTTTCTGGCGTCCAGAAACGCGACGTCATTGGTCTGACTTTCAGTCTGCGACCATAAGGTATGGCGTGCCCCCCCCCTGAACCCGCATTATA",
+  "AccI-origin": "GACTGAAAATAACACGGACGGGAGATTGTGCAGCCTTTCAACCAATCTCCGCTCGATAGCCACGTACCTTAGGCACGGCAAACACCCTTATCTTTTAGATGTCACTGACCCCCCCTTCTATAGGCCTGCAGGGCATGACTACAAATCCTAGTAGGATCCTAGCACTGGAAGCACAGCCATGCTCGGAAGATTAGGTAGTA",
+  "AccI-r0": "ACTCCTGTTCTGAACGGAGGGAGCAGTCTACACCATTCGTTGACTAAAATTTAAGCCAGGAAGTATTTTGGTCTCTCGGACCTGAAACATCTTAGTTGACTGGTGGTGGGGAATTAGCGTGAGCTCAATTTTTAATAGCCTTTTACGAAGTTAAATAAAGCAGAAGCGGTTCTAATGGCTATATACCTAAAATGTAGACTAAACGCCAGGTTGCTCGTCTAGCTGTCGAGTATACGAGGACGAGCTATGATATACGCTACTTAGAGACAGCTTTTAGGGACCAGGTAATTCTAGTATACCACGCGTTGCTTATCCCATCGTAATAGAGGCAGTGAGGGACCCATGCATGTGGCATGCCATAAGCGGTAATCAGCTGAAATGTTAAGTAGGGGTAACTTGA",
+  "AccI-r1": "CATCCACGCCTAGGACTCACAGTCTCGTCCAGAGAGTCAACCTAAAGCGGATACCATAGAATACTCAAGGCACTAGACCATGACTTATCGTTATACGAAACATCTTCTGATATGCCCGCCCCCTTACTGAGGTATCCTGAATCAATACTGTCGACGATAGTCTACATCCCAGAAGATGTGGGTGCGACCTGCCGACGAAGTCCGATGAGCCACATTCTGCCCAATGAGGTGGCGTGCCTGGACTCTAACCCTGGTTCGTAATTTGAGCGCATATGCGTTCTCTGACTGTCTGGTAGGTTGGTATACTAGGCCCCCGTACGAATGGCATATAATGCTAGTTTACATTAGTACGGAGTCTGGTAACTGCTCCACATATAACATCGATTTTTAGGTATAAATA",
+  "AfeI-origin": "GCTTTACGTAGGAACGCGCGCGAACAGCAAACCCCCCCTACGCAATTTCTTCGTGGCACGATGTGTAGATAACGAATGCGAGATGGGAGTCTAATAGATTGAAGACCGTCTTGGCTCTAAGGCTTAGCTCGTTGCTCTGGGTATTCGCAGCAAGGGCCAGCATCCGTGCGTGCGATAGACGGACGCATGGCATCATAAGC",
+  "AfeI-r0": "GCCTTCTTCAGCTTCGCCGTCAGTAGTACTATAACCCCTGATACTGTGTCACGCTGACAGGGGCGCACGTTATCCGATATAGCGCTACCAAGGGGTTTTGATCGAAACCCGATTCGGTTTCTTTCGTCCTCATACGGGAGCTTGTGCGTTGTATGATATCGTCCACTAAGTCATGCAGCGCTATCGGCGAGCTTACATTGTGCTTTAAGCGAGAACCCCTGTCAGCGCTGTTAGACACGAGAGACAATGCGTTATATGTATTTCTTTGTAGCCGAGACAGGAATTAACGTTAGGAAACATTTAAAGCTGGTATCTCGAATGTACGACTAGGCTACATGTCAAACAGAACTTAGTGGTCGGGCACCTCGTCGGCGTTTAGTAGCTGAGTAGGATCGTTCAA",
+  "AfeI-r1": "GGTCCAGTTCCCCTCCTGCTAATGAATAGGTCGCAACCACTATAGAGGGTGCAACCACGCCGCCAACATTGCTGGGCCAGACCCAGGATGCCAGGTCTACATAACGTAGCGCTTAGAACTGCTTCAGGTGACGCGAAGCTCTTGCCTCTCCTAACATCATATACGGGCTGCAGCACTTGGAGCTGATTGCTTCCTGCGCGTTAAGCGCTAGACATAGGTATGTTTCCCTATTTTCGTGTTAGGAGCATAGTGTACGTCACCCGAACCAACCGGCTCACCCCTGCACCGGATACAAGGTAAGCGCTGTATCCCGTTAGTCGTGCCCAGCGGACCTGCCTATAATCGACAGCACGTCCTTGGCTATGGTATAGAGGTATCGGTGGGCCCACACAGCCAACTC",
+  "AflII-origin": "AAGCCGCTTGATGAACGATCTTCCTGGGCTTGCCTACGAACACGTCAATAGATAGGCGCTGCTGTGGTTGGCGTTCGAATCCTGACTGATCTATACCGGGTGAGGAACATCATGCAGTGGAGCCTTACGAAATCGTTATCGTTAGTTCTATCGCTCATAGACACCCGAAACACGATACTTTGAGCAGATGAGCTTCGCTT",
+  "AflII-r0": "TAAAAGTATCGAATGCTCTGTCATCGAGGGGGAACAAACTCCGGTCTCGAGCCCATCCTTGTATCATAGCGAACGAGAGCATAACTTTTGTCGTAGTTAGGCTCTACTTAATTTATAGGGGGGATTGTCTGCGACCTTTCTAGTTCAACGCTTAAGCAGAAACGACGAACTCCATACGGGGCGAAACAGTTCGTACACGGCGACGACGACGTTGTTACAACCTCGATCGTCTGTTTACTAATTTGTGCGATTAAGCATTGTCGCAGGCTACGAGTATGGAAATCAGTAACCTCTTAAGATGTCAAGAGTAACCTGCATGTAAATTGAAGACTCATGGACGGCTTTGAGAGCCTTAAGTAGTTTTCATGAACGCAGAGCAACCGGTCGAAATATTCAAGCA",
+  "AflII-r1": "CGCCACTCGCAGCCACCAGTTGCAGGTCGACTAAATGTAGCGCATTCTTAAACATTCCAGAATTGCAATCTGATTGAGTTCTACAAACTGCTACGATGTCGCTGAAGGCATTGTTCATGCTAGGACTATTCCTCGTAAATTCAAGAGAATGCTAGATTTCCGATCCTTGCTCGGCCCGCACCCCAACGTAATTATGTATAGGGTAGTTAGCCGTTACCCACAGCGACCTAAGTTATTGGGTGCGAACTGACCCCTCCAAGTTGAAGGGTACTGATCGAGAATGCACCGGTCTTCGTGATGTATTAACTAAGAGACCGGACGGCGGTCCTGACCCACCGCCGATGGGGCAAGCCTAGGGCTTAAGTTAAGTAGGTAAAATTACTTAAGATGTGGCGCTATA",
+  "AflIII-origin": "CGTCACAAGGCATTGGAAATATGATGTTGTGTCCCACTGCCACCCTATCTGGCGAGTAGGAAGAGCCATTGGCAGATTGTTTCTATATACCGCTCTATGGTGCATCCGAGACGGAAGCATTAACTCTGAGTGATCGCTCTCCGCACTTGAGTAATTATCACAATCCGGTGAGAGGTGATGTGGGCACCAATCACCAAACG",
+  "AflIII-r0": "CGTTGGAGTTCTTAAAAAGGTCGAGACGCGTGCGAGGCGGGGTCCGATTTGTACAGAACAGTCACGAAGACCCTACCAGCTGAACAGTCGGTGTTGTTGCAGACGGCCGGAAAGACTGCCTTCGTATACCTTAACTATTTTACTACGAACTTCATTGAGGTGGTGCTGGCAACGCCGTCTAAACAGCAGGCAGTTGGAGATACTTCGAGCGCGAAAACCCCAATCCGAGTGCTTCGGTTCGCATCGACAGAAACTACGTCCCCGACTAGCTCCATCTTCAGCGCGACATGTACGCGTTTGCTATCTCGCGTCAAATAAATGTGGCGAAACTCGGTTGTGACCTCAGTCTCTACGTGTATTGACGTCATGAAAGGGAAATTAGTAACCCTCTGTTCAAACC",
+  "AflIII-r1": "GCGCCAATCGTGAACGATCTTGAGAGTTCGTGTGTCGATCGTGATGAGGCCCCTAGTCCCGGTAACGCGTACACTGCTTTAAGAGGTTCCACCGTGCCCGTGTCATATCTCGTCTGAAATCTCGCGTTGGCTAACCTAGCCGTATGTCTGACGGTAGCATAGGTCACTGAAATTTTGCTGTGGCAACATAGGTGAAGTTAGACAACACTGCGAGGACCTCGCACGCCAGAGCGTGGTTAGTCCAGCACGATTAGGATTGATCATACAGCGTACAGTGTTTACAAGTAAAGGATAACACGTCCACGACACTGACTTTTTCGCTTCTCACCACGTCGCAGATGATCAAGCCACATGTCACATGTCGAGAAAAATCGCGAAAGGCGTAACTTATCTTCTATTA",
+  "AgeI-origin": "GGTTTCTAGCTTATTGGTTTGCACGATGAGCCTAGTTCCGAAGAAAACGCAACTCTGCGGGAAACGTTGGTTTTAGCGTCTAAGATCGTGCCACAGGCTGCCAATCTATTAGTGCGCGGCTTCTCAAGGTGTCGGTCTGTTATTCCTGAAATGTTTTTATCCGCGTTGAAATGACCCTCCGTCACTGCGACGGACAAACC",
+  "AgeI-r0": "GGCCATTCTGCCCGGCGATAACAAACCCACAGTCAGCTCATGGCAGCCTTTTCATAGTCAGGAAATGTCCTAATTGACGAGTCAAACGAGAGCCTCCTGGCTGCCCGCACCAGACGTACCTCTCTCACCGGTAAACCCTCTAGGCTCAACCTACCACGCCTAGATTGGCGACCGGTCCCCTGCTTATCGGCCAGTTCGATGCTTGCTTCTTGTTAGCGGAATACATCGGCTGTCTTTGAAATTCAACACAGGACGGGACGCGCCGCGGGGCCTATCCACAGGGGATGCAGTTCAAGCCTATACTCGCGACCGGCGTTATATCCCTGATACCGGTGATCTTGCGGAAACAATTTGAGTATGGGAAATTGAATCGGCTCCCGAGACGATAAGGTTGCCTGAC",
+  "AgeI-r1": "GATACCGTAAACCAGTCCGACACGTCCGACAGGGGCCCTCAACTTTAGTTAAGCTTTGAATGGTCGGGTTTCTCATTTCGCCCAACCTCAATTGAATAAGTACGGCCTCCCCGGCTTACTTCCTGCGATCTCGAGAACCGGTGGACCTGCCAACCGCGGGCAGTTCGAGGTCCCTTTGTTGGGCGAGCACATCTCTGACCACGGGGTTCCAGGGCGGTCGGCGGCGCTTTCTGTCTCACCGGTTAAAGAGGTACATTGCGGGGGGTATGGGATCCTGTGCGTCACGGGGTTCATACTCCCAAGAAAAACTTGCGCTCTGCCTAGGTTCGCTCCAAGACAAAGACAGCTGCAGAGCCTCTCTAGGGGTTGCGCTATATCATGTTTTTTACCGGTCGACCCA",
+  "AluI-origin": "CTAACGTAATGAAGCGTGCTGGATATATAGTCGAAACATAGAAGCGCTGTCGGGGCCACGGTTCCTGCAGGATCTGATTTATACTGTGCAGACTTGGGCACTCTGTGGGCCACGCTGCTTTAATAAATTCGAACTAACTCAACTGCTCCAGCGCACGCCCTTCGACAGAACCGCTATGCCCGCCCAACGCGTGGCGCGAG",
+  "AluI-r0": "TATCCATCCCTGTCACACTAAAGCATATTACCAAGATCGATTAAAAATTCTCGGGCGCGTTTGATAGCGTTGACGATAGTTCAAGCTGTCCATATTTCGTGCAAGCGAAGGCAACGGGAGGAAGCCACAGACATCATGCGGCCATGTTACCTAACGGTATCTTCAATTACGTGAAGGTTACGAACTAGGCATTCTGTCGTCCAATCACCCAAGATCAAGCTGCACTTTGCATGTATTGAGCTCTGCTACTGGCGCTATGGTCGCTAGATCTCGATACCCAGACACGCCTACCCATGACGACGTTCAATACCATAGCTAGGGGACCACTCGGGCTGTCCTCTCAAGAGAACGTAGGATGTGGAGTATTCGAGCACCTGCAACCTGGACTCATGTCATTTAA",
+  "AluI-r1": "CTTAAGGCCCGGCCTGTCATTACGGTCGGGCAGGAGGGTGGTACATAATGGTTGTAAACCACGTTGAACTGAAACTAAAGCTTACCGCGGTTACATGCAATGTGTAGTTTGCACGCGCTGGGAACGAGAGCGGGCGCATAGATAGGTAGCTCAGGCGACAGGGCAGAAGCACCCAGTCCGCGAGGCGGAATTAAAGTTGAGATGGACCGAACAACAGTCGAATTCAGGATGGCCGCACAGGCCTGTACGCAGCAAATCCGCCGTGGAAGCGCAATTTTCTGCTACATTGTTCGAGTCCCTGTAGACGATCTATGGGCTCCTGAACCCGAATGTCACAGCTGCCGTAACCGGGAGAGTTAACCGTTTAGCTAGCTAATGAAAGGCGTGCCTCAACGTGTGC",
+  "ApaI-origin": "CCCCTTGGGCCCAATAACGCTGGATACTTCCAAACTCTTATTGGAGCGGCAAGCGCAACATGCTGAACAGATTTGCCAACTGCGAACCTTGAGGGAAGCATAGAGTTTGGCGTGCATACAATTATAGGTGCGTCAGCTGAGTCTGCCGCTTGTCGGAGAGCGTCCAGACTCGTGTCTGCAAGCGAGAAATTTGAGACGGG",
+  "ApaI-r0": "ATCGCGTCTGCTCGCGATGAGAACCTGCCGGGCCCGCAGGTGTAGTAAATTGGGCCCGGAGCTAGGTAAGGCTGGGTGCAGCCACACTGCACGGCATTGGCAACTCACCACCTAATGGATAGAGAGGTGGGCGTGAACGCAGGCTTGGTGTTGGTAGTGACGCCCGTGGATACCTCTGTACCTAAAGACGCAAAACGAAACGAAGCTCCTGTACAGGCCGAAATTAATGCAATGTATGGAAACGCACTTTACGGTCTCACAAGGGGCTTCAACTCCCGCGGTGTACGGGCCCGTACTGTCTCCAATGAGAGATCGTGTCGGAATAGGACTTGCATCTTGTCCTCGAACGAGTTGGGATGGAGGCTTTAAGGCGTTAGCGGCTGCGTTGATAGGAGTTCTA",
+  "ApaI-r1": "GGGTGTCGCCTAGGTTTGCGTCCTAGCTAAGGATCACACCCGTGAAGGTCTCCATGGGTCACCACCCCTATCGAATGGGCAATAGTTAAGTGGGAACGGCCCTATTCCGCGAAGTAGATTTGCCAGGGCCCTTCTAGCTGCTGGAACGTCCTCGGCGACACCTTCGAATTCAATGCCTCCAAGAAATTAGTAAGAAATGTCAAGCTGCAAAGACAGGAGGGGCCCCGCTGCCACGCAGTAGAGTCCTCCCGAACGTTGCCCTTCACAGTACCACGAGTTATAAACGAGACATGCGGTCCGGATGACACCGCGGATGTATCCAACGGGAATAAGTACACAACACTATTCCAAGATGAGTCGGTCTAGTGGGCCCTGTAACATGCGCTTATGTCTTTACTGG",
+  "ApaLI-origin": "CACCGGCAGCAACCACGAGTAGATAAGAGGCTATTTGACTATCAGCGCTTTCGCTACTCGGGTTGCCGGCTATCTTTAACCGCAATGGACCGACGGTGGGGAGGAGCCGAGGATTTTCCCATAACTGTGCTGAACCCCGACTTCGAGGTGATTGCCGCGGTCTTTTCATTGCCTAGCTATAAGTTGGTACCATACGAGTG",
+  "ApaLI-r0": "ACCTCATGATCTATAATTCTTATAGAAATTGCCTATTAAGAAGCAATTTCACGAGGCGGCGATCCACCTCACGGTGATGAGTGCTGGCTTAACTATGTCGCTGTCGACACGTACATTTCAACTGTATGTAGACTCGTGCACTGACCCATTTGTCTCACTGCCATCTCCACGACCCAAGTAGACTGAAGTACATTCCGTAGTCTTGTACATCGGACCCTCCGCCTACTATTCTTATTCCAATATTCAAAACGTGGCGTGCACAGCCGATGCAGATTAAAATCGTGACGAGCGACACAGGGACGGTGCACCAGCACGGCTTCAGCTCGATGCCGCTAAACAACTGGATTATGTCCTGGTTTGCAGCCGGATCGCTATCCGACATGCGACTCTACTTCTCTAC",
+  "ApaLI-r1": "TTAGACCGGCTATACACTACTTCCTCGTTCTGGTGGGCTGAAAATTTGGCGGATCTGGGCAGCGCGACGGTTGCATGCCATCCCTGTGCACATCCCCGTGCACTCGAGCAAGGAGTCTCGCTGCCTAAACACATGATGTGCACCGCATTGGTCGGCTTCGTATAGTGGCATATAGGTTCATGAAGTTACAAAGCGTACTTGTAATTTTCAGCATTGTCTTGAAACACTGCCCCTCCCGTGGAATGTGGTTATCCCTTCTGTGGCCTCTATTCTCTTATCCAAGTTGCACGCCAGTTCCCTAATAAAGCCGCTAAAGGCGATCCCTCGACACGTGCATGACACACAGTCCTTAATCTTCCTCATACAACCAACCCTGCGCAGGGGACATGTCCGCACGTCC",
+  "AscI-origin": "CGCCAGTCATAACTGGCGGTGGAGGCGACGCCAATGCTTTTAGCCAAGAGCCGAAGAGTAGCTTACAAAAGGATATGCAGTTCTGGTTCCGAGGATTCGGATCTCTTATTCACACCTTCTGCTCAGCTGTCGCCTCTACTACGGGGAGTATAAGCAGAGATCACTCCCCCCCATTTATGCGTGAGGCATGGCCGTTGGCG",
+  "AscI-r0": "GCGTAATCTTTGAAGCGAACCCACACGATTGGAGTACAACCTGGTGATAAAATCTCGATTGTGACCCACCACTGCCGGAGGGCGCGCCTGCAGTAGTGAGTTTCGCCTCCGATACGCTTGAGATTACCGCGTCAACGAGAGTTTTCAAATCGGTCCGAGCAACTGCGGGGGATTTTATACGCCGAGGACTCACTAAATATAGCTAAATTCGGCGCGCCCATTGATAAAGTGATTAACGGAGTCCTCTGGGTAGGAAAATTATCTCATCCTGTATCGACCCGATCTCGGATGTGGTCGCACCCTTGCTTTCATGTATGGGCGCGCCAATAGGTGGCGCGAAGAAACGTTGTTATCCGATGATGCGGTGACATGTACACTTATGGCGTCACCATAGTCATCG",
+  "AscI-r1": "CCAGGCAACGGACATTGTGCTCTCACCTTATGGGAGTATATTCTATCCGAGCCACGTACCGAACAAGGAGTAGAGTGAGCACCCCGACATCCTTGTAGATTCGTCCGCGAGTTCAGTCTTGCGATCTCTCTTGAAGAGCTGAACCACACGAGGGATAGCTCAAGGCGGCGCGCCGCTGCGAGTTAACAACGTGAATGACGTCACTTGCCATGCCAATAGATGGCGCACCCCATATAACCGCATGATATTGTTTAGGCCTCTATAGGTTTGTTCCGAAAGGGGTGTACACCGGCCGCCACGGGGGCGCGCCTGGTGTGCACCTTCGAACTTGTGGCGCGCCTCGAGCACCCCTGGGGGTTAGCGACATCACAGCAGGCGCATGAAACGCATAGCGCCCATA",
+  "AseI-origin": "AATTTAAATTCGCGTCGCTAATAGGCCTCCGAGGCTCGGTGTTACATCAGCTAAGTTGCAATTAGGCCAGTGATTACTCCCCCTGGGGATCTGATATCAGCGCTCACGAAAAGCTATCACACCACAATCTTTTGCCTTAGAAGACAGTCCGACTTCATGGTAGGGCGTAGGGCGACGCTCTAAAACGCCGGAAAGGTATT",
+  "AseI-r0": "GTTGGTGAGGTTACGTTCCTTATAGAGAGCGCAACAAGCGTACGCTAAGAATGTTTAGGCAGTCTTATTATACTAGGCCAAGATCCTGCACTCTCAGTCACAGCATTAATATGCATGCTGGAGGTTACGGCAAGCGGCCGTTGCCAGAATTATGAGAGTCCATAACACGTTGTCATGAAGCCTCTCCCTACTCGCGATCCTCAATAGCTTCCACTCTAGGAACCACGCGTCTCAATTTTTTCCCTATGGATTAATAGTATTTCTTACGCTGAACTGCGTATCTGTGTGGCCACAGCCAGCGAGCCCTAGAAGGCCCTTTCCAGACAGTGCTCCGTCTCCGCGGCCTCCAGACACCGGTATTAATGCGATCCCTTTGACCAAGCCTGGAACCGGGTACATC",
+  "AseI-r1": "CAATTAATGATTAATCCCCTCTTTTAACATCATCTAAACATATTGTACCAGGTTTGGATGGCTCCACTCGGGAGTCTCCATGACATGTTGAGGACTGCAGTTGGGTGCAGCTCAAAAATGCCCACAACAGAAAGCGGCCCGGGCCCTGCGGTCCCGTATGCAGTCCATGGGGATGGAAATATTAATCATAAACAATGGACCATGCGGGGAGCCTCGTAACTAGCGCAAAGCGAAGATTGATCCATATCACGAGTTTTCTAGTGCACTACTTCTCCGATCAATAGTGTGTATGAATAACCTATAGTAAGCAAGCCGTTATGGGCTAGTTGACCTATTGGTCTCCTGAATAGATCACCACGGTCACACCGGTTAGACTCTGCTAATAAATACACCAAACGCG",
+  "AvrII-origin": "AGGTGGGCCAAGGAACTCTGGGGGGCGTCATAATTTAGCTTAAGGTGACACTATCATTTATTATTCACCTTAAACCATCAGCGTCAAATGGCGTGCGCGGGCAGCTGAAAAACTCAAGGAAATTCGGTTCGCGAGGGGGTACTGCGCTTGGGAGCACTGCGACTACGAACTTGTTACTAGGATGTCTTCAGTCACGCCCT",
+  "AvrII-r0": "ATTGACGTGAGGTTGTAATGCCAATAACTGTCGGAGTAGGTCAAGCTAGGTAGGTGCACCTAGGAGGGATGTCGCGGTTAACGTACCTTCTGCTATTCCTCAGGGCAACTACTAGTGCTCTAAACCCGTTGCCAATCTTCCTATAGGCGCAAGACGGCATAGGCGGCCAGACTATGTCAAGCTATCGACAATCAGTCCGCGAGGGCGATGGTGATCATCGGCTGATCGCGCACACAATAAATGAAATATATAGACTCGCGTTAGTGCGAATATGGGGTTATTAAGCCTGCGAAGACATTAGTAATACCGACCGATCGACAATACCGGCATGAACTCTCCTAGGGAAGCACCAGGCAAGCAGATCCATAACATACAGGATCCAATCGACGTTTGGGCGAAG",
+  "AvrII-r1": "GGTAACACAATGAGAACGTGTGCATACTTCGCTCTGCCACCTCATTGTAGTCCACTTGTGGACTTGTACCGCCTCGGATGAAGGTTATCCTAGGCCTGAGATAGTAGACTTAGTGTCAGATCCCGTAATGGCGTGAGCCGCGCATCTGGGACGTAACGGTTGGGTCGCTCCTTCTTTCTTCGCACCGTGCCCGCACCCTAGGGATTAATCGCTGAGTTTACGCTGAGTTGTAATGAATGGGCGGCTGGCAAAAAAGTTGTCTGAAACATCCTGTTCTGACAGACCTCACTCATCCACCACCCAACCCCTAGGCCATAGCTCCGAGGGAATTACGTCGGGAACTTACTATCGGGGGACAGGCTACCAGGTCTCACCAAAACGATTCTCATCTATATAACGG",
+  "BamHI-origin": "TCCCGATGAACCAATAAAGGTCGCCTACTTGGGTACGCGTTCATGTCTCTATCAGCCTTCACTCAGCCCATGACCGGCACAGGAGGCGTTTCCGCGAGAGACCTCCGCTGAAACGCCACCACCGCAGAACTCACTTTGGGGAGAATAACCACATTCGTACGATCGATGATTACTATCCTTTTTTCACAAGGACACCAGGA",
+  "BamHI-r0": "AATTAGCGCCTGGTGCTCATCACCTGTATAAAGCCAACTGTTCTAGGATGGTGCAAGAACCCATCTTTATGCTATGCGCACCATTTGCCTGTCAATCATTAAGCACGAACGCAATTTATGTTATTAATCGCCTGAGATGCGCCTTGTACAGGGGTGCCCCAAGCGTCCTCTGCCCGAACTGGCGAAGTATCGAGGATTCCCTGAGACTACAGCGGGTCGCTTCTGCAAACCCCACTGGAGTGTTGCGGCAACCCGGATCCAATGCGGCTCTCATTCAGGTTGTTCTCAAGGTTCACAGTAACGTTAACGCAGTAGGACGCGACCCAACTGAGTCGGGCTAATTGGTGCGGATCCAACTGAACGTATTTGAGGATCCTCTGGGAGTGTGGTGCCATGATAT",
+  "BamHI-r1": "AAGTTAATATCGCCATCAACACCAGGTGCCTATAATGTAGCGGCCAGCCATGTCAGAAGTAGCAGTTTCTTGGTCTACTAAACACAAACACGACGTCTAGCTTAATCCCCATTCCGGTTCGCATACTCTAATCGAAATTTCGCCACCGGACATTGTCTTAAGTTCAGCCGAATATATGTTAATATGTGGGCGCGAAACGTTCCTGGATCCCAATTCGAATACTCACTTAATCCTGTTGTTGGTGCCAGAAAGCTTCGTCCGCGGCAGGATCCAAACAGCAGAACCTACTCCGGAGTCTAGGTCTCGACACTAGCCGCGGTTATAGAGTCTAGCACAGACAGGTAACCTTTGCATGGATGGCCGAAAAGAAGTACTGGGACCCGTCCAAGGGATCCTTTCT",
+  "BbsI-origin": "GACGCAGTGTTCGCCATCCTATTCCCACGAGCAGCCTTAACGATTGTCTAAGCCATACCAATCGAACCCTCGTCCCGGCCGTAGATCTGCCAGTATTCTTAATATATACCGACCTCTCGATGCTGTCGTTCTCCACCCTTGGCTCCGGTAAGGTCCGAAACTCAGGGCACCCACCCGGATGTGCCCATGCTTCGTTAGAA",
+  "BbsI-r0": "ATGGGGGCCCCCGTTGGGGAAGAAATACCAGACAGACGAGGCCGCTTGGAGTAATGCTGTACCGCCCGGAAGACCTCGGCTCGCTGTGCTAGCCTTATTCGAGGTGTCCTAACGTTTCTGATCATAGAGAGATTCATTACTTTCCTAGTCCAGAGAAGATGCTGGGGACTAGGGCTCTCTGGAATGTGATTTCGATACAAATTGAAGAGAAAGACCCAACCGGGCGAGGTTGGAAGACATATCCTAGGCGGGTATGCGGGCAAACATCGAAGACACGACGGAACGGAGGCTCCTATCCCTTGTAGTGCCACGTGGTCTCCGATAAAAGCGATGGCCGTGAAAAAAGGGTGAATAAGACTACTGGTTCATGTGAGCCTAGGTGTCTGGACCATGGAACCGG",
+  "BbsI-r1": "ACTGTCCGTGTTAGGACAGTTCGGTCAGACAGATGGCATTGAGCACTCTTGGAGTGGGGTACCTGCTCCCAGTTGGCCACCTACTGGTGCTATTTATCTTTTTTCGAGGAATATATACATGGTACGTGGCGTTCATAAAGATCACCGAAATCGCGAACCTCTGCGATCGGAATTCACCGTATCCTTAGATCGGTGCCATACTCCACCATTATGGGAATTGTGATAGACCGGCCGAGTCTAAGGGCTCCCTTCAAGCCCCGAAGACGGCGGTACACTCTTTGCTTAGGGCACGATGGCATGGATCTCTAGGGAATGGGTTCGAAATGCGCAGGAGAAGACACGGCTCATCGCAGGGCCGTGGGGCGTTTTTGTGCTCCTGCACGGAAGACTTGCGGGCGCC",
+  "BclI-origin": "TCATCGCGCAATATGACACCTTACACTGATCCCATTTAACCGGACTAGACGACGCTCTCATACGGCGTGCCAGCCGTCAGCTGGGCAGTACCCCTAGGACAAGATATGTGATCAACCAATGCGCGCAACCGACCCTTCTAGACGTACATAGTTTGAGGGGAACATCGGTAATGGAATTACCCCACCTGTTCAGGGGGTGA",
+  "BclI-r0": "GACCCAATGATCAACCAATCTAATAAATTCCTCTTCGGAACCTTAGGTCACGACATTTTGGAGACATCCGTAGAGAAGAAAGATGGGACGAACAAGAGTAAAGGACGACGTGGGACCTACACAGTACTAGAACTACTATTATGTGATCAATATAGTCGCAAGGGAGACACAAACTTTTGCTCATACGACCGTAGAAATAGTTTAGCGCCGTTTCTTCGTGTTTGCCCGGACCGCGCTTCTAACAGCGGACGTGACTAACCGATAGGCACACGAAGCTGCTTAATTGAGGTTGCTGATAGGGGCGTGGCTTAAGTGGCACAGCTCCTTGTGCACAGCACGCACACCATCCTCGTCTCACCGCCGTTAGCAGTAACATGCGATGATCACAGTGGACTCGACT",
+  "BclI-r1": "AAGGAACTATCGCCTAATATAGGAGCGCGAATGGGCCACAGTCTGATCAATAGTCGGGGTTCATCGTTACCTAAGGAGTACGCAATACGAGTGTAGGAACTGCGCGTGTAGCACAGCTATGAAGCTCACCCTTGACTCGAGGGTGATCAGCCGACTTGAATCCCAACCGATAGAACTCCGTCCCAAAACACCTTTATTTTTGTGCAATCGGGGGCTCTAACCGGTGCTAATTCGGACGTAGGAAGTACGCGGGTCATCGCTGCCGAGTCTCCGTCACTGTCCATCGTAGATAGAGGTTCTTGAGACCATGTTCCGTAGGGCCGCAGTGCGAATCACTCGTGATCAGGGTCTACTTTAAGGTTAGCCGCGAAATAAGTAATTGGAGACCGATCCACCAGGT",
+  "BglII-origin": "TCTAGGAGGGCATTTCGTTGGCTAGAGCATTGAATAGGGGTACACACACGGGAGCACCCATGCCATTGATCTTGACAGTGCTTTGGATCGGCGGGCTTTGTACTTCTATGACTAACGAAACTTTAACCATCCGCTGCTCAATGGAACAAGGCTACTACCACCAAGGACTTTCATTTCTATTGGTATATTGTGTAACGAGA",
+  "BglII-r0": "CTAGTAGTGCCTTGACGAGAGGACTGCCGACAGCACTAAACAGTGTGGTTTATGACCCTTTATGTGTTCGGCGGCTCTTATACCGTGTGCATGTCTGCTTCTCCACATCAGACCTACCAACCCTACCATCCCCGCCCTTGTAAAGATCAATTGGTCACTGGGTCGAAGATCAGATCTTACCTCTGCCGCGGTCCTCTGTCATCACGACTACATATACGCTGGGTCCCACAGTAAATTTAAGCGGCTAGATTGAAACAAACATTCCATGCAGTTTGCATTTGCGCAAACAGTGGTGGGCACTATTGAAGCAGACATGCTTCTTTTCTTCACGACGGGAAAACACCATACCCCGTGCCGAAGATCTAATGCCGGGTAGCCGGGCGTAGTATGTATTCTCATA",
+  "BglII-r1": "GGTAATTGTCACCGCCTTACTATAGGCGGATCAGCAGATATTTCTTAGAGTTCATGTAGTTGTACCCGACTCAACATTGCTCACGGTACTTTAGCAACCTGGGACTCCCCACGAACTTGACTCTTGACCCTGATGACCGCAACTACCCGAAACGTCCCCAGTGGGTGTTAAGTTCCCAAGGGAAATCGAGTCGTATTATAGACTAGTGGAAACCTTATCCACTGAAGATCTGTGGGTATATCTGTTCCGAGGCGCTATTTAGATCTTTTTCAATTAGTAGATCTACCCCCCTATACTACGAACTTACCTTACAAAACCTCGGGCCTGCCGGATCGTACAATAAAAGATAAGTCGGGCCCTGGCGCAAACCCAGAATGGCAAGAGATTACATAACTTATAT",
+  "BsaI-origin": "CTCTCGGACGTAGTTCCCTCAGATTTGGTCGACAGCCGATCTATGACCAGGCAAATTGCCACTCGGAACTCGCCTAAGTCAAACTAGTGGTGAGATCAGCACCAAATCTGGATTGAAAAGGGTGCTGCTGATTAAGTTCTTGGGAGGTCTAATCGTGATTATTAATGTTCAGTCGTGGAAAAGTATGACGTGGCGATGGT",
+  "BsaI-r0": "GCCTGATTAACGGCCGGAGGTCTCAGACACGTTATAGTCGGTCTCCCCATCCGACACGAGTTCAAATAGCCCGCACACTTCAAAGATGGCTGGTTCCTAGGACGATGGCTGGCTTCTTCAGTTGATTTCGACATTACCACCCAAAGTCCCGGCGTTACTCCAGTCACCGGCGACGGTGCATGCCTACCTTGTCCCTAACGTAACTCGATTATCACTAACCAAACGGCTGCAGTACTACTCGAGAGGTTGCGATGGATAATGCACCGAACGACAGTCAATGTGCGATATTGATCTACGAGTTCAGGATCAGTTCCTCAACCAAACTCAATATAAGGACCTGGCAGAACAGCATTGCCAGTATGGTCTCGTAATCCTCACAGTAAGGCGTGAAGAGAGGATG",
+  "BsaI-r1": "GAATCGGTCTCAGAAGCTGCTGGTGTCGGTAGCGGCGTTTTACTTGTGTGACGCTTAAGTAGGATGCGCCCTGCATAAGCGATCGTGACGCGTCATAAGAAAATCAAAGTCTAGGAGTTCATTACTGTCGAAAACGGGATAATACCGCCGACACGGTCCAAGGGACACCACGATCCTATCCACTCCCGTCTAAGCAGGACCATCAAGGAAGCTCCCCTAGTATTAAGCAGTCTTCGCCACGGCGCGCACAGTGTCTAGTAGAATTTAAGAAGACTGATCACTACTCTCCGCTGCCAGGGTCTCGAACGGAAAGTGGTAGGAGGTCTCTTGTGACCGGATCGACTAGTGTAGTGCGGTCAGACGACTCATCAGCGGTATGGCCTAGCTATGTCGTAGATCC",
+  "BsiWI-origin": "ACGACACTACACCTGAAGGACTCTTTTGGTGAAATTGTCTTAAACGCTGACATAACAGACCGCGCAGAGTTGTTTTCATATTGCTCGTATGTTAGCGAAGAATGGTTCTCACTGAAGGCTTATAGAGATATTCAACTGTATTTTTGTAGTCAGAGCAGGGGATAGTAAGGCCCTCGCGTCGCACCCTCTCTCTGACCCGT",
+  "BsiWI-r0": "CAGTACATACTTGAGTGAACTTCCTACACGTTATACCGTTCACGCTGATTCTTTCTTAATAATACACGTTTCTGAATCTAAGTCGGCCAAGTCTTAGAACGTAACTTTGCGATGATTTAAAGTTTTCGACGTACGTTCGATTAACAAGACAAACGTAGTGAAATTAACTGCACAGTCCGTACGTATCTCACGCAATACGTACGGAGGCGTTCACATTTGCTCTACTCTCGATGGTTCAATGTGCGACTGGCAGTAGCTCTCATTCTGCCTGTTTTCCGCCTCTAGTCACTCGCGAGTTTTCGAATATCAACTCTTTGCCGGACGGCTCGTACGTGGACATTTGCATTCGGCCGTGTATGTCTATGACTGAACGGGACTTCTCCGTTCTGTGCTACCCGAC",
+  "BsiWI-r1": "AACTGCTCGTACGACGTCCAAAGATCGGATTGCAGATGTATACACTTTATTGTCAAGCCGGTTGTGGCCACTTCGGGGAATGAATGACTTTTCAGCTCGATTCGGCGGCGGGAATTATCAGCCGCAAGAACAAGTGGTCCAACTCTCACACCTGTGTGAGGTATTAAGGAACAGGGTGGGTGGGGGTTAGTAATGCTCATCAAGCTGGCATGACCACTTCTCACTGTATGAGTATGACGGCGGCTGAACGATTACCCAATCTGGCTGTCGGTAACGATACTACGAGGATAAGGGCGATGAATCCGTGCACCATTTTATTTCGCCGTACGGAGTTTGTCGTTAGCTTTAGACAGACATTAACACCACACGTACCTGCGTACGCATGATACAGATTAAAGTT",
+  "BsmAI-origin": "TCAAACCTATCACGCAGGCGAACTCCATTAGTTGAACAAAGGGGACAAATTATGTGTAATTAACCCTCGTATAGTTCCTGGCCGGGGGTGGAAAACTTGTGTAGCTGACAGCTGGAGGCCGCCTGCCATCCCGAGGCCAGCAGGTTCCCGGTCAGCGCATTGTGCCCCAGGCAGGACTTGGGTCGGGAAAGAAGCACGTC",
+  "BsmAI-r0": "CGTATCCTGTTACTGACAATAAGCGTTCTGAAGGCTTATAGTCGCACTCCTAACTAAGTAGACTATCTCGCCCCAAATCTTGTATCCTAGCCGCATGTTCGCAAACTCTTTTTTATTAGGCAGAGTGGGGAAAGACCGATAACTGTTATCGAAACATGTAGTTGGTTCGTATATATGGGAATCTCCGGGGACGTCGATATGGTTATTTGTCTCGGCATCGCTCTTGTTTGCTTATTTCCTGAATACACACTACAATTCGCTTCAGATTCAAGTGCACGACTACGTTTGTGCATCAAACATTTTCTTAGCTTGATCACCTCGAAAGACAGTGTAATGTCGTGTTATGCGTCTCGTCTCCGCTATGCTCTCATATCGGGGCAAGATGCTCAGGACACGCCAC",
+  "BsmAI-r1": "GAGAGCGTCATTTGGTCTGTGGGTATTGTCTCCACCTTGTAAAGTCACATCCGTTGCAGTACGCCGTGGCTAAAGTCATAAACTGTCGATGGAGGTGGGTTCAGACGAATGTTTCATTAAGGCACCCGGTCTCGATTAGCCGAAAATAGATTTAGCCTGGATGTCCGTATGAACCTGTGTGCATGTTCATAAAACGCTGATTACGCAACCCATTGTTTTACCGATAGCTAATAGATGCGAGCCTTATTAGTGCAGTCTCCTAGATAATGTAGAATCATCAATTTGTGCCTAGCAGGTTAGTTCTACCCACCGCAGGCCCCTTGTGATAGGGATTCCGCTGGGGGCACCGAGGATATTCTACATATAATACAGTTGCGCCTGGTCGCACGATCCCAACTAC",
+  "BsmBI-origin": "CTCTCGACGGCTGTGTAAGTAGTGTTCGCCCTAATCTCTGCTCATGAACCTAAGTCAGAAAGACAACGAGTTGTGAACCACTGGAAGAAGCTGTATCCGGTTTGAGAGTATGTTATTAGAACCAAACTCTAGATCCGCTTAGGTCACTATTTCAGTTTGACTGCTACATACTGGACACGTCGAAGTTTGTATGAAATCGT",
+  "BsmBI-r0": "TGAGATCCCTGGTTCACCCGCCGCGTACTGGCCTGACGGGTATCTCTGCAGCCCGCCACCTAAGTTGGGAACACAGCCTGTAAAAGGCCAACCCAACGTCTCAGTCCACCGGATATTGATGCGGCAGCGATAATAAGCCACATATTTGTGTCTCCTCGTTCGTAGTACCAACCAAATTTGAGGAGAGAATAAACTCCAACAATTATGCAAAGCGAGGCGTCTCTCTATCTGAATGTGGCTAACGGGTCGCGGCACGCCATGCTAACTACAGCCACGTCTCCGCAAGGACCTTCTGTTCCAGCGGCGCATACTCCCAAGCCGCGGGTTCATTAACCTGGTAAATATGTTCGATTTTTCATGGTCACGATGTCGGGAATTTCAAGTGACTGGCTTTAGGCAA",
+  "BsmBI-r1": "AGAGAGGTGCTGCAGAGAATTACGCCCTAGGGGGTCACCTCACATAAGGAAGTCCGTGCGCTTTCAGCAACCACCTGGTCAGTAACAACCTTGCAGGACGATAGTACTTTTTCTAGAGAGGCCCGGAGCTGAGGTTATCGATTGTTCGCGGTGTCAAATCCAGGCCCGAGGACGGACGTCTCATTTAATGTAACTCAAGTGGACTAATGCGTCTCCTAATTGGTGTTTTAGTCTACTGGTGGCTTAATTCCAATGCGGCTGATACTGCTTTGGGCGTACAGTGGCTGTGTGAGGTACGTCTCGTAAAGGGCAACAAAGATGCGTGACGCGCTGATCGTGCATCTGATACATTCAGATGATCGCTTATCAGCACAATTAACGAGTTCGGGCATCTAGGTAA",
+  "BspEI-origin": "GGACAATTCAACGTAGGGCTAAGACTAAGGCTGTATCGCCCGAAGTTCCCCGTCCCCGGAGAACGGTTCACATGTGAAATCTGGAGATTGTTCCCATACTCCTCATCACGGACATGTGATACGCGATGCCGGATTTCTAAGGGTGCCCAGAGCCCCGTGCATAATTCGGTGAACACCCCGAAGACCAATTTCATATATCC",
+  "BspEI-r0": "AAGGCTTACTGTACGTGTAATTGAGTGAACGCCATCGCTCCCACCAGACCGGCAGTCCAGCGGACTACAACATATGTGACTTGAGAACGTGATGTATCGTTCCGGATCCTTCTTAACTGCCCAATGCGTCCGGAGTCCCGCGTTGTAATCGTTTAGCATGGCGCAAGAGGCTAGCGGCCGTGGGTATTACACGTAGTCCGAGAGTCATCCGGACGGAGGTACAGCGATCGACGCCACACTCTCGGAGGGGCATGTACTAAGCCCGACTCACACCTTGCCGGTCGCGCCAGGTCGATTAGGCGATGGCTGCATAGCCTACACCCACGTCAATATCCTCTAGTGGCCTTGCCCATTGGCCGATACGGTGGATCACGCTTGTATATTGGAAAAGTTAACGGCG",
+  "BspEI-r1": "AACGCGCACCGACAGACAGTTTGCATCCGGACGGAATGTGAGTTGCCGTTATCGCGATCGTACTCAGCCTCGGACATCGGAGGCGTGCACCTGGACGAGCACGCCTACATTCGATGGGCCCAGCCTCCATGCCAGACCAGGCGGAAGACTTGACAGATCTTCTTGAGGCGACTTAAAGGATGGTGACCTATAGCAGCTGCTGGGGACGCAGGCGACTGTCCGGAAATCCCTGTCCGGAAGTCCGAGTCGTGCCGTCACCGGGAGTTCGAACTGTCGTTCATACTAGGGCATGCCTACAGGGAAACCCACAGAATTATTATGTTCCTAGGAACGCGGATGTATAATATGCGCACCCCAATTAGTCGTCCCCCTGCCTTTATGAACGTGGTTAGGGTCATTG",
+  "BspMI-origin": "TGCTGCCAGTATGATCAGACTCAGCGTCAGGAATACCGGACAACGAGAGAAACGCTTTACGTTTAAAGGAGGCAAATCAAGCGTACCCGCCTAGATTAGCGCTTTCTATCAACTTGGTCAGCAATAACACATACGGCCTCTCGCGCTGAATCCTTGCGTAATCATTGGAAGTAGCATTGCACGACATGTATGTCATGACC",
+  "BspMI-r0": "TACACACGGGCGATTAGATCCTCTTGCAATATCAGGGTCTCCCGACAAATTCGGCCCAAACAAACCTGCTACCCTGCTTACCACAGTTATCTCGCATATCGGCCTAGCCACTATCGCTGGGACGGCACGACCTGCCGTGCGTTACGCCTCAGTGGAGGACGCTTTACTGCGGCTGTTAAGCGGAGCCGTCCCGGCGTCTGACTTAAATTCCATGGCCGTTATTGTCAGAACCAGGGATACAGTAGGTCACATTCGATCGCGCAGTGTGGTATTCGAAACTAAACCTGCACGGTAAGATTCCGCCTTTCATATGGCTTGATGTGGTTACGGCAAACGAGCGCGTTCATGCAGGGCGCGCGCCCGTCTACCAGCAGATGGCCTGTTTCGACCCCCGGGGTAC",
+  "BspMI-r1": "CAACCTTTTCCGCATGATTAACGAGAGCTATCGGACTAGTCCACTCACCGGCGAGAGACGCAATTCTGAGGTTGAGTAAGATCAGTACTCACCTTGTACCTGGGTTCTAGCAAATGCACAGGAATCATGATATTTCCCTCGTTTCTAGCTACGCATGTAAGACGGATATGTGTCGCCACAAGATCGGGTTGGCACAGTCAGCTGTCGACCTGCACCCGCTCTTTGGTTTCGGCTTTTCGGGAATTTCCCTCTTAGCGGATGCCCATGGGACTCTTATAGATACCGATGGTTCATATGGAGTTTATATACTGATTCACCTGCTTTCTATCTTTATAGAGGTTTAATAGGAGTCCGCGTGAGATGGACCCTTGTTTGCAAATTGAAAAACCTGCGTCGCTTA",
+  "BsrGI-origin": "ACATGATCTTCCTCCATCAGGTTAGGTTCTAAAAAGGGACACACACTAGCCTTCAACGCCTAGAGCTAAGTCTCCCGAGAGCCGAGAGAAACGGTCGTCACCGCGAAAGATAAGCGGTATGCACAGCCGCGTAATCGCTTTCATAGTGGCTCGTTGTGTAGTTCAGTCTAGCTTAAAATCGTGATCACTTAAGGCGATGT",
+  "BsrGI-r0": "CGCCCAACTTCGTCCTACATTACCTACAAGGTTTGTACATTGTACATTCACTCTCACGTACCCGCATAGGACGAGCTGACGACTGAGGGTAAGTCTGGGGGATACTCTATGATTTACCCGTCTGACGTAGGAACGGCCCCTGTACAAGCCCTATTGTACGGTGTGTCACCGGGTTTGGCCCGTCGCATTCAGCTCCCCTGCCGGTGGGTTTATCTGCTTGCAAAATACGATGCCGTAGTTCAGCACAACCTTAAAAGATCACAGTTCGCTAAGCCGCTTTATTCCGGTTTGTGTCTACAGCGCTATGAGAAAATAGCAAATCGATGAATAATCGTGAGGCCCCAAGATGCCAATTGAACGGTTCCGTGAACTCTTCCACTCTAATAGTGCTCTATCAGTG",
+  "BsrGI-r1": "CCATCCCCTCGGACTATTCTGCGTCGTCTATCTCGGATGTTTACAGATTTGGGAAATGTGTACACGTTCTATATCTCCCGATAGACAGCATCTAGTAACGAAAGAGACGTAGGACCACCCAACATACGTTTAGGACCGTTCCGACGGGCTCCTGTACAGGTTCACCTCTACACAGGATGGCATCCAGCCTACCGCGGAGGCTTGTTATAAAAGGCCGCGCGGAGGCATTGGTCGGGTTGGCGCCCATTTGTACAGCACAGGCATCACTGCCATCAATAATACCAGGACGGGCGGCTTTCTGTCTCAAGACGAGATAAGTAAATTCATTTGTATGCAGTCTAATCAAGCTGTTAAGTGCGTAACCATTCTGTGCCTCATTTTCTGCCTTTTTCCACTCAAA",
+  "BstEII-origin": "ACCGCGAACCGAGGATTCATGCCAGTCGTGAATGGATCATGTCCTCACCTTTATCCTCCATTACATGGTGTGGATCTGACATAGAGTTGTCCAGTTTTGTAGTGCGAACCATCCTATGCTCGGGGCCACACGGCAGATCATTAGAAGGGTGAGCGAAGGTCAAATAAACCCTCGCATACAATACGAACTCCACAGCGGTT",
+  "BstEII-r0": "CCCGCTCTAATTGAGGAATCTGACGAGGTAGTAACTACACGCGGCTCATCGTCCTGGCCCTCTGTTGCCTATACACAGCAGCGACAAACGAGTCCCCTCCCCGCCCCGTTTTATCTAAGATTTCATCTATGAATTCACGCACAAAATATTTTACGAACGTGTGGGGTAACCCTAGTTTGACTAGACCCGCACAGAAGGGTTACCCACTGATCCAAGTATGGACAGTGTGAAAGGCTGCGTAGGAGACGATGAGTGCGCGCAACCCCGGCTCCCTATGTCGGGTCAGTAACTCCGTCTTAATTATTGCTAAAACAAGCCCCCACTTAGCAGTGCGGTTAGGGTGCTGTAGGATAGGACCAGTAGGTCACCGATGCTAGTAGGAAACATGCCCCGTCCTATG",
+  "BstEII-r1": "GATATCTTCACAGAGACAGAAGCTATTAACGAACAGGTAACCACCGATTGTCCTATTCCTCCGGGTTTTACAGTTAGCCAAATAGGGGTGGCGCTAGTCATCGAGGAAATCCAGCCAAACCCCGGGTTGTGGCTCCAGTCAGGGAGAAGATAACTTCGTTGCTTTGGATTAACTCTTTCCCGAGTTGCTGTCTTGATCGAGAGGCCAAAAGACTCAAGATTGCGGTAATGGACCAACCTGTCTGGTCTCATACAAAATTCACCACCGCTCGATGAAAGGGAACCTTCTCTTACAGGAGGGTAACCTGGTGTTCAGCGGTTTGGTAGTCTAAAGGGGTCTGTGAAAAGCCAGGTAACCAAATTCCCGGAGTCAGAGAGCGGGATGCTAGAGTTGAACAAAA",
+  "BstZ17I-origin": "TACAGGAGAGACTTGTTTCGATAGCGACGAAGCGAACTTTGGGGATTAAGATCGGGAGTCGCCGGGTACCGGTGGACACCAGAGAAGATCTAGACACAAAACAAGTCGACCATGGAATGGGCACTTAGGTTCGCAACATCCTGCCAATTGATTCGTAACCATGCTCCAGTTATTAATAGAGGCCCAATAATGCTCGGGTA",
+  "BstZ17I-r0": "CGGTAAAATCCTCGCTAGTTTTACTTGCCGGGATAGTCAAGAAAGAGAACTGTTACTCGTTTAATGTGCAAAACTGCACCGTCAACGGCACAAACGTATACATGACTAGTCATAAGGCACTGAATATTAACTCCCGGTATATGATGGGCTTGTCATCTCTCCTCGGGTCATAGATTTGAGGTATACTAAGCATCTAACGAGCGTTAATTGATGCCTGTTATCGCTCTTATCTTGAGCATGACCGGCCTAGAGTTTAATCTGTTGTACTATTATAATTCTGCTTGCGAACTTATTCAGATGAAACCACGATAAGCCATTATTGAAGGGAGGATATTAGGGCGTTAACCCTGCACTTATAACAGAGAGTATACTCGATTTCCTACATGCGATAGGCAGTCAA",
+  "BstZ17I-r1": "GTCGGTCCCAAGCCGAACAATGCCGTCAGACAGTATTAGTGAATTCAAAACGTATACCTCTAGGCTCGATACCGGGGGAGGTCTCTATATTGTGGTCATCTTGTATACATAGTTGTGGTCCTTGTAGCGTATGAAGGTCTCTAGTATTTTTGGTCCTGCATTTTTGGGAAAAGAGGATCCTATGTTTCAGTAAGAATAACAACGCTTGTAACTCACCCAGTGGATTAGCCACCAGTGGCCGCATGGCCTATTATCATCAGTCCGGCTTTGTATACATAACGAATCGCTCCCTAATACGCGGTTTCCGTGGCTTCTAGCGTCCAACTTTACAAGGATTAGCCTGGCCCGGCACAACGGAAACTCCAGGCAGTACGCGGTCCCGTCCCCGGGGCAAAGCCGG",
+  "ClaI-origin": "GATTGTCCGCGCGCTCCAGACAGGCTGTTGCCTTCTTCAAATCGACCTGAACACTTAAGGATTAATTACTACTAGTAATAGACCGCCCAGCAAACACCCCGACAGTAGAGGTTAACGGCGTGCGGGAAAACCCGAAATAGTGCTTATTGTTGGCACCATTAGACCCCCTCCGTCTACCAGATCGAATTGTCAACCGCATC",
+  "ClaI-r0": "ACACGAGTGCCAGTCATCCCCGCGGCGTGTGCAGGGGGCTGGAGCGCGCGGACTGAACTGGAGTAATTGGTCTAAGCGCGCCATCTTATCACCCAATCGTATCTAAGATGGAGGCGTTGTGACGTGTGGAGGGGGGATCTTGAATGAGTGTGGTACCGCCTCCGAAATCTACCCACATCGATTGGCCCTTGGCTCCGGGGCATCTGAAATCGATTAGGCTTCTCTTAGTGGCTGTTCCAGCAGTAAAGGACATTCCGACTGCGCCCAAACGAGCTAATTTCGTGGTTCGAGGGGGCTAGCTTGAAGCTGAAACGTCGCTCCGACTCTCAAAACGCTTATAGCGTCCGATGTTTTCATTCCTTATGTCATTCAAGAGGATCGGATCGATTCCTGAGAGGTA",
+  "ClaI-r1": "ACGAAGCGACTAACGCCGACCCCCTGTAGCTAAAAGGTATAGACAACGCCGACTACTACTAGATCCTTCATAGCTTACGACTAACCCTCAAGGGCATCCGCTCGGTAATAAAGTAGATGATCGATAATAGGTCTCTACTCGCACACTGACTCGCACGTAGGATCACGAAGAACGTAAATCGCCTTCGCTAGCTGTGTTCGCCCGGTTGTCATAGGTTTATTCACTGAACTCACAGTAGTTTTTACAGCCATGCACCGCACCAAATGTCCAGTCAGTGACCACGCTCTCCGAATTCAAACTAATGTGGAGACAAGACAAAACTATCGATCCGTCCGATCGATCACCAAACCAAGGCGGTAAGCGGCGTAAGGCTCTAGTAATATAGGATTTCCCACCGCCT",
+  "DraI-origin": "AAAATGTCAAATCTACTGGGTCCCAATGTAATCTGAGTGTGCCACAGGGGGCGCTTGCGGGTTCTTCTAGCGGGAGTAACGAGTTAGCGGGGTTCTTTTGCGGGAACCCGGTAGTCTGGCGATGCTTGTCCAAGATGATCGGGTGAAGAGTACTCCCGGTCCACGCGCATTTCACCGTCACAGCATGCTCGCGGGTCTTT",
+  "DraI-r0": "ACTTCTGTAATTTTAGTTAACCTTCACAAGGATTCCACCTACCTCCCGACTTCGTAGTTTAAATATGGGCCAGATTAAGAGGTACAAGGTTGGGGTCGGCTGAATATCAATATGCTGATGTTCTAGCCATCTCCCGCGTATAGAATGGATGACCAATGGTGCCCACCAACTTATAATCGGAGCGGATTTGGATGACCATCCACAGTAGAAGTGCGCGCACTGCGTGGGTGGGCTTGATAGTATGGAGCCTACTAGCACGATAAGGTTGTGATTTAAACGTCGATAATCCCAGGGAATTAAATATCTCCCTAACTTGGGCAAAGTCTTTTCGCCGGTGTAGGCTCTTTTTGCTCTAACCATTTAAAATCGGTCATGTACCATAAGTATGGCAGACGCAGGC",
+  "DraI-r1": "CCTATTTTTAAAGTATTACTCGGAGCTTCTCTCTTGGTAGAGGCAACTTTAAACTCTTCCCTTTTGTATCGCCACCCCGAGCCACCCTGCGCTAACTCATCTTAGTATTAACATTCGTAGGTGTTACCGACCTTATTTCTCTTCACCATTATGAGACTGTTTCTAGACCGCCACACGAAGCGTCTGTCGCCGGCTGCCTACTGACATTGCTTCCGTTTATCTCTGTTTAAAGCTTTTGGGGGTGTAGCGAATTCGGGGCTTTATTACATTTTAAACCAGTTGTACGGTAAGACATGTATCGGTCCGAGCATTGAGCTGTTGGTCCGGATACACTGATGCGCGATCAATTGGCAATCCCTTGCGATAGACCACGAGTTTGAGAACTGGGATCCCCGTTGGT",
+  "DraIII-origin": "GGTGGACCCGAGCCTGGGCGGCATGGCTTACGGTCCGGCTCGCTCTGATTGACCCTCGCGCATAACGCTATTCCAGTACAGACGATTGTTTTTCGTGAAAGTGACCCGCACTTCAGAAGAGCAAGATCGTGCGGATTTGTGGAAGCCACTAATATGCCGGAGCAGCAACAGACGTTTTAAGATGTTTAGACCGAGCACGA",
+  "DraIII-r0": "TTGGCGTCCAGTGACGTCATACATATGAGCTTGCATGAAGGAGAACTTTGCAATTCGAGCCTTTTAAGGTCTTAAAGTTACATCATGGGATGCCGGTTAGTAGGTCGTAGAGTTCATGGGAAAACCCCGGCTCATACCCGTGAGCACCGCGTGGTGCGAGCCTAATATGATGGCAGCGACGCCTTCACACTTGGTGGCTTACACTGCACGGCGTGGTTTAATAGCAGGCTGCTCGAACGAAAAACCAAATCATACGGATACCGCTTGGCATGGTACAGAACGAGTCTATATCGAGGCTGTTTTATCCCCAGGCAGTCCAGTGACCGCGCCATGAGGATTAGACGGGGGCAGCACAAGCATAAACTAGAATGGACCGAACGGCATACCGGACCCTTTGCGC",
+  "DraIII-r1": "GCCGGGTTTGTGCACACTGGGTGCCTCGGCTTTTTTCATTACAGCGCTGGTGGGGAGGAGACCAGCTCTTGATTATTATAGGCTCACACGGTGAATGCTTCCACTTGTCCTTGAACCTTACGGGAAAATTTACTGTGTTATCGATATATCTCGATCTAGGTCAGCGTTGCATCTGAGAGCAATAGATTGTGCGTGCACTATTCAATCTCCATTACGTGACAGGCTGCTGCCCGCGAATTGGGCTCGGATTTTCTATACGCTCTCCGTCATAATCCGATTTTAGAGTATCTCACCACGGAGTGCGCCACAGTCTGCCAGGTCTGGGAGCAAACCATATATCACCGCAAACGAAAGAGACCGCTTATTTCATGCGTCACGACCAGGACGTGCAGGACGGAAA",
+  "EagI-origin": "CCGGGGAAGAGCCAAGCATGGCATGATTCAATGAGGGAACGCATTTAGCCTCAGGTTGCACTCGACCGACACCGCTCAGATGCAAAGATTGACAAAGTGCGTGCGATTACTACGATAATCAATTTCTCCCACTCTGGTCTCACTGGCGAGGATTGCCAAGTGAGCGCTAGAGTCATGTCGAACTGTCGGGATACAAGCGG",
+  "EagI-r0": "AGATAAGCCTGGGGCCAAGTAGTATCTCGATGGGCTGGCGGCCGTTCGGCCGTACCCGTGTGGTAAAAGATATATTTTGTGAAAGTACGCCCTCACCTAACTCCATAGATCTGTAACCCCCTCGAAGTCACATGTAACCGGCCGATCTGTCAGCCTCGAAAGAATACGTTCGTCATGCTAAATAGAACACACAGATGAGCTTCGTCGGCAATAAGTGGGGGTTGAATTCAGTAGCCCGGTATGACCCAGAGTCTACTTACATGTTTAACCATAGTAGACCCAATTCGTGGACATTTAAACGCACATAGAACTATTCATCGGGGGGCGGGCCTCTTATGTGCACGTCAGATTCTCCTAATCAACCCGCTATGACCGTTGGCACTACTGGCGGGGGCATCAA",
+  "EagI-r1": "ATGCAGTGATTAAAACCGGCCGAAGCCAGACCGGCCGTAAAGAGTCGAGGCCGAACAAGAGCAAGCCCCCGGGAGACGGGCCAAAGGGACTCTAAGGCAGCTGGGTCGGCAGAGAGCTGGCGGATGGCGGTGCATTCTACTCACGCCAGTTTGTGGACTTACATGGCTACATTGTCATCCGATTCACCCTATTTATATAAGGACTATGCATAAGATCTTCAGCGGTTGAAAGTCTGGCTAGGCTCACACACTGTGTACCTCGAAACTTCGGCCGGAGCGACCATGTGACTATTAGTGGCGCGGGCCCGCACGTACTGCCTTGGGTGAACTTATTCGCAGGACTCGCATTCCGTGCGGACTCATGGTTTATCCACTAAGATGCGCAAACGCGTGAGTTGCT",
+  "EcoNI-origin": "ACAGGTCTCTTCCAATATTCATGAGGTTAAATAATCACCCAGAGAGATGTCTCTGCATTGTTCTGGCGCAGAAGTAATCGTCGTCACCATGATGCTCCCCTAGGAAAGAGTCATAAAGTTATTGGCTCGTCCAACAATTGCTACGTTGTCCGAGCACATCTCTGATGCGCTGTTTGGATGCCATACGCTAAGTGCCTCGT",
+  "EcoNI-r0": "TTCTACATATCTCCTTTATATAGGCCCGACCAAGGATCGCTCTAGAGAAGGACCTATGGCAGGGTCCTGACACAATGCCTGACTAGGGCGCTTCAAGGTCGGTCTATGTAACGGTTGTCCAGTAATAATGAGTCGAGGCTTTTACGACCTAATGGAGGCGCGATCGACAGACTTATCAGCTAAATATCTACGGCGCTAGCCACTGGTGGAGTGTAGCTCTTGCCCATCCTAATGAGGCCGACTCTGACGGACGTTGTTCTTTGCAGTGCCATTATATCGGTGCGAAGACTTCTCCCCTTCGCCTCCCCTAGGTGAGGGAGTCGAGTTAGAGACACTTGCATATTGGGACCACCTAGAGTCCACTGGAGAGGATGGCTCATTAATAAGTCCCGGCCGAAAA",
+  "EcoNI-r1": "CCGGGGTCGAACCTCGAATAGGCAGGGACCATTCTGGCAGAAATGGATCACGGACCGGACTCAATCAGGGTAATTGTCCCGAGGTGTTTTACAGAAACATAAGGAGAGGTCGCCGAGTAACCCGAAAGGACAGCAGAGATGAACGGTGACCTGATGGAGGCGTTTCTAGACGCCGTTCCCAACGTGTAGCGTTATAGAATCTTCAGTGTTGCGGTATGGCAGGACAGGGATCCAAGTCAAGGCATACGGAAATATCGGCATGACTGTTTCTAGTAGTGTGGCTTCAGCGGTCCTTTTTTTCAAGCAACGCGAAGGGCCAGGTCTCGCCTCACATAGGCATCGTATTCAACTTTGAAAAGGTGTGACGGTAGCTCAGCGCGAGATCTCCCTCAAGTCGATA",
+  "EcoRI-origin": "TTCCCGGGGGACGTAGACCTTATGGACGGAAATGAGATTCAATTGGCACAAGTTGAACGGGTAAGTCGGCACTGGGGCGAACTACTGATATGGTAAAACGCCGGACCTCCGATTTCGTCGAAAAGGTGAAATGGAGACCGGAGGGCACGCTAAATAAGTGAGACTAGCGGGCCGGTATTTACCAGCTATGCGCGCAGGAA",
+  "EcoRI-r0": "CCCCTGATAGACGAATTCCTTAGGACTGTCTGAGGGCGCCTTTGGATCATGCTCCAGGGCAGACTAGGTGAAGGTCGTCCTTTCTGAATTCTACAGGTTTATAGTGGCAGGGTGTCTTGCACGTCCCCACGCGCCTAACTTATGTGTAAAAAACAGCGGGCTAGCCTGCATTTTCCGAATTCTTCGTGCTCAGGAATGATTATGCTTCAAACTCGTCGTCACGGATCCTTTCAAACTTCCGCGCCTCGTACGGCAATCCCTCCCCATCCGGATCATTAATTCCCCGACTCGCATATTGGCCAGCGAATCATACATGTCATCGCTCCCTATGTAGATCACAAGCAGGAGTACCAGTCTGTACGTCTTACTCTCTAACGGACCAATGCACGTTTAAGTCTCA",
+  "EcoRI-r1": "CATGTCCCCGAAGGGCGGAGCGAAGTTGGAATTCGCGGGCTCACTACGATAGTCGACTCAATCTAGACGCGCTACTACATAAGGCTCAGAATTCTGCTTGGGGCAATTAAAGAAGACTCGATTCTCGAGGCGAAAACAGTTGGGATATGTGCCATTTCAGGGTCATGGCAAACCATGGCCCGTTGTTAGCGGAGATCTCACAATGCTCTAAAGAATTCACGATCCATATATATACCTCAAAAAGGCAGCGTTTTGAAACGACACGCAGTCTGCGTATAGAACAGTGAGTAAAACCCAAACACTTGTTATTTATAGAGCGACATCTATTGCCGCCCTTCCACGGAATGGCCTCCAGTTAGCCTACTTATTACATCAACGCTGTTAATGAAGGGCGGACCCG",
+  "EcoRV-origin": "ATCTGAGTGAGCTTGACTGTGACATTCCGCAGCGCTCTTGGCGTAGTCCTACGACTCTCGCCTGTGAGGATCTACCAAGAGTCAGGCAATTCGCCCTCCTGACGTTGATGAAGAGGCGCTCCCCAGGCCTTGCTTTTGAACCCTAGGCACTATGGAACGGGCCTAATTAACGTCTGAAATAAAACAGTGGTACGCGCGAT",
+  "EcoRV-r0": "TAAGGTGTAACCACACGATACAAGTGGACAACGATAGCCCCGTGTCCACCCTGAAGAGTGAGAATAAATCACCTACGTAGTCGGGCTACCCGTGTGTCGTTATATGATCCTTCCATAATTAAATGATGGGGTGTTTACACCACCACAGTATTGACCCCTGAATCATCCGATTATGATATCAGCGGAAGGACAGATGATATCTGAGGTCCCTGAGCACCAGGACTAGTCCGTTCAGGTCGGTACCAAAGGAGAGAGCTCCCCAAACATAGGATGAAAGGCCTACGTTTGGAATACGCGATCGCGGGTAGTCGTGCGCGGTACGGGTTAGATATCTGGCGTTTTGCGTGGATGCATGTGCTTGGTAGTGAGTTTGTCTTCGCGCCCTTGAATGCTTCGTGAC",
+  "EcoRV-r1": "CTACCAATCGTCGAATCAGACGGTGGCATTGTAAATTTGGCCAGGGATATCGACTAATACCGGTGAGATCGATCATTCTGTCGCTCGCTCCGATTCACGAGATATCATATCTTAATTAACTATTCGAATGCCGGGGGTCGAAAGGCTTCGTGTTTTGTTATGTACCCGAACTAATTATGGGCAAGCTTCGTCCCAGGTTAGATAGCCTAGCACCAACACACACCGACATGGAACGATGAAGGGTACTCGCCTAACTTCTAGCCTTAAGCAGATTCAGGAAATAGTGAGGTACATCTTGTTTAAGGACCCTGGTTGGCAAGAAGAAATGGGGCGCGAACTCTGTGTTGACCTCTGTGTTACTTAGGTTCCAAGGCTGAAACGACAAAGCCGTAATGATTTC",
+  "FseI-origin": "GGCCGCTTTGGAACACGCTCAAGCATAATGCCCTACCTCCCATGAGTGCCCGATCTCTATAACCTAACGTTTTGATTGTCTAAGTTAGCGCACGCGAGAAATACCTACAGAAAAGAGAGGTAGGCAAGTACGGTAGTTTTACTATCAGACAGCAAAGGCAGCGGCTCGTACGCAAGCTTAAGATTATTACGCAGCCGGCC",
+  "FseI-r0": "GGCCGGCCCGTGCTTACTTACGTGTCAGGTCCCAGTTGGACCAGCGTGAGGCCGGCCTACGTGGTGACGAGAGGTAGCGGTATTTGACTGCGGAGGTGCACACATCGTTAGGAGTCACATATCCGTTGGCAGATCCAATGTTCTAGTAGGGTCTGCGTCTGCACAACACAAAGGGTGCAGTGGCAGCTCGGATTTTTGGTTTTAGAACGAACTAAACTAGACGGACTGTCGTGCTGACTCCGCCTGTCCTAACGCATCCCTATAGACCACCCGGGTCCCAGTATAACTGATACCAACCGCGGCTCAGCTATGCAGTCGACCTTGCCAAAGTGGAAGGCCGGCCTGGGGTACTTTGGACACGGGAGCTTGGATGGCTGATAGGCCGCTGCTTCATTCTTCC",
+  "FseI-r1": "CTTCATGACTGTTGCTACAAGCGGATGGCTCGGCTCGTGAGTTGGCAATTATTCGCGCGGCACGCCCCGTGTCTTGGGAAGATGTGGCACGGGGATTGAACTCTCTATAACTGCCGCTATTTCTACAGTATCCGTGTAATACTGGTAGCAGCGTGTGGCCGGCCGGTTTGCATGTGGTAATCTACGACCGCCATAACATCTAACGGCACTCTATGATTGGGGCATTCAGTCTGGGCCGGCCATTAACATTCTAAGCGCCCCTCCGCTTTTGTGCAGATGACGTCAACGGTTCCGCCGGGTTCATGTGCATTCTAAACCGACCATATTACGGAGTCGGCGCCAACCGGCCACATGCCTAGTTAGGAATCAGCACGCTCCTTGCTGGCCGGCCTCTTCAATA",
+  "HaeIII-origin": "CCACACAATTTAGTATGGATGAGAATTGTCTGGCCCTGAGCGACATTACCTTACCTATCCGGCACCCCGGTACGGGAGAATACGTCAAGATTACGGCAGGGAAGCATGGATGGATGTTCGTACTGAGGGGGCGACTGAAGGGACCAGGTAAATGAAGCTACCACACCCCCCCATCGAGAGGCTTTAAGCACGGAGTCCGG",
+  "HaeIII-r0": "TGTGGAAATCCAAATCCGCATCAGACAAGTGGCTAGAGCCCCTCAGGGCCGCTATACGATTAGATGCTTGCCAGGGTGAATAGGTTCGGCTCCCGGTTCTCGCAACCTCGTTGCGTCTGCGGGCTCTTTGTCGTATCTTCGCAAACTCCATCTCTGCTATAAATTCGAGTATCAGAGACGTCCTAAGAGGATTCTCGTGTCCGTTACACTGATACGTTCTACGCTCTTAAGATCGTACATGTGCCAATGCATTCCGTTTCCGAATTATACGTCACGGGTGGAACACGATATATAAAGATGAGGTCGATAAAAACGATCCTTCCAAATAGTGTACTGTCTATAGCACGGTAAAAGTGGGCCGGCCGAGAGGGTTTCTTCCACTGAGACTAAAACATCGTCT",
+  "HaeIII-r1": "ATTGACGCCGTCATCCCGGGTTTCCTAATAGTTGGTACCTCCCTGCTGTCGAGGAGCCTGCAGAAAAAGGGTTGTTAATATCTAATCTCGGGCAACCATCGCTGAAATTCTTATTTCTCCGATAAACTTAAGAATACCTCTAGCAGGCCTCTCGGCTCTACGCTACCAAGACATCGATTGTAGATCTGGCCCAGGGGATTTGGGTTAGGTTGGCCGACCATGCGTCGTTCTGGGAAATGGGCGCCAAGGGAGACACGTTAAGTATCTGGCGCTGACTGCAGATGGAACGAAGTATCTCACTTAGACGCGCACGGGGCTCACGAGATCGGGCGACTGGTCAGCACCCCCTTCAGCGCTGCGAGGCCTCGCTCCGATTGGGCGATGTACACCTCTTCTTGGA",
+  "HgaI-origin": "GCTCTTATCGACAGGGTTACTGTTGCCGTCTACTCGGGGTGCATTCAATGCAGCAGTGGCAGGTCGAGCACTTACCCAAATTAGGAGAGGTCTATTCTCAGATATAGGACGTTCAAAGAAACCGCCAAGTGGTCCTTACTCAAACGCGTCTATAGGCGCAACGGCGATATTGATGACTCCTTCCCCTTCAATCTCTTGAC",
+  "HgaI-r0": "GACGCCCACATGAGTTTGAGGTATAGGATGCGCTGTTAGCCAGCTTCGTATCGGGTCGTGAGGCAGGCCTGGGACGCAATTTGTTATTTAGTAGGGACCTGGCCAGGGTAATCATCGTTGTTCTTAAACGGGACTGCCAAGGATGCGCTCAACCATAATCGCACGGCGAGAAGATGATGCGCACAACAAAATAACGCCCGTACTTAGGTTAGGACTGTTCTACTACCTGTTTCGTTTAGTCGTCGGTTCCATTGGCGCTTTGCTGGATAGGGGTCGCTATGGGACGCGAGACGTGCTTTGCCCAGTGTCTAAAAAGGTTTTAAGATGCTTCAGTTTACTGTAGCTTACGTATCTTGTTCGCCCTATGACGCCATGGAATCGGAAGCGGACATCTCCTTCG",
+  "HgaI-r1": "TATCCCTACGGAGGAAGATCAGGTAACGGTAAACCAACTGGGACGGATTAGCTGCTTATCCGGACGCCCTAGGCGTAATGGGTTTAGCAACAAAATCGGACTATGTCGAATGGGCGGCTCAGCAACGCCTGGACGTTGGACGCAACGTTTCAACCTAACGGTTGCGTATATGACCGTAGACGACCCAAATCAGGTCACACAGGATCGGCTATGTATGTGCTTTTTTCACCGAACGGACTGTTTGCAAACTATAATACAACTTCTACCTCGGACGCCGCGGGCACTGCAAGGTGGGGCTGTACCCATGGTCCGGGCATAGCCTTCCGCCCCGTCCCGCTAGCCCCAGGTGAACGCTGTGATTGCGGCCAAATTAAAGCTTACAGCTGGTTACTTGAGCATA",
+  "HincII-origin": "AACAGTTGCCGCAGTCAACAAGTTCGTGATCCTGTGCCTTGTACTTAGTAAAAGGAACATGCAACCCCGACTTGGGAAAGTCACAAATACCCTAATTGTTCCGGGGAGGAAATTATAGCGTCCCTGGTACAGCGAGGCGCCGTCGGCAGCCTTCATCCTTAGTTTTGTCTGTTATTGACCTTCTTCATGTTCGGTCGGTC",
+  "HincII-r0": "TCACGTTTAATAACTCCGTCACAGAATATACCTCTAGCGCCCGTTACGTTCTCTTCATGTGTATCAACAGCCGCATTGGACAAATTAACGTCGGCATAAAGTGAAGTGCGTAACATTTTCACACACGACCAGGACATGCGGCACACAGTCGGTGCGATTGTAGTGCCTGCATTTCTCCCTCCACTCTAGTGTTGAGCACGATAGCCAGTATTGCTGATCATAGACTTCCAACCTGATCACTGATTACAGCATCCCCCCACCAATGATGTTATAGGTAGCTTTACCGGACGCGCTCTGTAGGACCACACATATCTCAGGGTCGACGAAAAGATTACCCGTCGACATATAACCGTCAACCTGTGGTTCCCCTGTTGTTACCGCAGTCGAAATCATCCAGGAG",
+  "HincII-r1": "TAGAAATTGCCTTTATGCGGTAAGAACCATGGTGTGTCGTTAACGGGATACCACCATGCGACTTCCCTTTGGACTTATCACATCGGCGGAGAATGAGGTCGACGCGTCATGCCACATGCAAGGAAGACGTCGGGTGCATACCCGGCTCTACACAGTTTAGGACATGGAGTGAGATTAAGGAGGGTCTCGCGGGTACTGAGGAGTTGACTTTCACGTGGGGCCATTCACCGAGACTAAACGCTAAAGTTTCATCTTACTAACCTCGCAGTAGGTTAATCAATTCGGGTTCAGGTGTCCCGCTACGAGGGCAGAGAATAAGCCTTCCAAAGGATCGGCCGCCGGCGTAAGGATTTGACGGTTTACCAATCGGTAAGTACCAACCTTGCGACATCGTTACGAT",
+  "HindIII-origin": "CTTGTAACCGGGTTAGGTACCGTGATTAAATCAAGTCCGCAAGAGTGCCATGAAGGCTCTCTGCCAGCACGAAGTTGATGGACAGGAGGGCAACCCGCGTCATTCCCTGACTAGCCGCCTGCTCAGGTTGAACCACAACAGTCTTATATGTCTTCCAACTAATGAGAGTAGGAAGTAGTCGTGCGAGACACCTCCAGAAG",
+  "HindIII-r0": "GGTGTCTCTTTTCTAAAGCTTAGCGTATCCGGATGCTAGCCTGTTCTTTAACAAGTGGACCTACGCCTGGTTCTGAACCGTCTCCGACTATAAAGCTTCCGTGTAGTGGACAGTGTTTCCGATGACTTACAGTCGTGGGCATAGCATCTACGAAGCTTGGAATAGTGTAGAAAGGCGTCAATCTGGTGGGAGCAACAAACGAGTCGTAAACGACGGACTGTTTAATCATGCCGCACCGCAGCTCTTGAGAAGGCCGATCATTTAGGTTAGTTGTTAGTAACCTCCGGTTGTCTTATTTTGAAATACTGTCGGCCAATCCTCGCTTGCGCGATCACCCGTACGGACGTCTTGCATAAAGCTATGTTGATCACTGTAGGGGGTTCGGACCAAAGCAACAATA",
+  "HindIII-r1": "CAGTAGCAATTCACACCAGCGACCACATGCGAGCCGCATAAGGCTTTGTCGTACTACAGGCATGTTTATCATATCTGCTCAAGCTTCCAGGCCTTTCAATTCTGCCACGAGAGATCCATCAGAGGGGCAACAACCAAAAACTCAGGGCCTTGGCCACACTCGAGTCAGTACGGTAAGAAGTTACAGGATAATAAGTGAGCGTCTTAAGGCGCGAGGGAAGCTTTCCGGTCCGCCAATACCGCGGCCACTTGTTGATGTTAAAGCTTGATCAGGCCTGACTTTCGATTCCGGCTGTGGCTGTAAAGTCACCATCAGAAACAGAAAACGCGCACCACATTTGAACAGACGTTGTATGACAACTGCCGGAGTCGTGCGAAATTTATAATTGTCATTCGGAACT",
+  "HpaI-origin": "AACCGCAGCTTGTTACTGTCACATCACATAGCGCATCAGGCCACACTTTTGCACGAGCAGTCGAGTAGGGCAAAGACAAGTTCGACAAGGGCCCGTCCTTGGGAACGGCGCGTCTAGCACGGCCGAGAGTACAATAATTATGATCGACAAAAGCATATGATATGGTGATAGATCCATGCAAAGCATCTCCCTACAGAGTT",
+  "HpaI-r0": "TACAAAGATTCATATATCGATTCACTCGATAGTCAAGTTAACACGGCGTACATCCGACCTCCCAATTACCTGATTCAGCCAGTATATTTGATGTGTGTGCAATAAACGTTAACGCTATTGCTCCGGTCGCTGGGGGAAGTCATGCTTATTTATCCCTCGGAAGAAGTCAGCCTTTTGGCTCAGTCTCAGCAGCTATTAAACTTGTCAACGTCTCGAATGTCCGCGGTCTCCTGCTATCCCTTTCGTCGAACTAGAGCACTAGGCGAACCCGAAGAGTGTCATGTCAGTGTCACCCTGGGACCTACGAAGGGTTTAGGGACTGTTAACTGGGGAGGTGGCGCCACCATTCTCTATTATTCCAAATTCTAGGAGAAGTCGGTTATTTCACCTGGTCCGAGCT",
+  "HpaI-r1": "TTTCATTGGAGCTTCCCACGGCCTTGACTAACCGTGTCACTACCTGCCCAAGCGATTTTAGTGTTAACAGCGGACGGAGACTACTATGCTTCGTGCGGTCCGAGCTTAGGCGAACTGTCAAGATTTCTACACGTCAGTTGCTCTCGCCAATTGGAAGCTATAGTCAAATGCTTTCACCGCATTGGTGGTGTACGTCTACAACGCCATGGTTCGACATGTTAAGTACGGTGACCCCCTGGGCGAATGGCTCGGACTTTATCCATAGGAAAGTGGGCCCACTCTAGCAGGTTAACCCAGAGTAATCTAGATCATGGGTAGCCCGCTTGCTTTACGTTGCCGAAGCCGGGAACCTGGCTCTACGTACCAAATTTCTAACTTCGACCAGCTACAAGTGACAGGG",
+  "KasI-origin": "GCCGGAACCTGTTCGAAAGGCTTATAAGGTTTGTCGTGTGGACTCATCGCACTTGGCGTCAACTAATCCATAGAGTTGCTATTCCGGCGAGTCTTCCACGCCAACTTGTGTGACGCCCACTCCATGCAACATTATAAACAAGGGAATTGGGGAATACAGGCACTTTACGATTCAATTTGGTAAAGCCCAGCGCCCCCGGC",
+  "KasI-r0": "GAAGTCCCTTTTCCTTGCTTTACTAGAGCTTAGGTTACGGGCCTTAGTGTGCGGTTTCAGCGCTAAGAAGTGCGGAGCACGGCGCCTCCCTAACGGCGACACACCGGTGCTCGGTGCCGCCGGCCGGCGGGCGCCCATATCTGACTTTTTGAGGCCGGTCACCCTGATTGGGCCGACCCTATTCTGCCCCCAAGGCTCGCCACGGCGCCCATCTGGAAGCTTCGATGCTAACACGCTTTTATAAAATTGGGGATGTCCATAGAGATCGAAAGATGACGGTTACCGCCGGGGGCCTGTAACCTCCGCCCATAGTGCCGCTGTGCCCCATCCTATCACAGAAGATAAGATCTAGGAGTTACGGCGCTATAAGGTGTCTTTCCGGACGATAAAAGGGAATTAA",
+  "KasI-r1": "ATAGTGACAAGGTTCGGGCAAGCCATGCTGGGAGCTCCTTAGACTGAAAAATCTACACCACGGGGGCGCCCCATCTCCTCGGCCCCAATCCGGGCACTCAGGAGAACTCTAAAGACCGGAAAGCCCTCACAAAAAGTTGTTCTTGACCGCACGCTTCAGAACTGAGGCGGAACTCAAGACGGTCTTTCAATAAGTGAAGTCTAGCCCCAGGCGCCCATCAAAGTTCGCGAATGAAGATGGCTTCCGTGCGTTCCATCGGGCGTTTTGGCGCCGTCTGTCTGACTAGGACAACATGCAACACAGAGACCTCAAGCAAGAGCTCGTGTCTACACATTAATGCTCGGTGAGTTCATAGTAAGTCCACCCTTATTTGTTTACCAAGACCCTTTCACGGACACGC",
+  "KpnI-origin": "ACCGCCAGGGTAGCGTTACGCTATCGTGCTGGGGCGTATGTCCGTACCCCGCAAGGGCGCTAAAGTCGCTGTGCCTATTTGAACTAGCCATTGCAAAGTCACTAGCAACGGAAATCGGTGTTTATAGCTAGTGTTCTAGAGTTTTATATTCCGATTATGGCTAAACCGTCGTAAGTCTGGGTTGGATACGAGATAATGGT",
+  "KpnI-r0": "TAGACAGCCTCGCAGTTGAACAGATTCTAAACTATTCTAGGGTACCCCATAGTGGGCCACACATCGCTGACCACGTCAATTAGCGAAGGTACCTCTCTGAGCTCGACCCTTATCGTAGATGCGGGTCAGTTCCGTCTTTTATTTGTTAACTACTACCGTGGTTCGTAAAATCGAACAGCAGTGATATGGTACCCTAACATTCTGAATATTAGCCTGGTGCGCTAAGTGAGTATCACGAAAAACATGTAGCAGGTCCTGGACGCGGGTTCGATGATTCAAGTCTGACCTGTGCCCCCTTGTAGTATTGATTGCTGGCCAGTCGTGCGCGCCTGTCTCCCAGGCTACTCAACTAAATAATTCCTTGGAGGTTCATGTTCCCTACTAGAAAAGGCCGCATTAC",
+  "KpnI-r1": "CACGCACAGTGCGATAGTAGGAGAGCCCATAGTAGCTTGCACCGAGGCCTTGCCGTGTCCTTACGGGGGTCTGGAAACAAGTTTACGGACCGTCATCTGCGACCTCACTCCTACAGGTACCGCTTGTTGGCTTCAAATCATGTGGTCAGAGTTGACTGCGTAGTACGGGGGACGGACGCGCTGTGTAGATGAGCGGTACCCATGTTCAACTGCTCCGCTTTCTCATTTAATGCCCTAAATGAGAGGGCACTCGGCAATATTGTAGGGTACCTCAGTGAGCGCCCTCCTCGCAGTCGTTGTGACAGGTATGTTCTCTGCCTAATAGAATATTTAGCAGTCCGTCCATTTATCAACACAGCGGCGCCGGGTTGTACTTACCGGCCCCAACCAAAAGTGTTCA",
+  "MfeI-origin": "TTGCCTACAACTCCGGGGTTACGTCTCCTAGCTAGGTCTATGTCTCGGCTTGTCAGGGACACCTACAATGATGGGACAGGTTAGCACAGAAAACAATCGGCCATTGGATGTCGCAACATTGTGCCGTCGTCCTTCATTAAAGCCGAGTACTTAAGACCGGACATGAGTGGAGTCCACACAAAAAGACGCAGGGGCGTCAA",
+  "MfeI-r0": "GATTCGGTGTCCCGTCAATCCGCAACATAATTAAAATCAATGTATGCAGGTCGAGTCCAGCCACTTCCTAATATCACAACGCTATGAAGTTATTTTCCATAAACGCGTCACAATGAGGAATTGCTCTGATGTCTGTTAGTTTCTGGCATGCGCACACGGCGTGCCGTCTCTTGCGCCAATCGGGATCCAATTGTACAACCCAAGCCAGCTTGGAGGCCGAGCAGTTTGGAATGTGAGTAAATTTCACCGTATTCTTCCCACCTGGTTGTGCTGATCGACATTGATCCACAGTGTTGATGGTTAACGCCCTGATATTAAGTTTAGGTACTGGCAATTGTCATATGTTGTTCCAGGCCAATTGCAATAATTCAATACCTGTTACCGTGGTACTGTGATTCAG",
+  "MfeI-r1": "CCAGAGTCATAATATTGGTGCCTATCCATCAGTCCCTACTGACATACGCAAGACCAGAGGAGAGCAATTGCGCCCAACAGATCTAGAGAGGTAAGGCGTGGAGGTGCTACCAATTGGAGCTCCATTGGACCCCTAACGGTGAGTGATATCAATTGAACACTCATCTCATGTGTAATGCGGGCTATTTCGGTTCTTCAGTGAGTAAGAAGGAGTCCAGAATCTCGCTTAAACAACTTAAAGGTTACACGGGGGTGGTGATACACGAGTCGCCGCGAGATGGGGATTCAGGCGATTATACCACTGAGATTGAGAACGTACCGTTCATAGCTGGTGGACGCGGGCCCGTCTAATGCCAATCAATATCCCCCCCGCGCAAAGAAGATATCCGTGGCCTCGATCA",
+  "MluI-origin": "CGTAATCTCCGCTGGATGCGAAACCTGGACGTGTAACCACCCAATGGTTGCCAGCGAGGCTCCAGAGCTATTCTAAGAGGATAAACCTACGTCTTAGCGGGACCGAAATCGAGCCCAGAAGTCCCAACTTCGATCTGCTCGTACAGATCTTATTAACCAAGGGCAGACAGTTATACTCCCTACTGTGAAGTATGCTTACG",
+  "MluI-r0": "TGTCGGGCAGGCGACCTCTTGGCGTCAGAGGGGAGCCAAGTGGTTCGGTGTCGACTAGGAAAAGTTTGTGAGCCCGGAAATAACCCCATCGCCCCCGCAGTTCAGTTCACGTTCCTCCGCGGCCTAAATGGTAGTCTGACATGTGGTACTATCTCCTGCTCAGGTAGACAAGCTAGCCACCCAAATCCGCCCGCAATAGGTCACGCGTGGAAATGCTACACGAAGAGACAGTTGACGACGCGTGCCAGGCTCCAAACCATGATGGTGTTCACACGCATTGATCATACGTGGATACAGTGGCCGCGCAGTGCACTTTGTTGCTTCACTGACGCGTGGGGTGGAACGTGGAAAATTCTCGGATCGATTGGCCGCGGATCCATTGGCGCGAGAATTTAGAAAT",
+  "MluI-r1": "TTATCATGATCCAGCCCCGTGATCAACATAAGTGACTGAAAGTCAGGAATTTCCCGCACCGGAGATCTGCGTCGCCACTCGATTATCCCCGAAAATAAAGTGACGCACGCGTCAGGTATACCCGCTTTACACCAACCACGCGTCTTAGTGTTACTAATTCACTGTCGATCTCGAGAAGTTCGACCTAGACCCCCAGCAATTAATTAATCCGTGGCTCCCATTCGTATTCCACTCACTCACGCGTTGAGCCTTCGGTCAGCCGAGTGTCAGGTGAAGCCGTAACCGAGTCCCCCGTCATCTGAAGAGCTAATACCGGCTATAAACAGGGAACGTCGATCGATCGCGCAATGAAGATGCGCTATCCGGGAGTTTAACCGGGGACGGTACTGAAGATGCGTTC",
+  "MlyI-origin": "TCAAATGTGATGTCCGCTCTATCGGTATGTCCCCTACAACACCCCGTCCTTTCCTATCAGTACCCTCAACCGCGTGGTTGAAGCGATCAAGAGGTGTCAGATCTCGTTAGTTAGAAGCAGGTACTCATATATGTTTGGTTAAAGCCTGATTCATGTTACAGCCATGGCTGAGGCCCTGTCGCCCTAGCTTTCATGTGGAG",
+  "MlyI-r0": "CCGCTCCCGGGTCCCCTTCTCTCCACATTCGAGCCTTTAGTGTACGAGTCTGATACTACAGTTCACTCGAGGGTCCCAGTCATCATCCCATATAACCCGGTGCCCTTCTATAAGTCCAACTTTTATGAGACATCATGTTAGTCATGCTCGAAAGTCACCGGACGGTTTCCCCTGAGTCAGCACGGCTCTACATCTTTTACTTGAACCGGACAACCGTATGGCGTGCTTGATCCAGGAGGGAAGGCCCAAGAGCGCCACTGAGAGTCACTTCATCCTCGCAGCATCAGACAATTACGCTGAAGAGTCAAGAAGAACGTGTTGCTACTTGCTCAGTGATTTACTAAGGCATTGTGACCCAAAAGCAAGTTCTCTCCACGCAGTGATTACGGAAGGTAAAGGT",
+  "MlyI-r1": "CATGTCACCGAGCGGGTGAGTCTGACTTGACTAATGGTTCGATCCGTTGATTCCCCGCTCATGCGCATGATATACAAAGGTCTATATCAGTGGCCCTCGTTCTCCGCTTTGTGTATGGTGTGTGCCTCCAGACCGTTGTGCCAACACGCAGGTTGCACATTCTTATGGCAGAAACGCCAATTTTACAACCCCTAATCTACCGAGTCCATATCATTCGGAAGAGTCTTGTTGGCATGCTGGAAATCGCCGAGTCAGTGGTTATGATGATAGTGATGTGAGTCGAAAGTGACGAACTTGCTTTGCGGCATAGTGTGAAGAGTTCGGTTGTGCAGTTTATTGAGTGCGCGCAAGGACCTGGTGCTTGTGGCTTTTCTGTGCAAAGTGGACATTCAATGCTGTA",
+  "MscI-origin": "CCAATAGTACTGAAAGACGCTTGGGGGTGCCACTCATGATTCCACATGGTTAATGGGTAGACGACAGTTACATCGGTGTACTCGGTTAAATGATAAGCTTCAAGCACACCAAGACTGCATTCTACAGGAAAGACAGAGTTAAATGGCTCAATGGCCTCTACTTGCTCTGTTCCGCCGAGCTTTCACGCAAATCGAACTGG",
+  "MscI-r0": "TTTTAAAATCCGGTGGCCAAGATGGTGATGAACATGGAATAAGGGAGTGACGTCCCTTTCAGTAAAAATGCGAGCATACTACGTAGTTCATATCCATTTGCTAATCCCTGGCCAGTGCACACCCATAACCGTTGTTCCCAGCTCCTGCACCTCAGGTATCCCAGTCCACGAGCAAGCATTATTTCACCTAAATATTGCGGGGTCTGATTGCCTCGCAGCTCTCTGTTGCAGCCTTCTACATGACGGAGTGTTGGACTCGAGCGACGTGGCCAGTTATATGGCAGACGTTATTACTGAGCCGCTTCTTACGTGGACGTCCTATGCAATCATGGGGCTCGAGATATTACAATATCGAATAGCAGCGTGAGCATCGGTTGCATGTCTTAATCGGACCTACTAA",
+  "MscI-r1": "AAAGTCATGCAAGATACTGAGTATGATGGCCAGCCTTCCTCAACAAGACAAGTTGAGAGTCAGGGACGCCAGTGCTTTTTTTAACCGTCACGGTCAATTATGTGCGCCATATAATATGGTGCGAGCTTAGGTTGTGCGGGAGGTTCTGGTTTCTATCCTGCTAACCGGAGAATTGGCCAATGATAGCAAGTTTGCGAGTCTAATATGATTGTCCCGTTTTGGCCACGTCTCTGAACTTCCGCAGTGAGTTGCGTGATCCTTGTGCAGGATGTCTGATCCATAAAGATACTGCAATGGCCAATATATGAGTAACCCAAGTTGTTGGTCGCTCAACTTAGCGGGCTATCCCTTGCCTGTCAGCAGAAACCGGTCACCTATTCTATAGGACAGGCCCGGATGT",
+  "NaeI-origin": "GGCGCAACAAAGTTGTGTACGGATTTGGTACGGAGGGGCGTCCCCCTGGCTCGGGTGATATACCTGCAATAATGACCCTCTCAGATAGTGGCCTCGCTAGGATCCTGCCGCTACTCCCATGGTCCGTTGTGCTTGGTTCCCACGACAGCGTCAATCGTCTTGGCACACGTCAACGTCCAGAGGTTGCTAACAGTGTGGCC",
+  "NaeI-r0": "GATCTCATGCGCTGACCGCCGGCAAACCTACCCGCAGACTGACGAACACATTTGCCATCACGAACGTGTTTCGCCACCTTATTTTTCTTGGCCGGCAGCCGCTTGGTTAGTGTTCCTTTCGGTGACCAAAACGTTTGACACTTCACAAAATAGAACGTAATTTTCTGGATCTGCCGATATGCAAAACTATGTTTTTTTTAATTCTACCTCTCCAATCCACTCCACATACCTAACAGTGATGCCTCGAAGTGGACTGAAAGCTAATTAAGTCCGGAGGCATCCAATTTCCTCTCGTTGGCCGCCCCTTGCACGAATGGAATTGGCCGGCACTGAGATCGGTGTACCCGAGGCAAGTTTTCCTGCTGGTCCGGATTAAATTGTGTATTTATCACACACTTGT",
+  "NaeI-r1": "CGGAAAAGTGACCTCCCCCGCGCCGGCCCTTCCACGACATTAAACTTAAGTACTGCCCGTCCGATCGTCCAAGCTAGTCGGCCCCCGTACGCCGGCGCCACATATTCAGCTCTGGAAGTCCGGAAATTAGTACAGACAGCCCCTGCCGAACTCTAATTCCTCAGTAGGGAATCTATGCTTTTTTCTCATCTCCGAAGTGTTGCGATCTGTCGCCCGGACACTTAGAACCCGATGAATTTAGAAGGCTCAGATGTTGTACGTCCCCTCGACGGCGCCCCCCTCCACTGATTCCTTTAAATCTTACCTTTTTTCAGGCTCGCAAAAGACACGGGCAGCGTAGCCGGCACGTAGTAGGTCCGTTAAAGGTCAAAGGACCCATATTCAAGACTCTCAGTGATCG",
+  "NarI-origin": "GCCGTTCAATCCCTAAAACCACACCGAGATTTAAAATAGCTGCACTTGAGCTTAAAGGCCGGTCGCTTGGCAGGTCCCATTGGGAACATACCTCGCGAAAAGAGCGTTGGTCAAAAGTAAGTCGTATCAATTGGAATCAGGGTACCTCTCAAAACATCTTCGCGGACTACGTGCTGGCCGGTTAAAGTCAGGAGAAAGGC",
+  "NarI-r0": "ATAAGCGCAACTAATCCGCCAGTTGTGATCAGTCATCCACTTAAAATAGTTCCCGTATCTTGGCGCCAAGTTAACTACTCAGTGATAACTCTCGTGAAAACGGTATATTGGACATTCCTGCCTCACCAACCTGGGTATCGGCACGGGTCGTCATAGTATTCCACAGCGCGCGGCATATTACGTCACGGCGCCTGGCGTACTCTGAGCTTCACTTACTCGGAGTCAGTGGAGTGGGTTAGGTCACGCGCGTGGGTACCTAATGCCACCAAACACACTACCGAGTGCGCATTTTATAGCCTTCAAGCGTCATCCCAAATTGGGGGGGCTCAACCTATGGCGCCCGAAAACCACTGATGTCCACTTTGACCTGAAAACCAGGCAGACTATTGGGGAGGGGTAA",
+  "NarI-r1": "AATAGGGGCACCTTAGTTAGGCTGGCATTAATTCTCTCTCTGCCAGGCGAAGTTGTTGACTTAAATGCGAGAGTATCGTTCGCAGTAAATCTGGGAGTTTAGATCCAGCATCCTGGCGCCGCAGCTATAGGCGGCGGTACAAGCGTTAGGAGAAAGCGGCGCCCAATGGAAACGCTCTCTTGGCGATCAAGCTCTGCAAGTCGGTGGAAATATGAAGAAAGGTAAGCAGAGGCGTAGGTATCAACTTGCTTTGGGTGATCGAAGATAGAGTCAGACAGTGTACTCTTCGCTCTGCGACCTACGCTCCTTGGATTGGTAATCCACGATTGGTCAAATGCCGGGGTATTATAATTAGCTTTCTCCGGTATCTATAATAGGCTATACATTACCTGGCGCCAAT",
+  "NcoI-origin": "TGGTTTGAGCTGGTTTCACATCTTAGTCGCGCGTCGCACTCCCCCTGGGCACGAAGCCCACCAACGACCCGATCTCTAGATGTAAGAGCAATAATGCCTGGACGCCGGCCTTAACAGCTTCAACTCGCGTATCATGCTGCCTATGATGGAACGCTGCCGTTCTCGCCAAAGAGACTATGCGTTCGACTGACGCGGGGCCA",
+  "NcoI-r0": "GCCTTGCGGTAGACGACGCGTGCCTGCAGACGAGCAGATTACATACTCGTGCGTTGATTGGTTTAGAGATCACCTCCATTGCCATGGGAAGCTAGGGGTGCTAGATCAGAGCACAGCCAGAAGAGGTGACAGTGATGATGGTGTATGCCACTTCTAACCTCTTTACCGCCTCGAGGTTCCGCGGAACTGCCATGGGTGGTTATATACTACTATGCAATGACGGTTACAGTCTTGTATCACAAATCTGGCGCTGCACCATGGAAGGCGTGTGAAAACGAACCGATAGTGGCTGGCTGGGCCCAATAAGGGTATCCGCGTGAACATGGCCAGGCTATTAGGCAACTTGGTGACCGCTTAGACATGGTGGCGCTATGCCGTTGGAGAGGATTTCATCATTACC",
+  "NcoI-r1": "TCGCGTTGCCTGTTCACGGCCATGGGACATAAAGGCAACTGGTATGCATCCATGGAAGTCACCGCAAGCGTGACAGTTCTTCGGAGCTCTTATCTATCTTAGGGACTAGTGCGCTAGAATTCCCAGACACCATGGGACGTCACAAGGACACTCACGCCTAGATGCAAATTACCCGACATTGTGCATGTAACTCTAATAGAACTGCTGGTACATGGAATCCGTGGTATGACATATTCCAATACGAGGGCTGACTTAGGACAGCATATCTTGACTCACGCTTCTAGTGGGGTGAAATGGGGCCGGTATACATGACGCGTCGGTTAGTTGGGCCTGCTACTGGATACATACTGCCGTCACTTCGGACTATGCATACGGGGATGACGCTTTTTCGAGTAGATGC",
+  "NdeI-origin": "ATGTGTCGGTCTGTGGGCCCGTCAACTTATGAAAGCTAAAAAAGGATTCGTATCTCCCTCACCCGTGGCCCCCGAGCGCTTCGAAACGACTACCAACGGTACAACAATACGATGTAGCGGTCAGCGCGTTGCGGGGTTTTGTGGCCAGAGTTGACTCGGATGGGCAGCCGCAAATTTCTTCGCTTCTGGGATTCCTACAT",
+  "NdeI-r0": "CAATATATCTGCTTTTAGTCATAGAAAGGTGTAGGCCGGCATCAGAGAGACCAAGAGTTCAGATCATATGTCCCATGTTTCGTGACTCCGTTAATAGTAGTTGTTAGCTTCATTAGGCTGTTACAGAGCGAATAAGGAGTTTATTTATCGAGCATGTACCGAAATTCCGACTCGCCGTGGAGCTCTGGGGCCGCTCATATGGTTGTGGAAGTCTTCTTAGTGGTGTCGGGTGACAGCATTACACCGTGGGGTGGGCAAAAAAGCATTGTTGTGTCGGGTTGAGTTTGCCGAGCAACGCTACGAGGCGTATTTCGGAGCTTTAGCGTGTAAACCCAGTTTAGGTCTCCCAATAGGATTGGAATGATCACATTCCCTCTCTTATATCGTTCCCATATGGCTA",
+  "NdeI-r1": "GTTAATTCATATGCGATCCCACTAGCAGAACGAGCACAAGAAAGGATGTGAGCACCGAAGGAGCCGTGACAGTTCACGCGCACCACCGCAGGAAGGTTAATGCAACGACAGGATCTTTGCGCCTACTATTCTGGGTTTCCAATAGGCGTCTTTACAGCGGGACAATCGTAGTCTTACGACCTAGGGCGGGGCCGTGCAAGGAGGCTATTATATGGCTCGTGAACAGGTCCAGGGCGCTTCATCGCGGTCCTAGAGTACCTTGTACATGTGAAGACAACTGCATATGTTAATAATATCGGTGGAACGTTTACCAAATAAAGCGAGGTCGCTGCCCAAAGACCGCCCTCGGATATCATATGGGAAACACTGGTCCTACTTTCGTACCTAAGTGCTCATATGC",
+  "NheI-origin": "AGCGAAAGCAGCTGTGTAATTCCGGATCGCTACTTATGATGGAATAGAGGTGCAGCCTGACTAAGTCTCAGGTAATTTATCTCGGCTCGAGGCCCACGGCCGCCATGAGGTTAATATTAAGACAGTCTGTGGGCTTGGATAGCAAGGTAAACTCGCTATCAAATAACAGGACGATTGTACCCTCCTGAAGTTCCACAGCT",
+  "NheI-r0": "AATCCGAGGTCAATTGAAAAAGCGAAGCTAGCCTCCTTATCATTTCTTCTGCATGATCTCCGGTTTATTGGGCTAGCGCTTCTGTCCCCGTCGCCCACGCGCCTTCTATAAGTACCGCACGCTTGGAACGTACATGCACCGCTAACTTGCAGCATACTTTAAGCAGCTCTTTAAGGTCCGGGCGAGGGACTCCACTGCTTTGCCTTACCTCCATTGGCTAGCCCCGAATAAATATGTTACGCGTTCCGCACGGTCTCATCACCAGATGTTTCGTCGATATTCCAGTCAAGTCGAACCCTTCGACGATAATCGATTGTCCGCCGAAAGCAACGTCGAACAAGATACGCGAAGTGACACAGAGGATATATGTATAAACGATCGGAGTGGGTTGACGTATAGA",
+  "NheI-r1": "TCATATCCGCGCCGGTCTAGTCTATAGCCCGTATGGTGTGACCCAATGGTGTTGTGTTTTCGCAGGCCGAGTGGCCTCAGCTCTCAGTAATGGAACATCCGACATGTTTTCGCGTGGGCCCGCTAGCTTACCCGGTGCTATACACTTTAGTACGCTAGCGACGCCGCATTTTCCCTTCCACCATGGGTCACACTAGTAAGATAATACCCTCTTAGGACGTATAAGACGGCCTATCAAGGGCTAGCCGGTAACCATCTCATGGCTGCTATCCATTGAAAACTCTTCTAACATTGTGCGCCGTCGAACCTAAGCATCAGGGACAATACGGGCGCAATCGGGAACGCCGCACTTTACTATTGTGAAACTTTCTGGGAAAGCCAGACGCTTGTCGCTACCCACC",
+  "NotI-origin": "CCGCCGCTCGTACAGTTCGAGGGCACCTTAGACGATTACACCATTCATACTCCACTACGGAGTAGGTTATAAAGCTCCTAGTTCAACACTCCAAGGTAAATATCTGAGCAAAGACCTAGTATTTTTGGCCGTCTATCTTGGGCCGCGTGCCAGGACCTCTAACGCTTGGAGGCTTCTGGGATGAGGTGCCTATGGAGCGG",
+  "NotI-r0": "GTTTTCACGCGGGTTTTAGATCAATATACGGCGTCAGCAGGTTGTAAATAGCCATCGGTCAAGTTGTACTACAAGTGCTAACGGTTATAGTCGCCTAGTGGCTACGGTCGAGTGGAACTGGGGGGTCAGTAGACCGCGCTAATTCAAACCCTTTCACGAGTCGTCCTGATAACAACTACAGCGGCCGCGCGGGCGTCCAATTATTCCCTGAGGACGCGGCCGCCCCAGCTCTAATGAGTAGTCGGACCTCGATATGTATGTGCTTGCGTAAAGCCCCGTCTAAGACTGGTTAACAAATATGATGAATCGGCCATCCTGGCGGCCGCCAGCTAAAAATGATCAAAGGGACCCAAGTCGCACGTGAAAAGGAGAGCTACATCGCGCAAGGTAAAACGTCCAG",
+  "NotI-r1": "GGCTTACGTTAGTGGAAAAGACGCGGCCGCGGGTACCGATCCGCTTCTCCTCGCTTAAACGCCCTTAGCGGCCGCCACGCTGGAGCCTACTTCGCGGGTTCTTAGCGGCCGCGACTAGACAACTTTGACGCCCCTAGCTTGCGGGCTTAGATAGAAATGTGTTCGAGCTAGACGTTAGCAAAATTGACACTCGAAGTTATTGTTGAGCTGACTTTGGCAAGGACAGCTACCGACTAGTACTGCCCGAAATACAAACAAGCTAAACGGCGACGCAGTGATTCTGCAGATCATTTGCATTTATATCCTGCGACGCCATTAGATCCGACGGTCCCTTGGTAGCGGGGATAGAATTTAAACAACAAGTGCGTGTAACGAGAACAGTGGGCGCCACGACGTCTCG",
+  "NruI-origin": "CGAAGCGTGCTTAGTCTTAGATTAGCCTAATTGGATTCATAAACCCTCGGAGTAGAACTTAGGCCGCTACGTTGACCGAATCTCGCTAATATGCCGTTGTGAATGTTGTTCGAATTACCTCAAACGATCTATCTAGGCCTTCTTTGACGTGAGAGGTGAGACATTATTAATCTAATGATAATAGCGATAGTTCATCATCG",
+  "NruI-r0": "AGAGAGCGATTAGGACCTAATCACCCAGGCTTGTCGCTCATGCCACCCGTACTGAGGGCCCCAAACAAGGGTTATATTTCTTTGCGTAAAGTGACGACCCATATTATCGCGATTTCTTTTACTGTTGCACCCGAAGGTTTGCAAAACAACAGTCGTAGGCCAAGGGATTCTACGTATTGCCTTTTAACCGTGACTCCAGAGACCTCGCGATCATGTCGATGGGACAGGTGTCCCTAAGTCGGCCTTGGTCGCGATAGCTAGAAGACACTACTAGGAAACGTGATGAACAACCGATAAGATACCATATAGTAAGGCACGCCTACGCACAACGATAGATAGTGTTGGCTGCGAATATAGGTTAGGACCTTGCCCATTTACGTGTTTGGTGTTGCATATATGT",
+  "NruI-r1": "GCTCAACTCGCGATTCCTCACGAAAACCCTCTGCCTGCAGAAGTTTACCCCTAGACCGCTGTGCTGCCACGTGGACCGTTATATAGATACTTCTAGGATCAGTTGGCTGGACTAAACCTACGGGAGGCCATGCGAGTAGCAATCAGTTTCCCAATTCTACGCCTCCATTGTGAATAGAATATCCAACTCACGCGCCTCGTGCTCCGGGAGGCAAAGTATATGTCAGAATCCCCCCCGCCTACCGTTTGCCCAGCTAATGATCTGAAATCCAACTGTTCGCGATCCTGACCAACAATCGCCAAAATCCTGTTGTCATTCTACGACAATCACACTATCGCGACAAAAAGGTAGCCATCCTGGGCACAATCTAAAGTGCAAAGCTCAGCGATTTTTATATGAT",
+  "NsiI-origin": "CATCTCGCTGGAGTACTACGCTTGATTCGTCGGCACATATGGGAAGAGGGACTCACGTTGAGTATGCGGCAAGTACGCGCGGCTCTGTGGGAGTTCACTTCAAGGTGGCATGTCGGTGAATTGTATATACACAAGGGAGTACCGAAGAGTGTGTTCGTCATGTTACCGAATAATTCACTAGAAAGCGCAGTTGGTTGATG",
+  "NsiI-r0": "ATGCATCACTAGTCACATAGAAGGTCCGCCCCTGAGCAAACTGGATGCATACTCGAAAAGGGGAGGCGTGTGGGCGTGATATCACAAGTCTAATTCGCCACTCTACAGGACTCCGTGCTGGACCCAGATTCGCAGGTGCTGACTCCTGGTCAGCTGAACAAACCCATAATGATGCATTGCTTACGCAATAACATCCACCTGGCCTTTGTAGGAACATACCGTGCGAACAGTACAGTCAAGATCTACAGTTAGCGGTGGAGTACTCGTCGCACACCCCGATCCGAATCTCGAGGGGTCCACGAGCTCTGCGGAGATAAATGCGACTACGCAGTGATAGACGGTATCTGAATGTCAGGACAGAATTATGTGGTATACATGGTTGTTATCATGAGGATGCCCA",
+  "NsiI-r1": "CCTCTCCACGGTTAGTATGGTTAATTGCATCGCTCAACTTGAAAATGCGTGAGGAAGTGAACCAAGTGAGATACTTGTCGTTAACGATAGATTCATACTGGTAAATACTCTCGGGTGGATGAATGGCGATAAATTATTTCACCTTTAACAGATGCATTCGATATCCTCTGTTGGAGGGATACAGCAAAGTCTCTAATGCATCATAACTGGGCGTATCGTAACACTTGGCGATTTCTCACAGCGGTGAGTCGGACTCCCACGTCGCGGCGTCCAAAACGCGCAGCACCCCCGGTATCAAACATAGTTGTCTCTTGATGCATCAGTCCGACATTATCCTATAAGAATTTTGAGCACCATCTAGATGAATAGTTCGGCCCTACGTACACGATTGCGTAGGGCG",
+  "PacI-origin": "TTAATCTGCATTAAGCTGTGATTGGTATCCATGTCTGTAGGCGCAATATCCGATCCGCAGAACGAACACTCTTACATCTTTTCGGGTAAATCGTCTATCAACGAGCAACTCGGCCCGCAATGTTTATACTCGTACTCACTGAGTGCTTAAGAACGGTCCTGATGGGAATTCCCAGAACCATGTCGCATATGTTTATTTAA",
+  "PacI-r0": "TGTCACGCCGGTCTTTCGTCCGGGCAATTGAAGTACTCCTGAACGACTGTGGTGGGGCCGGAACAACGCAGAAAGTGGAGAAGATTTTGCACTATGGTACACTCAGTCATATCAGATATTATTAGATTGTCTAGTCCACATGTTAAACGCAGTTCTTTACACCCATGCGCGTCGCCACACAACGTGACTCCCCAAGGAATGCTCCACCAACGACCGACTTGTGGTTAATTAACGAAAGGCCGTTAATTAAGTGCATTGTGAGTAAAGCTGGGAACTTAGTACGTGAGGCCGCCTTAATTAAGTCACCCTTGACTCGATCTGTACAAGTTATAGCTAAAGACGGTGGCTCGATCCCTTTGAACTGATACGACATTAAATTAATGCTCACGGCTTAGCGTCT",
+  "PacI-r1": "CGATGCGGCACTCCTAACCCGCAGATAGAATAGGCCTTGATAAAGCTAGGATAGGCTTAAACCGTGGAGTGGGGGCGATCCGAGGAAGTACCACGCCAGCAGCGGGAAGGGGGCGATGGGGACCCTTAATTAATGGTTGAGACCTCAACAAGCCGTCGAGCAATAGTTTCGGACTCCTAGACCGCACGTGAGTCAGATGTGCGGGTAAACCCAGTTTAATTAAACGTGCGCGCAACTTGTGTTCCTCAATGGGCTATCGTATGAGCGTTAGAACTTTAATTAATTGTTTTTATCCATGAGGAATAAGTACTACATTCTTCGATTGCTCTTTTTCCCTAGCCCTGGCCGGTTCTACCGCTACTCCATAAGAGTCTGTGCATTGTGTTTAGCAGGGCGGCTA",
+  "PflMI-origin": "CTTGGATGTAACTTACGAATCTACCAGTCATTCTCTCGCCGGTAGTTAACGACTCAGCACTCTAGGGGAACGCGATAGAATTCTGGGATCTATAATGCGCGATCTCGCTCTATAGCCGGAGACGCTAAGTATCTATGTTCTGGAGAGTGTTGTCTACTGCGTATTGGCGACTTCTCGATCTTTAGCATAAGAGTCCACAG",
+  "PflMI-r0": "GTTATAAAGATCATTTTACCGAAACGTGTGTGACAAAACCTCTGATGGGGATCGGCAACCAAACTTTTCGTACCCGCCCGCATACCAATTTACATTCGTCCGCATACCATACGGCTCCCCTACAGACCAACGGTAGCGTGATGCTATTCCCATGAAATGGACCAACCAATATAGTGGATACTCTGACAGCATCCAGACAATGGGACTACTGAGAGTGCGATGCCCATCGATTTAAGACTGAGAGCGTCCAGTCTCCCTCGAGTAGATCAGTGCCACGCTCAAGCTTGTGACGGCCCATTAGTCAGGCACACCCAGCGGCTCAAGGCCATACCGCGATGTGCGCTGCATGCCCCTGGTCTTTACAATGGGTACTGGTGGGCCCTGCCAACTAATGGGTAGT",
+  "PflMI-r1": "ATAGAGACAGAGGGTATCCAAGTCCACACGGTGGTGGGTTAGTTGCCGAAAGATCCCATGCTATGGTTTATGAGCGAAGCCGGTAGAATCACTGCGTAAGACACGGTTACAGAGATCGTCAGGCGCCTTGGCATGCGGCAAGGCCCTCTTATGTGCAAGGTGGCTATATGCCTTTGGATATACTGTACTAACTAGTGGCACCTTGTACACGACACGCCGACGTGCCCTCTTCTCGCAGGTTGCACGCCACATGGTTCGGCGATAACTGGAACTTTCCTGGCATTAGAGCCTGGTCCCTCACGGGTACCCAATCGCCACCATATGGCATGAATGGCTCGTTTGACCATCGATACACATAAAGAAGACGAGCCCATTCCTTGGCATCCAGTCCCTAGAAGAT",
+  "PmeI-origin": "AAACCGCCGCTGGAAAGCGCTGCTAACCTGTTTTCGCCAAGTGCGAGGGACAGGCGGACGGTCCTTAGGAGAGGCATCATATCTGCGCTTCTCAACTATTCAGACAACTTTACTAGGGGCAGAACGACAGTTGGAAACCTTGGATGCGTTCGATTATTTACCGTAACTCGGGGTTAGGGTATTATTGCACCCTGGCGTTT",
+  "PmeI-r0": "CCTAGGCTGGCAATCTTATGTAAATCGGACTAGAACAATTGCCGTGAGCGAATAATTCCACTATCGACATTCAGTTCGAATTGGTGACTAGAGGTCTAGACCCTTGTCTAGTTAACCAAGAAAGCCTGTCGGAAACAACACCTGGAGGATGGCACGGACTAATACGGACCCCATTGTTTAAACCGCCCCGGTGCTTTGGCGTCAAGCGGTTATCTGTCGTTGGCCGTACACAAGTCTACGAGGCATGAATTTAACAATGCTGGGGAATTTAGGACACTCGGGAAGTTATTAATATTTTAACACAACCTAGATACATGATCCCGCGTTATACAGCAGATTTTTAGACTACCCTATTTACTTCAGCGGGGGAAAGCATCTCAGGGTTTAAACTTAAACAGGC",
+  "PmeI-r1": "TTGCAGAATTGCTGATAGTGTTTAAACTGCGGAAATTTTAAATTAATGGCATGCGCATAAACTCAATTGTAATCATATCCCAAAATTAATCTAGTGTAAGGCGTATCGATCTGTTACCCCGCTCAATCATATTGGAAATTTTGTTTAAACCCATAGCTCACAAAACCGACGCATTGCCCTATTTGGATGTCACGGAGGTTATGTACCCGTGTAAGTCGATAGGACCTGACTCTCATATAGATATTTTATGGGCCTGATTCAGCTCACCAGAGACCGATCGTTTAAACTTGGCCACGGACACAACAAGCCACCGTACTGGTGCCCATGGGAGTCTAGACTAGGTCGTGTTCGGGCGGCAATCGACAGAAATAGCCACCGACACTTATCGTCGGGCGCGTAC",
+  "PstI-origin": "CAGGGTGTGCCGGACCCGTTGGAGGCTTTGGAGGATGTGACTGATCTGAAAACGTTTATTAAGGTGGCCATCGACCTAGGGGGTGGTTAAATACAAATATGGGCAAAGCGTAGTCCTATGTCCGTTAATTAACTCGCTCTCGGGTCGAGTTGAATGTCGTTCGCTCAATAAAGCTTTTGGAGAGGGCCGCCCCCGTCCTG",
+  "PstI-r0": "AGTTAACGCTATGTCCATAAGGGCCATCCAACCTGCAGACTTATTATGAACGGGCGTCTGCTTGCTGCAGAGGCTGACTGTGTGGTCACTTGTAATCTAAAATTGGCTATGGTTGAACTCGACAACCCTTAGTCCGCGGCACCGGGACCGCGGGTCCCGCTGCAGGACGTAGTGCGGCGACCCGTATACAAAAGGGGTTGACTGTTCTCAGGAATCTCCACTGCACTGCCACCCTCTCTAAGATTCATGAAAAGGAAGCCCGGTGCAAAAGCTGCCACGGATCAAGCGGTCGGGTTGAGTCTCACCGCATGAGGTAATGCACGTATTAAGTCACATCCTGCACTACTTAGACCGCCAGGGTGATAATGGTGTGTTTTGTCAAAAGTTCCTGCGATCATTG",
+  "PstI-r1": "TTAGTTGGCTAAGCCAATTAAAGGCACGAAACCGCTCCCACACTTCGGCTTGCATTGCCGTCCACGGTTTCTAACTGCAGTCGCCATAAGTGACAGTCGCGGTCTTTCCGTGAGCAACTTATTCGCTGCAGCCGCCACTAGGCTGCTTTAGCTGGATCATGTCCCCAGGAGCCCTACTAGTATGTGTCTGGCTTCAACCGCCTAGAAATTTCACCCATGGCGAAGGCCGTCTCTATGCAGGACTTTAGAGCGACCACTGTAAAAAATGGGATTCTCGCGGTCCGACTCGTTACGGTCAAGTAGAATGACCGGCCATAGCATCACCGATTAAAGACGTAGCATCATCTGCAGGACTCTTATCGTTACCCACTGCTCTCTAAATTGAGTGGGTCTCACCTCT",
+  "PvuI-origin": "TCGTTACATAAGCCGACAAACGTCGGCGGGCCTGCTGTAAGTCTCTACTTAGCGCTATAATGCCGCTTAAATCATGGCAGTGGGGCCTGGAGCAGAAGTTTGTCGATCTCACGCCCGACATAGCTAGATAGGCCGAGGGCTCCCTTCGACCATATACAAATCGGTCCGTTTCGTGATGAGTCGGATGCGAGGTTCGGCGA",
+  "PvuI-r0": "TGATGGCAACGGACACTCCTCAGAGAGATAGACGTACGATCGTCAGGAAATGGGCTTAGTACATGACATATTCGTCCCTCCATCCCCGATCGAGTGAAGGCGCTAGATAGGGCCTTGCCAGAGATCCATAACGGTTTGGGTCGAGACACCCTTGAAATTGCTATATCACACTGAGCTTGCAACCTGCGGCCTATTTCAGAGCCCTACAATTTGACCATGGTGATGACCCTCTAGGATCCGTTTTCTGAAAAAAGGGTCCCTATTACTATGGACAGCCAGTGTGAAGCGGATCGCATCGATCGCCGGAACCGTCGGTTCGGTTACAGCGTACGCGATGCAGCAGGGGCCATGACGACCGCAGTCCAATTCGAGACCTAACCTCAATCAGATGCGTCGGGGT",
+  "PvuI-r1": "GTGCATATGCTCATTGATTCGGCCTCCTCATACCAGCGGTTAAAGGTGGCACGATGCTGATCTCGATCGTGCCAAACGCCACGATTATGGTTATAATTTTTGGCGCAGGATGTGGAACGGTTCGGAGCACGAGACCACAGTGCAAACAGGGAGCCAGTCAACCTAGGCAAGTGCTTGACATATTCGGCAGAACTTGCAGCGATCGGGCAGGCTCCTGAGGACTAGGATTACAGGGGGTCATTTATATTGACCTACACACGACGGTGCACACCTCCAAACCCTGTTAAACGCTGAGATCTCATTATCGCACACTTGTCGAAGGCCACCGATCGCCCGATGTCGTCTCCCCCAGAGGGACTGACGCTGTATACAAAGTCTCCTGGGGATGCATTCTTGGTCG",
+  "PvuII-origin": "CTGTAACATTTGTATGCTATTATCAGTAATCTGTCGTGGCTGCCCGATATGACGATCCGTACGGTAAATCCGCAGTACGATGGGGTGAACCGGAATATTTTTCATTTTGACATTGGTTCAGTCGGTTGAAACTGCAATTAGCGTTGCCAGCTGACAATATCGCGCATTAGTTTATCTACCCTCCACACTACCATAGGCAG",
+  "PvuII-r0": "CCCCGGTTAGTCGCACCTTGGATCAGTCATAGCTTTATTGAGCCGCGTATAGGCCTTTCAGCCTCCCAGCTGGCGCCGCTTTCTGGCCCTCTTGCATTGTGCGGCTTCCTCTCCGCCAGCGCCAGTTTCGAGGTTAGCACGCTTAGATAACTCAGCCCTGGCTGGCTATCTTGTTGTCTCGATCCCGACTCAAATTCAATGACTTTGAAAGCGATCATAGTGTCGACAGCTCAGCTGTAAGGGTCTACTACGCCCAGCTGTTTCGAGATCATCTTGAGTTGATAACCGGAAGACCACAGCGAGAGACCCAGTGAGGTCACCCTATCCACACCCTGGTCGATGTCCCTACGCAGTTGTGATTCACATTCTGCGTTACGGCACGGCGCCGGGCCGTCTCGAA",
+  "PvuII-r1": "ATCTGGACCTTACTAACATCTCACTAAGCGTTGTGCTCCAAAACGACAATGTAGAAAGCCTTTCGTCGTCAGCTGCTGTCTCTTGTCGGCAGCAGCTGTCGGGTCATGATCCTTGGAAGTGGCTTGTTGGGTGTGCGACCGTCAAGAGAGTGCCTCCAGTCACGCATGATAGAACAGACTCGAGGACTTGACAGCAAAAGTTGCACAATATCGCGGAGACTGGTAATCCTCAGCTTCTTAAAATTCAGCTGGTTGTCGAGGGGGTGGCTTTCTGTAGCAGTTAAGTTGTAGTTGTTCTCCTGTTACCGGGAAGATTGTTCGAGTGGCACAGAGATGGCGGCATGTATGATCCAATAGTCGCTCGCTTTTAACAGTATAAGGGCCGGAGCGGCATATAAAG",
+  "RsaI-origin": "ACATCCCCCGCACGGGCTGCGTGTAGTGGAGCGAATTTCAGACTCGCCAAAGCAGCGGCGTCCCGTTGGTTACAAGATCTTGAGACGTAGTGTACGTCTTTAATACGCGACAATCTTGCCCAGGACCACTGGCCCTAAATTTGGGCGATCATCGTAATCGTCAAAGTTCACGGCTCTAAGCTTGTCACTTGTACGGCAGT",
+  "RsaI-r0": "AGGCCTTAAACATTCCTATCTTGCCGATAAGCCCCGAATTTAACAGTATCAAGTCAAACAAACCCCCACGTGAGTACTATTGCCATGGGGATCATACACATAAGACGGAGTCTTTTTGGGGACGACAAGTTATATATATTAAGTAGCACATATAAGGCGCAAAACCGTTCTGATCTAGGGCACTTCAGGTAATAGCAGGTCTGTCGGGGATTATTATCCCGCTCACACAGACCAAAGGTTAAAACGCGCGGAGACGAATGCGCCTCACTAGTTCGACACGTGCGACTCGGTAGAGAAATTTCTGTCCGAAGGTCTCTGTCGACTATAGGGTAAGCGTAGCTAACGTACTTCGCAGTACGGGCACCGTTAGGTCGTGCGCCTTTTCGTATACCGGGTGTTT",
+  "RsaI-r1": "AAGTCGCCTGCATGGACACCCACCGAACTGCGGTACTACCCGATTCATATGACCTCGGCAGAAGAATCATACGCAGTCCAAAATTTATTTGTTCGATCTAGAATTCCCGGAGCGTGCATTGTGTTGCGTTAGCCCTGGTACTTCTATAGCCTTACGGCGCCTCATGACTCAAATTTTGGATGCGGCTGGATAGTGTCCAATGAAAAAATCCTGTACCATATCAATCTTTTGCATATCGAGGGACGTCCCACACAGCTACGCATATGCACACGTATATACTTGAGGCGTAAGGAGTATGGTTCCGCAGGAACCCTAACTAGTGGATTGCGTGAAAAAAAAAGTACTATAAATAGAACTGGTCTAGGGATCCTGGTCGCCGGGATTGCCTACTGCACGATAC",
+  "SacI-origin": "CTCTGCTATGAACCGTTATGATCGGAAACAATATGAACAATAGATTATCATGTTCACAACGACTAATTCCAGCGCACTTTTAACGCGTGCTTGTACAGATACGCTCAGACGTGTCACGGGGCAGAAGCATCCGGCGAGGCGCAGCGCAGAGCTCTTAGTAGTAAACTAGGCTGCCTCTAAAGAGAGTGGCTTCTCTCGAG",
+  "SacI-r0": "TTGAACCAGGCTTGACATAATGGTCCTATAATTAGGTCTTACTGAAAACCGACATATAGACAGATAGATCAGGCGAGGTTAGGCTCTTGATCTATTGTAATACAAACGTTATAACGGTCGCTATCTGGCGAATCTTAAACCGTGAGGTCTCAAACGAGCTCGCTCCAGAAAAGCGGAGCTCGAGCTCTACCCGACAAGAACATTATATAGCGCCCGGTTCATTATCTGCATCTTTTGATTAATATCTCTCACGATCGATACTATGACGTGTCCGGCCCCTACCCATGTAGCCCACCGAGGGTGTTCATATCAGACCCCCCTAGTTCCGAGAACGACATTCCACACTGACTTGATCAGAATCGACATATAGGAGGAGGCGTCGGTGAGCTCGTTTGTTCCG",
+  "SacI-r1": "CAAAGCTGGTAAGAGCTCAATTCACGAGCTCTGACCGGTCTGACTAAACGGTTGATATTATACACAGATCCCTGCACGTTGCACATCCCGTTTACTGGCAATGGCCGTTCACTTGGCTAGAGTAGTCCATACACAAATCAACGAGTAAGATTTCAGAGTGGTCATTGTAGCTGTACTGAGTTAATAAGTAATTAGGGCCCGTTCAAATCACACAGCGAGACGTAACAAACGCCCGAACTACAACTCGCGGCATAGTAACCCTCCATCGCAGGGTGCCTATGTCCTTGGTTGTAGAGCTCTCCGTTTACGATTCCCGAATGTGTCCACCGCACGAAAGTTCATGTTACCGTTCCCTTACACATGTTGTGGGTGCGGGGAATACGGCCCGCCAACCAGGGCA",
+  "SacII-origin": "CGGCATCGGCCGATGCATTGTAACCACTAGACCCCTCGGATTTCGTGCCACACTTTCCACCATCTCCTTAACCCCGCTCGAGGTGATGCCTAATCTGATCAAGAGCGTTATGCTTCGGGCGTTCTAGACGCCGTATGAGCGTTCCAGTCAAAGCCCTGGGTAATTGAAGCGGAGCCTTGTGGCGCCTAAATCATCTTCCG",
+  "SacII-r0": "CCGGGGATGGGCGCCGTGAAGGACCCGCACACAAAGACTGACATTGAATTCAATGGGCTAGACTGAACAGCTACCGTAAGTCCCGCGGAAAACAGGATCGGAGTTACTGGTAGGTACAGCGTAATATTGAATTGCAGGCCGGTGAGTGGGCTACTCACCTGCCATAAGCCCACTAATAATTGAACTCGGCATCCTAGACCGCGGCTGCTTCCAACCGCGGTCACGTTGACAGCAAATATATTCTAGTCGGTCTTCGGTCATCGAAGCCTAATTGATCAGATTCACACGCGGCCTACAATATTAATAAGGGACGAACGTATGGGGGACTGTGCATTCCCGCGGTTTCACCATCAACGTCATATCGAAAGCTCAAGCCGAGTAAATGGCCTCGATTGTCGTC",
+  "SacII-r1": "TCGAGGTGTACCTGAAAGTTTTCCTTGCGATGCATCAGGGCGATTAGACAGTCTTCAACCGCGTAGCCGCCGACCTATCGAACCCGCGTTTCGTTGGTTGGATACCGCGGCATCACTAAGCGCAGCTCCGCGGTCACCGCGGCACACGCACTACGGAACTCGGCGGGTTGCTACGATTTCGTTCGAGTTTAGATGTTACTGTCGGAAAACCCAGGTCAAATGGCGGGCCCAGGAGGATTCTTAACGTGCGCCGGCTTAGCCTTTGTTCAGACTCTTTTTAATTGGCAAATCCTTTTCACATCTCAATTACCCTCGATAGGTGCTGCCGATTGTGGCAGGCGGGGGGCGGCCCGCCTATGCAAACAAATGCGCTACGATGAAGACTATTAGCAGACATGCC",
+  "SalI-origin": "GACATCGAGATCCGAGCTTCCTGCGACTCGCCTGGACACTGCGAAACGGTACTTATACTTGCAGGGCAATCTCTCACGCCGCCCGGCTAACAACAGGCCCAAGCTGTGGTAATCCTTCGTGGCGGGCGTGCAGAGATTTTGCGTGTCTATGGCATCTCTTACTTTGAGCATCACATATAGATATCCCGCTGTTTGCTGTC",
+  "SalI-r0": "AGGGCCAACCTCTTGAGGAATGGTCGCCGTGGTTCTGCGCAATCGGCTATCGACCCTACGTCGGACTTTGAGAAATGACGTGCGCGATTCCTAGCTATAGTCGTGTGTTGCGAAATAGTCGACCGCACCTGGCACACGGTCCGGCCGCATCCGTTAAAGCTACCGCTCCCGTGTAGCTACAAAACTTGGCCCAAAAAAGATGCCAACTCGGGCATTAGCCGTACTATGCGAATACCACAGGCGTGAACGCATCTCTTGGCGGACTTGGGGTGTGATTCTTGCTGGATGCACACCGAGTACTGACCCACTTGTCTAAGTGTCGCACGTGGGCCGAGCATACTCAACAGAAACCAGGCTAGATTTACGGTCGACTCGTGGTCTGAGCCAAAATGTCGACCCG",
+  "SalI-r1": "ACTATTTACAACGAACGGACCGACAGTAGGTTAGGTCGACGCGTAAAAGTCAGGTATTTCGCTTTCCGATCACTATCCAGTCAAATTGGGATGAGTGGACCCTCCCCATTGTCAACCATCTTGATGTAGTGAGGTAGAAACGAACGCAGTATTGGAACCGTATGTGGATGGCGACCGATCGCCGGTTGTCAGCTATGTCCCCGCCATCCACGTTGATGTGTTCGTTTTGCGTCGACGACAAGCCGGGCCTTGAAAGCCGACTGTGGATGGCAATAGCTATTCCAGCCGGCGTCCCTTGGCTTGACTTTTTCCGTTTAACTGACGCTAACGACCCAGGTACAAGGCTGCCGTCGACCACAATTTGCATCAGTTCCGGGCATCAGTTGACTGCTAAGGCTTC",
+  "SapI-origin": "TTCCCCGACAACGACTCGTCGAGCACCAATATAGTCAGATTCTTTCCTGTATCTCACAAGCCAAGCCACTGCCCGAGTCAAAGGACGGTAAATGGCCGTAAGCTGAGAAGAGCCTTGGGCTACGGGATGTGATATGTCTTCCAAGGTCCATCAGGGTTTGAGGACGGTACTTGGCCACTGTTCACTACCCTGGACCGCTC",
+  "SapI-r0": "CACCCCAGTAGACCCAAGGCGAACGACGTCGCTCTCACCTCGCTTTACGAGCGCTCTTCAAGACTCAGCTAGGACGACACGCGGCCTTATCAATGCTCTTCCTGGTAAAGGGCCTAGGCAATAGAGGAAGGACTAACAGAACTTTTGCAGATAATCCTAGACTGTCGGGGCTGGTACTTCCGGTTCTAACTTCAACTACATCAGGAGGGCTTACCTGTGATGTTCACAGGGAAGGGTCGATAGCCCGCGGCACTATAAACCCAGGGGCGTATTTATCATTCGAGAGCAAGATGGATAATAACGAGGAATCAGATATCTCTCCGTCCGGAACGCGCACCCTTAGCCAATGCCGCAAAGGTCTGTGTACACCTCTCGAGCGAATGCTCTTCACAGGGAGTTT",
+  "SapI-r1": "AGGGGCTCCGCTCTTCTAACACCAGCTGAAACTGAACTACCCCATGCACACTGGGGTGGGATTTAATGCCAATTTTAGGCTCTTCTGCCCTTGATTAGAATCTATAACTGAATGACAGGGGACATAGCATCAGTGCGTATCCCCCCGTCTGACCTGCGTCAACGAACGTGGCACGACTGGCTACTAAATCAATCATTGTAAACGTCGATGGAGTTCTTCGGCCCAACTGGGTGGGCGTGGGGCTCCTTCTGATATCCACCGACATGAACTAGACGTCCTTCTGTCGCTATCCTCTGAACGGCGATTTACAGGTAATTTTACGCAAAGCCCCGAGACCAGGAGGCCTGAACGAACCTAGGGATACGCACGCTCTTCGTCCCTTTAGTTCTTAAGACCTCAT",
+  "SbfI-origin": "CAGGGGTTACGTCCCGGGGATCGGATCCCTGTTATCAGTATTTACACACCAGCGGAGGTTCCTAAAGAGCAGCCTGCATTAATGTTGCAGCAAGCAATTATTTGTCGCGGAACGATTACTCAATTGTCCAAAAGCGCAAGGGTCTCTATCCCTGGAATGTATCTTTAGTGCCGTGTCAATTCCTAAATATCGGTGTCCTG",
+  "SbfI-r0": "GGCGGGGTTCTCCGTCTCAAAGTCAACTTAAACTCCTCGGAACCATGCTCCAACTAATAACATACATGAGGCATTACGGGGTAGTATCCGCTAGGTTGTCCCATATCTTCACGACCACCCAGCAGGGCTTCTCCTGTGATTTCGCTTGCGACACCTAGGGCAACATAGGGAGAGCCACTTCAGCTTTACCGGGCGCTTTTTCGTCGGGCACTCACTTTCGGGACCGTTACCTCCAATCTCACCACAAGGCTGCAGCGCTAACACCCCTGCAGGTCTAGATCTGGATTGAGGATAAAGGCCGAACACCCTGCAGGGAACCGGTACCTAGCTTCTACGATAAAAACGAAATGTATCACCTGCAGGACGGAAGCTTCAGGCGAATGGAGATTCATACCCTAGC",
+  "SbfI-r1": "CAAACTTTGACGGCGGAGATCTGAGAAGCGTTCCGTGTTCGCTAGGAAGCCTCTTGGCTTACAGGACCATACTGATATCAACTAGCCGCTGTAGTCCAGTCATCCATTGTGGACCTGCAGGACGCAAGCATCTACAAGCCGATTATCTTGTGTCTTCAAGTATTGAGCGTTTAGCTCTTGATCTACCTTGAAGGTAAGCACGCGACGTTATGCCCTGCAGGTCGTGCCCAGAAGTGTTCGCCTGCCTTTATGCAAGAGGCACTTGATCTAGAATTCTGTCCATGCACATCACGTGGCCCGAAGCCTGCAGGTTGAGGTAAGCCCTCCGTGCTGCTGGTGCTCCGGCAAAACATATAATGGGGTATTATGTTTATTGGCATGAATTATCCGAGCGGATACG",
+  "ScaI-origin": "ACTGCCGAGGCGTGAAAGATTGGTGTGAGCCGGTGATCCAGGTAGTTCCTCCCTTGCCCGTCTCTTACCGTTCGCCACAGCGCTGTAAATCAGTACCCAATCCATAGAAGCGGGGAACCTAAATGAGAGCGTCTCTGGTTCCTAGCGCGATATCGCCTCGTAGGTAACGATTGGCAAAGCGCTCTCTTACCTGTAGAAGT",
+  "ScaI-r0": "ATCGCGGGCCCCGCTGAGTCCAAAGAATCTGTTTGAGCTCGAACATCGATGAACAGGAAGTCTTCCTCAGTTGCAATACCGGTTTAGTCGGCTAGCAGACTCAAATATGTCGTAGTACTTCCTCTTGAGCGCCTACCTTGCAGCTTGTTAACACGCTTAATTCTTGTAGGATCCAACCCGCATACTTTGAGCTCGTCCCTGTTCGATGATCTATATTAGACTAGTACTGATGTTTACAAAATGGATGAAGTTAAGTTAGGCTGCTCTCGGGTTGGTATCAGTACTTATAACAACAATAATAAGCATAACAATCCCAGGTTGTCTGACAAGTAGGGGCGACTAGTTCTCTCCGTTCTGGCACCTAAAGAGAGTGTTAGTGTGTGATTCTAGCAGTCACCAC",
+  "ScaI-r1": "ATTCCTCTTACGGTTCCGTCTTCACACGGACCGACTAGCCTGAAGTACATTTAGTGTTAGGGCTCCAGTTTCCGATTTCGCCTGCGTTTTCCCCATTCATACCTTACGTGTCTGCGTCAGACCCCTCATATGGCTTCAAGCCCAAGTAGCATTTGAGTACGTCCGGGGCGCAGCCGCGTTGACATAGTACTCTTCGTAGTACTCTGTCGTAGGTTCGCGCCTACGGGTTGACTAGCAGACTAAACTAGCATAGCTCTCTTCGAAAGCGCTAGTTAGTATGACCGTGACATGTCGGAACGCAGAGTACTTCATAGTTATAAACAGCCTCGAGACTGCAGAAAACCCCATCAATCAGAGGATTAACCAGCGAATGTATCCCAGAAGGGCATCTGATCAAGGC",
+  "SfoI-origin": "GCCAACACCTGCGTCGACAGCGTGCAGTACGAACGATTGGCATGATAGAACCATCGATTAATCCTGGATTGCTCACGATTTGGTCTGGCCCCAGTGAACTAAGCGCGGTCCACTTGCCAACCTTTCGGGGTTATGAATACTCTAGTGTCGGCGCCGCAACCGTACCGACAGGTTCACACTAGCCCATAGTCTTAAATGGC",
+  "SfoI-r0": "CAACGCATGCCTTGCGGTATGGCTAAATAGGCCGAATAGATCGAAGGCCAGCACCTTGCAGACGGCAAAAAGTGTCTCCCACAGTACTAATTAAACTAGCGAGCGGCTCCTAATTGTATGTGCTGCCCACCGAAATGTAGATCACTAACCTATATCAGTCGCCCAGTCTTTGTGGGCGCCAAATATCGTGAACTGACCTTGGTAAACCTGAGTTGCAGAGTGTGGTGTGTGGTAATTTAGCCCGAGGGGGCGCCGATAAAAGACAATTTAAGGACGCATGAGAGCGTGTGACTACGATAGTTTGAGGTTATCAGAGTATAGCGTGCGCTTAAGCACACAGCTCGAAGCTCAGGGTGTCAAGTCCTCTCGTGGCGCCCGCGCGATGCGGCGCCCCATCTAA",
+  "SfoI-r1": "GCCAAGCTAAGATGTGCTCATCGCCACGTTTAATTAACACAATATTCAGCCGCGTATGGCGCCGGTATATCACCTGTACCATTTGCAGTTGGATTCCCTGCAATATTCAGTCCACTTCATCACTTGTGGCGTTCAAATCGGCGGGACTCAGTTAACCCTTCAGCGACGGTGCTCGTGATTTTGATTAGATAATACTCATGAAAATTCTTCCGGCCAAGTAGTTGTCTTTGTGCGACTGTATACCGTGGATTTCTGTTAGGTCGAGAGTTACAGCATGCTTTCTTGACGGCGCCTCGAGGGCGCCCTGTAATCTGCCGACGAAAGTCGCGCCGCTACCTCGATAAAGAGATTGGAAAGCGGCCCGTCCCTTGGGTGGCAAGTCATCGAAGGTTGGCAACGG",
+  "SmaI-origin": "GGGGGACAGTTGGTAACATTAAATGGTAAGTACCTACATTTTGCGCAACTGTGGCGTATCAATAACTACTTGCCGACGCAATACGTCTGTCGAGTTTCCGCACTACTCGAGAAAGACCGTTCCCGTCGGGACCTAATATAAGGCTTTGTAGTTAGGAGGAGTCATGCCTTATTGTCGTGATATTGTGTTACCGCCTCCCC",
+  "SmaI-r0": "GGATAAACCTCTGTGAAATTATGTCACTCCCAGGTTTGATGACCATGCGTCAGGTACTCACCCAATCCGGAGCACTACTATCGGAATCGAACGAAGAAGCTTCAAGGTTTCCTGTAATCTTGTTGTCTGCGCAGACCCAGAGTCGCAATTCCTCTCACAACTCCTAAACAGCTAACGGGACGTCTTGAGAAGGTAAGAGCAGGTCCGACCTCAGCATCGAACGACGATTGGTCGAAAGAGCCCCGGGCCGGTTCAATCCCGGGACCTATTAGACGTTTTCGAGGACCTGTGTACATAGATTTTTCAATACCACAACTTAGGCCACATGTACGGACTGCTGTCGCACATTGAGACGGCTAATGCCCCGGGCGCCGGCGCGCGGAAATTTAATTTGAAATGG",
+  "SmaI-r1": "CAGGGCGGTACGCAATCTGGCACAATGCGAATCGTATGCTGCGAGTCAATCCCCGGGCCAGCAGCTGTAAGCAAGCCATCCATGTCCGTGAGATCAGAGCCGTAGAGACTTGGCGAATAGACGGTATTTCCTCACTCATGGCCTCTTAGTTAAGTTCTTCAGCGGATACATACTCAGCACAAACTCATCGGAAAGTTATCACTCATCACAAAGTGAGACGGCGATAGATTTTGAAGCGGAGACGACCCGGGTGGTGGTTCCCGGGGTGCACAATACCAATTGGGTGGAAACCGCCGTTGATTGCGGCAGGCTTTTCGTACCCTATGGGATGGATATAATAGACCGCTGGCCCGACCCGATCTGGAAAAATCACCCGTGGATATTGCAAGTAATCGCCATC",
+  "SnaBI-origin": "GTAAACGGATGTACGATATAGGAGTCTTTCGTCGCAGCGGTTGTTAATCTGTACTCAACGAATAGCAAACACTTACCTGCCCCACTCACATGTCGGCTGGCGTGTGCACATCACCTATGTCGTTGTACGGTCCGTCGTCCGGGCTTCTGCCTACCTGCCGTATTCGTGCCTCGCTTTGGGATTAATTACGCCGTCGATAC",
+  "SnaBI-r0": "CAAACAATCGCACGCTCTCGTGTTCGCCCGGTTCATTGAGATATGCGTCTACCGGTTACGTATACACCTGTCGGGCATATGACATTTACTTTTAGCCGCACCTAGTCTACGTAATGGGAGGGCGACTGAGCTCCGCCCTACGAGGATCCCCGAATCAACGCAAGGCGGCAAGACATATAGCGCCGCAGCATGGACGACAAAATAGGATGCCAATGATTGGAGCAAGGTTATGATTGCACGTGTTTCTAGTATTTTCCTTGTTTACGTACACGTTAGGTCCTAGAATGTTTAGGATATCTGGCGATGGAGGCTCAGGGTGTCCTTACGACTCTATGCCGTCATACCCCACTGTTTCTGTATGTTATCGTAAAGGGGCCGAGGTCGGGCGGCCGCAATCCCT",
+  "SnaBI-r1": "GCCAACAGCGCGTCTATAGGAGGGTGGAGGTGGAAAAAATAAACGAGTATTGAGGCTCGGTCCTGAGTAGTTACTGGCTCACGCTCCTACGTAAACCCTCTACGTACCTCTCGTTCTACGAAGCAATATAAATAGAAGAGGGCAGGCCAAAGCGCCGTGAAATTGGTCCACAATCAAAATCGCTCTAACCCGTGGAACCGAAACCATAAATGCTTCCCTTCAGCAGTATTGGGGAAGAGAATTCCTCGAGCATACGATGTGGATAGCACTAGTGAGATGGACCCGGATACGTATCCTCACCGGACAAAGTGTTAGAACCATACCAATGAGGTTTGATCAAGTTGCTCGCGGCGTGTCGGCATATATATCAGGATAATTAACTATTGAAATGCCGCAATCC",
+  "SpeI-origin": "AGTACAAAGGCTGAGGGGGCGACGGCACGCTGTCGAAGTAATTGCACTCGTCCATCTTAAGTTGAACTTCCTATCTAGAGCTGTAGACGGGGGTATCCACCAAGCTCAACGGGTTTGCTCCCAAGGCGAGATCCAGTGTTCATTCAAAACACTATGTTAATTCCAAATTCCCCGGCTAAATTCGACTTTCGTAAGTGACT",
+  "SpeI-r0": "CGCGCAATATTCATTGTCGGGCACGGCGCACCGACCTCCGTGAGTGAGGTCTCTTCTTGTTTACATACAGTGTGGATTGTACCTCACGCCATTCCGATCTATGCAGCATCCCCCACGAACAAGTAGTGGCGGTACCAGCGTTGGCTGCATGATGGAGCCGACTCATATAACGCGAGTCTACTAGTGCAGGACTCACTAGTCATGCATCGTACAACTAGGAAGAGTAGATATTTGGTACGAGTTTTTGCTCTCAGCGCCCTCAATTAACTCGGCTGGCGAAGAGACCGTTTTTATCCGCTCGCTTGGCGCTATTGTTCCATAAGATGAGACCGAACGCGTAGAGTTGTTTTCTTGTTATGCAGGCCACTAGTCCTAGCTGCTGACAATAGTCAATTACGCT",
+  "SpeI-r1": "CGCACGAATTCAAAAGGAGCGCCGGAGCCGCAATTAACAGCGACTCATCTCCCCCTGTAGTAGGATATGGGTTGATCTGACTAGTATCGTCTCCAGTGTTACCTTCGGGGACGAGGCGATAGGATGTCCTCAAGATGAGTTGCAGGACATTTAACGACGGATTCCCTTCGCGACCTGAACCAGGGAGCTAACGCACAGGCCTCCACTCACCAGTTGTTGAACAGAAGTGAAACCCGCATTAAAGTCAATTGTCCTACGCGAACACGGAAGCTATGCAACGAAACTAGTTTTTTCACCGCGGTCAGCTTGACTAGTCTGTATCTTCAGAGGAGTGCTCGGAGGCAGACTAATCTATCTAATGCGACACGCCCACTAAATATCCCTGTAACATAGAGGTCTA",
+  "SphI-origin": "TGCTACCAACCGGTAATGGAACTTGTTGGCTCACCCACCGCTCGATGGAGGGTGGGATTTCAGCCATACTCGCAACTAGAATGTGTAGACCGGGGGCAATAGCATTAAGCGAGCTATTGGAGTTCCTCATGTTTGACCGACCCGTTCCAAGCTAGGAGGCTACTTGGAATGAAGGGTACTACAGCCGACGCGAACCGGCA",
+  "SphI-r0": "CGGCTCAAAAAAGGATGTTTTTAGCCTATTCGGAGACTGTTGCGTAGCATTTGGCGACGACCTCTCATGTATTAACAGTTACCGAGTATCGACCTTGCATGCGTGGCATTTCCACACGTACCCCAAACTTTCCTTTGGATTGGCCGGAGAGGGCTGAATTATGATACAATAGGGGGCTGCTAGGTCGACGATTGTTAGTACTTCGCCCAACAACTCTTGTGTCCCATGCTGAAAAAACATTACGCCAATAGATCAATACCCCCGCATGCAGAGCCCACAGATTACCCATTCCGCATGCCCATAGTTCAGTTATCGAAACTGCTTAGTCCAGATGCCAGAAAGTACGGGAGCAAGAGATGCTCGAAGAACGGGCGTAGCGTGGAGACAAAGAGTTGCGACA",
+  "SphI-r1": "GAAACTAGATGCATGCGGAATGTTCAATCTTGGGCGCATAACGAGCATGGTAGCGGATCTACAAGTTTCCATTTGGACGCGACCGGGCGCGAGGGTGGCTGGCAGTTTCTAGTATGCTTCGTCCAATATTACCTGAGCATGCATATATTACATCACAACGTACAATCCCTGCTAGAAGCTGGTAAGTGGATGTCGCGTATAGACATGCCCTCTTACGCCGGTTGACAGATCATATGAAGTACACTGCCCATGAGTCCGCGCTGCGGCGGGCTTACGACACAAAACGAGATTTTATGCGACGGTAGGCATTATCCGCGCATGCGATCTGATCTATCCGTTAAATATAGTCACGCTTTGATACAATGCACTCGCCGGGACTAGATGGGCTTGCATACGAGAT",
+  "SrfI-origin": "GGGCGGGCCTACGAAAGCCGAAAAGTTACTCATGTTCATAACTTCTGGGAAGCTAGCCCGCGTACAGGCCCCAAATTTATAGGTACTAGGGTTTATCTAGCTTCAGTTTCAAATCGCGTCAGCGAAACCTTAAGTTCACCAGCTCACCATCTCTATCTCCAACACTTTGAGTTGCCGGTTGGTACTATACATCTGCGCCC",
+  "SrfI-r0": "TCTGCGCAATATCTCGACAGCTAAGCCTTCCCAAACGCCCTGGCCACTACAAAGGTGCCGAAAGGTGCCCGGGCTGTCGGATCAAGATCAATCATACCATCAGAGACGAAACGAATGCATTATAGATTAGGGGGCTTTGTACTGTCGCGATAGAGAAACCAAGTGTACGCTCACTTTCGGGTTTTCCATGGGGAAATTGTTAAGCAGCGGAGCCCGGGCCATTAGCCCGGGCTCCATTCGTAAATTGCGTTACGGCCGACAGGGGACTACCGCGCTAAACTCAGGTATTTTAATCCGTGTGCAAACGCTCCATAGGGGGAGACCTGTATCTGTACCAGAATTAAGTCCGCGGTAGAGTAGACCACCCACCATTCGGGCCATCGCTTAACTCGGGGCTATG",
+  "SrfI-r1": "GTTTCCCATACGCCACATGCTTGGTACGATACTTTTGATGCGACGAGGTGTAGATTGGGGGAGATGTACCCGATGGATTTCCGCTCACTGTCCGGGCATCTTTGCCCGGGCGAGGAACCTATAGTACCGTGGTCCCCCATCATGCTTCCCGGCTGTCCGGGCCTCTCGCAGAGCACACAAGGGGACGCTGCCGTCTTCGTGTCGCGAGTACATTAGCTACCAGGAAGATACCGTCAGCCCGGGCTGTCACCGAGTGGCCCAAAGGATAAACACGTCATGATTGGAACACAGGTGTAGTGGTGCGAATAGTCGCACGTCGTCATTGTCGAGGAGTGGCTGCGCCCGGGCGTATACACCACGCATAGTGCACAGGTAGAATAGTTGCGGCACGGTAAGAATG",
+  "SspI-origin": "ATTGGTGAATTCCTCCGATGCCTTGCACGATTTCAACCTCTATGGTGATGTACTTAGCGTGTGGCTCGTCCAGTGAGGTGGTTACTCCGGGCACCTCGTTCTCGCGATCGCAGAGTGATTTCCATCTCCCCAACCATGTACTGTGTGACACCATAGAGCAACATCAGCACAGGCGCTTAAAGAATTAACGCTTCGCTAAT",
+  "SspI-r0": "GGTGCGAGGTGCCTCTCAGATTGCGGGTCCCGGAATGGTGTGCGTGCCTTTGAAGTAATTATATATCAATCTGCAAAGGCGCAATATTCCGATGGCGGCTTACAGGATAAACGAAACGTCCCCACCCGCTGGGCCTACTTATCTTCGTTAGAGTTATAGAGTACTCCATCGATCCTGGTTTTCTTTTACCAGGAAGTCAGATGTTAAAAGATAGAGCATTCACATGATAGGAATTGGCAATCACGCTGGTAAGACCCGCGAATAGCCACCAGCAGGCAATATTAAAGGCTCCGTAAGGACCGAGGCTGCTTTGTTTAATATTCCTGCACAATTACACATACGCACCATCTTAGTGTCACAGAGCCAGAGCATCACTCTGCTCCGTGGCGCATAATTTAGT",
+  "SspI-r1": "GAAAGAGCCATGTCAAGGCCGCGAGAAAATCTGCGCTATATAAGGGTCTATACCAACACATATACGTATTGACTTATGGAGTGGGATCCTTCGAGTGGTGGTTAAGTTCCGCTTGCTGGGCAGCGCCCGCTATGCTGTGCCTCATAGTTAGTCATTGGTGGCATTACACAAGTCCCTGTGCATTTGCCGTGCGTCTAGTCTTATATTCCGAGCGGGTTCGAATCTATGCGCTGAATATTTCCTGTGAGCCCTGAGCAAACTGTATATTCATTTTTAGGTTTCGTAATTAATCTTATATTCTTTGGCTGCAGCGGTGAGCAAGACCAGTGACATAGAACGACGAAGCCAATATTTAATATTACACCTGCATGTGGCATGTCCGGACGAGTTATCAATCAGC",
+  "StuI-origin": "CCTGCATCGGAGCTTAGCACCGTTTTTTCTGAGAGCCGAGCGACCGTGTCGGGTGACAACACAGGCTGACGAACATCTGGGTTCGCCTATTAGTGGGAGGCAAAATCTAAAGTGAGTGCAAGGAACATCCATTACGGTCCGGTAGAGTCTCGGATATGTCGTCGAGGGACAGAGGAGACCAACACGTAATTGCAGTCAGG",
+  "StuI-r0": "TCAGCACGGTCGTAGGTGACATTCCGTTATATCTAATGTCAAGTTCCCGCATCGTAATCTTCGGTTAATTTGGCAGGCAGGCCTCGCGAGGTTGTTTACAGAGGCCTTGCCTCTTTGAAGGCGTAGCCCTGACTTACCACTGCAGCAGTCGGAATCGACTCTACATCCGAGGCCTCATATTCAACGAGGACCTCGTCTTCAGAGGCATCAAGTTATTTTAAGGCGTCACGGATACTGGCCTTATTTCAATTCTACAACTGGCGGCGTCGTCTTGACCCTGGCATGATCTCCCCCAATCGTAGTTGTTCTTGCTCAACTAGTTCGGCGGAGATTGACGATGATACTCGTCCATCATGCTTGGGACGTTGCGCAACCTGCCGGGCTTGCTGATATGCTGCAC",
+  "StuI-r1": "TCAACTGAAGCAATGACTACACTTGTTCTGAGACTATCGCGTGGCTTTTACGTTAGATTTTACGCCTCCACACAGGCCTAGAATGGCGGAGTACGGGTCAATGTGCAATGGCCTCCTGCGCCATTGTCGGGTTTCTCTCACAATCCTGTGAGTAAGACCGGAGAAGTGCCTGTCGTACCCCGACAGGCCTATGCCATACCTTCTTTTGTGACATACTACCATTGGAACGAGCGGTCCTAAATGAAATTTTACCGTTGAGTAATAGAACGCAGCCCCACAGCCCGGGTCGTTGAGACAGGCGAGGACGAAGGCGACGGAGTGATAGGCCTTCACAATGCCATCAACGAATATCAGAGAGCACTTGGGGCGAGGGGTGTGCGTGTTGTAGAATCCCCACTTG",
+  "SwaI-origin": "AAATCCTATAGCGGCTAGAAGAAGTACCGCAAATTATAGTAGACGTACACAATGTTGGAGTCGGAATCAAAACCAGTAGTGAGGCGTACGAATGGAAAAGGAACGTACCGCTCAGGGTTCGCCTCCGAGTAGCCGTTCGACGCCATACCGAGTGGCATTCAACACACGCTTTTAACGCTCCCAAGAAGCCCTTGTTATTT",
+  "SwaI-r0": "GACAGACGCGCTTCCACAGGGTAGTGCCTCTTATAATTCGTTAGCACGCTAAATAAAAGCAGTCGATTTAAATGCGGCGCAAACCGCTGACGCACTAGGCCGTACCCGCATCTCGTTGTGTACGGGCCGTCCAAGGGACGATACACCCACTGTACGTTCGTGCCCAGGTGTCGGTAGATCCTTCGCACACGGTCGGGACACTAGCGGTTCTGTACCCTAGATCAGAATCCCCCTTCGTATTCAAACAAGCACGGAAGCGAGCCGCGTGTTGCCATAATACCGACGGTCACGCATTTGAGTATGACCACGTTCACGTTTCACGATCAACAGGACCAGCTCTTTCCTGTTTCTAACGCTGCGAGGCATTTAAAATTTAAATACTAAGGCTTGCGCGTGGCCA",
+  "SwaI-r1": "TACATCTTCCCGCGCTCCAAGCTGACGACGCCCACGACATGGTCGGGTTTGATTCCTCATGATGTCACTAACCACTTGTTTCAAATTTAAATGACGCGCACACTAATTTTGACCTCACTCACGTCAGATTGCCAGCTTAAACCGCCTATTTACCCAGGTTACATAGTGACTCTGTCGACCGTACGAACCATCGCCTTCCGCTAGAATTAATCTTGCCGATCCCTTTCTTCGCTTCCTCAGATGCCGTCGAGCCCCATTGAGACGTCCCCACCATACCCCGACTCTTGTCCACGTATTGATATTACGCCAGGATATCAATTTAAATGCAAACGACCTATCGAGATCATTTAAATTACCCTATGTCCGGGCGACACTAGCGCGTTGTTAGTTTCTTATTGTT",
+  "XbaI-origin": "AGACCTCAAGCCCAAACGAACTCGGCTTAAACGACTGGACGGGAAATACTGTCGCCGGAATTTATACAAACTGTCCCTCGTGTCAGGAAGCGTTTGGCGTCAACCTAACAAGTACTGGTGAGGACTCATGTGGGAACGTATTGACTCTAAGAAACTACTACCAGGCCCAACGACAAAGTGCACCGTTGCCGGATTAATCT",
+  "XbaI-r0": "CGCGATGGCGAACACGGTGACCGCAAGTGTAGACAGTGCGACTACTTGGAACGTTCGCTAGCAGAGTCCGTGCCATGTAGGCTCCGTGAAAAAGGATTGTACAGAGTGTGTCGTGGGCTAGACACAGTCTAGATCATCGAGGACTTAAGCGAACTCAACCCCTAGCCGAATTACGTATTCAAACGATGAGATCCAAGCGCCCTCTGAACTACCAAGCATAGCAGGCATACAGTGTGCGAGCATCTAGATATACGCGCTGGGAGCGTAGAGATCAGCTCCATCGAAGACTTAGTCTATGACACGAGAGGTTCCTATATCTTTCATTTAAGGGGGCTAAAAACGCCCACTTCGCACTTGCCGCATTACCGTCTAGAACAGTTGTCTCCTTCTCTCATAACGG",
+  "XbaI-r1": "GCACAAGGGTCAGGTGGGTTCCGAGCGTGTTCTAGAATCTAGACAGTGGAGAATTTTTTCACCGAAGTTCTAGTCATGTTCATGAGTTAAGTCCTTTCCCGCAATCTCATTCACGGTTTTAGCCTTCGGAGACATAAGCGCACCGTGAGTCACTCCCGCCGGTATAATCAGCACTGAGTTCGCGGCGCCGAGACAGATTAATTCTGTTTACCGTGCCATAATAGGCCTGTAAAGCGGTGTGTATCCGTCGGATAGCAATCTTACATACTAGGCAAACATTTATTAGGTTCCCTTTTATCGCAACCATAGACACTTGGTTGCAACAAACAACCCTGCGCCCATAAGCCTCCAGTGGCTTCCAGGGGGGCCGGCGTGGCTGACTCTAGATTATAAACCCTTC",
+  "XhoI-origin": "GAGGAATCGATACGGTCGATGCGATAGATACCCCCACTATTCGACAGGCATCGCTTAAGCATACACACCAAGAGGCCCATTAGCTCTCTACTTCATTCATCTCATTGGTCCTCAAGTGCCCTTAAAGGGGCAATGTTTCGTTACGTGGATAAGCAGAAACCTCGGAACACTTAACCGATAACCAAGTCTCTCCTGGACTC",
+  "XhoI-r0": "GTGACATACATTAGGTCTGTAAAAATCGGTGCAAGTCCGACTTATAATGTTCGAGGGCGCACATTGCGATTCGTCGCGTTCAACTTCTCATCTTCTGATTGATCACCAATGACCGGAAAAGTTGATCGAAACCAACCTTCAGCCAAATCTGAAGGAGATCATTGCCCGCCCCAGTATGACTGCCGCGACGTTACGCCTGGGCGGAGGTAACACCGACATGATCCGTGTACAAATTTTTCATGCGCGTGAGATGGCTAATGCCGTCGGCTCGAGGTGTTAAGCAGTCTCTTCCTTAGAACTTCTGGTTGCACACGTAACGGACACTTCAGACCGTTCCCGGTAATCTCGACTCGAGGTCCGCTACAAGTTGTCAGCCGAGGGTTCTACTAGTGCGTCTTCC",
+  "XhoI-r1": "CATTATAACCGTTACGTGACGTATTGCCTCGAGGATGTCTGGAGACATGGGCGCGAGCTTCTGGAGTACTCCCAAGGCGAACCTGCCGCTGCATGGACGTCCGCAGCTATATTTAGGAAACCCGGGTCCCAACAGGTTTTCCTAGGTGTTGCTATTACAGTCATCTTAACGGATGAATACTCCTAGAATCTTTGCGACGCCCCAGGCTGACAAACGTCGCTTTGAAAAACATCGCGTGGTTAGGTTTTGGTTCTATGTTTGCATCTCGAGGAGTTTGCCAGCGTACGTTGATGACTGCTTGGTTCATAAGACTACGAGGGTCAACGTAGTCCTGTGTCCTGTCAGACACACCTCACAGCCGTAGCATACAGTACAAACGCTCGAGCTTATATTGTGTTAT",
+  "XmaI-origin": "GGGTCGCCAAAAATGACAAGATCGCCTATCGTACATTGCGGCTCCTCTAGGCGTACCGCATTAAACTGTACCCGAGTTATCGCGGTCCGGTAATCGAACATAGTGCCACCATATAACCAGCACGTCAGCGTCCCGTAAAAATCGAGACAATCACGGCAGATGTTTCGGAATTAGCGTTCTTTTCTCAGCCTTTGGACCCC",
+  "XmaI-r0": "GTTGGTCTCGCTCACAGGGACGTCTCTGGGAACGTCCCATAAAGTCTCTTGCGGAAGGCCAGTTATCCGTGTCTTCCAGGTTAGACTATGGGTCGACGTAGTGTCATGACATAAGGGAGTGAGAAGCAAGTAGCCCCGGGGCTATGACAACAGCTGAAGATCAGTTTTTGATAGTTGGAGAGCTGGGTTGATCTTCCCCGAGGGGTTACACATGATTCTATGCAACGTCACCTGCTTGTCCGTGGCGCTCTATCTGAGTGACTCATCCCGGGAGTAGCTAAGGCGCTCGTTTGTTCGGCCTTACTGTCGATCCAGTTTGGGAAGACTTACACCCGGGCAACTGAATGATCTCCAGCGTACGTAGCGGACCATTCGTCACGAATTCTGCGGAGCCGGCGCA",
+  "XmaI-r1": "TTTTTCGGGAACGCTGAACGTGTATAATGTCTACCGCCGGTTTACATCGCGTATTCCGACGCTGCAATGGAATAACACCACCCCCCACCGCGTTAGACTAGCAATCCCCGGGGCTCACAAGTCGGCGTAATCTCTAGAGTGCATATCCGCCACACTCCCAGCATCACGTGTTAATTCGGAATCCTCGGCTGGCGTACCTCACATACCCCGGGAAAGTTTATGAGCGCGTTCTTTTTTAGTTCCAAGTACACACTGATCAAACTCCTAGCAAATACGCGTAACATCTCTGTTTGACCTGCCACCGGCCATAACAAATAGGAGATGTAATGTTCAAAGTTATATGATACCCGGGAGGTATGCGGGAGTGCGCAGGGTCTGCCCGCTATTCGTTTAGCGGAGA",
+  "ZraI-origin": "GTCGACTGGGACTTGCTGACTCAACGACGCTTATGTTTGGGTTGCGAGGGTGAAAGGTATCACTCGAGTCTTCCTTTTCGCGGGTGAACGCAATGCGTATCATTTGCAATAAACCCCAGGACGTGCAGTCCCACCCGACTCGATCCTCTACACAGCAACTCGTTAAGTCTCAAAACAACCTATACGCGTATCACCTGGAC",
+  "ZraI-r0": "TATGCTAGCGGAATCAGCGGAAACGCTGTTTAATCGTCGAACCCATCCGACGTCCTAAATAGTGGTCGGTGGGACGTCAAATTGATTATTAGCAACCACGTCCCCCCGTGCCAAGAACGCCGTGCGCGGCGACCGGTCAATTCTCGGAGCATTATGCCTGCGGGAGGGATAGAGCCTACCGCAGGGGGGGGGTCATGAAACAAGTACCGCCAATGGACGTGTTTATGAGTTCCAGGACCCAACTCCCGTAATAACTACTGGGGTCCCCGCGAAGACGTGCCCTTAAGATTGCGGTTCGTAAACATTCTGCACTAGCGAAGGCCGCTATGGCGAGAGGTTGACGTCACGTCTGCAGAGGCCGTATATGCACGTCAAACTGTTGACCCCCGCTTTGATTCCA",
+  "ZraI-r1": "TCTCTAGCTGGATAGTGTAGTCCCTGAACCCAATACCTAGGGCCCTGAGCTGAGACGTCTTAGATCACCCTGAATCAGTCTGCGAACAACCCGCGAGCGAGCGCCCCTGCCAGATGCTAGACAACATTAATAAGTTACGCTCTCACACCCTTCCTTGACCATACCGGGTTAACTAGTCATTCTCGCTGAGGACGTCTCCAGCCGTCCGGACGTCCTCATTATTGGTTGGTTCGCAACGTCCGACTAGACGGGGTACGCCGAATGGTCGCTTTCAATGCCTCGTCTACAGCCCCTACGGTATATAGGTGGGATATATACGCGCCGAGCATTGCAACCGTTCATTGTTTCCTCATCGGTCCCAAGTGACGCCATTCAAATGTGAAGGGGTGACTGCAGATGT"
+ }
+}

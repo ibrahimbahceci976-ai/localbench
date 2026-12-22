@@ -126,6 +126,16 @@ NATIVE_LIMITATIONS = {
     "native.conservation": ["AMAS property conservation only (no entropy- or substitution-matrix-based scores).",
                             "Ambiguous residues follow Jalview 2.11.5.3 behaviour (see method notes); results for "
                             "columns dominated by B/Z/X are not biologically meaningful."],
+    "native.restriction": ["Recognition sites and cut offsets are catalogue facts for 78 common enzymes, not the "
+                           "full REBASE catalogue; a site is matched only when every base is allowed by the IUPAC "
+                           "code, so an ambiguous base in the input can hide a true site.",
+                           "The virtual gel is a log-linear migration model over the chosen ladder range, not a "
+                           "calibrated agarose simulation: gel percentage, buffer, voltage, run time and DNA "
+                           "conformation (supercoiled, nicked) are not modelled. Linear fragments only; an uncut "
+                           "circular molecule is flagged as indicative.",
+                           "Cut positions are validated against Bio.Restriction (Biopython 1.85) at release time "
+                           "(tests/test_native_restriction.py, references/golden/native/restriction_biopython.json); "
+                           "no second implementation runs for the gel."],
 }
 
 

@@ -66,7 +66,8 @@ STATIC = {"/static/app.css": ("app.css", "text/css"), "/static/app.js": ("app.js
           "/static/seqtools.js": ("seqtools.js", "text/javascript"), "/static/labkit.js": ("labkit.js", "text/javascript"),
           "/static/nativetools.js": ("nativetools.js", "text/javascript"),
           "/static/protocol.js": ("protocol.js", "text/javascript"),
-          "/static/plasmid.js": ("plasmid.js", "text/javascript")}
+          "/static/plasmid.js": ("plasmid.js", "text/javascript"),
+          "/static/digest.js": ("digest.js", "text/javascript")}
 # Content-Security-Policy for the HTML pages. Everything (script, style, font, fetch/XHR, image) may only come from this
 # server: even a vendored library that tries to reach Google Fonts, NCBI or a CORS proxy (SeqViz bundles such code)
 # is stopped by the browser. 'unsafe-eval' is required by Mol* (WebAssembly / new Function); the classic page keeps
@@ -106,7 +107,29 @@ def native_examples() -> dict:
                                            "inputs": {"mobile": s["dimer"], "target": s["dimer"]},
                                            "params": {"mobile_chain": "B", "target_chain": "A"}}},
             "native.conservation": {"alignment": {"label": "Sentetik protein hizalaması (yapay veri)",
-                                                  "inputs": {"alignment": examples_data.ALIGNMENT}}}}
+                                                  "inputs": {"alignment": examples_data.ALIGNMENT}}},
+            "native.restriction": {"plasmid": {"label": "Sentetik plazmit: EcoRI + HindIII + BamHI (yapay veri)",
+                                               "inputs": {"sequence": examples_data.plasmid_fasta()},
+                                               "params": {"enzymes": "EcoRI,HindIII,BamHI", "circular": True}}}}
+
+
+def native_enzymes() -> dict:
+    """The enzyme table of native.restriction, so the UI never keeps its own copy of these facts."""
+    from rea.native import restriction as rx
+    items = []
+    for name in sorted(rx.ENZYMES):
+        e = rx.ENZYMES[name]
+        ov = e["rcut"] - e["fcut"]
+        items.append({"name": name, "site": e["site"], "type": e["type"], "length": len(e["site"]),
+                      "fcut": e["fcut"], "rcut": e["rcut"], "overhang": ov,
+                      "end": "5' overhang" if ov > 0 else "3' overhang" if ov < 0 else "blunt",
+                      "palindromic": rx.is_palindromic(e)})
+    return {"enzymes": items, "max_per_digest": rx.MAX_ENZYMES, "ladders": sorted(rx.LADDERS),
+            "note": _RAW_ENZYME_NOTE}
+
+
+_RAW_ENZYME_NOTE = ("Tanıma dizileri ve kesim ofsetleri katalog bilgisidir; her kayıt Bio.Restriction ile "
+                    "test edilir. REBASE dosyası dağıtılmaz.")
 
 
 def tool_status(spec) -> dict:
@@ -269,6 +292,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, [native.describe(t) for t in native.ids()])
             if path == "/api/native/examples":
                 return self._send(200, native_examples())
+            if path == "/api/native/enzymes":
+                return self._send(200, native_enzymes())
             if path == "/api/resources":
                 return self._send(200, JOBS.gate.status())
             if path == "/api/examples":
