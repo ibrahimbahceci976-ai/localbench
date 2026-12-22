@@ -68,7 +68,8 @@ STATIC = {"/static/app.css": ("app.css", "text/css"), "/static/app.js": ("app.js
           "/static/protocol.js": ("protocol.js", "text/javascript"),
           "/static/plasmid.js": ("plasmid.js", "text/javascript"),
           "/static/digest.js": ("digest.js", "text/javascript"),
-          "/static/orf.js": ("orf.js", "text/javascript")}
+          "/static/orf.js": ("orf.js", "text/javascript"),
+          "/static/primer.js": ("primer.js", "text/javascript")}
 # Content-Security-Policy for the HTML pages. Everything (script, style, font, fetch/XHR, image) may only come from this
 # server: even a vendored library that tries to reach Google Fonts, NCBI or a CORS proxy (SeqViz bundles such code)
 # is stopped by the browser. 'unsafe-eval' is required by Mol* (WebAssembly / new Function); the classic page keeps
@@ -114,7 +115,11 @@ def native_examples() -> dict:
                                                "params": {"enzymes": "EcoRI,HindIII,BamHI", "circular": True}}},
             "native.orf": {"demo": {"label": "Sentetik ORF dizisi: 285 nt, çerçeve +1'de 94 aa (yapay veri)",
                                     "inputs": {"sequence": examples_data.orf_demo_fasta()},
-                                    "params": {"min_aa": 30, "genetic_code": "1"}}}}
+                                    "params": {"min_aa": 30, "genetic_code": "1"}}},
+            "native.primer": {"pair": {"label": "Sentetik primer çifti: 20 nt, Tm farkı 0,07 °C (yapay veri)",
+                                       "inputs": {"primers": examples_data.primer_demo_fasta()},
+                                       "params": {"na_mm": 50.0, "dnac1_nm": 25.0, "dnac2_nm": 25.0,
+                                                  "max_tm_diff_c": 5.0}}}}
 
 
 def native_enzymes() -> dict:

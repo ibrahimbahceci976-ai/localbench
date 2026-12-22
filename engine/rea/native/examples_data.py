@@ -113,6 +113,14 @@ def plasmid_sequence() -> str:
 _ORF_DEMO = pathlib.Path(__file__).resolve().parents[3] / "examples" / "dna" / "01_demo_orf_yapay.fasta"
 
 
+_PRIMER_DEMO = (("ornek_fwd", "GATCGATCGATGCATGCAGC"), ("ornek_rev", "TATCGCGCTCTCGATATCGC"))
+
+
+def primer_demo_fasta() -> str:
+    """Two synthetic 20-mer primers (yapay veri; not a validated PCR assay). Tm near 54.3 C at 50 mM Na+."""
+    return "".join(f">{name}\n{seq}\n" for name, seq in _PRIMER_DEMO)
+
+
 def orf_demo_fasta() -> str:
     """The synthetic demo ORF sequence (285 nt, one 94 aa ORF in frame +1; not biological data)."""
     return _ORF_DEMO.read_text(encoding="utf-8")

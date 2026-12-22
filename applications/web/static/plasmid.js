@@ -19,7 +19,7 @@
 
    digest.js, when it is loaded, adds the "Kesim ve sanal jel" panel under the map and hands the engine's cut
    sites back as extra annotations (dgMapAnnotations). orf.js adds the ORF panel and the DNA -> protein
-   bridge. Without those modules the map view works exactly as before.
+   bridge; primer.js adds the primer Tm panel. Without those modules the map view works exactly as before.
 
    Uses app.js helpers ($, $$, esc, S, doc, save, render, toast, download, addDoc, T) and labkit.js
    (drawSeqMap, drawSeqEditor). All logic sits in pure helpers (pmParseLoc, pmSpan, pmLabel, pmAnnotations,
@@ -250,6 +250,7 @@ function renderPlasmid() {
       </tbody></table></section>` : ""}
     <div id="pm-digest"></div>
     <div id="pm-orf"></div>
+    <div id="pm-primer"></div>
     <section class="rcard pm-lim" aria-label="Sınırlar"><h3>Sınırlar</h3>
       <ul class="pm-lims">${PM_LIMITS.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>
   </div>`;
@@ -260,6 +261,7 @@ function renderPlasmid() {
   $("#pm-svg") && ($("#pm-svg").onclick = pmExportSvg);
   if (typeof renderDigest === "function") renderDigest(d);      // digest.js, optional module
   if (typeof renderOrf === "function") renderOrf(d);            // orf.js, optional module
+  if (typeof renderPrimer === "function") renderPrimer(d);      // primer.js, optional module
   if (d.type !== "protein") pmDraw(d);
 }
 const PM_LEAD = "Belgedeki özellikler yerel görüntüleyicide çizilir. Bilimi motor hesaplar: kesim yerleri ve " +

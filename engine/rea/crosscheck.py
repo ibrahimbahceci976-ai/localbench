@@ -168,6 +168,54 @@ def orf(result: dict, inputs_text: dict) -> list:
     return out
 
 
+PRIMER_CHECK_CAP = 4        # a job accepts at most two primers; keep a small cap for evidence boundedness
+
+
+def primer(result: dict, params: dict | None = None) -> list:
+    """Re-compute every primer Tm with Biopython Tm_NN under the same stated conditions."""
+    ver = _bio()
+    if not ver:
+        return [_not_run("tm_c", "Biopython not installed")]
+    try:
+        from Bio.SeqUtils import MeltingTemp as mt
+    except ImportError as e:
+        return [_not_run("tm_c", f"Biopython MeltingTemp unavailable: {e}")]
+    cond = result.get("conditions") or {}
+    na = float(cond.get("na_mm", 50.0))
+    d1 = float(cond.get("dnac1_nm", 25.0))
+    d2 = float(cond.get("dnac2_nm", 25.0))
+    selfcomp = bool(cond.get("selfcomp", False))
+    out = []
+    refs: list[float] = []
+    for p in (result.get("primers") or [])[:PRIMER_CHECK_CAP]:
+        try:
+            ref = float(mt.Tm_NN(p["sequence"], nn_table=mt.DNA_NN3, Na=na, dnac1=d1, dnac2=d2, saltcorr=5,
+                                 selfcomp=selfcomp))
+        except Exception as e:                              # noqa: BLE001 - never break evidence on bad input
+            out.append(_not_run("tm_c", f"{p.get('id', 'primer')}: Biopython refused the sequence: {e}"))
+            continue
+        refs.append(ref)
+        diff = abs(ref - float(p["tm_c"]))
+        out.append({"name": "tm_c", "subject": f"{p.get('id', 'primer')} {p.get('name', '')} ({p['length_nt']} nt)",
+                    "executed": True, "agree": diff <= 0.05 + 1e-9,
+                    "reference": f"Biopython {ver} MeltingTemp.Tm_NN(DNA_NN3, saltcorr=5, Na={na:g} mM, "
+                                 f"dnac1={d1:g} nM, dnac2={d2:g} nM, selfcomp={selfcomp})",
+                    "reference_value": round(ref, 3), "engine_value": p["tm_c"], "tolerance": "absolute 0.05 °C",
+                    "difference": round(diff, 4)})
+    pair = result.get("pair")
+    if pair and len(refs) == 2:
+        ref_diff = abs(refs[0] - refs[1])
+        diff = abs(ref_diff - float(pair["tm_diff_c"]))
+        out.append({"name": "pair_tm_diff_c", "subject": "forward vs reverse primer Tm difference",
+                    "executed": True, "agree": diff <= 0.02 + 1e-9,
+                    "reference": f"Biopython {ver} Tm_NN difference of the two primers ({ref_diff:.3f} °C)",
+                    "reference_value": round(ref_diff, 3), "engine_value": pair["tm_diff_c"],
+                    "tolerance": "absolute 0.02 °C", "difference": round(diff, 4)})
+    if not out:
+        out.append(_not_run("tm_c", "no primers in the result"))
+    return out
+
+
 def for_job(job: dict, payload: dict, inputs_text: dict) -> list:
     if job.get("status") != "done":
         return []
@@ -175,6 +223,8 @@ def for_job(job: dict, payload: dict, inputs_text: dict) -> list:
         return superpose(payload.get("results") or {}, job.get("params", {}), inputs_text)
     if job["tool"] == "native.orf":
         return orf(payload.get("results") or {}, inputs_text)
+    if job["tool"] == "native.primer":
+        return primer(payload.get("results") or {}, job.get("params", {}))
     tool = job["tool"].split(".", 1)[1]
     if tool == "pepstats":
         return pepstats(payload.get("results"), inputs_text.get("sequence", ""))

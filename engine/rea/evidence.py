@@ -144,6 +144,18 @@ NATIVE_LIMITATIONS = {
                    "An ambiguous base can hide a start or a stop; codons containing one are translated as X "
                    "and the result carries a warning. No Shine-Dalgarno / promoter context is evaluated, so "
                    "an ORF is a candidate reading frame, not proof of expression."],
+    "native.primer": ["Tm is a two-state nearest-neighbour estimate for a perfect duplex in solution; mismatches, "
+                      "dangling ends, and the buffer's Mg2+, dNTPs, K+ and Tris are not modelled (monovalent Na+ "
+                      "only, SantaLucia 1998 entropy correction), so a Mg2+-containing PCR buffer gives a higher "
+                      "Tm than this result.",
+                      "Concentrations default to 50 mM Na+ and 25 + 25 nM strands (= 50 nM total oligo, the "
+                      "Primer3 convention). Tm is only comparable when concentrations and salt are stated.",
+                      "The pair check compares Tm values only (plus GC and length differences): hairpins, "
+                      "self-dimers, cross-dimers, 3'-end complementarity, amplicon size and specificity are not "
+                      "evaluated. Advisory length, GC and homopolymer warnings are guidelines, not pass/fail rules.",
+                      "Tm is cross-checked at runtime against Biopython 1.85 MeltingTemp.Tm_NN (DNA_NN3, "
+                      "saltcorr=5) when Biopython is installed; primer3-py agreement is a test-time check under "
+                      "identical conditions."],
 }
 
 

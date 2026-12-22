@@ -1,0 +1,523 @@
+{
+ "schema": "rea-lab.primer-golden",
+ "schema_version": "1.0.0",
+ "oracle": "Biopython 1.85 Bio.SeqUtils.MeltingTemp.Tm_NN(DNA_NN3, saltcorr=5)",
+ "oracle2": "primer3-py 2.4.0 primer3.calc_tm (tm_method='santalucia', salt_corrections_method='santalucia'; mv_conc=na_mm, dv_conc=0, dntp_conc=0, dna_conc=dnac1+dnac2)",
+ "note": "Synthetic primers only. DNA_NN3 is the Allawi & SantaLucia (1997) table; saltcorr=5 is the SantaLucia (1998) entropy correction. Conditions stated per case; Tm is only comparable with its salt and concentration conditions.",
+ "tolerance_c": 0.05,
+ "seed": 20261223,
+ "generated_by": "tools/make_primer_golden.py",
+ "primer3_note": "primer3-py calc_tm agrees with Tm_NN within 0.05 C on ordinary primer lengths (17-24 nt); this fixture deliberately also contains a 12-mer and a 200-mer where primer3 differs (recorded, not hidden). Biopython Tm_NN is the primary oracle.",
+ "cases": [
+  {
+   "name": "demo_fwd",
+   "sequence": "GATCGATCGATGCATGCAGC",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 54.3181,
+   "primer3_tm_c": 54.3181,
+   "engine_tm_c": 54.32
+  },
+  {
+   "name": "demo_rev",
+   "sequence": "TATCGCGCTCTCGATATCGC",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 54.3843,
+   "primer3_tm_c": 54.3843,
+   "engine_tm_c": 54.38
+  },
+  {
+   "name": "m13_forward_17",
+   "sequence": "GTAAAACGACGGCCAGT",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 49.1681,
+   "primer3_tm_c": 49.1681,
+   "engine_tm_c": 49.17
+  },
+  {
+   "name": "short_12mer",
+   "sequence": "ACGTACGTACGT",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 34.8666,
+   "primer3_tm_c": 36.2698,
+   "engine_tm_c": 34.87
+  },
+  {
+   "name": "all_at_20mer",
+   "sequence": "AAAAAAAAAAAAAAAAAAAA",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 35.961,
+   "primer3_tm_c": 35.961,
+   "engine_tm_c": 35.96
+  },
+  {
+   "name": "all_gc_20mer",
+   "sequence": "GGGGCCCCGGGGCCCCGGGG",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 72.6691,
+   "primer3_tm_c": 72.6691,
+   "engine_tm_c": 72.67
+  },
+  {
+   "name": "self_complementary",
+   "sequence": "GAATTCGAATTC",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": true,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 24.6718,
+   "primer3_tm_c": null,
+   "engine_tm_c": 24.67
+  },
+  {
+   "name": "high_salt_100mM",
+   "sequence": "GTAAAACGACGGCCAGT",
+   "params": {
+    "na_mm": 100.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 52.3733,
+   "primer3_tm_c": 52.3733,
+   "engine_tm_c": 52.37
+  },
+  {
+   "name": "low_salt_10mM",
+   "sequence": "GTAAAACGACGGCCAGT",
+   "params": {
+    "na_mm": 10.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 41.9638,
+   "primer3_tm_c": 41.9638,
+   "engine_tm_c": 41.96
+  },
+  {
+   "name": "high_concentration",
+   "sequence": "AGCGGATAACAATTTCACACAGGA",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 250.0,
+    "dnac2_nm": 250.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 57.5298,
+   "primer3_tm_c": 57.5298,
+   "engine_tm_c": 57.53
+  },
+  {
+   "name": "long_60mer",
+   "sequence": "GAGTCCGATACGCCCTTTGCGATGCCCTGTAGAGCGCATTAGTATAGGTTGTTGTGTGTA",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 72.3195,
+   "primer3_tm_c": 72.3195,
+   "engine_tm_c": 72.32
+  },
+  {
+   "name": "max_200mer",
+   "sequence": "GGGGCTGGGTTGGCACAGGCCACTTATTTACTACCCGTTCCTCGGGTCCCCTCGCAAGAGGCATTGACTAATGCGGTCATGGCTAACGCGAGTTCACGTTCGCAATACCACGATGGCCATCAGGAACGGTCTATTGTGCCGCCCTCCTCGATGAGAACGTGTTCCGTCCTACGTGATACGGTAGGGGGTCCCCTTCCCGC",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 83.4922,
+   "primer3_tm_c": 80.8879,
+   "engine_tm_c": 83.49
+  },
+  {
+   "name": "random_01",
+   "sequence": "AACCCGGTCCGTGG",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 48.7326,
+   "primer3_tm_c": 48.7326,
+   "engine_tm_c": 48.73
+  },
+  {
+   "name": "random_02",
+   "sequence": "AGCTACGCGCCATCGG",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 54.0582,
+   "primer3_tm_c": 54.0582,
+   "engine_tm_c": 54.06
+  },
+  {
+   "name": "random_03",
+   "sequence": "CTGTAATATCGAAAGACATCTACGTGCGATA",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 57.0119,
+   "primer3_tm_c": 57.0119,
+   "engine_tm_c": 57.01
+  },
+  {
+   "name": "random_04",
+   "sequence": "TACCTAGTGCATGACTAGGGCCAAGGAAAC",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 61.2713,
+   "primer3_tm_c": 61.2713,
+   "engine_tm_c": 61.27
+  },
+  {
+   "name": "random_05",
+   "sequence": "CACGTTCATTCGTGAGGGACAAACCGT",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 61.5075,
+   "primer3_tm_c": 61.5075,
+   "engine_tm_c": 61.51
+  },
+  {
+   "name": "random_06",
+   "sequence": "TGACTATGACACCGCCTCACTGTTCCC",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 61.7969,
+   "primer3_tm_c": 61.7969,
+   "engine_tm_c": 61.8
+  },
+  {
+   "name": "random_07",
+   "sequence": "CTACACAATCGACGGA",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 44.1963,
+   "primer3_tm_c": 44.1963,
+   "engine_tm_c": 44.2
+  },
+  {
+   "name": "random_08",
+   "sequence": "TATCAAAAACCGGGCCTGGTGAAAGATAAAAAAGA",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 60.6609,
+   "primer3_tm_c": 60.6609,
+   "engine_tm_c": 60.66
+  },
+  {
+   "name": "random_09",
+   "sequence": "ATACTAAATTATCAATAG",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 31.5096,
+   "primer3_tm_c": 31.5096,
+   "engine_tm_c": 31.51
+  },
+  {
+   "name": "random_10",
+   "sequence": "AATGGACGCAAATATCCG",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 47.2654,
+   "primer3_tm_c": 47.2654,
+   "engine_tm_c": 47.27
+  },
+  {
+   "name": "random_11",
+   "sequence": "TAGACGCAGTATCCAGTAAGACCGAAAATAAAA",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 58.2222,
+   "primer3_tm_c": 58.2222,
+   "engine_tm_c": 58.22
+  },
+  {
+   "name": "random_12",
+   "sequence": "ATACCAATGTGGCGCGACTCAGCTGGACGTTGGA",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 68.612,
+   "primer3_tm_c": 68.612,
+   "engine_tm_c": 68.61
+  },
+  {
+   "name": "random_13",
+   "sequence": "GGTACTAGTCGCGTTCGGACGTGGTCGGGAGCC",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 70.0489,
+   "primer3_tm_c": 70.0489,
+   "engine_tm_c": 70.05
+  },
+  {
+   "name": "random_14",
+   "sequence": "CTCATAGTGAAATCAGTCGTAGGAATGCCCAT",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 59.9897,
+   "primer3_tm_c": 59.9897,
+   "engine_tm_c": 59.99
+  },
+  {
+   "name": "random_15",
+   "sequence": "GGGCGCGGTAAGCTGATTCGCGAGATTGAAC",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 66.5184,
+   "primer3_tm_c": 66.5184,
+   "engine_tm_c": 66.52
+  },
+  {
+   "name": "random_16",
+   "sequence": "GTGGTCCGCTCAC",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 43.1382,
+   "primer3_tm_c": 43.1382,
+   "engine_tm_c": 43.14
+  },
+  {
+   "name": "random_17",
+   "sequence": "TAGTTTCTGCAC",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 28.7521,
+   "primer3_tm_c": 28.7521,
+   "engine_tm_c": 28.75
+  },
+  {
+   "name": "random_18",
+   "sequence": "CTGTGGAATTCCC",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 35.1449,
+   "primer3_tm_c": 35.1449,
+   "engine_tm_c": 35.14
+  },
+  {
+   "name": "random_19",
+   "sequence": "ATACTGTTTAAATCAGTTAAATACTTGCTC",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 51.5193,
+   "primer3_tm_c": 51.5193,
+   "engine_tm_c": 51.52
+  },
+  {
+   "name": "random_20",
+   "sequence": "GGCATACCGACTAACGTGGACACCCTTACGGG",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 66.1676,
+   "primer3_tm_c": 66.1676,
+   "engine_tm_c": 66.17
+  },
+  {
+   "name": "random_21",
+   "sequence": "GGCGTACCAACTAGGTCACCTC",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 56.4997,
+   "primer3_tm_c": 56.4997,
+   "engine_tm_c": 56.5
+  },
+  {
+   "name": "random_22",
+   "sequence": "TTCCGCAAGGTGACGAACCTCAA",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 58.7709,
+   "primer3_tm_c": 58.7709,
+   "engine_tm_c": 58.77
+  },
+  {
+   "name": "random_23",
+   "sequence": "TTAATAGTAAGCTCTT",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 32.8445,
+   "primer3_tm_c": 32.8445,
+   "engine_tm_c": 32.84
+  },
+  {
+   "name": "random_24",
+   "sequence": "GAGGCCGAGGTCCGTGCATCA",
+   "params": {
+    "na_mm": 50.0,
+    "dnac1_nm": 25.0,
+    "dnac2_nm": 25.0,
+    "selfcomp": false,
+    "max_tm_diff_c": 5.0
+   },
+   "oracle_tm_c": 60.9064,
+   "primer3_tm_c": 60.9064,
+   "engine_tm_c": 60.91
+  }
+ ],
+ "primer3_cases": 35,
+ "primer3_max_abs_diff_c": 2.6021,
+ "primer3_outliers": [
+  "short_12mer",
+  "max_200mer"
+ ]
+}
