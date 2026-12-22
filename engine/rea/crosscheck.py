@@ -128,11 +128,53 @@ def superpose(result: dict, params: dict, inputs_text: dict) -> list:
              "difference": round(abs(ref - result["rmsd"]), 9)}]
 
 
+ORF_CHECK_CAP = 25          # longest ORFs checked one by one; enough for a plasmid, keeps the evidence record small
+
+
+def orf(result: dict, inputs_text: dict) -> list:
+    """Every reported ORF is re-translated from its own nucleotide span by Biopython (same table)."""
+    ver = _bio()
+    if not ver:
+        return [_not_run("protein_translation", "Biopython not installed")]
+    from Bio.Seq import Seq
+    from .native import orf as of
+    try:
+        _, seq, _ = of.parse_sequence(inputs_text.get("sequence", ""))
+    except Exception as e:                                  # noqa: BLE001 - never break evidence on bad input
+        return [_not_run("protein_translation", f"input could not be parsed: {e}")]
+    code = of.GENETIC_CODES.get(str(result.get("genetic_code", "1")), of.GENETIC_CODES["1"])
+    table = code["table"]
+    out = []
+    for o in (result.get("orfs") or [])[:ORF_CHECK_CAP]:
+        nt = seq[o["start"] - 1: o["end"]]
+        try:
+            translation = str(Seq(nt).translate(table=table))
+        except Exception as e:                              # noqa: BLE001
+            out.append(_not_run("protein_translation", f"{o['id']}: Biopython refused the span: {e}"))
+            continue
+        expected = ("M" + translation[1:-1]) if translation else ""
+        complete = translation.endswith("*") and "*" not in translation[:-1]
+        out.append({"name": "protein_translation", "subject": f"{o['id']} ({o['frame']}:{o['start']}-{o['end']})",
+                    "executed": True, "agree": bool(complete and o["protein"] == expected),
+                    "reference": f"Biopython {ver} Seq.translate(table={table}) on {len(nt)} nt",
+                    "reference_value": expected[:60] + ("…" if len(expected) > 60 else ""),
+                    "engine_value": o["protein"][:60] + ("…" if len(o["protein"]) > 60 else ""),
+                    "tolerance": "exact (initiator M, stop codon excluded, no internal stop)",
+                    "checked_nt": len(nt), "length_aa": o["length_aa"]})
+    if not out:
+        out.append({"name": "protein_translation", "subject": "no ORFs reported", "executed": True, "agree": True,
+                    "reference": f"Biopython {ver} Seq.translate(table={table})", "reference_value": None,
+                    "engine_value": None, "tolerance": "exact", "note": "nothing to translate; vacuous check"})
+    return out
+
+
 def for_job(job: dict, payload: dict, inputs_text: dict) -> list:
     if job.get("status") != "done":
         return []
     if job["tool"] == "native.superpose":
         return superpose(payload.get("results") or {}, job.get("params", {}), inputs_text)
+    if job["tool"] == "native.orf":
+        return orf(payload.get("results") or {}, inputs_text)
     tool = job["tool"].split(".", 1)[1]
     if tool == "pepstats":
         return pepstats(payload.get("results"), inputs_text.get("sequence", ""))

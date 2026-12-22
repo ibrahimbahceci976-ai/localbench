@@ -110,6 +110,14 @@ def plasmid_sequence() -> str:
     return "".join(out)
 
 
+_ORF_DEMO = pathlib.Path(__file__).resolve().parents[3] / "examples" / "dna" / "01_demo_orf_yapay.fasta"
+
+
+def orf_demo_fasta() -> str:
+    """The synthetic demo ORF sequence (285 nt, one 94 aa ORF in frame +1; not biological data)."""
+    return _ORF_DEMO.read_text(encoding="utf-8")
+
+
 def plasmid_fasta() -> str:
     seq = plasmid_sequence()
     lines = "\n".join(seq[i: i + 70] for i in range(0, len(seq), 70))

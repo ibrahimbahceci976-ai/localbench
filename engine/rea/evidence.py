@@ -136,6 +136,14 @@ NATIVE_LIMITATIONS = {
                            "Cut positions are validated against Bio.Restriction (Biopython 1.85) at release time "
                            "(tests/test_native_restriction.py, references/golden/native/restriction_biopython.json); "
                            "no second implementation runs for the gel."],
+    "native.orf": ["The molecule is treated as linear; an ORF that crosses the origin of a circular plasmid "
+                   "is not found. Only complete start-to-stop ORFs are reported (no 3' partial ORFs).",
+                   "Start codons are a documented subset of the NCBI tables: ATG for table 1; ATG, GTG and "
+                   "TTG for table 11. The first codon is translated as M; internal codons follow the standard "
+                   "code (table 11 differs only in start codons).",
+                   "An ambiguous base can hide a start or a stop; codons containing one are translated as X "
+                   "and the result carries a warning. No Shine-Dalgarno / promoter context is evaluated, so "
+                   "an ORF is a candidate reading frame, not proof of expression."],
 }
 
 

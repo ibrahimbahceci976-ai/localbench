@@ -1,0 +1,31 @@
+{
+ "schema": "rea-lab.orf-golden",
+ "schema_version": "1.0.0",
+ "oracle": "Biopython 1.85 Bio.Seq.Seq.translate(table=1)",
+ "note": "Synthetic demo DNA (examples/dna/01_demo_orf_yapay.fasta); one ORF in frame +1. Initiator M, stop codon excluded.",
+ "generated_by": "tools/make_orf_golden.py",
+ "cases": [
+  {
+   "name": "demo_orf",
+   "sequence": "examples/dna/01_demo_orf_yapay.fasta",
+   "sequence_sha256": "38969e89583b9e77510d11d510153b6ba8316012ce216313d5ad5f4701ca20af",
+   "params": {
+    "min_aa": 30,
+    "genetic_code": "1"
+   },
+   "expected_orfs": [
+    {
+     "id": "orf1",
+     "frame": "+1",
+     "start": 1,
+     "end": 285,
+     "length_nt": 285,
+     "length_aa": 94,
+     "start_codon": "ATG",
+     "stop_codon": "TAA",
+     "protein": "MASKGEELFTGVVPILVELDGDVNGHKFSVRGEGEGDATNGKLTLKFICTTGKLPVPWPTLVTTLTYGVQCFSRYPDHMKRHDFFKSAMPEGYV"
+    }
+   ]
+  }
+ ]
+}

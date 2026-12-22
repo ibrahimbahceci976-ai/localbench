@@ -67,7 +67,8 @@ STATIC = {"/static/app.css": ("app.css", "text/css"), "/static/app.js": ("app.js
           "/static/nativetools.js": ("nativetools.js", "text/javascript"),
           "/static/protocol.js": ("protocol.js", "text/javascript"),
           "/static/plasmid.js": ("plasmid.js", "text/javascript"),
-          "/static/digest.js": ("digest.js", "text/javascript")}
+          "/static/digest.js": ("digest.js", "text/javascript"),
+          "/static/orf.js": ("orf.js", "text/javascript")}
 # Content-Security-Policy for the HTML pages. Everything (script, style, font, fetch/XHR, image) may only come from this
 # server: even a vendored library that tries to reach Google Fonts, NCBI or a CORS proxy (SeqViz bundles such code)
 # is stopped by the browser. 'unsafe-eval' is required by Mol* (WebAssembly / new Function); the classic page keeps
@@ -110,7 +111,10 @@ def native_examples() -> dict:
                                                   "inputs": {"alignment": examples_data.ALIGNMENT}}},
             "native.restriction": {"plasmid": {"label": "Sentetik plazmit: EcoRI + HindIII + BamHI (yapay veri)",
                                                "inputs": {"sequence": examples_data.plasmid_fasta()},
-                                               "params": {"enzymes": "EcoRI,HindIII,BamHI", "circular": True}}}}
+                                               "params": {"enzymes": "EcoRI,HindIII,BamHI", "circular": True}}},
+            "native.orf": {"demo": {"label": "Sentetik ORF dizisi: 285 nt, çerçeve +1'de 94 aa (yapay veri)",
+                                    "inputs": {"sequence": examples_data.orf_demo_fasta()},
+                                    "params": {"min_aa": 30, "genetic_code": "1"}}}}
 
 
 def native_enzymes() -> dict:
