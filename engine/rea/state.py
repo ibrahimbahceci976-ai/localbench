@@ -12,6 +12,8 @@ Tables
 from __future__ import annotations
 
 import json
+import os
+import pathlib
 import sqlite3
 import threading
 from contextlib import contextmanager
@@ -47,9 +49,14 @@ CREATE TABLE IF NOT EXISTS checkpoints(name TEXT PRIMARY KEY, ts TEXT, data TEXT
 _lock = threading.RLock()
 
 
+def default_db_path() -> pathlib.Path:
+    env = os.environ.get("REA_STATE_DB", "").strip()
+    return pathlib.Path(env) if env else DB_PATH
+
+
 class State:
-    def __init__(self, path=DB_PATH):
-        self.path = path
+    def __init__(self, path=None):
+        self.path = pathlib.Path(path) if path is not None else default_db_path()
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.conn() as c:
             c.executescript(SCHEMA)
