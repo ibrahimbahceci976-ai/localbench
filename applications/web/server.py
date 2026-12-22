@@ -65,7 +65,8 @@ PROTOCOL_STEP_TIMEOUT = 180     # one protocol step is one ordinary job; jobs ca
 STATIC = {"/static/app.css": ("app.css", "text/css"), "/static/app.js": ("app.js", "text/javascript"),
           "/static/seqtools.js": ("seqtools.js", "text/javascript"), "/static/labkit.js": ("labkit.js", "text/javascript"),
           "/static/nativetools.js": ("nativetools.js", "text/javascript"),
-          "/static/protocol.js": ("protocol.js", "text/javascript")}
+          "/static/protocol.js": ("protocol.js", "text/javascript"),
+          "/static/plasmid.js": ("plasmid.js", "text/javascript")}
 # Content-Security-Policy for the HTML pages. Everything (script, style, font, fetch/XHR, image) may only come from this
 # server: even a vendored library that tries to reach Google Fonts, NCBI or a CORS proxy (SeqViz bundles such code)
 # is stopped by the browser. 'unsafe-eval' is required by Mol* (WebAssembly / new Function); the classic page keeps
