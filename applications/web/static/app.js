@@ -233,6 +233,7 @@ function render() {
   if (S.view === "protocol" && typeof renderProtocol === "function") { sh.innerHTML = `<div class="view" id="protocol"></div>`; hideCtx(); renderProtocol(); return; }
   if (S.view === "compare" && typeof renderCompare === "function") { sh.innerHTML = `<div class="view" id="compare"></div>`; hideCtx(); renderCompare(); return; }
   if (S.view === "map" && typeof renderPlasmid === "function") { sh.innerHTML = `<div class="view" id="plasmid"></div>`; hideCtx(); renderPlasmid(); return; }
+  if (S.view === "cloning" && typeof renderCloning === "function") { sh.innerHTML = `<div class="view" id="cloning"></div>`; hideCtx(); renderCloning(); return; }
   if (S.view === "launcher" || !doc()) { S.view = "launcher"; sh.innerHTML = `<div class="view" id="launch">${launcher()}</div>`; bindLauncher(); hideCtx(); return; }
   sh.innerHTML = `<div class="split ${S.canvas.open ? "" : "no-canvas"} ${S.pane === "cv" ? "show-canvas" : ""}" id="split"
       style="--wb:${S.canvas.ratio}fr;--cv:${1 - S.canvas.ratio}fr">
@@ -259,6 +260,7 @@ function renderRail() {
       <button data-nav="workbench" ${S.view === "workbench" && (S.pane !== "cv" || !narrow) ? 'aria-current="page"' : ""} ${d ? "" : "disabled"}>Tezgâh</button>
       ${cvBtn}
       ${typeof renderPlasmid === "function" ? `<button data-nav="map" ${S.view === "map" ? 'aria-current="page"' : ""}>Harita</button>` : ""}
+      ${typeof renderCloning === "function" ? `<button data-nav="cloning" ${S.view === "cloning" ? 'aria-current="page"' : ""}>Klonlama</button>` : ""}
       ${typeof renderNative === "function" ? `<button data-nav="native" ${S.view === "native" ? 'aria-current="page"' : ""}>Yapı & hizalama</button>` : ""}
       ${typeof renderProtocol === "function" ? `<button data-nav="protocol" ${S.view === "protocol" ? 'aria-current="page"' : ""}>Protokol</button>` : ""}
       ${typeof renderCompare === "function" ? `<button data-nav="compare" ${S.view === "compare" ? 'aria-current="page"' : ""}>Karşılaştır</button>` : ""}
@@ -307,6 +309,7 @@ function nav(where) {
   else if (where === "protocol") { exitFocus(true); S.view = "protocol"; }
   else if (where === "compare") { exitFocus(true); S.view = "compare"; }
   else if (where === "map") { exitFocus(true); S.view = "map"; }
+  else if (where === "cloning") { exitFocus(true); S.view = "cloning"; }
   else if (where === "canvas") {
     const from = S.view;
     S.view = "workbench";

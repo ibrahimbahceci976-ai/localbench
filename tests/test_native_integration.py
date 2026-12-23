@@ -29,8 +29,8 @@ def jm(tmp_path):
 
 # ---------------------------------------------------------------- registry / catalogue
 def test_registry_and_catalogue():
-    assert registry.ids() == ["native.conservation", "native.orf", "native.primer", "native.restriction",
-                              "native.superpose"]
+    assert registry.ids() == ["native.conservation", "native.ligation", "native.orf", "native.primer",
+                              "native.restriction", "native.superpose"]
     c = Catalog()
     assert [s.id for s in c.all()] == ["emboss.pepstats", "emboss.iep", "emboss.pepinfo", "emboss.needle",
                                        "emboss.water"]           # EMBOSS list (current UI) unchanged
@@ -173,11 +173,12 @@ def _get(base, path, raw=False):
 
 def test_http_native_tools_examples_and_resources(base):
     tools = _get(base, "/api/tools/native")
-    assert [t["id"] for t in tools] == ["native.conservation", "native.orf", "native.primer", "native.restriction",
-                                        "native.superpose"]
+    assert [t["id"] for t in tools] == ["native.conservation", "native.ligation", "native.orf", "native.primer",
+                                        "native.restriction", "native.superpose"]
     assert all({"params", "method", "references", "validation", "interface"} <= set(t) for t in tools)
     ex = _get(base, "/api/native/examples")
-    assert set(ex) == {"native.superpose", "native.conservation", "native.restriction", "native.orf", "native.primer"}
+    assert set(ex) == {"native.superpose", "native.conservation", "native.restriction", "native.orf",
+                       "native.primer", "native.ligation"}
     enz = _get(base, "/api/native/enzymes")
     assert len(enz["enzymes"]) == 78 and enz["max_per_digest"] == 20
     eco = next(e for e in enz["enzymes"] if e["name"] == "EcoRI")
@@ -245,6 +246,39 @@ def test_http_restriction_job_gel_and_exports(base):
     csv = _get(base, f"/api/jobs/{job['id']}/export/csv", raw=True).decode()
     assert csv.splitlines()[1].startswith("fragment,start,end,length_bp,form")
     code, err = _post(base, "/api/jobs", {"tool": "native.restriction", "inputs": ex["inputs"],
+                                          "params": {"enzymes": "NoSuchI"}})
+    assert code == 400 and err["code"] == "invalid_parameter" and err["field"] == "enzymes"
+
+
+def test_http_ligation_job_products_file_and_pydna_crosscheck(base):
+    """The cloning example end to end: job, product FASTA, CSV export and the pydna runtime cross-check."""
+    import server
+    ex = _get(base, "/api/native/examples")["native.ligation"]["directional"]
+    code, job = _post(base, "/api/jobs", {"tool": "native.ligation", "inputs": ex["inputs"],
+                                          "params": ex["params"]})
+    assert code == 201
+    server.JOBS.wait(job["id"])
+    p = _get(base, f"/api/jobs/{job['id']}")
+    assert p["status"] == "done", p.get("error")
+    r = p["results"]
+    assert r["n_products"] == 2 and r["recommended"] == "P1"
+    assert r["products"][0]["length"] == 3024 and r["products"][0]["directional"] is True
+    assert r["regenerated_enzymes"] == ["EcoRI", "HindIII"]
+    assert any(k["kind"] == "vector reassembly" for k in r["risks"])
+    fasta = _get(base, f"/api/jobs/{job['id']}/file/products.fasta", raw=True).decode()
+    assert fasta.count(">") == 2 and "3024 bp circular" in fasta
+    csv = _get(base, f"/api/jobs/{job['id']}/export/csv", raw=True).decode()
+    assert csv.splitlines()[1].startswith("product,length_bp,backbone")
+    ev = p["evidence"]
+    evidence.validate(ev)
+    status = ev["verification"]["status"]
+    if status == "cross-checked":                                   # pydna installed: every product must agree
+        checks = ev["verification"]["checks"]
+        assert checks and all(c["agree"] for c in checks)
+        assert checks[0]["reference"].startswith("pydna")
+    else:                                                           # pydna absent on this machine
+        assert status == "reference-only"
+    code, err = _post(base, "/api/jobs", {"tool": "native.ligation", "inputs": ex["inputs"],
                                           "params": {"enzymes": "NoSuchI"}})
     assert code == 400 and err["code"] == "invalid_parameter" and err["field"] == "enzymes"
 

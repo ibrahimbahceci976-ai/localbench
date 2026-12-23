@@ -71,6 +71,7 @@ STATIC = {"/static/app.css": ("app.css", "text/css"), "/static/app.js": ("app.js
           "/static/digest.js": ("digest.js", "text/javascript"),
           "/static/orf.js": ("orf.js", "text/javascript"),
           "/static/primer.js": ("primer.js", "text/javascript"),
+          "/static/cloning.js": ("cloning.js", "text/javascript"),
           "/static/compare.js": ("compare.js", "text/javascript")}
 # Content-Security-Policy for the HTML pages. Everything (script, style, font, fetch/XHR, image) may only come from this
 # server: even a vendored library that tries to reach Google Fonts, NCBI or a CORS proxy (SeqViz bundles such code)
@@ -121,7 +122,13 @@ def native_examples() -> dict:
             "native.primer": {"pair": {"label": "Sentetik primer çifti: 20 nt, Tm farkı 0,07 °C (yapay veri)",
                                        "inputs": {"primers": examples_data.primer_demo_fasta()},
                                        "params": {"na_mm": 50.0, "dnac1_nm": 25.0, "dnac2_nm": 25.0,
-                                                  "max_tm_diff_c": 5.0}}}}
+                                                  "max_tm_diff_c": 5.0}}},
+            "native.ligation": {"directional": {
+                "label": "Sentetik vektör (2400 bp) + 720 bp insert: EcoRI/HindIII yönlü klonlama (yapay veri)",
+                "inputs": {"vector": examples_data.cloning_vector_fasta(),
+                           "insert": examples_data.insert_fasta()},
+                "params": {"enzymes": "EcoRI,HindIII", "vector_circular": True, "insert_circular": False,
+                           "dephosphorylated": True, "allow_blunt": False}}}}
 
 
 def native_enzymes() -> dict:

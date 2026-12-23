@@ -156,6 +156,18 @@ NATIVE_LIMITATIONS = {
                       "Tm is cross-checked at runtime against Biopython 1.85 MeltingTemp.Tm_NN (DNA_NN3, "
                       "saltcorr=5) when Biopython is installed; primer3-py agreement is a test-time check under "
                       "identical conditions."],
+    "native.ligation": ["A product is exactly one vector fragment plus one insert fragment. Partial digests, "
+                        "three-fragment ligations, Gibson/HiFi and Golden Gate assemblies and PCR-generated ends "
+                        "are not planned here; pydna sees a wider assembly graph and the cross-check reports how "
+                        "many of its assemblies this planner leaves out.",
+                        "'Possible' means the two ends anneal, not that the ligation will work: molar ratio, "
+                        "ligase, incubation, insert:vector balance and transformation efficiency are not modelled. "
+                        "Blunt ligation is off by default because it is non-directional and much less efficient.",
+                        "Methylation (Dam/Dcm/CpG), star activity, buffer compatibility and heat inactivation are "
+                        "not modelled: a site blocked in a real host is still cut here. Phosphatase treatment is "
+                        "taken as fully effective, which in a real reaction is a strong reduction, not a guarantee.",
+                        "Products are cross-checked at runtime against pydna restriction_ligation_assembly when "
+                        "pydna is installed; cut positions come from native.restriction (Biopython-validated)."],
 }
 
 

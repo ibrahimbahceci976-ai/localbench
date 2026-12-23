@@ -819,3 +819,29 @@ a.btn{text-decoration:none}
 .cmp-foot{margin-top:10px}
 @media (max-width:760px){.cmp-page{padding:12px 10px 30px}.cmp-jobhead{flex-direction:column}}
 @media (forced-colors:active){.cmp-page .badge,.cmp-page .statusbox{border-color:CanvasText}}
+
+/* ---------------------------------------------------------------- cloning planner (cloning.js) */
+.cl-in{resize:vertical;min-height:84px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+.cl-enzinfo{font-size:12px;margin:4px 0 0}
+.cl-switches{display:grid;gap:6px;margin:10px 0 0;font-size:12.5px}
+.cl-switches label{display:flex;gap:8px;align-items:center}
+.cl-frag{font-size:12.5px;margin:6px 0 0}
+.cl-frag .mono{font-size:11.5px;color:var(--ink-2,#5d6d72);overflow-wrap:anywhere}
+.cl-prods{display:grid;gap:10px;margin:12px 0 0}
+.cl-prod{border:1px solid var(--line,#d4dcde);border-radius:8px;padding:10px 12px;background:var(--bg-1,#fff)}
+.cl-prod.best{border-color:#b7d9b7;background:#f6fbf6}
+.cl-prod header{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cl-bp{font-variant-numeric:tabular-nums;font-weight:600}
+.cl-parts{font-size:12px;margin:4px 0 8px}
+.cl-j{border-top:1px dashed var(--line,#d4dcde);padding:8px 0 0;margin:8px 0 0}
+.cl-j-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}
+.cl-win{font-size:12.5px;margin:4px 0 0;overflow-wrap:anywhere}
+.cl-win i{font-style:normal;color:#b0453c;padding:0 2px;font-weight:700}
+.cl-risks{margin:12px 0 0}
+.cl-risks h4{margin:0 0 6px;font-size:13px}
+.cl-risks ul{margin:0;padding-left:18px;font-size:12.5px;line-height:1.5}
+.cl-risks li+li{margin-top:6px}
+.cl-risks li.off b{color:var(--ink-2,#5d6d72);font-weight:600}
+.cl-risks li.on b{color:#5f4300}
+.cl-risks li span{display:block;color:var(--ink-2,#5d6d72);font-size:12px}
+@media (forced-colors:active){.cl-prod{border-color:CanvasText}}
