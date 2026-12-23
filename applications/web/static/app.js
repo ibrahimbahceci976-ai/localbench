@@ -234,6 +234,7 @@ function render() {
   if (S.view === "compare" && typeof renderCompare === "function") { sh.innerHTML = `<div class="view" id="compare"></div>`; hideCtx(); renderCompare(); return; }
   if (S.view === "map" && typeof renderPlasmid === "function") { sh.innerHTML = `<div class="view" id="plasmid"></div>`; hideCtx(); renderPlasmid(); return; }
   if (S.view === "cloning" && typeof renderCloning === "function") { sh.innerHTML = `<div class="view" id="cloning"></div>`; hideCtx(); renderCloning(); return; }
+  if (S.view === "calc" && typeof renderLabCalc === "function") { sh.innerHTML = `<div class="view" id="labcalc"></div>`; hideCtx(); renderLabCalc(); return; }
   if (S.view === "launcher" || !doc()) { S.view = "launcher"; sh.innerHTML = `<div class="view" id="launch">${launcher()}</div>`; bindLauncher(); hideCtx(); return; }
   sh.innerHTML = `<div class="split ${S.canvas.open ? "" : "no-canvas"} ${S.pane === "cv" ? "show-canvas" : ""}" id="split"
       style="--wb:${S.canvas.ratio}fr;--cv:${1 - S.canvas.ratio}fr">
@@ -264,6 +265,7 @@ function renderRail() {
       ${typeof renderNative === "function" ? `<button data-nav="native" ${S.view === "native" ? 'aria-current="page"' : ""}>Yapı & hizalama</button>` : ""}
       ${typeof renderProtocol === "function" ? `<button data-nav="protocol" ${S.view === "protocol" ? 'aria-current="page"' : ""}>Protokol</button>` : ""}
       ${typeof renderCompare === "function" ? `<button data-nav="compare" ${S.view === "compare" ? 'aria-current="page"' : ""}>Karşılaştır</button>` : ""}
+      ${typeof renderLabCalc === "function" ? `<button data-nav="calc" ${S.view === "calc" ? 'aria-current="page"' : ""}>Hesaplar</button>` : ""}
     </nav>
     ${opts ? `<select class="doc-switch hide-s" id="doc-switch" aria-label="Etkin belge">${opts}</select>` : ""}
     <span class="grow"></span>
@@ -310,6 +312,7 @@ function nav(where) {
   else if (where === "compare") { exitFocus(true); S.view = "compare"; }
   else if (where === "map") { exitFocus(true); S.view = "map"; }
   else if (where === "cloning") { exitFocus(true); S.view = "cloning"; }
+  else if (where === "calc") { exitFocus(true); S.view = "calc"; }
   else if (where === "canvas") {
     const from = S.view;
     S.view = "workbench";

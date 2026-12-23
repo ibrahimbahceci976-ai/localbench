@@ -845,3 +845,21 @@ a.btn{text-decoration:none}
 .cl-risks li.on b{color:#5f4300}
 .cl-risks li span{display:block;color:var(--ink-2,#5d6d72);font-size:12px}
 @media (forced-colors:active){.cl-prod{border-color:CanvasText}}
+
+/* Lab calculator panel (labcalc.js) */
+.lc-tabs{flex-wrap:wrap;margin-bottom:14px}
+.lc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.lc-pair{display:grid;grid-template-columns:1fr auto;gap:6px}
+.lc-res{display:flex;flex-direction:column;gap:8px}
+.lc-big{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:8px;background:var(--bg2,rgba(0,0,0,.04))}
+.lc-big strong{font-size:1.45rem;font-family:var(--mono,monospace)}
+.lc-sub{margin:0;font-size:.92rem}
+.lc-src{margin:4px 0 0;font-size:.82rem}
+.lc-ok{margin:0;color:var(--ok,#1f7a4c);font-weight:600}
+.lc-warn{margin:0;color:var(--warn,#9a5b00);font-weight:600}
+.lc-tbl{width:100%;border-collapse:collapse;font-size:.88rem}
+.lc-tbl th,.lc-tbl td{padding:6px 8px;border-bottom:1px solid var(--bd,rgba(0,0,0,.1));text-align:left}
+.lc-mm-head,.lc-mm-row{display:grid;grid-template-columns:1.4fr .8fr .8fr .7fr auto;gap:6px;align-items:center;margin-top:6px}
+.lc-mm-head{font-size:.78rem;color:var(--mut,#666);margin-top:12px}
+.lc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.lc-caveat{margin-top:12px;font-size:.82rem}
