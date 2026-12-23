@@ -25,6 +25,11 @@ references/emboss-xcheck/
 vendor/*.zip
 
 # Çalışma zamanı çıktıları
+# Araştırma durum veri tabanı: her çalıştırmada değişen yerel kayıt (iş geçmişi, olaylar, API sayaçları).
+# İnsan tarafından okunan kopyası library/FINDINGS.md, yedeği tools/backup.py ile alınır.
+research/state.db
+research/state.db-wal
+research/state.db-shm
 applications/jobs/
 applications/web/static/snapshots/
 logs/
