@@ -349,3 +349,100 @@ def test_labcalc_panel_wiring_and_privacy():
     app = (STATIC / "app.js").read_text(encoding="utf-8")
     assert '<script src="/static/labcalc.js"></script>' in idx
     assert 'S.view === "calc"' in app and 'data-nav="calc"' in app and "renderLabCalc()" in app
+
+
+# ---------------------------------------------------------------- denetim regresyon testleri
+
+@needs_node
+@pytest.mark.parametrize("payload,needle", [
+    ({"a260": "0.5", "kind": "dsdna", "dilution": "10x", "path": "1"}, "Seyreltme katsayısı"),
+    ({"a260": "0.5", "kind": "dsdna", "dilution": "1", "path": "0.5cm"}, "Küvet yolu"),
+    ({"a260": "0.5x", "kind": "dsdna"}, "A260"),
+    ({"a260": "0.5", "kind": "dsdna", "a280": "abc"}, "A280"),
+    ({"a260": "0.5", "kind": "dsdna", "a230": "0.4x"}, "A230"),
+])
+def test_od260_rejects_invalid_numeric_text_instead_of_silently_defaulting(payload, needle):
+    out = run_js(f"this.out = lcOd260({json.dumps(payload)});")
+    assert "error" in out and needle in out["error"], out
+
+
+@needs_node
+def test_master_mix_rejects_invalid_numeric_text_and_never_drops_a_reagent():
+    bad_extra = run_js(f"this.out = lcMasterMix({json.dumps(dict(RECIPE, extra_pct='10%'))});")
+    assert "error" in bad_extra and "Ölü hacim" in bad_extra["error"]
+
+    bad_tpl = run_js(f"this.out = lcMasterMix({json.dumps(dict(RECIPE, template_ul='2 uL'))});")
+    assert "error" in bad_tpl and "Kalıp DNA" in bad_tpl["error"]
+
+    bad_n = run_js(f"this.out = lcMasterMix({json.dumps(dict(RECIPE, n='10x'))});")
+    assert "error" in bad_n and "Reaksiyon sayısı" in bad_n["error"]
+
+    bad_n_dot = run_js(f"this.out = lcMasterMix({json.dumps(dict(RECIPE, n='1.000'))});")
+    assert "error" in bad_n_dot and "tam sayı" in bad_n_dot["error"]
+
+    bad_row = RECIPE["rows"] + [{"name": "Polimeraz", "stock": "5", "final": "0.025 U", "unit": "U/µL"}]
+    out_row = run_js(f"this.out = lcMasterMix({json.dumps(dict(RECIPE, rows=bad_row))});")
+    assert "error" in out_row and "Polimeraz" in out_row["error"] and "son derişim" in out_row["error"]
+
+    half_row = RECIPE["rows"] + [{"name": "Polimeraz", "stock": "5", "final": "", "unit": "U/µL"}]
+    out_half = run_js(f"this.out = lcMasterMix({json.dumps(dict(RECIPE, rows=half_row))});")
+    assert "error" in out_half and "Polimeraz" in out_half["error"] and "eksik" in out_half["error"]
+
+
+@needs_node
+def test_dilution_rejects_invalid_text_instead_of_treating_it_as_blank():
+    out = run_js(f"this.out = lcDilution({json.dumps(dict(DIL, c1='abc'))});")
+    assert "error" in out and "C₁" in out["error"] and "geçerli bir sayı değil" in out["error"]
+
+    out2 = run_js(f"this.out = lcDilution({json.dumps(dict(DIL, c1='10 mM', v1=''))});")
+    assert "error" in out2 and "C₁" in out2["error"]
+
+
+@needs_node
+def test_ngpmol_bp_requires_plain_positive_integer_and_rejects_invalid_text():
+    out = run_js(
+        "this.out = {"
+        "dot: lcDsDnaMw('3.000'), frac: lcDsDnaMw(3.5), unit: lcDsDnaMw('3000 bp'), ok: lcDsDnaMw('3000'),"
+        "ng_dot: lcNgPmol({kind:'dsdna', bp:'3.000', ng:'100'}),"
+        "ng_bad: lcNgPmol({kind:'dsdna', bp:'1000', ng:'100 ng', pmol:''}),"
+        "ng_abc: lcNgPmol({kind:'dsdna', bp:'1000', ng:'abc', pmol:'5'}),"
+        "stock_bad: lcStock({stock:'100 mg', stock_u:'mg/mL', work:'100', work_u:'µg/mL', vol:'50', vol_u:'mL'}),"
+        "spin_bad: lcSpin({radius_mm:'85', rpm:'12000 rpm', g:''})"
+        "};"
+    )
+    assert out["dot"] is None and out["frac"] is None and out["unit"] is None
+    assert out["ok"] == pytest.approx(3000 * 617.96 + 36.04)
+    assert "error" in out["ng_dot"] and "tam sayı" in out["ng_dot"]["error"]
+    assert "error" in out["ng_bad"] and "Kütle" in out["ng_bad"]["error"]
+    assert "error" in out["ng_abc"] and "Kütle" in out["ng_abc"]["error"]
+    assert "error" in out["stock_bad"] and "Stok derişimi" in out["stock_bad"]["error"]
+    assert "error" in out["spin_bad"] and "Devir" in out["spin_bad"]["error"]
+
+
+@needs_node
+def test_purity_high_rna_ratio_does_not_warn_of_rna_contamination():
+    out = run_js(
+        "this.out = {"
+        "rna_high: lcPurity(2.25, 'rna'), rna_low: lcPurity(1.6, 'rna'),"
+        "ds_high: lcPurity(2.25, 'dsdna'), ss_high: lcPurity(2.25, 'ssdna')"
+        "};"
+    )
+    assert out["rna_high"]["ok"] is False
+    assert "RNA bulaşması" not in out["rna_high"]["text"]
+    assert "2,25" in out["rna_high"]["text"] and ("iyonik güç" in out["rna_high"]["text"] or "pH" in out["rna_high"]["text"])
+    assert out["rna_low"]["ok"] is False and "protein" in out["rna_low"]["text"]
+    assert out["ds_high"]["ok"] is False and "RNA bulaşması" in out["ds_high"]["text"]
+    assert out["ss_high"]["ok"] is False and "RNA bulaşması" in out["ss_high"]["text"]
+
+
+@needs_node
+def test_labcalc_source_labels_unit_note_and_aria_tab_semantics():
+    js = LABCALC.read_text(encoding="utf-8")
+    css = (STATIC / "app.css").read_text(encoding="utf-8")
+    assert "sodyum tuzu" not in js
+    assert "serbest asit / anhidr" in js and "NEBioCalculator" in js
+    assert 'role="tab"' in js and 'aria-selected="${t.id === tab}"' in js
+    assert 'aria-pressed="${t.id === tab}"' not in js
+    assert '.seg button[aria-selected="true"]' in css
+    mm_form = run_js("this.out = lcRenderForm('mastermix');")
+    assert "Stok ve son aynı birimde olmalı" in mm_form

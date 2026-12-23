@@ -18,7 +18,7 @@ const LC_KEY = "rea-lab-calc-v1";
 
 /* ---------------------------------------------------------------- sabitler ve kaynakları */
 const LC_CONST = {
-  bp_mw: 617.96,              // bir DNA baz çiftinin ortalama kütlesi (sodyum tuzu), g/mol
+  bp_mw: 617.96,              // bir DNA baz çiftinin ortalama kütlesi (serbest asit / anhidr, NEBioCalculator), g/mol
   bp_ends: 36.04,             // çift sarmalın 5'-OH uçları için düzeltme, g/mol
   dntp_mw: { A: 313.21, T: 304.20, C: 289.18, G: 329.21 },   // anhidr nükleozid-5'-monofosfat, g/mol
   oligo_corr: 61.96,          // oligo zincirinde fazladan sayılan HPO2 çıkarımı, g/mol
@@ -27,7 +27,7 @@ const LC_CONST = {
   rcf_k: 1.118e-5             // RCF = k · yarıçap(cm) · devir²
 };
 const LC_SRC = {
-  bp: "MW = bç × 617,96 + 36,04 g/mol (baz çifti ortalama kütlesi, sodyum tuzu; uç düzeltmesi dâhil)",
+  bp: "MW = bç × 617,96 + 36,04 g/mol (baz çifti ortalama kütlesi, serbest asit / anhidr — NEBioCalculator; uç düzeltmesi dâhil)",
   oligo: "MW = Σ(baz kütleleri) − 61,96 g/mol (A 313,21 · T 304,20 · C 289,18 · G 329,21)",
   od: "A260 = 1 (1 cm yol): çift sarmal DNA 50, tek sarmal DNA 33, RNA 40 µg/mL",
   rcf: "RCF = 1,118 × 10⁻⁵ × yarıçap(cm) × devir(dk⁻¹)²",
@@ -57,13 +57,31 @@ function lcVolUnit(u) {
   const k = String(u == null ? "" : u);
   return Object.prototype.hasOwnProperty.call(LC_VOL, k) ? { factor: LC_VOL[k], unit: k } : null;
 }
-/* Boş bırakılmış alan: "", null, undefined ya da sayıya çevrilemeyen metin. */
-function lcBlank(v) {
-  if (v == null) return true;
-  const s = String(v).trim().replace(",", ".");
-  return s === "" || !isFinite(Number(s));
+/* Gerçekten boş bırakılmış alan: null, undefined ya da yalnız boşluk. */
+function lcIsEmpty(v) {
+  return v == null || String(v).trim() === "";
 }
-function lcNumIn(v) { return Number(String(v).trim().replace(",", ".")); }
+/* Sayısal girdi ayrıştırıcı: boşsa null, geçersiz metinse NaN, geçerliyse sonlu Number döner.
+   Birim ekli veya hatalı metinler ("10x", "10%", "2 uL", "abc") sessizce boş sayılmaz. */
+function lcParseNum(v) {
+  if (lcIsEmpty(v)) return null;
+  if (typeof v === "number") return isFinite(v) ? v : NaN;
+  const raw = String(v).trim();
+  if (raw.includes(",") && raw.includes(".")) return NaN;
+  const normalized = raw.replace(",", ".");
+  if (!/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(normalized)) return NaN;
+  const n = Number(normalized);
+  return isFinite(n) ? n : NaN;
+}
+/* Pozitif tam sayı ayrıştırıcı (ör. DNA uzunluğu bç): nokta/virgül ("3.000", "3,5") ve birim ekini reddeder. */
+function lcParsePosInt(v) {
+  if (lcIsEmpty(v)) return null;
+  if (typeof v === "number") return Number.isSafeInteger(v) && v > 0 ? v : NaN;
+  const s = String(v).trim();
+  if (!/^\d+$/.test(s)) return NaN;
+  const n = Number(s);
+  return Number.isSafeInteger(n) && n > 0 ? n : NaN;
+}
 
 /* ---------------------------------------------------------------- biçimlendirme */
 /* Türkçe ondalık ayırıcı ile, anlamlı basamağı koruyarak. 0,0001234 -> "0,0001234", 12345,6 -> "12.345,6" */
@@ -94,7 +112,20 @@ function lcVolAuto(litres) {
 /* Alanlardan tam olarak biri boş olmalı; boş olan hesaplanır. c1 ile c2 aynı birim ailesinden olmalı. */
 function lcDilution(f) {
   const keys = ["c1", "v1", "c2", "v2"];
-  const blanks = keys.filter(k => lcBlank(f[k]));
+  const labels = {
+    c1: "Başlangıç derişimi (C₁)",
+    v1: "Alınacak hacim (V₁)",
+    c2: "Hedef derişimi (C₂)",
+    v2: "Son hacim (V₂)"
+  };
+  const blanks = [];
+  const val = {};
+  for (const k of keys) {
+    if (lcIsEmpty(f[k])) { blanks.push(k); continue; }
+    const n = lcParseNum(f[k]);
+    if (!isFinite(n)) return { error: `${labels[k]} geçerli bir sayı değil: "${String(f[k]).trim()}"` };
+    val[k] = n;
+  }
   if (blanks.length === 0) return { error: "Hesaplanacak alanı boş bırakın: dördü birden verilemez." };
   if (blanks.length > 1) return { error: `Tam olarak bir alan boş kalmalı; şu an ${blanks.length} alan boş.` };
   const cu1 = lcConcUnit(f.c1u), cu2 = lcConcUnit(f.c2u);
@@ -104,8 +135,6 @@ function lcDilution(f) {
   if (cu1.family !== cu2.family)
     return { error: `Başlangıç ${cu1.unit} (${cu1.family === "molar" ? "molar" : "kütle"}), hedef ${cu2.unit} ` +
       `(${cu2.family === "molar" ? "molar" : "kütle"}): çevirmek için molekül ağırlığı gerekir, bu hesap yapmaz.` };
-  const val = {};
-  for (const k of keys) if (!lcBlank(f[k])) val[k] = lcNumIn(f[k]);
   for (const k of Object.keys(val)) if (val[k] <= 0) return { error: "Değerler sıfırdan büyük olmalı." };
   const c1 = val.c1 == null ? null : val.c1 * cu1.factor, c2 = val.c2 == null ? null : val.c2 * cu2.factor;
   const v1 = val.v1 == null ? null : val.v1 * vu1.factor, v2 = val.v2 == null ? null : val.v2 * vu2.factor;
@@ -134,8 +163,8 @@ function lcDilution(f) {
 
 /* ---------------------------------------------------------------- 2. kütle ↔ mol (ng ↔ pmol) */
 function lcDsDnaMw(bp) {
-  const n = Number(bp);
-  if (!isFinite(n) || n <= 0) return null;
+  const n = lcParsePosInt(bp);
+  if (n == null || !isFinite(n)) return null;
   return n * LC_CONST.bp_mw + LC_CONST.bp_ends;
 }
 /* Oligo molekül ağırlığı, diziden. ACGT dışı harf hatadır (N'nin kütlesi yoktur). */
@@ -153,33 +182,44 @@ function lcOligoMw(seq) {
 function lcMolMass(f) {
   const kind = f.kind || "dsdna";
   if (kind === "dsdna") {
-    const mw = lcDsDnaMw(f.bp);
-    if (mw == null) return { error: "Uzunluğu baz çifti olarak girin." };
-    return { mw, note: LC_SRC.bp, length: lcNumIn(f.bp), unit: "bç" };
+    if (lcIsEmpty(f.bp)) return { error: "Uzunluğu baz çifti olarak girin." };
+    const bp = lcParsePosInt(f.bp);
+    if (!isFinite(bp)) return { error: `Uzunluk (bç) nokta veya virgül olmadan pozitif tam sayı olmalı (ör. 3000): "${String(f.bp).trim()}"` };
+    return { mw: lcDsDnaMw(bp), note: LC_SRC.bp, length: bp, unit: "bç" };
   }
   if (kind === "oligo") {
     const r = lcOligoMw(f.seq);
     if (r.error) return r;
     return { mw: r.mw, note: LC_SRC.oligo, length: r.length, unit: "nt", counts: r.counts };
   }
-  if (lcBlank(f.mw) || lcNumIn(f.mw) <= 0) return { error: "Molekül ağırlığını g/mol olarak girin." };
-  return { mw: lcNumIn(f.mw), note: "Molekül ağırlığı elle girildi", length: null, unit: "" };
+  if (lcIsEmpty(f.mw)) return { error: "Molekül ağırlığını g/mol olarak girin." };
+  const mw = lcParseNum(f.mw);
+  if (!isFinite(mw)) return { error: `Molekül ağırlığı geçerli bir sayı değil: "${String(f.mw).trim()}"` };
+  if (mw <= 0) return { error: "Molekül ağırlığını g/mol olarak girin." };
+  return { mw, note: "Molekül ağırlığı elle girildi", length: null, unit: "" };
 }
 /* ng -> pmol veya pmol -> ng; hangisi boşsa o hesaplanır. */
 function lcNgPmol(f) {
   const m = lcMolMass(f);
   if (m.error) return m;
-  const haveNg = !lcBlank(f.ng), havePmol = !lcBlank(f.pmol);
+  const haveNg = !lcIsEmpty(f.ng), havePmol = !lcIsEmpty(f.pmol);
+  let ng = null, pmol = null;
+  if (haveNg) {
+    ng = lcParseNum(f.ng);
+    if (!isFinite(ng)) return { error: `Kütle (ng) geçerli bir sayı değil: "${String(f.ng).trim()}"` };
+  }
+  if (havePmol) {
+    pmol = lcParseNum(f.pmol);
+    if (!isFinite(pmol)) return { error: `Miktar (pmol) geçerli bir sayı değil: "${String(f.pmol).trim()}"` };
+  }
   if (haveNg === havePmol)
     return { error: haveNg ? "ng ve pmol birlikte verilemez: biri boş kalmalı." : "ng ya da pmol girin." };
   const out = { mw: m.mw, note: m.note, length: m.length, length_unit: m.unit };
   if (haveNg) {
-    const ng = lcNumIn(f.ng);
     if (ng <= 0) return { error: "Kütle sıfırdan büyük olmalı." };
     out.ng = ng; out.pmol = (ng * 1000) / m.mw; out.field = "pmol";
     out.formula = "pmol = ng × 1000 / MW";
   } else {
-    const pmol = lcNumIn(f.pmol);
     if (pmol <= 0) return { error: "Mol miktarı sıfırdan büyük olmalı." };
     out.pmol = pmol; out.ng = (pmol * m.mw) / 1000; out.field = "ng";
     out.formula = "ng = pmol × MW / 1000";
@@ -190,20 +230,43 @@ function lcNgPmol(f) {
 
 /* ---------------------------------------------------------------- 3. OD260 → derişim */
 function lcOd260(f) {
-  if (lcBlank(f.a260)) return { error: "A260 değerini girin." };
-  const a260 = lcNumIn(f.a260);
+  if (lcIsEmpty(f.a260)) return { error: "A260 değerini girin." };
+  const a260 = lcParseNum(f.a260);
+  if (!isFinite(a260)) return { error: `A260 geçerli bir sayı değil: "${String(f.a260).trim()}"` };
   if (a260 <= 0) return { error: "A260 sıfırdan büyük olmalı." };
   const kind = f.kind || "dsdna";
   const factor = LC_CONST.od_factor[kind];
   if (factor == null) return { error: "Örnek türü tanınmadı." };
-  const dil = lcBlank(f.dilution) ? 1 : lcNumIn(f.dilution);
-  const path = lcBlank(f.path) ? 1 : lcNumIn(f.path);
+  let dil = 1;
+  if (!lcIsEmpty(f.dilution)) {
+    dil = lcParseNum(f.dilution);
+    if (!isFinite(dil)) return { error: `Seyreltme katsayısı geçerli bir sayı değil: "${String(f.dilution).trim()}"` };
+  }
+  let path = 1;
+  if (!lcIsEmpty(f.path)) {
+    path = lcParseNum(f.path);
+    if (!isFinite(path)) return { error: `Küvet yolu (cm) geçerli bir sayı değil: "${String(f.path).trim()}"` };
+  }
   if (dil <= 0 || path <= 0) return { error: "Seyreltme katsayısı ve yol uzunluğu sıfırdan büyük olmalı." };
+  let r280 = null;
+  if (!lcIsEmpty(f.a280)) {
+    const a280 = lcParseNum(f.a280);
+    if (!isFinite(a280)) return { error: `A280 geçerli bir sayı değil: "${String(f.a280).trim()}"` };
+    if (a280 <= 0) return { error: "A280 sıfırdan büyük olmalı (ölçülmediyse boş bırakın)." };
+    r280 = a260 / a280;
+  }
+  let r230 = null;
+  if (!lcIsEmpty(f.a230)) {
+    const a230 = lcParseNum(f.a230);
+    if (!isFinite(a230)) return { error: `A230 geçerli bir sayı değil: "${String(f.a230).trim()}"` };
+    if (a230 <= 0) return { error: "A230 sıfırdan büyük olmalı (ölçülmediyse boş bırakın)." };
+    r230 = a260 / a230;
+  }
   const conc = a260 * factor * dil / path;           // µg/mL = ng/µL
   const out = { conc_ug_ml: conc, conc_ng_ul: conc, factor, dilution: dil, path,
     formula: "derişim (µg/mL) = A260 × katsayı × seyreltme / yol(cm)", note: LC_SRC.od };
-  if (!lcBlank(f.a280) && lcNumIn(f.a280) > 0) out.r280 = a260 / lcNumIn(f.a280);
-  if (!lcBlank(f.a230) && lcNumIn(f.a230) > 0) out.r230 = a260 / lcNumIn(f.a230);
+  if (r280 != null) out.r280 = r280;
+  if (r230 != null) out.r230 = r230;
   if (a260 > 1.5) out.warn = "A260 > 1,5: doğrusal aralığın dışında olabilir, örneği seyreltip ölçün.";
   return out;
 }
@@ -213,33 +276,60 @@ function lcPurity(r280, kind) {
   const target = kind === "rna" ? 2.0 : 1.8;
   const d = r280 - target;
   if (Math.abs(d) <= 0.1) return { ok: true, text: `A260/A280 ≈ ${lcNum(r280, 2)} · beklenen ${lcNum(target, 1)} civarı` };
-  return { ok: false, text: d < 0
-    ? `A260/A280 ${lcNum(r280, 2)} · ${lcNum(target, 1)} altı: protein ya da fenol bulaşması olabilir`
-    : `A260/A280 ${lcNum(r280, 2)} · ${lcNum(target, 1)} üstü: RNA bulaşması olabilir` };
+  if (d < 0) {
+    return { ok: false, text: `A260/A280 ${lcNum(r280, 2)} · ${lcNum(target, 1)} altı: protein ya da fenol bulaşması olabilir` };
+  }
+  if (kind === "rna") {
+    return { ok: false, text: `A260/A280 ${lcNum(r280, 2)} · ${lcNum(target, 1)} üstü: düşük iyonik güç / pH veya spektrofotometre ölçüm sapması olabilir` };
+  }
+  return { ok: false, text: `A260/A280 ${lcNum(r280, 2)} · ${lcNum(target, 1)} üstü: RNA bulaşması olabilir` };
 }
 
 /* ---------------------------------------------------------------- 4. PCR karışımı (master mix) */
 /* rows: [{name, stock, final, unit, inMix}] — stock ve final aynı birim ailesinden, oran birimsizdir.
    Kalıp (template) karışıma girmez, reaksiyon başına ayrı eklenir; su kalan hacmi tamamlar. */
 function lcMasterMix(f) {
-  const rxn = lcBlank(f.rxn_ul) ? 0 : lcNumIn(f.rxn_ul);
-  const n = lcBlank(f.n) ? 0 : Math.floor(lcNumIn(f.n));
-  const extra = lcBlank(f.extra_pct) ? 0 : lcNumIn(f.extra_pct);
+  if (lcIsEmpty(f.rxn_ul)) return { error: "Reaksiyon hacmini µL olarak girin." };
+  const rxn = lcParseNum(f.rxn_ul);
+  if (!isFinite(rxn)) return { error: `Reaksiyon hacmi (µL) geçerli bir sayı değil: "${String(f.rxn_ul).trim()}"` };
   if (rxn <= 0) return { error: "Reaksiyon hacmini µL olarak girin." };
+  if (lcIsEmpty(f.n)) return { error: "Reaksiyon sayısı en az 1 olmalı." };
+  const nRaw = lcParseNum(f.n);
+  if (!isFinite(nRaw)) return { error: `Reaksiyon sayısı (n) geçerli bir sayı değil: "${String(f.n).trim()}"` };
+  if (!Number.isSafeInteger(nRaw) || (typeof f.n === "string" && /[.,]/.test(f.n))) {
+    return { error: `Reaksiyon sayısı (n) tam sayı olmalı (ör. 10): "${String(f.n).trim()}"` };
+  }
+  const n = nRaw;
   if (n <= 0) return { error: "Reaksiyon sayısı en az 1 olmalı." };
+  let extra = 0;
+  if (!lcIsEmpty(f.extra_pct)) {
+    extra = lcParseNum(f.extra_pct);
+    if (!isFinite(extra)) return { error: `Ölü hacim payı (%) geçerli bir sayı değil: "${String(f.extra_pct).trim()}"` };
+  }
   if (extra < 0) return { error: "Ölü hacim payı negatif olamaz." };
-  const tpl = lcBlank(f.template_ul) ? 0 : lcNumIn(f.template_ul);
+  let tpl = 0;
+  if (!lcIsEmpty(f.template_ul)) {
+    tpl = lcParseNum(f.template_ul);
+    if (!isFinite(tpl)) return { error: `Kalıp DNA hacmi (µL) geçerli bir sayı değil: "${String(f.template_ul).trim()}"` };
+  }
   if (tpl < 0) return { error: "Kalıp hacmi negatif olamaz." };
   const factor = n * (1 + extra / 100);
   const rows = [];
   for (const r of (f.rows || [])) {
-    if (lcBlank(r.stock) || lcBlank(r.final)) continue;
-    const s = lcNumIn(r.stock), fin = lcNumIn(r.final);
-    if (s <= 0) return { error: `${r.name || "Bileşen"}: stok derişimi sıfırdan büyük olmalı.` };
-    if (fin <= 0) return { error: `${r.name || "Bileşen"}: son derişim sıfırdan büyük olmalı.` };
-    if (fin > s) return { error: `${r.name || "Bileşen"}: son derişim (${lcNum(fin)}) stoktan (${lcNum(s)}) büyük olamaz.` };
+    const rName = r.name || "Bileşen";
+    const sEmpty = lcIsEmpty(r.stock), fEmpty = lcIsEmpty(r.final);
+    if (sEmpty && fEmpty) continue;
+    const s = sEmpty ? null : lcParseNum(r.stock);
+    if (!sEmpty && !isFinite(s)) return { error: `${rName}: stok derişimi geçerli bir sayı değil: "${String(r.stock).trim()}"` };
+    const fin = fEmpty ? null : lcParseNum(r.final);
+    if (!fEmpty && !isFinite(fin)) return { error: `${rName}: son derişim geçerli bir sayı değil: "${String(r.final).trim()}"` };
+    if (sEmpty) return { error: `${rName}: stok derişimi eksik (kullanılmayacaksa her iki alanı boş bırakın).` };
+    if (fEmpty) return { error: `${rName}: son derişim eksik (kullanılmayacaksa her iki alanı boş bırakın).` };
+    if (s <= 0) return { error: `${rName}: stok derişimi sıfırdan büyük olmalı.` };
+    if (fin <= 0) return { error: `${rName}: son derişim sıfırdan büyük olmalı.` };
+    if (fin > s) return { error: `${rName}: son derişim (${lcNum(fin)}) stoktan (${lcNum(s)}) büyük olamaz.` };
     const per = fin / s * rxn;
-    rows.push({ name: r.name || "Bileşen", stock: s, final: fin, unit: r.unit || "", fold: s / fin,
+    rows.push({ name: rName, stock: s, final: fin, unit: r.unit || "", fold: s / fin,
       per_rxn_ul: per, mix_ul: per * factor });
   }
   const used = rows.reduce((a, r) => a + r.per_rxn_ul, 0) + tpl;
@@ -254,13 +344,19 @@ function lcMasterMix(f) {
 
 /* ---------------------------------------------------------------- 5. stok çözeltiden çalışma derişimi */
 function lcStock(f) {
-  if (lcBlank(f.stock) || lcBlank(f.work) || lcBlank(f.vol))
+  if (lcIsEmpty(f.stock) || lcIsEmpty(f.work) || lcIsEmpty(f.vol))
     return { error: "Stok derişimi, çalışma derişimi ve kültür hacmini girin." };
+  const sRaw = lcParseNum(f.stock);
+  if (!isFinite(sRaw)) return { error: `Stok derişimi geçerli bir sayı değil: "${String(f.stock).trim()}"` };
+  const wRaw = lcParseNum(f.work);
+  if (!isFinite(wRaw)) return { error: `Çalışma derişimi geçerli bir sayı değil: "${String(f.work).trim()}"` };
+  const vRaw = lcParseNum(f.vol);
+  if (!isFinite(vRaw)) return { error: `Kültür / çözelti hacmi geçerli bir sayı değil: "${String(f.vol).trim()}"` };
   const su = lcConcUnit(f.stock_u), wu = lcConcUnit(f.work_u), vu = lcVolUnit(f.vol_u);
   if (!su || !wu) return { error: "Derişim birimi tanınmadı." };
   if (!vu) return { error: "Hacim birimi tanınmadı." };
   if (su.family !== wu.family) return { error: "Stok ve çalışma derişimi aynı birim ailesinden olmalı." };
-  const s = lcNumIn(f.stock) * su.factor, w = lcNumIn(f.work) * wu.factor, v = lcNumIn(f.vol) * vu.factor;
+  const s = sRaw * su.factor, w = wRaw * wu.factor, v = vRaw * vu.factor;
   if (s <= 0 || w <= 0 || v <= 0) return { error: "Değerler sıfırdan büyük olmalı." };
   if (w > s) return { error: "Çalışma derişimi stoktan yüksek olamaz." };
   const add = w / s * v;
@@ -271,17 +367,26 @@ function lcStock(f) {
 
 /* ---------------------------------------------------------------- 6. santrifüj: devir ↔ g */
 function lcSpin(f) {
-  const rMm = lcBlank(f.radius_mm) ? 0 : lcNumIn(f.radius_mm);
+  if (lcIsEmpty(f.radius_mm)) return { error: "Rotor yarıçapını mm olarak girin (rotor etiketinde yazar)." };
+  const rMm = lcParseNum(f.radius_mm);
+  if (!isFinite(rMm)) return { error: `Rotor yarıçapı (mm) geçerli bir sayı değil: "${String(f.radius_mm).trim()}"` };
   if (rMm <= 0) return { error: "Rotor yarıçapını mm olarak girin (rotor etiketinde yazar)." };
   const rCm = rMm / 10;
-  const haveRpm = !lcBlank(f.rpm), haveG = !lcBlank(f.g);
+  const haveRpm = !lcIsEmpty(f.rpm), haveG = !lcIsEmpty(f.g);
+  let rpm = null, g = null;
+  if (haveRpm) {
+    rpm = lcParseNum(f.rpm);
+    if (!isFinite(rpm)) return { error: `Devir (rpm) geçerli bir sayı değil: "${String(f.rpm).trim()}"` };
+  }
+  if (haveG) {
+    g = lcParseNum(f.g);
+    if (!isFinite(g)) return { error: `Kuvvet (×g) geçerli bir sayı değil: "${String(f.g).trim()}"` };
+  }
   if (haveRpm === haveG) return { error: haveRpm ? "Devir ve g birlikte verilemez: biri boş kalmalı." : "Devir ya da g girin." };
   if (haveRpm) {
-    const rpm = lcNumIn(f.rpm);
     if (rpm <= 0) return { error: "Devir sıfırdan büyük olmalı." };
     return { field: "g", rpm, g: LC_CONST.rcf_k * rCm * rpm * rpm, radius_cm: rCm, formula: LC_SRC.rcf };
   }
-  const g = lcNumIn(f.g);
   if (g <= 0) return { error: "g değeri sıfırdan büyük olmalı." };
   return { field: "rpm", g, rpm: Math.sqrt(g / (LC_CONST.rcf_k * rCm)), radius_cm: rCm, formula: LC_SRC.rcf };
 }
@@ -479,6 +584,7 @@ function lcRenderForm(tab) {
         <label class="dg-f">Ölü hacim payı (%)<input class="in mono" data-lc="mastermix.extra_pct" value="${lcEsc(mm.extra_pct)}"></label>
         <label class="dg-f">Kalıp DNA (µL / reaksiyon)<input class="in mono" data-lc="mastermix.template_ul" value="${lcEsc(mm.template_ul)}"></label>
       </div>
+      <p class="muted">Stok ve son aynı birimde olmalı (ör. ikisi de mM veya ×); birim sütunu yalnız gösterim içindir.</p>
       <div class="lc-mm-head"><span>Bileşen</span><span>Stok</span><span>Son</span><span>Birim</span><span></span></div>
       ${rows}
       <button class="btn ghost sm" type="button" id="lc-mm-add">+ Bileşen ekle</button>`;
@@ -506,7 +612,7 @@ function renderLabCalc() {
   const el = typeof $ === "function" ? $("#labcalc") : null;
   if (!el) return;
   const tab = LC_STATE.tab;
-  const tabsHtml = LC_TABS.map(t => `<button type="button" data-lc-tab="${t.id}" aria-pressed="${t.id === tab}">${lcEsc(t.label)}</button>`).join("");
+  const tabsHtml = LC_TABS.map(t => `<button type="button" role="tab" data-lc-tab="${t.id}" aria-selected="${t.id === tab}">${lcEsc(t.label)}</button>`).join("");
   el.innerHTML = `<div class="nt">
     <h2 class="nt-task">Laboratuvar hesapları</h2>
     <p class="nt-lead"><b>Günlük tezgâh aritmetiği:</b> seyreltme, ng↔pmol, OD₂₆₀, PCR master mix, antibiyotik stok ve santrifüj.
