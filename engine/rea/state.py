@@ -60,26 +60,39 @@ def default_db_path() -> pathlib.Path:
     return pathlib.Path(env) if env else DB_PATH
 
 
-def adopt_legacy_db(new: pathlib.Path, legacy: pathlib.Path) -> bool:
-    """One-time move of an older research/state.db to the new home. Returns True if it copied something.
+def adopt_legacy_db(new: pathlib.Path, legacy: pathlib.Path, timeout: float = 5.0) -> bool:
+    """One-time atomic copy of an older research/state.db to the new home. Returns True if it copied something.
 
-    The copy goes through SQLite's own backup API, so a database that another process has open is still copied
-    consistently and the -wal/-shm files are not needed. The legacy file is left where it is: older branches
-    still track it, and deleting it would be a surprise.
+    Copies through SQLite's backup API into a sibling temporary file, closes both handles, and publishes `new`
+    via os.replace(). If the legacy file is corrupt, exclusively locked past `timeout`, or backup fails mid-copy,
+    the temporary file is removed and `new` is never left half-written or empty (so the next start retries).
+    The legacy file is left in place because older branches still track it.
     """
     if new.exists() or not legacy.is_file():
         return False
     new.parent.mkdir(parents=True, exist_ok=True)
-    src = sqlite3.connect(legacy)
+    tmp = new.parent / f".{new.name}.tmp.{os.getpid()}.{threading.get_ident()}"
+    src = None
+    dst = None
     try:
-        dst = sqlite3.connect(new)
-        try:
-            src.backup(dst)
-        finally:
-            dst.close()
-    finally:
+        src = sqlite3.connect(legacy, timeout=timeout)
+        # Probe schema first: verifies SQLite validity AND honors busy timeout (backup() retries SQLITE_BUSY forever).
+        src.execute("SELECT name FROM sqlite_master LIMIT 1").fetchall()
+        dst = sqlite3.connect(tmp, timeout=timeout)
+        src.backup(dst)
+        dst.close()
+        dst = None
         src.close()
-    return True
+        src = None
+        os.replace(tmp, new)
+        return True
+    except BaseException:
+        if dst is not None:
+            dst.close()
+        if src is not None:
+            src.close()
+        tmp.unlink(missing_ok=True)
+        raise
 
 
 class State:

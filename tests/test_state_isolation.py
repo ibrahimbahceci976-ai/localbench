@@ -102,10 +102,66 @@ def test_a_fresh_state_at_the_default_path_adopts_the_legacy_file(tmp_path, monk
     assert [e["message"] for e in State().events()] == ["older row"]
 
 
-def test_an_unreadable_legacy_file_is_not_adopted_as_an_empty_database(tmp_path):
+def test_an_unreadable_legacy_file_leaves_no_target_or_temp_file(tmp_path):
     legacy, new = tmp_path / "research" / "state.db", tmp_path / "var" / "state.db"
     legacy.parent.mkdir(parents=True)
     legacy.write_bytes(b"this is not a SQLite file")
     with pytest.raises(sqlite3.DatabaseError):
         adopt_legacy_db(new, legacy)
-    assert not new.is_file() or State(new).events() == []
+    assert not new.exists(), "a failed adoption must never leave an empty target file behind"
+    assert list(new.parent.glob("*.tmp.*")) == []
+
+
+def test_an_interrupted_backup_leaves_target_absent_so_the_next_start_retries(tmp_path, monkeypatch):
+    legacy, new = tmp_path / "research" / "state.db", tmp_path / "var" / "state.db"
+    _legacy_db(legacy, "must survive interrupted first copy")
+
+    real_connect = sqlite3.connect
+
+    class _FailingBackupConn:
+        def __init__(self, inner):
+            self._inner = inner
+
+        def execute(self, *a, **k):
+            return self._inner.execute(*a, **k)
+
+        def backup(self, target, *a, **k):
+            # Write partial content to the temp file, then fail mid-copy (simulating disk full / crash).
+            target.execute("CREATE TABLE partial(x INT)")
+            target.commit()
+            raise sqlite3.OperationalError("simulated disk full during backup")
+
+        def close(self):
+            return self._inner.close()
+
+    def fake_connect(path, *a, **k):
+        conn = real_connect(path, *a, **k)
+        return _FailingBackupConn(conn) if pathlib.Path(path) == legacy else conn
+
+    monkeypatch.setattr("rea.state.sqlite3.connect", fake_connect)
+    with pytest.raises(sqlite3.OperationalError, match="simulated disk full"):
+        adopt_legacy_db(new, legacy)
+    assert not new.exists(), "partial copy must never be published as var/state.db"
+    assert list(new.parent.glob("*.tmp.*")) == []
+
+    # Next start with normal sqlite3.connect must retry and preserve all legacy rows.
+    monkeypatch.setattr("rea.state.sqlite3.connect", real_connect)
+    assert adopt_legacy_db(new, legacy) is True
+    assert [e["message"] for e in State(new).events()] == ["must survive interrupted first copy"]
+
+
+def test_an_exclusively_locked_legacy_file_times_out_cleanly_without_leaving_target(tmp_path):
+    legacy, new = tmp_path / "research" / "state.db", tmp_path / "var" / "state.db"
+    _legacy_db(legacy, "locked row")
+    locker = sqlite3.connect(legacy, isolation_level=None)
+    try:
+        locker.execute("PRAGMA locking_mode = EXCLUSIVE")
+        locker.execute("BEGIN EXCLUSIVE")
+        locker.execute("INSERT INTO events(ts, tool, kind, message, data) VALUES ('t','x','k','m','{}')")
+        with pytest.raises(sqlite3.OperationalError):
+            adopt_legacy_db(new, legacy, timeout=0.2)
+        assert not new.exists()
+        assert list(new.parent.glob("*.tmp.*")) == []
+    finally:
+        locker.execute("ROLLBACK")
+        locker.close()

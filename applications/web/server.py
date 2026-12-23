@@ -270,34 +270,65 @@ LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1", "[::1]")
 BIND_HOST = "127.0.0.1"          # set by main() from --host; the Host/Origin allowlist is built from it
 
 
-def host_names() -> set:
-    """The bare names (no port) this server answers to."""
+def _has_port(authority: str) -> bool:
+    """True when a host authority already includes an explicit port (e.g. 'localhost:9000', '[::1]:9000')."""
+    if authority.startswith("["):
+        return "]:" in authority
+    return authority.count(":") == 1
+
+
+def _local_host_names() -> set:
+    """Loopback and explicit --host bind names (never wildcard 0.0.0.0 / ::)."""
     names = set(LOOPBACK_HOSTS)
     if BIND_HOST and BIND_HOST not in ("0.0.0.0", "::"):
         names.add(f"[{BIND_HOST}]" if ":" in BIND_HOST else BIND_HOST)
-    names.update(h.strip() for h in os.environ.get("REA_ALLOWED_HOSTS", "").split(",") if h.strip())
     return {n.lower() for n in names}
 
 
+def _extra_allowed_hosts() -> set:
+    """Explicit external authorities configured via REA_ALLOWED_HOSTS (tunnel, Docker port-map, HF Space, LAN)."""
+    return {h.strip().lower() for h in os.environ.get("REA_ALLOWED_HOSTS", "").split(",") if h.strip()}
+
+
+def host_names() -> set:
+    """All configured host entries (local bare names plus REA_ALLOWED_HOSTS authorities)."""
+    return _local_host_names() | _extra_allowed_hosts()
+
+
 def allowed_hosts(port: int) -> frozenset:
-    """Host header values this server answers to, with and without the port it actually listens on."""
+    """Host header values this server answers to.
+
+    Local names accept both bare and `:{port}`. An REA_ALLOWED_HOSTS entry that already carries a port
+    (e.g. `localhost:9000` for Docker `-p 9000:8770`) is kept as-is without appending `:{port}` a second time.
+    """
     out = set()
-    for n in host_names():
+    for n in _local_host_names():
         out.add(n)
-        out.add(f"{n}:{port}")
+        if not _has_port(n):
+            out.add(f"{n}:{port}")
+    for h in _extra_allowed_hosts():
+        out.add(h)
+        if not _has_port(h):
+            out.add(f"{h}:{port}")
     return frozenset(out)
 
 
 def allowed_origins(port: int) -> frozenset:
-    """Origin values that are this interface itself.
+    """Origin authority values that are this interface itself.
 
-    Stricter than allowed_hosts on purpose: an Origin is a security boundary, and a port is part of it. A bare
-    `http://localhost` is another application listening on port 80, not this one -- so the port is required, unless
-    this server really is on 80/443, where the browser leaves it out.
+    For local loopback/bind names, the port is required (unless listening on 80/443) so a bare `http://localhost`
+    served by another process on port 80 cannot POST here. Entries explicitly listed in REA_ALLOWED_HOSTS represent
+    external authorities (such as HTTPS tunnel/HF Space hostnames where browsers omit :443, or Docker mapped ports
+    like `localhost:9000`), so they are matched directly without forcing the internal `:{port}`.
     """
-    out = {f"{n}:{port}" for n in host_names()}
+    local = _local_host_names()
+    out = {n if _has_port(n) else f"{n}:{port}" for n in local}
     if port in (80, 443):
-        out |= host_names()
+        out |= local
+    for h in _extra_allowed_hosts():
+        out.add(h)
+        if not _has_port(h):
+            out.add(f"{h}:{port}")
     return frozenset(out)
 
 

@@ -11,6 +11,7 @@ the browser send requests here. These tests pin the four guards that close that 
 plus the body-shape and error-text findings reported with them (Small #2 and #3).
 """
 import json
+import re
 import threading
 import urllib.error
 import urllib.request
@@ -286,9 +287,49 @@ def test_every_state_changing_request_in_the_interface_sends_json(base):
     posts = 0
     for f in files:
         text = f.read_text(encoding="utf-8")
-        for m in re.finditer(r"""method\s*:\s*["']POST["']""", text):
+        for m in re.finditer(r"""method\s*:\s*["'](POST|PUT|DELETE|PATCH)["']""", text):
             posts += 1
             call_text = text[max(0, m.start() - 400):m.start() + 400]
             assert re.search(r"""Content-Type["']?\s*:\s*["']application/json""", call_text), \
                 f"{f.name}: a POST near offset {m.start()} does not declare application/json"
     assert posts >= 3, "the scan found almost no POST: the pattern stopped matching the code"
+
+
+# ------------------------------------------------------------------ PR #7 audit Important #1 + Small #2
+@pytest.mark.parametrize("env_hosts,host_hdr,origin_hdr", [
+    ("abc-def.trycloudflare.com", "abc-def.trycloudflare.com", "https://abc-def.trycloudflare.com"),
+    ("localhost:9000,127.0.0.1:9000", "localhost:9000", "http://localhost:9000"),
+    ("ad-space.hf.space", "ad-space.hf.space", "https://ad-space.hf.space"),
+    ("192.168.1.9", "192.168.1.9:8770", "http://192.168.1.9:8770"),
+])
+def test_documented_remote_demo_setups_allow_get_and_post_without_double_ports(
+        base, srv, monkeypatch, env_hosts, host_hdr, origin_hdr):
+    """Cloudflare tunnel, Docker -p 9000:8770, HF Space, and LAN demos must pass both Host and Origin checks."""
+    s = server_mod()
+    port = srv.server_address[1]
+    monkeypatch.setenv("REA_ALLOWED_HOSTS", env_hosts)
+    if ":8770" in host_hdr:
+        host_hdr = host_hdr.replace(":8770", f":{port}")
+        origin_hdr = origin_hdr.replace(":8770", f":{port}")
+
+    # Small #2: an entry that already carries a port must never get `:{port}` appended a second time.
+    if ":" in host_hdr:
+        assert f"{host_hdr}:{port}" not in s.allowed_hosts(port)
+        assert f"{host_hdr}:{port}" not in s.allowed_origins(port)
+
+    code_get, _ = call(base + "/api/jobs", headers={"Host": host_hdr})
+    assert code_get == 200, f"GET refused for {host_hdr}"
+
+    code_post, body = call(
+        base + "/api/jobs", "POST", {"tool": "nonexistent.tool", "params": {}, "inputs": {}},
+        headers={"Host": host_hdr, "Origin": origin_hdr},
+    )
+    # 400 from handler proves the request cleared both Host and Origin guards (not 403).
+    assert code_post == 400 and "cross-site" not in json.dumps(body), (code_post, body)
+
+    # Bare http://localhost is STILL refused even when localhost:9000 is allowed.
+    code_bare, body_bare = call(
+        base + "/api/jobs", "POST", {"tool": "nonexistent.tool", "params": {}, "inputs": {}},
+        headers={"Host": host_hdr, "Origin": "http://localhost"},
+    )
+    assert code_bare == 403 and body_bare["error"] == "cross-site request refused"
