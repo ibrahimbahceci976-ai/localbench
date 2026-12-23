@@ -36,6 +36,7 @@ import os
 import pathlib
 import re
 import sys
+import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -77,7 +78,7 @@ STATIC = {"/static/app.css": ("app.css", "text/css"), "/static/app.js": ("app.js
 # its inline script. No external origin is ever allowed.
 CSP = ("default-src 'none'; script-src 'self' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; "
        "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; worker-src 'self' blob:; "
-       "object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'")
+       "object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 CSP_CLASSIC = CSP.replace("script-src 'self'", "script-src 'self' 'unsafe-inline'")
 # optional, locally fetched viewer (never committed, never loaded from the network by the page)
 VENDOR = {"/static/vendor/molstar/molstar.js": ("vendor/molstar/molstar.js", "text/javascript"),
@@ -247,12 +248,68 @@ def job_payload(job_id: str) -> dict:
 # auth with that password (any user name). Unset = local use only (the server then refuses non-loopback binds).
 DEMO_PASSWORD = os.environ.get("REA_DEMO_PASSWORD", "")
 
+# Binding to 127.0.0.1 keeps other machines out, but not other web sites: a page the user opens in the same browser
+# can reach this server, because the browser — not the attacker — makes the request. Three cheap checks close that
+# door, and each has its own regression test (tests/test_local_access.py):
+#   Host         the request must address this server by a loopback name. Stops DNS rebinding, where a hostile
+#                domain is made to resolve to 127.0.0.1 so the browser treats our answers as that domain's data.
+#   Origin       a state-changing request may not be started by another site (plain cross-site POST, CSRF).
+#   Content-Type a state-changing request must be application/json, which an HTML form cannot send cross-site.
+# A request without a Host header is allowed: browsers always send one, so this only keeps simple local clients
+# (curl --http1.0, a socket test) working, and a program already running on this machine needs no rebinding trick.
+# REA_ALLOWED_HOSTS adds further names for the private demo (REA_DEMO_PASSWORD), e.g. a machine name on a LAN.
+LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1", "[::1]")
+BIND_HOST = "127.0.0.1"          # set by main() from --host; the Host/Origin allowlist is built from it
+
+
+def allowed_hosts(port: int) -> frozenset:
+    """Host header values this server answers to, with and without the port it actually listens on."""
+    names = set(LOOPBACK_HOSTS)
+    if BIND_HOST and BIND_HOST not in ("0.0.0.0", "::"):
+        names.add(f"[{BIND_HOST}]" if ":" in BIND_HOST else BIND_HOST)
+    names.update(h.strip() for h in os.environ.get("REA_ALLOWED_HOSTS", "").split(",") if h.strip())
+    out = set()
+    for n in names:
+        out.add(n.lower())
+        out.add(f"{n.lower()}:{port}")
+    return frozenset(out)
+
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "REA-Lab/0.1"
 
     def log_message(self, *a):
         pass
+
+    def _hosts(self) -> frozenset:
+        return allowed_hosts(self.server.server_address[1])
+
+    def _local_host(self) -> bool:
+        """The request must address this server by a loopback name (DNS rebinding guard)."""
+        host = (self.headers.get("Host") or "").strip().lower()
+        if not host or host in self._hosts():
+            return True
+        self._send(403, {"error": "this server answers only on localhost"})
+        return False
+
+    def _same_origin(self) -> bool:
+        """A state-changing request may not come from another site. 'null' (sandboxed/file://) counts as another."""
+        origin = (self.headers.get("Origin") or "").strip()
+        if not origin:
+            return True                                  # same-origin GET-like client, or a non-browser caller
+        scheme, sep, host = origin.partition("://")
+        if sep and scheme.lower() in ("http", "https") and host.lower() in self._hosts():
+            return True
+        self._send(403, {"error": "cross-site request refused"})
+        return False
+
+    def _json_body_type(self) -> bool:
+        """Content-Type must be application/json: an HTML form can only send the three 'simple' types."""
+        ctype = (self.headers.get("Content-Type") or "").partition(";")[0].strip().lower()
+        if ctype == "application/json":
+            return True
+        self._send(415, {"error": "Content-Type must be application/json"})
+        return False
 
     def _authorized(self) -> bool:
         if not DEMO_PASSWORD:
@@ -283,7 +340,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        if not self._authorized():
+        if not self._local_host() or not self._authorized():
             return
         path = urlparse(self.path).path
         try:
@@ -370,11 +427,11 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, {"error": "not found"})
         except KeyError:
             self._send(404, {"error": "not found"})
-        except Exception as e:  # noqa: BLE001
-            self._send(500, {"error": f"internal error: {e}"})
+        except Exception:  # noqa: BLE001
+            self._send_internal_error()
 
     def do_POST(self):
-        if not self._authorized():
+        if not self._local_host() or not self._authorized() or not self._same_origin() or not self._json_body_type():
             return
         path = urlparse(self.path).path
         try:
@@ -382,6 +439,9 @@ class Handler(BaseHTTPRequestHandler):
             if n > MAX_BODY:
                 return self._send(413, {"error": "request too large"})
             body = json.loads(self.rfile.read(n) or b"{}")
+            if not isinstance(body, dict):
+                # a list, string or null would otherwise fall through as "no fields given" and run something else
+                raise ValueError("request body must be a JSON object")
             if path == "/api/jobs":
                 mode = body.get("mode", "expert")
                 if mode not in ("guided", "expert"):
@@ -414,8 +474,16 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, {"error": "not found"})
         except (ValueError, KeyError) as e:
             self._send(400, {"error": str(e)})
-        except Exception as e:  # noqa: BLE001
-            self._send(500, {"error": f"internal error: {e}"})
+        except TimeoutError as e:                        # a protocol step outran PROTOCOL_STEP_TIMEOUT
+            JOBS.cancel(str(e))                          # TimeoutError carries the job id; do not leave it orphaned
+            self._send(504, {"error": "step did not finish in time; the job was cancelled", "job_id": str(e)})
+        except Exception:  # noqa: BLE001
+            self._send_internal_error()
+
+    def _send_internal_error(self):
+        """Never return the exception text: it can name internal paths and structures. The trace goes to stderr."""
+        traceback.print_exc()
+        self._send(500, {"error": "internal error"})
 
 
 def main(argv=None):
@@ -427,6 +495,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.host not in ("127.0.0.1", "localhost", "::1") and not DEMO_PASSWORD:
         sys.exit("refusing to listen on a non-loopback address without REA_DEMO_PASSWORD (private demo only)")
+    global BIND_HOST                     # the Host/Origin allowlist must know the address we really bound to
+    BIND_HOST = a.host
     srv = ThreadingHTTPServer((a.host, a.port), Handler)
     url = f"http://{'127.0.0.1' if a.host in ('0.0.0.0', '::') else a.host}:{a.port}/"
     print(f"REA-Lab running at {url} (Ctrl+C to stop)")

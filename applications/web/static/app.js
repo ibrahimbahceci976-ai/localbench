@@ -77,6 +77,9 @@ async function api(path, opts) {
   if (!r.ok) throw new Error(trMsg(d.error || r.statusText));
   return d;
 }
+// Every state-changing call carries a JSON body and content type: the server refuses any other type, so a plain
+// cross-site form (which can only send the three "simple" types) cannot start a job here.
+const POST_JSON = { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" };
 // Engine messages stay English (tests, exports); the interface shows them in Turkish. Unknown text passes through.
 const MSG_TR = [
   [/^sequence '(.+)' contains invalid characters: (.+)$/, (m, n, c) => `'${n}' dizisinde geçersiz karakter var: ${c}`],
@@ -856,7 +859,7 @@ function renderOpbar() {
   $$("[data-algo]", el).forEach(b => b.onclick = () => { F.algo = b.dataset.algo; renderOpbar(); });
   $$("[data-tmode]", el).forEach(b => b.onclick = () => { F.mode = b.dataset.tmode; renderOpbar(); renderTfx(); });
   $("#op-partner") && ($("#op-partner").onchange = e => { F.partner = e.target.value; });
-  $("#op-cancel") && ($("#op-cancel").onclick = () => { if (F.jobId && JD[F.jobId] && ["queued", "running"].includes(JD[F.jobId].status)) api(`/api/jobs/${F.jobId}/cancel`, { method: "POST" }).catch(() => {}); else exitFocus(); });
+  $("#op-cancel") && ($("#op-cancel").onclick = () => { if (F.jobId && JD[F.jobId] && ["queued", "running"].includes(JD[F.jobId].status)) api(`/api/jobs/${F.jobId}/cancel`, POST_JSON).catch(() => {}); else exitFocus(); });
   $("#op-close") && ($("#op-close").onclick = () => exitFocus());
   $("#op-apply") && ($("#op-apply").onclick = applySlice);
   $("#op-extract") && ($("#op-extract").onclick = extractSlice);
@@ -1117,7 +1120,7 @@ function alignmentView(ref, r, pfx = "") {
 }
 function bindResults(el) {
   $$("[data-pin]", el).forEach(b => b.onclick = () => pinResult(b.dataset.pin, b.closest(".rcard")));
-  $$("[data-cancel]", el).forEach(b => b.onclick = () => api(`/api/jobs/${b.dataset.cancel}/cancel`, { method: "POST" }).catch(e => toast(e.message)));
+  $$("[data-cancel]", el).forEach(b => b.onclick = () => api(`/api/jobs/${b.dataset.cancel}/cancel`, POST_JSON).catch(e => toast(e.message)));
   $$("[data-rtab]", el).forEach(b => b.onclick = () => { const [id, k] = b.dataset.rtab.split(":"); RTAB[id] = k; renderResults(); });
   $$("[data-aln]", el).forEach(bindAln);
 }
