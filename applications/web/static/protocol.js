@@ -133,15 +133,26 @@ function prNum(v) {
 /* Entry from outside the view (launcher card, command palette): choosing a source starts a new report,
    so whatever an earlier input produced is dropped instead of being mixed into it. */
 function prUseSource(mode) {
+  if (PRX.busy) {
+    toast("Koşu sürüyor: girdi değiştirmeden önce “Durdur”.");
+    return false;
+  }
   PR.src.mode = mode; prSave();
   PRX.runs = {}; PRX.open = {}; PRX.ranAs = null; PRX.frozen = null;
+  return true;
 }
 function openProtocol(pid) {
-  if (pid && pid !== PR.pack && PRX.busy) {
-    toast("Koşu sürüyor: paket değiştirmeden önce “Durdur”.");
+  if (PRX.busy) {
+    if (pid && pid !== PR.pack) {
+      toast("Koşu sürüyor: paket değiştirmeden önce “Durdur”.");
+      return;
+    }
+    if (S.view !== "protocol") { S.view = "protocol"; save(); render(); }
     return;
   }
-  if (pid) { PR.pack = pid; PRX.pack = null; PRX.runs = {}; PRX.open = {}; PRX.ranAs = null; PRX.frozen = null; }
+  if (pid && (pid !== PR.pack || !PRX.pack || PRX.pack.id !== pid)) {
+    PR.pack = pid; PRX.pack = null; PRX.runs = {}; PRX.open = {}; PRX.ranAs = null; PRX.frozen = null;
+  }
   prSave(); S.view = "protocol"; save(); render();
 }
 
@@ -254,17 +265,20 @@ async function prRun(onlyNext) {
   if (!PRX.frozen) PRX.frozen = { pack: PR.pack, body: prBody(), label: prSourceText(), mode: PR.src.mode };
   const pid = PRX.frozen.pack;
   PRX.busy = true; PRX.stop = false; PRX.ranAs = PRX.frozen.label;
-  for (const p of queue) if (!PRX.runs[p.step]) PRX.runs[p.step] = { state: "queued" };
-  prPaintTabsLock(); prPaintSrc(); prPaintSteps(); prPaintBar();
-  for (const p of queue) {
-    if (PRX.stop || PR.pack !== pid) break;
-    await prRunStep(p.step, pid);
-    prPaintBar();
+  try {
+    for (const p of queue) if (!PRX.runs[p.step]) PRX.runs[p.step] = { state: "queued" };
+    prPaintTabsLock(); prPaintSrc(); prPaintSteps(); prPaintBar();
+    for (const p of queue) {
+      if (PRX.stop || PR.pack !== pid) break;
+      await prRunStep(p.step, pid);
+      prPaintBar();
+    }
+  } finally {
+    PRX.busy = false; PRX.stop = false;
+    // a step that never started shows as "not run", not as waiting for ever
+    for (const p of queue) if (PRX.runs[p.step] && PRX.runs[p.step].state === "queued") delete PRX.runs[p.step];
+    prPaintTabsLock(); prPaintSrc(); prPaintSteps(); prPaintBar(); prPaintFoot();
   }
-  PRX.busy = false; PRX.stop = false;
-  // a step that never started shows as "not run", not as waiting for ever
-  for (const p of queue) if (PRX.runs[p.step] && PRX.runs[p.step].state === "queued") delete PRX.runs[p.step];
-  prPaintTabsLock(); prPaintSrc(); prPaintSteps(); prPaintBar(); prPaintFoot();
   if (!onlyNext) {
     const s = prTally();
     if (s.compared) toast(s.failed ? `${s.failed} adım kayıtlı değerlerden ayrıldı.` : `${s.passed}/${s.ran} adım kayıtlı değerleri yeniden üretti.`);
@@ -581,8 +595,9 @@ function prFoot() {
 }
 
 /* ---------------------------------------------------------------- partial repaint (a long run must not flicker) */
-function prPaintSteps() { const el = $("#pr-steps"); if (el) { el.innerHTML = prSteps(); prBindSteps(); } }
+function prPaintSteps() { const el = $("#pr-steps"); if (el && PRX.pack) { el.innerHTML = prSteps(); prBindSteps(); } }
 function prPaintRow(id) {
+  if (!PRX.pack) return;
   const el = $("#pr-row-" + id); if (!el) return prPaintSteps();
   const plan = prPlan().find(p => p.step === id), i = PRX.pack.steps.findIndex(s => s.id === id);
   el.outerHTML = prRow(prStep(id), plan, i);
@@ -686,9 +701,9 @@ function prDownload() {
 /* ---------------------------------------------------------------- command palette (app.js) */
 function protocolCommands() {
   return [
-    { l: "Protokol — uygulamayı sına (paketin kendi örnekleriyle)", run: () => { prUseSource("pack"); openProtocol("referans"); } },
+    { l: "Protokol — uygulamayı sına (paketin kendi örnekleriyle)", run: () => { if (!prUseSource("pack")) return; openProtocol("referans"); } },
     { l: "Protokol — aynı adımları tezgâhtaki belgede koştur", off: doc() ? null : "belge yok",
-      run: () => { prUseSource("doc"); openProtocol("referans"); } },
+      run: () => { if (!prUseSource("doc")) return; openProtocol("referans"); } },
     { l: "Protokol — Restriksiyon Klonlama (tezgâh)", run: () => openProtocol("klonlama_kesim_ligasyon") },
     { l: "Protokol — E. coli Transformasyon (tezgâh)", run: () => openProtocol("ecoli_transformasyon") },
     { l: "Protokol — Plazmit Miniprep (tezgâh)", run: () => openProtocol("plazmit_miniprep") },

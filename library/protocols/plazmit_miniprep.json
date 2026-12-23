@@ -5,7 +5,7 @@
  "id": "plazmit_miniprep",
  "title": "Alkali Lizis ile Plazmit Miniprep",
  "category": "DNA Saflaştırma",
- "duration_min": 45,
+ "duration_min": 42,
  "description": "Birnboim & Doly alkali lizis ilkesine dayalı küçük ölçekli plazmit DNA izolasyonu ve spektrofotometrik saflık kontrolü.",
  "disclaimer": "Ticari silika spin-kolon kiti kullanıyorsanız yıkama tamponu hacimleri, santrifüj hızları ve bekleme süreleri için kit kılavuzu esastır.",
  "reagents": [

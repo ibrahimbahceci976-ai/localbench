@@ -28,12 +28,10 @@ SEQ_EXTS = frozenset({".fa", ".fasta", ".fna", ".faa"})
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{3,80}$")
 
 
-def parse_sequence_input(raw: str, kind: str) -> tuple[str, str]:
-    """Extract (default_name, clean_sequence) from raw sequence or FASTA text."""
+def _extract_fasta_body(raw: str) -> tuple[str, str]:
+    """Return (header_token, uppercase_body_without_spaces_or_digits) for the first FASTA record."""
     if not isinstance(raw, str) or not raw.strip():
         raise ValueError("Dizi boş olamaz.")
-    if kind not in KINDS:
-        raise ValueError(f"Geçersiz kayıt türü: '{kind}'. İzin verilenler: {', '.join(KINDS)}")
     lines = [ln.strip() for ln in raw.replace("\r\n", "\n").replace("\r", "\n").split("\n")]
     header = ""
     parts: list[str] = []
@@ -49,7 +47,14 @@ def parse_sequence_input(raw: str, kind: str) -> tuple[str, str]:
             continue
         started = True
         parts.append(re.sub(r"[\s\d]", "", ln))
-    seq = "".join(parts).upper()
+    return header, "".join(parts).upper()
+
+
+def parse_sequence_input(raw: str, kind: str) -> tuple[str, str]:
+    """Extract (default_name, clean_sequence) from raw sequence or FASTA text."""
+    if kind not in KINDS:
+        raise ValueError(f"Geçersiz kayıt türü: '{kind}'. İzin verilenler: {', '.join(KINDS)}")
+    header, seq = _extract_fasta_body(raw)
     if not seq:
         raise ValueError("Geçerli dizi karakteri bulunamadı.")
     if len(seq) > MAX_SEQ_LEN:
@@ -107,6 +112,12 @@ def _detect_kind(seq: str) -> str:
     return "protein"
 
 
+def _parse_bool(val: Any, field: str = "circular") -> bool:
+    if isinstance(val, bool):
+        return val
+    raise ValueError(f"'{field}' alanı boolean (true/false) olmalı.")
+
+
 def _parse_tags_json(raw: Any) -> list[str]:
     if isinstance(raw, list):
         return [str(x) for x in raw]
@@ -160,7 +171,10 @@ def save_item(state: State, payload: dict) -> dict:
     notes = str(payload.get("notes") or "").strip()[:MAX_NOTES_LEN]
     source = str(payload.get("source") or "elle").strip()[:120]
     job_id = str(payload.get("job_id") or "").strip()[:80]
-    circular = bool(payload.get("circular")) if "circular" in payload else (kind == "plasmid")
+    if "circular" in payload and payload.get("circular") is not None:
+        circular = _parse_bool(payload.get("circular"), "circular")
+    else:
+        circular = (kind == "plasmid")
     if kind == "protein" or kind == "primer":
         circular = False
 
@@ -253,6 +267,38 @@ def _list_sequence_artifacts(state: State, limit: int = 80) -> list[dict]:
     return out
 
 
+def _job_input_fastas(out_dir: pathlib.Path) -> list[pathlib.Path]:
+    """Return sequence input files for a job, preferring job.json['input_files'] over directory glob."""
+    base = out_dir.resolve()
+    from_meta: list[pathlib.Path] = []
+    seen: set[pathlib.Path] = set()
+    meta_file = out_dir / "job.json"
+    if meta_file.is_file():
+        try:
+            meta = json.loads(meta_file.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            meta = {}
+        raw_inputs = meta.get("input_files") if isinstance(meta, dict) else None
+        candidates: list[str] = []
+        if isinstance(raw_inputs, dict):
+            candidates = [str(v) for v in raw_inputs.values() if isinstance(v, str)]
+        elif isinstance(raw_inputs, list):
+            candidates = [str(v) for v in raw_inputs if isinstance(v, str)]
+        for fn in candidates:
+            try:
+                cand = (out_dir / fn).resolve()
+            except (OSError, ValueError):
+                continue
+            if not cand.is_relative_to(base) or cand.suffix.lower() not in SEQ_EXTS or not cand.is_file():
+                continue
+            if cand not in seen:
+                seen.add(cand)
+                from_meta.append(cand)
+    if from_meta:
+        return from_meta
+    return sorted(p for p in out_dir.iterdir() if p.is_file() and p.suffix.lower() in SEQ_EXTS)
+
+
 def _list_recent_jobs(state: State, limit: int = 50) -> list[dict]:
     out: list[dict] = []
     for j in state.jobs(limit=limit * 2):
@@ -261,7 +307,7 @@ def _list_recent_jobs(state: State, limit: int = 50) -> list[dict]:
         out_dir = _safe_under_root(j.get("out_dir") or "")
         if out_dir is None or not out_dir.is_dir():
             continue
-        fastas = sorted(p.name for p in out_dir.glob("*.fasta") if p.is_file())
+        fastas = [p.name for p in _job_input_fastas(out_dir)]
         if not fastas:
             continue
         out.append({
@@ -280,6 +326,17 @@ def _list_recent_jobs(state: State, limit: int = 50) -> list[dict]:
     return out
 
 
+def _parse_detected_fasta(raw: str) -> tuple[str, str, str]:
+    header, body = _extract_fasta_body(raw)
+    if not body:
+        raise ValueError("Geçerli dizi karakteri bulunamadı.")
+    if "-" in body:
+        raise ValueError("Hizalama boşluğu ('-') içeren çoklu/hizalanmış FASTA dosyası tek dizi olarak açılamaz.")
+    kind = _detect_kind(body)
+    header, seq = parse_sequence_input(raw, kind)
+    return header, seq, kind
+
+
 def get_artifact_record(state: State, artifact_id: int) -> dict:
     row = state.artifact_by_id(artifact_id)
     if not row:
@@ -290,8 +347,7 @@ def get_artifact_record(state: State, artifact_id: int) -> dict:
     if p.stat().st_size > MAX_SEQ_LEN:
         raise ValueError("Artefakt dosyası çok büyük.")
     raw = p.read_text(encoding="utf-8", errors="replace")
-    header, seq = parse_sequence_input(raw, _detect_kind(raw))
-    kind = _detect_kind(seq)
+    header, seq, kind = _parse_detected_fasta(raw)
     name = row.get("note") or header or p.stem
     return {
         "id": row["id"],
@@ -317,15 +373,14 @@ def get_job_record(state: State, job_id: str) -> dict:
     out_dir = _safe_under_root(row.get("out_dir") or "")
     if out_dir is None or not out_dir.is_dir():
         raise KeyError(job_id)
-    fastas = sorted(p for p in out_dir.glob("*.fasta") if p.is_file())
+    fastas = _job_input_fastas(out_dir)
     if not fastas:
         raise KeyError(job_id)
     p = fastas[0]
     if p.stat().st_size > MAX_SEQ_LEN:
         raise ValueError("İş girdi dosyası çok büyük.")
     raw = p.read_text(encoding="utf-8", errors="replace")
-    header, seq = parse_sequence_input(raw, _detect_kind(raw))
-    kind = _detect_kind(seq)
+    header, seq, kind = _parse_detected_fasta(raw)
     name = header or f"{row.get('tool', 'is')}_{job_id}"
     return {
         "id": job_id,

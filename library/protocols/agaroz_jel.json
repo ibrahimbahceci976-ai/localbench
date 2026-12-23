@@ -5,7 +5,7 @@
  "id": "agaroz_jel",
  "title": "Agaroz Jel Hazırlama & Yüzde Seçimi",
  "category": "Elektroforez",
- "duration_min": 65,
+ "duration_min": 83,
  "description": "Hedef DNA boyutuna göre agaroz yüzdesi seçimi, jel dökümü, yürütme voltajı ve görüntüleme adımları.",
  "disclaimer": "Yürütme voltajı ve süre, tank elektrotlar arası mesafesine (cm) ve seçilen tampona (TAE/TBE) göre ayarlanmalıdır.",
  "reagents": [

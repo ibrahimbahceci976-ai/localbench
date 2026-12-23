@@ -39,8 +39,21 @@ const INVX = {
   query: "",
   showAdd: false,
   busy: false,
-  form: { name: "", kind: "plasmid", circular: true, tags: "", notes: "", sequence: "" },
+  form: { name: "", kind: "plasmid", circular: true, tags: "", notes: "", sequence: "", source: "elle" },
 };
+
+function invSetBusy(flag) {
+  INVX.busy = !!flag;
+  if (typeof $ === "function") {
+    const saveBtn = $("#inv-f-save");
+    if (saveBtn) saveBtn.disabled = INVX.busy;
+    const docBtn = $("#inv-save-doc");
+    if (docBtn) docBtn.disabled = INVX.busy || !(typeof doc === "function" && doc());
+  }
+  if (typeof $$ === "function") {
+    $$("[data-invdel]").forEach(b => { b.disabled = INVX.busy; });
+  }
+}
 
 function invSavePrefs() {
   try {
@@ -144,39 +157,32 @@ async function invOpenIn(source, id, target) {
   }
 }
 
-async function invSaveCurrentDoc() {
+function invSaveCurrentDoc() {
+  if (INVX.busy) return;
   const d = typeof doc === "function" ? doc() : null;
   if (!d) return toast("Tezgâhta açık belge yok.");
-  const kind = d.type === "dna" ? (d.seq.length <= 60 ? "primer" : "dna") : "protein";
-  try {
-    INVX.busy = true;
-    await api("/api/inventory", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: d.name || "tezgah_belgesi",
-        kind,
-        sequence: d.seq,
-        circular: false,
-        source: "tezgah",
-        tags: [d.type === "dna" ? "DNA" : "Protein"],
-        notes: d.source ? `Kaynak: ${d.source}` : "",
-      }),
-    });
-    await invLoad();
-    toast(`${d.name} envantere kaydedildi.`);
-    renderInventory();
-  } catch (e) {
-    toast("Kaydedilemedi: " + (e.message || e));
-  } finally {
-    INVX.busy = false;
-  }
+  const kind = d.type === "dna"
+    ? (d.seq.length <= 60 ? "primer" : (d.seq.length >= 1500 ? "plasmid" : "dna"))
+    : "protein";
+  INVX.form = {
+    name: d.name || "tezgah_belgesi",
+    kind,
+    circular: kind === "plasmid",
+    tags: d.type === "dna" ? "DNA" : "Protein",
+    notes: d.source ? `Kaynak: ${d.source}` : "",
+    sequence: d.seq || "",
+    source: "tezgah",
+  };
+  INVX.showAdd = true;
+  renderInventory();
+  toast(`${d.name} kayıt formuna dolduruldu — türü/daireselliği kontrol edip kaydedin.`);
 }
 
 async function invSubmitForm() {
+  if (INVX.busy) return;
   const f = INVX.form;
+  invSetBusy(true);
   try {
-    INVX.busy = true;
     await api("/api/inventory", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -187,10 +193,10 @@ async function invSubmitForm() {
         tags: f.tags,
         notes: f.notes,
         sequence: f.sequence,
-        source: "elle",
+        source: f.source || "elle",
       }),
     });
-    INVX.form = { name: "", kind: "plasmid", circular: true, tags: "", notes: "", sequence: "" };
+    INVX.form = { name: "", kind: "plasmid", circular: true, tags: "", notes: "", sequence: "", source: "elle" };
     INVX.showAdd = false;
     await invLoad();
     toast("Envanter kaydı oluşturuldu (var/state.db).");
@@ -198,11 +204,13 @@ async function invSubmitForm() {
   } catch (e) {
     toast("Kaydedilemedi: " + (e.message || e));
   } finally {
-    INVX.busy = false;
+    invSetBusy(false);
   }
 }
 
 async function invDeleteItem(id, name) {
+  if (INVX.busy) return;
+  invSetBusy(true);
   try {
     await api(`/api/inventory/${encodeURIComponent(id)}/delete`, {
       method: "POST",
@@ -214,6 +222,8 @@ async function invDeleteItem(id, name) {
     renderInventory();
   } catch (e) {
     toast("Silinemedi: " + (e.message || e));
+  } finally {
+    invSetBusy(false);
   }
 }
 
@@ -275,7 +285,7 @@ function invRenderSavedCard(x) {
         <button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|cloning-insert">Klonlama: İnsert</button>` : ""}
       ${isDna ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|calc">Hesaplar (ng↔pmol)</button>` : ""}
       <span class="grow"></span>
-      <button type="button" class="btn ghost sm inv-del" data-invdel="${invEsc(x.id)}" data-invname="${invEsc(x.name)}">Sil</button>
+      <button type="button" class="btn ghost sm inv-del" data-invdel="${invEsc(x.id)}" data-invname="${invEsc(x.name)}" ${INVX.busy ? "disabled" : ""}>Sil</button>
     </div>
   </article>`;
 }
@@ -360,13 +370,13 @@ function renderInventory() {
     <div class="inv-toolbar">
       <input class="in inv-search" id="inv-q" type="search" value="${invEsc(INVX.query)}" placeholder="Ad, etiket, not, araç veya sha256 ile ara…" aria-label="Envanterde ara">
       <button type="button" class="btn" id="inv-toggle-add">${INVX.showAdd ? "Formu kapat" : "+ Yeni kayıt ekle"}</button>
-      <button type="button" class="btn ghost" id="inv-save-doc" ${d ? "" : "disabled"} title="${d ? `Etkin belgeyi kaydet: ${invEsc(d.name)}` : "Önce tezgâhta bir belge açın"}">Tezgâhtaki belgeyi kaydet</button>
+      <button type="button" class="btn ghost" id="inv-save-doc" ${d && !INVX.busy ? "" : "disabled"} title="${d ? `Etkin belgeyi kaydetme formuna doldur: ${invEsc(d.name)}` : "Önce tezgâhta bir belge açın"}">Tezgâhtaki belgeyi kaydet</button>
       <button type="button" class="btn ghost sm" id="inv-refresh">Yenile</button>
     </div>
     <div class="seg pr-packtabs" role="tablist" aria-label="Envanter türü filtresi">${tabsHtml}</div>
     ${INVX.showAdd ? invRenderAddForm() : ""}
     <div id="inv-body">${invRenderBody()}</div>
-    <p class="muted lc-caveat">Gizlilik: Kayıtlar yalnızca yerel <code>var/state.db</code> veri tabanında tutulur; diziler tarayıcı kalıcı belleğine (localStorage) yazılmaz ve dışarıya gönderilmez.</p>
+    <p class="muted lc-caveat">Gizlilik: Envanter paneli dizileri tarayıcı kalıcı belleğine (<code>localStorage</code>) yazmaz ve dışarıya göndermez; kayıtlar yerel <code>var/state.db</code> veri tabanında tutulur.</p>
   </div>`;
   invBind();
 }

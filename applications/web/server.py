@@ -514,6 +514,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, {"error": "not found"})
         except KeyError:
             self._send(404, {"error": "not found"})
+        except ValueError as e:
+            self._send(400, {"error": str(e)})
         except Exception:  # noqa: BLE001
             self._send_internal_error()
 

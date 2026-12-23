@@ -286,3 +286,173 @@ vm.runInContext({json.dumps(body)}, ctx);
     assert out["clVector"].startswith(">pUC19_X")
     assert out["lcKind"] == "oligo" and out["lcOligo"] == "GTAAAACGACGGCCAGT"
     assert "cloning" in out["navs"] and "calc" in out["navs"]
+
+def test_inventory_strict_circular_header_detect_and_gapped_fasta(tmp_path, monkeypatch):
+    import rea.fsutil as fs_mod
+    monkeypatch.setattr(inv, "ROOT", tmp_path)
+    monkeypatch.setattr(fs_mod, "ROOT", tmp_path)
+    st = State(tmp_path / "state.db")
+
+    # Strict circular boolean validation: string "false" must NOT become True
+    with pytest.raises(ValueError, match="boolean"):
+        inv.save_item(st, {"name": "pBad", "kind": "dna", "sequence": "ATGCATGC", "circular": "false"})
+    with pytest.raises(ValueError, match="boolean"):
+        inv.save_item(st, {"name": "pBad2", "kind": "dna", "sequence": "ATGCATGC", "circular": 1})
+
+    # Header with protein letters must not fool DNA kind detection
+    dna_art = tmp_path / "pUC19_vector_description.fasta"
+    dna_art.write_text(">pUC19_vector_description_Ecoli\nATGCATGCATGC\n", encoding="utf-8")
+    st.add_artifact("demo", "dna_seq", dna_art, note="pUC19")
+    arts = st.artifacts()
+    rec = inv.get_artifact_record(st, arts[-1]["id"])
+    assert rec["kind"] == "dna" and rec["sequence"] == "ATGCATGCATGC"
+
+    # Gapped alignment FASTA artifact raises ValueError cleanly
+    gap_art = tmp_path / "aligned_output.fasta"
+    gap_art.write_text(">s1\nATGC--ATGC\n>s2\nATGCCGATGC\n", encoding="utf-8")
+    st.add_artifact("clustalo", "alignment", gap_art, note="aligned")
+    gap_id = st.artifacts()[-1]["id"]
+    with pytest.raises(ValueError, match="Hizalama"):
+        inv.get_artifact_record(st, gap_id)
+
+    # Job directory with alphabetically earlier gapped output AND real input_files in job.json
+    job_dir = tmp_path / "jobs" / "j_align_1"
+    job_dir.mkdir(parents=True)
+    (job_dir / "alignment.fasta").write_text(">a\nATGC--AT\n", encoding="utf-8")
+    (job_dir / "sequence.fasta").write_text(">my_query\nATGCATGCAT\n", encoding="utf-8")
+    (job_dir / "job.json").write_text(
+        json.dumps({"id": "j_align_1", "input_files": {"sequence": "sequence.fasta"}}),
+        encoding="utf-8",
+    )
+    st.save_job({
+        "id": "j_align_1", "tool": "clustalo.align", "mode": "sync", "status": "done",
+        "params": {}, "created": "2026-12-24T00:00:00Z", "runtime_s": 0.2, "out_dir": "jobs/j_align_1",
+    })
+    listed = inv.list_all(st, scope="job")
+    assert listed["jobs"][0]["input_files"] == ["sequence.fasta"]
+    jrec = inv.get_job_record(st, "j_align_1")
+    assert jrec["kind"] == "dna" and jrec["sequence"] == "ATGCATGCAT"
+
+
+def test_inventory_http_400_on_gapped_fasta_and_bad_circular(live_server, tmp_path, monkeypatch):
+    base, st = live_server
+    import rea.fsutil as fs_mod
+    monkeypatch.setattr(inv, "ROOT", tmp_path)
+    monkeypatch.setattr(fs_mod, "ROOT", tmp_path)
+
+    gap_art = tmp_path / "test_gapped_align.fasta"
+    gap_art.write_text(">aln1\nATGC--ATGC\n", encoding="utf-8")
+    st.add_artifact("clustalo", "alignment", gap_art, note="gapped_test")
+    aid = st.artifacts()[-1]["id"]
+    sc, body = _http(base + f"/api/inventory/artifact/{aid}")
+    assert sc == 400 and "error" in body
+
+    # Job with gapped-only FASTA (no job.json) also returns HTTP 400, never 500
+    jdir = tmp_path / "jobs" / "j_gap_only"
+    jdir.mkdir(parents=True)
+    (jdir / "aligned.fasta").write_text(">a\nATGC--AT\n", encoding="utf-8")
+    st.save_job({
+        "id": "j_gap_only", "tool": "clustalo.align", "mode": "sync", "status": "done",
+        "params": {}, "created": "2026-12-24T00:00:00Z", "runtime_s": 0.1, "out_dir": "jobs/j_gap_only",
+    })
+    sc, body = _http(base + "/api/inventory/job/j_gap_only")
+    assert sc == 400 and "error" in body
+
+    # POST with string circular="false" returns HTTP 400
+    sc, body = _http(base + "/api/inventory", "POST", {
+        "name": "bad_circ", "kind": "dna", "sequence": "ATGCATGC", "circular": "false",
+    })
+    assert sc == 400 and "error" in body
+
+
+def test_inventory_ui_busy_locks_and_prefilled_doc_save_in_node():
+    if shutil.which("node") is None:
+        pytest.skip("node not available")
+    inv_js = STATIC / "inventory.js"
+    body = r"""
+(async () => {
+  // 1) invSaveCurrentDoc opens pre-filled form instead of blind circular:false POST
+  invSaveCurrentDoc();
+  const docFormSnapshot = {
+    showAdd: INVX.showAdd,
+    kind: INVX.form.kind,
+    circular: INVX.form.circular,
+    source: INVX.form.source,
+    name: INVX.form.name,
+  };
+
+  // 2) Double-click on invSubmitForm sends only 1 POST and disables #inv-f-save while in-flight
+  let postCount = 0, delCount = 0, resolvePost, resolveDel;
+  api = (url, opts) => {
+    if (url === '/api/inventory' && opts && opts.method === 'POST') {
+      postCount++;
+      return new Promise(r => { resolvePost = r; });
+    }
+    if (url.endsWith('/delete') && opts && opts.method === 'POST') {
+      delCount++;
+      return new Promise(r => { resolveDel = r; });
+    }
+    return Promise.resolve({items: [], artifacts: [], jobs: [], counts: {total:0}});
+  };
+  const p1 = invSubmitForm();
+  const disabledDuringPost = saveBtn.disabled;
+  const p2 = invSubmitForm(); // must be ignored while INVX.busy
+  resolvePost({id: 'inv-new'});
+  await Promise.all([p1, p2]);
+  const disabledAfterPost = saveBtn.disabled;
+
+  // 3) Double-click on invDeleteItem sends only 1 delete POST
+  const d1 = invDeleteItem('inv-new', 'pUC19');
+  const delDisabledDuring = delBtn.disabled;
+  const d2 = invDeleteItem('inv-new', 'pUC19');
+  resolveDel({deleted: true});
+  await Promise.all([d1, d2]);
+
+  // 4) Caveat wording scopes localStorage statement to Envanter panel
+  INVX.data = {items: [], artifacts: [], jobs: [], counts: {total:0}};
+  renderInventory();
+
+  console.log(JSON.stringify({
+    docFormSnapshot,
+    postCount,
+    disabledDuringPost,
+    disabledAfterPost,
+    delCount,
+    delDisabledDuring,
+    busyFinal: INVX.busy,
+    scopedCaveat: invEl.innerHTML.includes('Envanter paneli dizileri'),
+  }));
+})();
+"""
+    runner = (
+        "const vm=require('vm'),fs=require('fs');\n"
+        "const lstore={};\n"
+        "const web=s=>({getItem:k=>s[k]||null,setItem:(k,v)=>s[k]=String(v),removeItem:k=>{delete s[k]}});\n"
+        "const saveBtn={disabled:false}, docBtn={disabled:false}, delBtn={disabled:false}, invEl={innerHTML:''};\n"
+        "const ctx = {\n"
+        "  localStorage: web(lstore), console, Promise,\n"
+        "  toasts: [], saveBtn, docBtn, delBtn, invEl,\n"
+        "  S: {view:'inventory'},\n"
+        "  doc: ()=>({name:'pUC19_doc', seq:'A'.repeat(2686), type:'dna', source:'yerel'}),\n"
+        "  api: async ()=>({items:[], artifacts:[], jobs:[], counts:{total:0}}),\n"
+        "  toast: m => ctx.toasts.push(m),\n"
+        "  esc: s => String(s==null?'':s).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c])),\n"
+        "  $: sel => sel==='#inv-f-save'?saveBtn:sel==='#inv-save-doc'?docBtn:sel==='#inventory'?invEl:null,\n"
+        "  $$: sel => sel==='[data-invdel]'?[delBtn]:[],\n"
+        "};\n"
+        "ctx.globalThis = ctx; vm.createContext(ctx);\n"
+        f"vm.runInContext(fs.readFileSync({json.dumps(str(inv_js))}, 'utf8'), ctx);\n"
+        f"vm.runInContext({json.dumps(body)}, ctx);\n"
+    )
+    r = subprocess.run(["node", "-e", runner], capture_output=True, text=True, encoding="utf-8")
+    assert r.returncode == 0, r.stderr
+    out = json.loads(r.stdout)
+    assert out["docFormSnapshot"]["showAdd"] is True
+    assert out["docFormSnapshot"]["kind"] == "plasmid"
+    assert out["docFormSnapshot"]["circular"] is True
+    assert out["docFormSnapshot"]["source"] == "tezgah"
+    assert out["postCount"] == 1
+    assert out["disabledDuringPost"] is True and out["disabledAfterPost"] is False
+    assert out["delCount"] == 1 and out["delDisabledDuring"] is True
+    assert out["busyFinal"] is False
+    assert out["scopedCaveat"] is True

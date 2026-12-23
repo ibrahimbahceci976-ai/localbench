@@ -525,3 +525,130 @@ console.log(JSON.stringify(ctx.out));
     assert out["tally1"]["c"] == 1 and out["tally1"]["t"] == len(wetlab_pack["steps"])
     assert out["tally0"]["c"] == 0
     assert "rea-lab-protocol-checks-v1" not in out["lstoreKeys"]
+
+def test_wetlab_durations_and_verified_sources():
+    wetlab_ids = [p["id"] for p in pr.catalogue() if p.get("pack_type") == "wetlab"]
+    assert len(wetlab_ids) == 5
+    for pid in wetlab_ids:
+        pack = pr.load(pid)
+        step_sum = sum(int(s["duration_min"]) for s in pack["steps"])
+        assert pack["duration_min"] == step_sum, f"{pid}: {pack['duration_min']} != {step_sum}"
+
+    tampon = pr.load("tampon_tarifleri")
+    brody = [s for s in tampon["sources"] if "Brody" in s["citation"]]
+    assert len(brody) == 1
+    assert "Analytical Biochemistry" in brody[0]["citation"]
+    assert "333(1), 1–13" in brody[0]["citation"]
+    assert "BioTechniques" not in brody[0]["citation"]
+
+    ecoli = pr.load("ecoli_transformasyon")
+    csh = [s for s in ecoli["sources"] if "pdb.prot101196" in s["citation"]]
+    assert len(csh) == 1
+    assert "Inoue Method" in csh[0]["title"]
+    assert "(2020)" in csh[0]["citation"]
+    assert "Heat Shock" not in csh[0]["title"]
+
+
+def test_protocol_busy_lock_same_tab_and_command_palette_in_node():
+    import shutil
+    import subprocess
+    if shutil.which("node") is None:
+        pytest.skip("node not available")
+    proto_js = ROOT / "applications" / "web" / "static" / "protocol.js"
+    body = r"""
+(async () => {
+  PR.pack = 'referans';
+  PR.src.mode = 'pack';
+  PRX.pack = {
+    id: 'referans',
+    pack_type: 'run',
+    steps: [{id: 's1', tool: 'emboss.pepstats', example: 'ex1', kind: 'protein', params: {}, substitute: 'sequence'}],
+    own_plan: {protein: [{step: 's1', run: true, reason: null}], dna: [{step: 's1', run: false, reason: 'kind:protein'}]},
+  };
+  let resolveApi;
+  api = () => new Promise(res => { resolveApi = res; });
+
+  const runPromise = prRun(false);
+  // While PRX.busy === true:
+  // 1) clicking the ACTIVE pack tab must NOT null PRX.pack or clear PRX.runs
+  openProtocol('referans');
+  const packAfterSameTab = PRX.pack ? PRX.pack.id : null;
+  const busyDuringRun = PRX.busy;
+
+  // 2) command palette prUseSource + openProtocol must be refused while busy
+  const cmds = protocolCommands();
+  const modeBeforeCmd = PR.src.mode;
+  cmds[1].run(); // prUseSource('doc') + openProtocol('referans')
+  const modeAfterCmd = PR.src.mode;
+  const packAfterCmd = PRX.pack ? PRX.pack.id : null;
+
+  // Resolve in-flight step; must complete cleanly without TypeError and clear PRX.busy
+  resolveApi({
+    status: 'done', tool: 'emboss.pepstats', runtime_s: 0.1, warnings: [],
+    input: {mode: 'pack', example: 'ex1', substituted: []},
+    check: {verdict: 'pass', checked: 1, failed: [], rows: [], tolerance: 0.01},
+  });
+  await runPromise;
+  const stepStateAfterFirst = PRX.runs.s1 && PRX.runs.s1.state;
+  const busyAfterFirst = PRX.busy;
+
+  // 3) Unexpected error inside prRun still clears PRX.busy via finally
+  PRX.runs = {}; PRX.frozen = null;
+  api = async () => ({
+    status: 'done', tool: 'emboss.pepstats', runtime_s: 0.1, warnings: [],
+    input: {mode: 'pack', example: 'ex1', substituted: []},
+  });
+  const origPaintBar = prPaintBar;
+  let threw = false;
+  prPaintBar = () => { if (PRX.busy) throw new Error('boom'); };
+  try { await prRun(false); } catch (e) { threw = true; }
+  prPaintBar = origPaintBar;
+
+  console.log(JSON.stringify({
+    packAfterSameTab,
+    busyDuringRun,
+    modeBeforeCmd,
+    modeAfterCmd,
+    packAfterCmd,
+    busyAfterFirst,
+    busyAfterRun: PRX.busy,
+    stepState: stepStateAfterFirst,
+    threw,
+    hasStopToast: toasts.some(t => t.includes('Durdur')),
+  }));
+})();
+"""
+    runner = (
+        "const vm=require('vm'),fs=require('fs');\n"
+        "const lstore={}, sstore={};\n"
+        "const web=s=>({getItem:k=>s[k]||null,setItem:(k,v)=>s[k]=String(v),removeItem:k=>{delete s[k]}});\n"
+        "const rowEl={outerHTML:''};\n"
+        "const ctx={\n"
+        "  localStorage:web(lstore), sessionStorage:web(sstore), console, Promise,\n"
+        "  toasts:[], S:{view:'protocol'},\n"
+        "  EXAMPLES:{ex1:{label:'Ex1',kind:'protein',inputs:{sequence:'>a\\nMKVL\\n'}}},\n"
+        "  T:{parseFasta:t=>[{seq:t.replace(/^>.*$/mg,'').replace(/\\s+/g,'')}], detectType:()=>'protein'},\n"
+        "  esc:s=>String(s==null?'':s), fmt:(x,d)=>Number(x).toFixed(d),\n"
+        "  doc:()=>({name:'AktifBelge',seq:'ATGCGATCG',type:'dna'}),\n"
+        "  fastaOf:d=>'>'+d.name+'\\n'+d.seq+'\\n',\n"
+        "  openFasta:()=>{}, save:()=>{}, render:()=>{}, toast:m=>ctx.toasts.push(m),\n"
+        "  download:()=>{}, trMsg:m=>m, nav:()=>{},\n"
+        "  api:async ()=>({}),\n"
+        "  $:sel=>sel==='#pr-row-s1'?rowEl:null,\n"
+        "  $$:()=>[],\n"
+        "};\n"
+        "ctx.globalThis=ctx; vm.createContext(ctx);\n"
+        f"vm.runInContext(fs.readFileSync({json.dumps(str(proto_js))},'utf8'),ctx);\n"
+        f"vm.runInContext({json.dumps(body)},ctx);\n"
+    )
+    r = subprocess.run(["node", "-e", runner], capture_output=True, text=True, encoding="utf-8")
+    assert r.returncode == 0, r.stderr
+    out = json.loads(r.stdout)
+    assert out["packAfterSameTab"] == "referans"
+    assert out["busyDuringRun"] is True
+    assert out["modeBeforeCmd"] == "pack" and out["modeAfterCmd"] == "pack"
+    assert out["packAfterCmd"] == "referans"
+    assert out["busyAfterRun"] is False
+    assert out["stepState"] == "done"
+    assert out["threw"] is True
+    assert out["hasStopToast"] is True

@@ -5,8 +5,8 @@
  "id": "ecoli_transformasyon",
  "title": "E. coli Isı Şoku Transformasyonu",
  "category": "Transformasyon",
- "duration_min": 100,
- "description": "Kimyasal olarak yetkin E. coli hücrelerine (ör. DH5α, XL1-Blue) plazmit veya ligasyon karışımı aktarımı için klasik 42 °C ısı şoku protokolü.",
+ "duration_min": 123,
+ "description": "Kimyasal olarak yetkin E. coli hücrelerine (ör. DH5α, XL1-Blue) plazmit veya ligasyon karışımı aktarımı için klasik 42 °C ısı şoku protokolü (+ 16–18 saat gece inkübasyonu).",
  "disclaimer": "Isı şoku süresi ve toparlanma koşulları yetkin hücre suşuna ve antibiyotik direncine göre değişebilir; ticari hücre kullanılıyorsa üretici kılavuzu esastır.",
  "reagents": [
   "Kimyasal yetkin E. coli hücreleri (50 µL alikot, −80 °C'den yeni çıkarılmış)",
@@ -112,8 +112,8 @@
    "citation": "Inoue, H., Nojima, H., & Okayama, H. (1990). Gene, 96(1), 23–28."
   },
   {
-   "title": "Transformation of E. coli by Heat Shock",
-   "citation": "Green, M. R. & Sambrook, J. (2018). Cold Spring Harbor Protocols, doi:10.1101/pdb.prot101196."
+   "title": "The Inoue Method for Preparation and Transformation of Competent Escherichia coli: 'Ultracompetent' Cells",
+   "citation": "Green, M. R. & Sambrook, J. (2020). Cold Spring Harbor Protocols, doi:10.1101/pdb.prot101196."
   }
  ]
 }
