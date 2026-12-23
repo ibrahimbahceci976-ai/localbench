@@ -7,6 +7,9 @@ import time
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "engine"))
+from rea.state import default_db_path  # noqa: E402  (ROOT/engine has to be on the path first)
+
 INCLUDE = ["config", "checkpoints", "research", "library", "reports", "baselines", "references/golden",
            "references/emboss-patches", "sources/LOCK.json", "PROJECT_STATUS.md"]
 
@@ -15,7 +18,11 @@ def main():
     out = ROOT / "backups" / f"rea-state-{time.strftime('%Y%m%d-%H%M%S')}.zip"
     out.parent.mkdir(exist_ok=True)
     snap = ROOT / "backups" / ".state.db.snapshot"
-    src = sqlite3.connect(ROOT / "research" / "state.db")
+    db = default_db_path()                 # honours REA_STATE_DB; otherwise research/state.db
+    if not db.is_file():
+        print(f"state DB not found: {db}")
+        return 1
+    src = sqlite3.connect(db)
     dst = sqlite3.connect(snap)
     src.backup(dst)          # consistent copy even while the app is running
     dst.close()
@@ -28,7 +35,7 @@ def main():
                 if f.name.startswith("state.db"):
                     continue
                 z.write(f, f.relative_to(ROOT).as_posix())
-        z.write(snap, "research/state.db")
+        z.write(snap, "research/state.db")   # restored to the canonical repo path, wherever it was read from
     snap.unlink()
     print(out, round(out.stat().st_size / 1024), "KB")
 

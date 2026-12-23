@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from .checkpoint import STAGES, Checkpoints
-from .fsutil import ROOT, atomic_write_text, now_iso, read_json
+from .fsutil import ROOT, atomic_write_text, now_iso, read_json, rel
 from .state import State
 
 TOOLS = ["pepstats", "iep", "pepinfo", "needle", "water"]
@@ -19,7 +19,8 @@ def write_project_status() -> str:
         "## Where things are",
         "* Engine: `engine/rea` · Web app: `applications/web` · Tests: `tests` · Reports: `reports` · Library: `library`",
         "* EMBOSS reference: `references/emboss-6.6.0/bin` (rebuild: `powershell -File tools\\msys.ps1 \"bash tools/build_emboss.sh\"`)",
-        "* State DB: `research/state.db` · checkpoints: `checkpoints/*.json` · golden: `references/golden/emboss`",
+        # the database actually in use, not the default: a session may point REA_STATE_DB elsewhere
+        f"* State DB: `{rel(st.path)}` · checkpoints: `checkpoints/*.json` · golden: `references/golden/emboss`",
         "* Existing SequenceLab project (read-only, registered): `../sequencelab-validation`", "",
         "## Tool pipeline", "", "| Tool | " + " | ".join(STAGES) + " |", "|---|" + "---|" * len(STAGES)]
     for t in TOOLS:

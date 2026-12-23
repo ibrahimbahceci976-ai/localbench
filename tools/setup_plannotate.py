@@ -2,7 +2,15 @@
 
     python tools/setup_plannotate.py
 
-Every download is pinned and verified (sha256; NCBI's md5 for BLAST+ is checked too). Nothing is installed system-wide.
+What is pinned and what is not (corrected after the audit of 22 December 2026):
+  * every file downloaded here is pinned by sha256 and verified before use (NCBI's md5 for BLAST+ as well);
+  * pLannotate itself comes from one fixed git commit, and its source tarball now has its sha256 too;
+  * NOT pinned: the transitive Python dependencies pip resolves for that install (pandas, bokeh, streamlit ...).
+    requirements-plannotate.lock.txt records the versions that are installed and tested here, but a real
+    --require-hashes lock is still open work; until it exists this environment is reproducible by version, not
+    byte for byte.
+  * Infernal is fetched over plain http://eddylab.org; the sha256 check is what makes that safe, not the transport.
+Nothing is installed system-wide.
   * pLannotate 1.2.5, git commit fa77888f (GPL-3.0)      -> own venv toolchains/plannotate/venv (Python 3.11)
   * pLannotate databases v1.2.0 (BLAST_dbs.tar.gz)       -> inside that venv's plannotate/data/BLAST_dbs
   * NCBI BLAST+ 2.17.0 win64 (public domain)            -> toolchains/plannotate/bin (blastn, makeblastdb + DLLs)
@@ -41,7 +49,11 @@ FILES = {
                     "f418ae83e63046a94a7b5f3a44bf3a169f66e689164856ecee02547131c73931"),
     "infernal-1.1.5.tar.gz": ("http://eddylab.org/infernal/infernal-1.1.5.tar.gz",
                               "ad4ddae02f924ca7c85bc8c4a79c9f875af8df96aeb726702fa985cbe752497f"),
-    "pLannotate-src.tar.gz": (f"https://codeload.github.com/barricklab/pLannotate/tar.gz/{COMMIT}", None),  # test data only
+    # Test data only, but pinned all the same (audit, small item 8). GitHub builds this archive on request; the
+    # bytes have been identical on every fetch so far (verified again 23.12.2026). If GitHub ever re-compresses it
+    # the check will fail loudly rather than quietly accept a different tree - compare against COMMIT and re-pin.
+    "pLannotate-src.tar.gz": (f"https://codeload.github.com/barricklab/pLannotate/tar.gz/{COMMIT}",
+                              "fae84e5908d5beff864630e864ed945284f0b01758764c0363c5989cef1f4629"),
 }
 BLAST_MD5 = "dcd973097407a2910061ff4fb51b09fb"
 

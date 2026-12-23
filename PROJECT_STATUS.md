@@ -1,6 +1,6 @@
 # REA-Lab — PROJECT STATUS
 
-_Generated 2026-11-17T21:54:47+00:00 by `python -m rea.cli project-status` (PYTHONPATH=engine). Read this first._
+_Generated 2026-12-23T13:09:26+00:00 by `python -m rea.cli project-status` (PYTHONPATH=engine). Read this first._
 
 ## Where things are
 * Engine: `engine/rea` · Web app: `applications/web` · Tests: `tests` · Reports: `reports` · Library: `library`
@@ -34,6 +34,10 @@ _Generated 2026-11-17T21:54:47+00:00 by `python -m rea.cli project-status` (PYTH
 * emboss: 6.6.0 (ftp://emboss.open-bio.org/pub/EMBOSS/EMBOSS-6.6.0.tar.gz)
 * msys2: latest@2026-11-18 (https://repo.msys2.org/distrib/)
 * galaxy-tools-iuc-emboss_5: d365473052e129a71b493465a51aa5edbb1e2c72 (https://github.com/galaxyproject/tools-iuc/tree/main/tools/emboss_5)
+* molstar: 5.13.1 (https://registry.npmjs.org/molstar/-/molstar-5.13.1.tgz)
+* biopython: 1.85 (https://pypi.org/project/biopython/1.85/)
+* opencloning-linkml (validation only): 2.0.1 (https://pypi.org/project/opencloning-linkml/2.0.1/)
+* rea-reverse-engineer-anything (design reference, not shipped): 7.0.0 (commit dc9d6d3fe95ccce255aafa2b38352e9607a1f962) (https://github.com/morluto/rea)
 
 ## Next actions (need the user)
 1. Approve research spend per tool: set `ABLITERATION_API_KEY`, set `paid_calls_enabled: true` in `config/abliteration.json`, run `rea.cli research approve <tool> --by <name>`.

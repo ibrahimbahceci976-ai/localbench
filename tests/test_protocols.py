@@ -130,6 +130,16 @@ def test_own_text_goes_into_the_substitute_input():
     assert source["mode"] == "text" and source["substituted"] == ["sequence"] and source["example"] is None
 
 
+def test_own_text_is_labelled_rather_than_left_blank():
+    """An empty label/kind read as "source unknown" in the report (audit 22.12.2026, small item 4)."""
+    st = pr.step(PACK, "lizozim_pepstats")
+    _, source = pr.resolve_inputs(st, ("text", ">benim\nMKVLA\n"), CAT)
+    assert source["label"] == pr.OWN_TEXT_LABEL and source["label"].strip()
+    assert source["kind"] == st.get("kind", ""), "the user's text went into this step's own input slot"
+    _, pack_source = pr.resolve_inputs(st, None, CAT)
+    assert pack_source["label"] != source["label"], "the pack example keeps its own label"
+
+
 @pytest.mark.parametrize("step_id,own", [
     ("hata_gecersiz", ("text", ">x\nMKV\n")),        # scenario steps only make sense on their own example
     ("lizozim_pepstats", ("text", "   ")),

@@ -7,11 +7,13 @@ already installed and tested on this machine (nothing is downloaded here):
   python\\      CPython 3.11 (copied from the .venv's base install) + the .venv packages (Biopython, pydna, primer3-py,
                 DNA Chisel, DNA Features Viewer, bcbio-gff, pytest ...)
   python313\\   CPython 3.13 (base of .venv-oc) + the .venv-oc packages: OpenCloning backend, edlib (local build)
-  toolchains\\plannotate\\  pLannotate site-packages incl. databases, BLAST+, DIAMOND, ripgrep, Infernal (+ msys-2.0.dll),
-                pLannotate source (GPL-3.0) and licence files; the venv itself is not copied (it is not relocatable)
+  toolchains\\plannotate\\  pLannotate site-packages incl. the openly licensed databases (Swiss-Prot CC BY 4.0, Rfam
+                CC0), BLAST+, DIAMOND, ripgrep, Infernal (+ msys-2.0.dll), pLannotate source (GPL-3.0) and licence
+                files; the venv itself is not copied (it is not relocatable). The SnapGene and FPbase feature
+                compilations state no licence, so they are left out (see DB_SKIP / KEEP_DBS below).
   references\\emboss-6.6.0  EMBOSS binaries + data (without the TAXONOMY/OBO databases the five tools never read)
   applications\\web\\static\\vendor  Mol*, SeqViz, Open Vector Editor
-  + every file tracked by git (working tree), launchers and BENI OKU.txt.
+  + every file tracked by git (working tree) except SKIP_TRACKED, launchers and BENI OKU.txt.
 The lighter tools/build_portable.py (embeddable Python, EMBOSS only) is unchanged.
 """
 from __future__ import annotations
@@ -21,6 +23,7 @@ import pathlib
 import shutil
 import subprocess
 import sys
+import time
 import zipfile
 
 SRC = pathlib.Path(__file__).resolve().parents[1]
@@ -31,6 +34,30 @@ PYC = shutil.ignore_patterns("__pycache__", "*.pyc")
 STDLIB_SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", "site-packages", "test", "idlelib", "tkinter",
                                      "turtledemo", "ensurepip", "lib2to3")
 SITE_SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", "pip", "pip-*.dist-info")
+
+# pLannotate ships four search databases. Swiss-Prot is CC BY 4.0 and Rfam is CC0, so they may be packaged; the
+# SnapGene common-features and FPbase compilations state no licence at all, and THIRD_PARTY_NOTICES.md already
+# records that they must not go into a distributed package. Both the BLAST/DIAMOND index files (snapgene.n*,
+# fpbase.dmnd) and the annotation tables (data/snapgene.csv, data/fpbase.csv) are therefore skipped here, and the
+# copied databases.yml is trimmed to the databases that are actually present, so pLannotate does not look for
+# missing files.
+KEEP_DBS = ("Rfam", "swissprot")
+DB_SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", "pip", "pip-*.dist-info", "snapgene.*", "fpbase.*")
+
+
+def trim_databases_yml(text: str, keep: tuple[str, ...] = KEEP_DBS) -> str:
+    """Keep only the named top-level blocks of pLannotate's databases.yml.
+
+    The file is a flat mapping of database name -> settings, so a top-level key is any line that begins in column 0
+    and ends with ':'. That is simple enough to do without a YAML parser, which the packaging venv does not have.
+    """
+    out, keeping = [], True
+    for line in text.splitlines(keepends=True):
+        if line[:1].isalpha() and line.rstrip().endswith(":"):
+            keeping = line.rstrip()[:-1].strip() in keep
+        if keeping:
+            out.append(line)
+    return "".join(out)
 
 MAIN_BAT = r"""@echo off
 rem REA-Lab - tasinabilir surum. Kurulum gerekmez.
@@ -77,19 +104,19 @@ pause
 """
 
 OPENCLONING_BAT = r"""@echo off
-rem OpenCloning backend (API sunucusu) - yalnizca bu bilgisayarda: http://127.0.0.1:8000
+rem OpenCloning backend (API sunucusu) - yalnizca bu bilgisayarda: http://127.0.0.1:8790
 rem Not: /docs sayfasi Swagger arayuzunu internetten (CDN) yukler; API'nin kendisi yereldir.
 title OpenCloning backend
 cd /d "%~dp0"
 set PYTHONHOME=
 set PYTHONPATH=
-echo OpenCloning backend: http://127.0.0.1:8000/version   (kapatmak icin pencereyi kapatin)
-"%~dp0python313\python.exe" -I -X utf8 -m uvicorn opencloning.main:app --host 127.0.0.1 --port 8000
+echo OpenCloning backend: http://127.0.0.1:8790/version   (kapatmak icin pencereyi kapatin)
+"%~dp0python313\python.exe" -I -X utf8 -m uvicorn opencloning.main:app --host 127.0.0.1 --port 8790
 pause
 """
 
-README = """REA-Lab - tam tasinabilir surum (10 Aralik 2026)
-================================================
+README = """REA-Lab - tam tasinabilir surum ({DATE} tarihinde paketlendi)
+=============================================================
 
 Kurulum gerekmez. Windows 10 / 11 (64 bit) icindir. Icindeki her bilesen kurulu ve test edilmistir.
 
@@ -102,7 +129,7 @@ CALISTIRMA
    (2-5 dakika). Sonunda "SONUC: 8/8 bilesen calisiyor" yazmalidir.
 4. "pLannotate.bat" -> otomatik plazmit anotasyonu. Bir FASTA/GenBank dosyasini bu dosyanin uzerine surukleyin;
    sonuc (GenBank + CSV) ciktilar\\pLannotate klasorune yazilir.
-5. "OpenCloning-Sunucu.bat" -> OpenCloning klonlama sunucusu (API), yalnizca 127.0.0.1:8000.
+5. "OpenCloning-Sunucu.bat" -> OpenCloning klonlama sunucusu (API), yalnizca 127.0.0.1:8790.
 
 Windows "Bilgisayariniz korundu" uyarisi gosterirse: "Ek bilgi" -> "Yine de calistir".
 
@@ -116,21 +143,47 @@ pLannotate calismalari internete cikmaz (BLAST+ kullanim raporu kapali).
 ICERIK
 - python\\               Python 3.11 + Biopython, pydna, primer3-py, DNA Chisel, DNA Features Viewer, bcbio-gff
 - python313\\            Python 3.13 + OpenCloning backend 3.0.0 (edlib bu bilgisayarda derlendi)
-- toolchains\\plannotate\\ pLannotate 1.2.5 + veri tabanlari, BLAST+ 2.17, DIAMOND 2.2.9, Infernal 1.1.5, ripgrep 16;
-                        kaynak kod ve lisanslar: toolchains\\plannotate\\source, toolchains\\plannotate\\licenses
+- toolchains\\plannotate\\ pLannotate 1.2.5 + Swiss-Prot ve Rfam veri tabanlari, BLAST+ 2.17, DIAMOND 2.2.9,
+                        Infernal 1.1.5, ripgrep 16; kaynak kod ve lisanslar: toolchains\\plannotate\\source,
+                        toolchains\\plannotate\\licenses. SnapGene ve FPbase derlemeleri pakete konmadi:
+                        toolchains\\plannotate\\VERI-TABANLARI.txt
 - references\\emboss-6.6.0 EMBOSS 6.6.0 (resmi kaynaktan derlendi)
 - engine\\, applications\\ REA-Lab kaynak kodu;  tests\\ otomatik testler;  THIRD_PARTY_NOTICES.md lisans kayitlari
 
 LISANS NOTU
 Bu paket degerlendirme icindir; baskalarina dagitilmadan once lisans kararlari verilmelidir: primer3-py (GPL-2.0+),
-EMBOSS (GPL-2), pLannotate ve DIAMOND (GPL-3.0); pLannotate'in SnapGene ve FPbase veri derlemelerinin lisansi
-belirtilmemistir. Ayrinti: THIRD_PARTY_NOTICES.md
+EMBOSS (GPL-2), pLannotate ve DIAMOND (GPL-3.0). Lisansi belirtilmemis SnapGene ve FPbase veri derlemeleri bu
+pakete konmadi. Ayrinti: THIRD_PARTY_NOTICES.md
+"""
+
+
+DB_NOTE = """pLannotate veri tabanlari - bu paketteki durum
+==============================================
+
+Pakette bulunanlar:
+- Swiss-Prot (Release 2021_03)  - UniProt, CC BY 4.0
+- Rfam 14.5                     - CC0 (kamu malina birakilmis)
+
+Pakette BULUNMAYANLAR:
+- SnapGene ortak ozellik derlemesi (snapgene.*)
+- FPbase derlemesi (fpbase.*)
+
+Neden: bu iki derlemenin lisansi kaynaginda belirtilmemistir; lisans netlesene dek dagitilan pakete konmaz
+(bkz. THIRD_PARTY_NOTICES.md). pLannotate'in kendisi (GPL-3.0) ve arama araclari pakette; anotasyon yalnizca
+yukaridaki iki veri tabaniyla calisir, yani yaygin plazmit omurgasi ozelliklerinin bir kismi bulunamaz.
+
+Tam veri tabani kumesini kendi bilgisayarinizda kurmak isterseniz: pLannotate'in kendi dagitimindaki
+BLAST_dbs.tar.gz dosyasini indirip toolchains\\plannotate\\...\\plannotate\\data\\ altina acin
+(REA-Lab deposunda tools\\setup_plannotate.py bunu yapar).
 """
 
 
 # The repository's own launcher expects a developer's .venv and a system Python; in the package it sits next to
 # REA-Lab-Baslat.bat and is the one a first-time user is as likely to double-click, so it is left out.
-SKIP_TRACKED = {"REA-Lab.bat"}
+# research/state.db is this machine's own research log (job history, findings, API-call accounting). It is not
+# needed to run anything -- rea.state recreates an empty database on first use -- and a package handed to someone
+# else should not carry one researcher's working records, so it never goes in.
+SKIP_TRACKED = {"REA-Lab.bat", "research/state.db"}
 
 
 def tracked_files() -> list[str]:
@@ -162,7 +215,10 @@ def main() -> int:
 
     print("pLannotate ...", flush=True)
     T, D = SRC / "toolchains" / "plannotate", PKG / "toolchains" / "plannotate"
-    shutil.copytree(T / "venv" / "Lib" / "site-packages", D / "site-packages", ignore=SITE_SKIP)
+    shutil.copytree(T / "venv" / "Lib" / "site-packages", D / "site-packages", ignore=DB_SKIP)
+    dbs = D / "site-packages" / "plannotate" / "data" / "data" / "databases.yml"
+    dbs.write_text(trim_databases_yml(dbs.read_text(encoding="utf-8")), encoding="utf-8")
+    (D / "VERI-TABANLARI.txt").write_text(DB_NOTE, encoding="utf-8-sig", newline="\r\n")
     shutil.copytree(T / "bin", D / "bin")
     shutil.copytree(T / "infernal" / "bin", D / "infernal" / "bin")
     shutil.copy2(SRC / "toolchains" / "msys64" / "usr" / "bin" / "msys-2.0.dll", D / "infernal" / "bin")
@@ -198,7 +254,8 @@ def main() -> int:
     for name, text in (("REA-Lab-Baslat.bat", MAIN_BAT), ("Bilesen-Kontrol.bat", CHECK_BAT),
                        ("pLannotate.bat", PLANNOTATE_BAT), ("OpenCloning-Sunucu.bat", OPENCLONING_BAT)):
         (PKG / name).write_text(text, encoding="ascii", newline="\r\n")
-    (PKG / "BENI OKU.txt").write_text(README, encoding="utf-8-sig", newline="\r\n")
+    (PKG / "BENI OKU.txt").write_text(README.replace("{DATE}", time.strftime("%d.%m.%Y")),
+                                      encoding="utf-8-sig", newline="\r\n")
 
     print("zip ...", flush=True)
     tmp = ZIP.with_suffix(".tmp")

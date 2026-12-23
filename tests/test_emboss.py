@@ -13,6 +13,7 @@ from rea.fsutil import ROOT
 from rea.jobs import JobManager
 
 GOLD = ROOT / "references" / "golden" / "emboss"
+JSON = {"Content-Type": "application/json"}   # the server refuses any other type on a state-changing request
 pytestmark = pytest.mark.skipif(not E.available("pepstats"), reason="EMBOSS reference binaries not built")
 CASES = sorted(GOLD.glob("*/*/manifest.json"))
 
@@ -108,14 +109,16 @@ def test_http_api_round_trip():
         assert {t["name"] for t in tools} == {"pepstats", "iep", "pepinfo", "needle", "water"}
         ex = json.loads(urllib.request.urlopen(base + "/api/examples").read())
         req = urllib.request.Request(base + "/api/jobs", data=json.dumps(
-            {"tool": "emboss.water", "inputs": ex["lysozyme_pair"]["inputs"], "mode": "guided"}).encode())
+            {"tool": "emboss.water", "inputs": ex["lysozyme_pair"]["inputs"], "mode": "guided"}).encode(),
+            headers=JSON)
         job = json.loads(urllib.request.urlopen(req).read())
         server.JOBS.wait(job["id"])
         full = json.loads(urllib.request.urlopen(f"{base}/api/jobs/{job['id']}").read())
         assert full["results"][0]["score"] == 477.0
         csv = urllib.request.urlopen(f"{base}/api/jobs/{job['id']}/export/csv").read().decode()
         assert "LYSC_HUMAN,LYSC_CHICK,EBLOSUM62" in csv
-        bad = urllib.request.Request(base + "/api/jobs", data=json.dumps({"tool": "emboss.iep", "inputs": {}}).encode())
+        bad = urllib.request.Request(base + "/api/jobs", data=json.dumps({"tool": "emboss.iep", "inputs": {}}).encode(),
+                                     headers=JSON)
         with pytest.raises(urllib.error.HTTPError) as e:
             urllib.request.urlopen(bad)
         assert e.value.code == 400
