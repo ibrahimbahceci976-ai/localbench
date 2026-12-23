@@ -11,8 +11,11 @@ A documentation test is worth having precisely because the previous claim drifte
 """
 from __future__ import annotations
 
+import ast
 import pathlib
 import re
+
+import pytest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 NOTICES = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
@@ -39,20 +42,39 @@ def test_the_application_process_never_imports_a_gpl_tool():
     assert not offenders, "GPL module imported inside the application process: " + "; ".join(offenders)
 
 
-def test_files_that_do_import_a_gpl_tool_are_known_and_marked():
-    """Only helper scripts may do it, and each one has to say so in its own docstring."""
-    allowed = {"tools/plannotate_win.py", "tools/make_primer_golden.py", "tools/portable_check.py"}
+ALLOWED_IMPORTERS = ("tools/plannotate_win.py", "tools/make_primer_golden.py", "tools/portable_check.py")
+
+
+def _gpl_importers() -> set[str]:
     found = {p.relative_to(ROOT).as_posix() for p in _py_files("tools", "validation", "tests")
              if IMPORT_RE.search(p.read_text(encoding="utf-8"))}
     found.discard("tests/test_license_boundary.py")       # this file only names the modules in a regex
-    assert found <= allowed, f"new GPL importer, decide and record it first: {sorted(found - allowed)}"
+    return found
 
 
-def test_the_wrapper_states_that_it_is_a_combined_work():
-    doc = WRAPPER.read_text(encoding="utf-8")[:4000]
-    assert "GPL-3.0" in doc
-    assert "combined" in doc.lower()
-    assert "engine/" in doc                                # it names where such code may not go
+def test_files_that_do_import_a_gpl_tool_are_known_and_marked():
+    """Only helper scripts may do it, and each one has to say so in its own docstring."""
+    found = _gpl_importers()
+    assert found <= set(ALLOWED_IMPORTERS), \
+        f"new GPL importer, decide and record it first: {sorted(found - set(ALLOWED_IMPORTERS))}"
+    assert found == set(ALLOWED_IMPORTERS), \
+        f"the list is stale, an importer disappeared: {sorted(set(ALLOWED_IMPORTERS) - found)}"
+
+
+# Small #7 of the 23 December 2026 audit: only the pLannotate wrapper was checked, although two more files take a
+# GPL module into their own process. Each of the three must state it where the next reader looks: its docstring.
+@pytest.mark.parametrize("name", ALLOWED_IMPORTERS)
+def test_every_file_that_imports_a_gpl_tool_states_that_it_is_a_combined_work(name):
+    doc = ast.get_docstring(ast.parse((ROOT / name).read_text(encoding="utf-8"))) or ""
+    assert "GPL-2" in doc or "GPL-3" in doc, f"{name}: the docstring does not name the licence"
+    assert "combined" in doc.lower() or "birleşik yapıt" in doc, f"{name}: 'combined work' is not stated"
+    assert "engine/" in doc, f"{name}: the docstring does not say where such code may not go"
+
+
+def test_the_notices_name_every_one_of_those_files_not_just_the_wrapper():
+    pending = NOTICES.split("## Ürün kararı bekleyen")[1]
+    for name in ALLOWED_IMPORTERS:
+        assert f"`{name}`" in pending, f"{name} is a combined work and is not recorded in the notices"
 
 
 def test_notices_record_the_new_gpl3_toolchains_as_an_open_decision():

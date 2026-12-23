@@ -1,4 +1,4 @@
-"""Research state database (SQLite). One file: research/state.db.
+"""Research state database (SQLite). One file: var/state.db.
 
 Tables
   tools        researched / integrated tools and their status
@@ -21,7 +21,13 @@ from typing import Any, Iterable, Optional
 
 from .fsutil import ROOT, now_iso, rel, sha256_file
 
-DB_PATH = ROOT / "research" / "state.db"
+# The database lives under var/, a path git has never tracked. It used to live at research/state.db, which git
+# still tracks on older branches; because the file is listed in .gitignore here, `git checkout` of such a branch
+# silently overwrites it and coming back deletes it ("Silently overwrite ignored files when switching branches.
+# This is the default behavior." - git-checkout, --overwrite-ignore). An ignored file under a path that was never
+# tracked anywhere is not touched by a branch switch, so the research log survives one.
+DB_PATH = ROOT / "var" / "state.db"
+LEGACY_DB_PATH = ROOT / "research" / "state.db"
 
 SCHEMA = """
 PRAGMA journal_mode=WAL;
@@ -54,9 +60,33 @@ def default_db_path() -> pathlib.Path:
     return pathlib.Path(env) if env else DB_PATH
 
 
+def adopt_legacy_db(new: pathlib.Path, legacy: pathlib.Path) -> bool:
+    """One-time move of an older research/state.db to the new home. Returns True if it copied something.
+
+    The copy goes through SQLite's own backup API, so a database that another process has open is still copied
+    consistently and the -wal/-shm files are not needed. The legacy file is left where it is: older branches
+    still track it, and deleting it would be a surprise.
+    """
+    if new.exists() or not legacy.is_file():
+        return False
+    new.parent.mkdir(parents=True, exist_ok=True)
+    src = sqlite3.connect(legacy)
+    try:
+        dst = sqlite3.connect(new)
+        try:
+            src.backup(dst)
+        finally:
+            dst.close()
+    finally:
+        src.close()
+    return True
+
+
 class State:
     def __init__(self, path=None):
         self.path = pathlib.Path(path) if path is not None else default_db_path()
+        if path is None and self.path == DB_PATH:
+            adopt_legacy_db(DB_PATH, LEGACY_DB_PATH)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.conn() as c:
             c.executescript(SCHEMA)

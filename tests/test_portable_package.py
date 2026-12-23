@@ -122,3 +122,88 @@ def test_the_package_note_names_what_was_left_out_and_why():
     assert "snapgene" in note.lower() and "fpbase" in note.lower()
     assert "THIRD_PARTY_NOTICES" in note
     assert "Swiss-Prot" in note and "Rfam" in note
+
+
+# --- second audit (23 December 2026, Important #2): the same files inside an archive ---------------------------
+# DB_SKIP only filters file names while copying, so the pLannotate source tarball carried snapgene.csv and
+# fpbase.csv into the package although BENI OKU.txt said they were not there. These tests pin both halves of the
+# fix: the archive is repacked without them, and a check that reads inside archives runs after the package is
+# written. The 534 MB package itself is not built here; both are pure functions of a directory tree.
+
+def test_a_data_file_is_recognised_but_biopythons_snapgene_reader_is_not():
+    for name in ("snapgene.csv", "fpbase.csv", "snapgene.nin", "data/data/SnapGene.CSV", r"x\y\fpbase.dmnd"):
+        assert BUILD.forbidden_name(name), name
+    for name in ("Bio/SeqIO/SnapGeneIO.py", "snapgene_reader.py", "notes-about-fpbase.txt", "swissprot.csv.gz"):
+        assert not BUILD.forbidden_name(name), name
+
+
+def _tar(path, names, data=b"x"):
+    import io
+    import tarfile
+    with tarfile.open(path, "w:gz") as t:
+        for n in names:
+            info = tarfile.TarInfo(n)
+            info.size = len(data)
+            t.addfile(info, io.BytesIO(data))
+
+
+def test_the_source_archive_is_repacked_without_the_unlicensed_tables(tmp_path):
+    import tarfile
+    (tmp_path / "pkg").mkdir()
+    src, dst = tmp_path / "src.tar.gz", tmp_path / "pkg" / "dst.tar.gz"
+    _tar(src, ["p/LICENSE", "p/plannotate/annotate.py", "p/plannotate/data/data/snapgene.csv",
+               "p/plannotate/data/data/fpbase.csv", "p/plannotate/data/data/swissprot.csv.gz"])
+    dropped = BUILD.strip_source_archive(src, dst)
+    assert dropped == ["p/plannotate/data/data/snapgene.csv", "p/plannotate/data/data/fpbase.csv"]
+    with tarfile.open(dst) as t:
+        names = t.getnames()
+        assert names == ["p/LICENSE", "p/plannotate/annotate.py", "p/plannotate/data/data/swissprot.csv.gz"]
+        assert t.extractfile("p/LICENSE").read() == b"x"          # the kept members keep their content
+    assert BUILD.audit_package(tmp_path / "pkg") == []            # and the stripped copy passes the audit
+    assert BUILD.audit_package(tmp_path) != []                    # while the original would have failed it
+
+
+def test_the_audit_finds_the_files_loose_and_inside_archives(tmp_path):
+    import zipfile as _zip
+    (tmp_path / "toolchains").mkdir()
+    (tmp_path / "toolchains" / "snapgene.nin").write_bytes(b"blast index")
+    _tar(tmp_path / "source.tar.gz", ["p/plannotate/data/data/fpbase.csv"])
+    with _zip.ZipFile(tmp_path / "extra.zip", "w") as z:
+        z.writestr("deep/snapgene.csv", "a,b\n")
+    (tmp_path / "harmless.txt").write_text("fpbase is mentioned here")
+    hits = BUILD.audit_package(tmp_path)
+    assert hits == ["extra.zip!deep/snapgene.csv", "source.tar.gz!p/plannotate/data/data/fpbase.csv",
+                    "toolchains/snapgene.nin"]
+
+
+def test_a_clean_tree_passes_and_an_unreadable_archive_is_reported_not_ignored(tmp_path):
+    (tmp_path / "ok.txt").write_text("nothing to see")
+    assert BUILD.audit_package(tmp_path) == []
+    (tmp_path / "broken.tar.gz").write_bytes(b"this is not a tar archive")
+    hits = BUILD.audit_package(tmp_path)
+    assert len(hits) == 1 and hits[0].startswith("broken.tar.gz!<okunamadi:")
+
+
+def test_the_source_note_states_the_removal_and_where_the_pristine_archive_is():
+    note = BUILD.SOURCE_NOTE
+    assert "fa77888f929db3a240ebf49c4266318953601029" in note and "github.com/barricklab/pLannotate" in note
+    assert "CIKARILMISTIR" in note and "GPL-3.0" in note
+    assert "{dropped}" in note and "{name}" in note               # the real names are filled in at build time
+
+
+# --- the databases.yml trimming cannot fail quietly any more (23 December 2026, Small #1) ----------------------
+
+def test_trimming_recognises_a_quoted_key_a_comment_and_an_inline_value():
+    text = ('---\n"snapgene":  # no licence stated\n  version: 1\n'
+            'Rfam: # release 14.5\n  version: 2\n'
+            "swissprot:\n  version: 3\n'fpbase': {version: 4}\n")
+    out = BUILD.trim_databases_yml(text)
+    assert "snapgene" not in out and "fpbase" not in out
+    assert "version: 2" in out and "version: 3" in out
+
+
+def test_trimming_stops_the_build_when_a_database_it_must_keep_is_not_there():
+    with pytest.raises(ValueError, match="layout changed"):
+        BUILD.trim_databases_yml("---\nRfam:\n  version: 1\nsnapgene:\n  version: 2\n")
+    with pytest.raises(ValueError, match="layout changed"):
+        BUILD.trim_databases_yml("---\n# every key indented, so nothing matches\n  Rfam:\n    version: 1\n")

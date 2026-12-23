@@ -23,7 +23,7 @@
    - Kayıt defteri uygulandığında `license_tag` bu ayrımı taşıyacak: motor tarafı `GPL-3.0-external`, sarmalayıcı dosya `GPL-3.0-combined` (alan henüz koda girmedi; Dilim 2A).
 3. **`JobManager` + `ResourceGate` Genişletmesi:**
    - 16 GB RAM üst sınırı için eşzamanlı en fazla **1 `cpu_heavy` iş** + en fazla **2 `cpu_light`/`cpu_medium` iş** politikası uygulanır.
-   - `state.py` `REA_STATE_DB` ortam değişkenini destekler; testler `research/state.db` dosyasını kirletmez.
+   - `state.py` `REA_STATE_DB` ortam değişkenini destekler; testler `var/state.db` dosyasını kirletmez. (23 Ara 2026: veri tabanı `research/state.db` yolundan `var/state.db` yoluna taşındı; eski yol başka dallarda izlendiği için dal değiştirince sessizce eziliyordu.)
 
 ## Küçük Uygulama Dilimleri
 - **Dilim 2A:** `ToolSpec` içine geriye uyumlu `license_tag`, `network_policy`, `hardware_tier`, `runner` alanları + `GET /api/tools/all` uç noktası.

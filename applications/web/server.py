@@ -264,21 +264,40 @@ DEMO_PASSWORD = os.environ.get("REA_DEMO_PASSWORD", "")
 #   Content-Type a state-changing request must be application/json, which an HTML form cannot send cross-site.
 # A request without a Host header is allowed: browsers always send one, so this only keeps simple local clients
 # (curl --http1.0, a socket test) working, and a program already running on this machine needs no rebinding trick.
+# A request with *two* Host headers is refused with 400 (RFC 9112 3.2): which one counts would be a guess.
 # REA_ALLOWED_HOSTS adds further names for the private demo (REA_DEMO_PASSWORD), e.g. a machine name on a LAN.
 LOOPBACK_HOSTS = ("127.0.0.1", "localhost", "::1", "[::1]")
 BIND_HOST = "127.0.0.1"          # set by main() from --host; the Host/Origin allowlist is built from it
 
 
-def allowed_hosts(port: int) -> frozenset:
-    """Host header values this server answers to, with and without the port it actually listens on."""
+def host_names() -> set:
+    """The bare names (no port) this server answers to."""
     names = set(LOOPBACK_HOSTS)
     if BIND_HOST and BIND_HOST not in ("0.0.0.0", "::"):
         names.add(f"[{BIND_HOST}]" if ":" in BIND_HOST else BIND_HOST)
     names.update(h.strip() for h in os.environ.get("REA_ALLOWED_HOSTS", "").split(",") if h.strip())
+    return {n.lower() for n in names}
+
+
+def allowed_hosts(port: int) -> frozenset:
+    """Host header values this server answers to, with and without the port it actually listens on."""
     out = set()
-    for n in names:
-        out.add(n.lower())
-        out.add(f"{n.lower()}:{port}")
+    for n in host_names():
+        out.add(n)
+        out.add(f"{n}:{port}")
+    return frozenset(out)
+
+
+def allowed_origins(port: int) -> frozenset:
+    """Origin values that are this interface itself.
+
+    Stricter than allowed_hosts on purpose: an Origin is a security boundary, and a port is part of it. A bare
+    `http://localhost` is another application listening on port 80, not this one -- so the port is required, unless
+    this server really is on 80/443, where the browser leaves it out.
+    """
+    out = {f"{n}:{port}" for n in host_names()}
+    if port in (80, 443):
+        out |= host_names()
     return frozenset(out)
 
 
@@ -293,7 +312,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def _local_host(self) -> bool:
         """The request must address this server by a loopback name (DNS rebinding guard)."""
-        host = (self.headers.get("Host") or "").strip().lower()
+        values = self.headers.get_all("Host") or []
+        if len(values) > 1:
+            # RFC 9112 3.2: a request with more than one Host field is malformed. headers.get() would return the
+            # first one, while a proxy in front of us may well route by the second -- so neither is checked, the
+            # request is refused.
+            self._send(400, {"error": "more than one Host header"})
+            return False
+        host = (values[0] if values else "").strip().lower()
         if not host or host in self._hosts():
             return True
         self._send(403, {"error": "this server answers only on localhost"})
@@ -305,7 +331,8 @@ class Handler(BaseHTTPRequestHandler):
         if not origin:
             return True                                  # same-origin GET-like client, or a non-browser caller
         scheme, sep, host = origin.partition("://")
-        if sep and scheme.lower() in ("http", "https") and host.lower() in self._hosts():
+        if sep and scheme.lower() in ("http", "https") and host.lower() in allowed_origins(
+                self.server.server_address[1]):
             return True
         self._send(403, {"error": "cross-site request refused"})
         return False
@@ -442,7 +469,13 @@ class Handler(BaseHTTPRequestHandler):
             return
         path = urlparse(self.path).path
         try:
-            n = int(self.headers.get("Content-Length", 0))
+            # RFC 9110: Content-Length is one or more decimal digits and nothing else. int() is more generous than
+            # that -- it reads '+5', '1_0', ' 7 ' and '-1' -- and each of those makes the server read a number of
+            # bytes the client never sent: read() then blocks until the peer closes (read(-1) always does).
+            raw_len = (self.headers.get("Content-Length") or "0").strip()
+            if not (raw_len.isascii() and raw_len.isdigit()):      # '٣'.isdigit() is True, int('²') is an error
+                return self._send(400, {"error": "invalid Content-Length"})
+            n = int(raw_len)
             if n > MAX_BODY:
                 return self._send(413, {"error": "request too large"})
             body = json.loads(self.rfile.read(n) or b"{}")
@@ -504,6 +537,12 @@ def main(argv=None):
         sys.exit("refusing to listen on a non-loopback address without REA_DEMO_PASSWORD (private demo only)")
     global BIND_HOST                     # the Host/Origin allowlist must know the address we really bound to
     BIND_HOST = a.host
+    if a.host not in ("127.0.0.1", "localhost", "::1") and not os.environ.get("REA_ALLOWED_HOSTS", "").strip():
+        # a tunnel or a LAN demo arrives with its own domain in the Host header, which the allowlist refuses: say
+        # so now, not when the first page shows 403 in front of an audience (deployment/DEPLOYMENT.md §4)
+        print("WARNING: listening beyond loopback with an empty REA_ALLOWED_HOSTS. A request that arrives under "
+              "any other name (tunnel domain, machine name, a different published port) will get 403. Set "
+              "REA_ALLOWED_HOSTS to those names, comma separated.", file=sys.stderr)
     srv = ThreadingHTTPServer((a.host, a.port), Handler)
     url = f"http://{'127.0.0.1' if a.host in ('0.0.0.0', '::') else a.host}:{a.port}/"
     print(f"REA-Lab running at {url} (Ctrl+C to stop)")

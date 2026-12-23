@@ -46,6 +46,16 @@ açık iştir. Bu dosya hukuki görüş değildir.
   güçlü bir sürümü masaya geldi. Ayrıca `tools/plannotate_win.py` GPL-3 modülleri aynı süreçte `import` ettiği için
   birleşik yapıttır (yukarıdaki pLannotate satırı). Karar İbrahim'in hukuki envanterindeki H maddelerine yazılmalı;
   bu dosya kararı vermez, durumu kaydeder.
+- **GPL modülünü kendi sürecine alan dosyaların tam listesi** (23 Ara 2026 denetimi, Önemsiz 7: önceki metin yalnız
+  birini sayıyordu). Üçü de geliştirme/doğrulama aracıdır; `engine/` ve `applications/` bunların hiçbirini çağırmaz:
+  | Dosya | Aldığı GPL modül | Niçin |
+  | --- | --- | --- |
+  | `tools/plannotate_win.py` | `plannotate.*` (GPL-3.0) | anotasyonu Windows'ta çalıştıran sarmalayıcı, pLannotate'in kendi yorumlayıcısıyla |
+  | `tools/make_primer_golden.py` | `primer3` (GPL-2.0-or-later) | altın değerleri üretirken ikinci oracle; üretilen JSON veridir, kod değil |
+  | `tools/portable_check.py` | `primer3` (GPL-2.0-or-later) | kurulu paketin gerçekten çalıştığını doğrulayan bileşen kontrolü |
+
+  Listeyi `tests/test_license_boundary.py` denetler: yeni bir dosya GPL modülü import ederse test düşer, ve bu üç
+  dosyanın her biri durumu kendi docstring'inde yazmak zorundadır.
 - Primer3 (primer3-py, GPL-2.0-or-later) ürüne bağlanacak mı, yoksa yalnızca doğrulama oracle'ı olarak mı kalacak? (EMBOSS ile aynı GPL sorusu)
 - EMBOSS ikililerini REA-Lab paketiyle dağıtmak mı, yoksa kullanıcının ayrı kurmasını mı istemek (GPL-2 yükümlülükleri).
 - Mol* paketinin içindeki alt bağımlılıkların lisans envanteri çıkarılmadan dağıtılan pakete girmesi.

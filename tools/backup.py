@@ -18,7 +18,7 @@ def main():
     out = ROOT / "backups" / f"rea-state-{time.strftime('%Y%m%d-%H%M%S')}.zip"
     out.parent.mkdir(exist_ok=True)
     snap = ROOT / "backups" / ".state.db.snapshot"
-    db = default_db_path()                 # honours REA_STATE_DB; otherwise research/state.db
+    db = default_db_path()                 # honours REA_STATE_DB; otherwise var/state.db
     if not db.is_file():
         print(f"state DB not found: {db}")
         return 1
@@ -35,7 +35,8 @@ def main():
                 if f.name.startswith("state.db"):
                     continue
                 z.write(f, f.relative_to(ROOT).as_posix())
-        z.write(snap, "research/state.db")   # restored to the canonical repo path, wherever it was read from
+        z.write(snap, "var/state.db")        # restored to the canonical repo path, wherever it was read from
+    # (older archives in backups/ carry the database as research/state.db, the home it had until 23 Dec 2026)
     snap.unlink()
     print(out, round(out.stat().st_size / 1024), "KB")
 

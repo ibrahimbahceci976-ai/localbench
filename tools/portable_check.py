@@ -5,6 +5,11 @@
 Taşınabilir pakette "Bilesen-Kontrol.bat" bunu çalıştırır; geliştirme ortamında da çalışır (.venv, .venv-oc,
 toolchains/plannotate). --tam: pLannotate'in 10 örnek plazmidinin hepsi (birkaç dakika). Hiçbir adım internete çıkmaz:
 OpenCloning yalnızca 127.0.0.1'de, rastgele boş bir portta açılır ve kontrol bitince kapatılır.
+
+Lisans sınırı (23 Aralık 2026 denetimi): bu betik primer3'ü (primer3-py, GPL-2.0-or-later) kendi sürecinde
+`import` eder, yani GPL-2 kodla birleşik yapıt sayılmalıdır -- tools/plannotate_win.py gibi, `engine/` ve
+`applications/` gibi değil (onlar primer3'ü hiç yüklemez). GPL modülü çağırması gereken kod tools/ altındaki
+betiklerde kalır, motora girmez. Bkz. THIRD_PARTY_NOTICES.md ve tests/test_license_boundary.py.
 """
 from __future__ import annotations
 
@@ -196,9 +201,18 @@ def _():
     if r.returncode:
         raise RuntimeError(r.stderr.strip()[-600:] or r.stdout.strip()[-600:])
     out = json.loads(r.stdout.strip().splitlines()[-1])
-    bad = {k: (v["missing"], v["extra"]) for k, v in out.items() if not v["identical"]}
+    plasmids, dbs = out["plasmids"], out["databases"]
+    bad = {k: (v["missing"], v["extra"]) for k, v in plasmids.items() if not v["identical"]}
     assert not bad, bad
-    return f"{len(out)}/{len(out)} plazmit birebir ({', '.join(out)})"
+    # In a package the two unlicensed compilations are absent, so the comparison is against the expectations of the
+    # installed databases. Say which they are and how many features that costs; a bare "identical" would mislead.
+    note = ""
+    if out["trimmed"]:
+        full = sum(v["expected_full"] for v in plasmids.values())
+        here = sum(v["expected"] for v in plasmids.values())
+        note = (f"; veri tabanları: {', '.join(dbs)} (SnapGene/FPbase pakete konmadı, bu yüzden "
+                f"{full - here} özellik beklenmiyor: {here}/{full})")
+    return f"{len(plasmids)}/{len(plasmids)} plazmit birebir ({', '.join(plasmids)}){note}"
 
 
 ok = sum(r[0] for r in results)

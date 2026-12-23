@@ -119,6 +119,14 @@ def run(inp: str, outdir: str, linear: bool = False) -> dict:
         from plannotate.annotate import annotate
         if not rsc.databases_exist():
             sys.exit("pLannotate databases missing (toolchains/plannotate)")
+        dbs = installed_databases()
+        if sorted(dbs) != sorted(ALL_DATABASES):
+            # the package ships only the openly licensed databases: say so, or the user reads a short feature list
+            # as "this plasmid has no ori / no AmpR" instead of "that compilation is not installed here"
+            print(f"UYARI: yalnizca su veri tabanlari kurulu: {', '.join(dbs)}. "
+                  f"Eksik: {', '.join(d for d in ALL_DATABASES if d.lower() not in {x.lower() for x in dbs})}. "
+                  "Yaygin plazmit omurgasi ozelliklerinin bir kismi (ori, direnc genleri, floresan proteinler) "
+                  "bulunamayabilir; bkz. toolchains\\plannotate\\VERI-TABANLARI.txt", file=sys.stderr)
         name, ext = rsc.get_name_ext(inp)
         seq = rsc.validate_file(inp, ext, max_length=float("inf"))
         df = annotate(seq, rsc.get_yaml_path(), linear, False)
@@ -128,14 +136,50 @@ def run(inp: str, outdir: str, linear: bool = False) -> dict:
         gbk.write_text(rsc.get_gbk(df, seq, linear), encoding="utf-8")
         csv = out / f"{name}_pLann.csv"
         rsc.get_clean_csv_df(df).to_csv(csv, index=False)
-        return {"gbk": str(gbk), "csv": str(csv), "features": len(df)}
+        return {"gbk": str(gbk), "csv": str(csv), "features": len(df), "databases": dbs}
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
 
+# pLannotate's own four search databases. A REA-Lab package carries only the openly licensed two, so an
+# annotation run there finds fewer features -- and the expected results shipped with pLannotate were produced with
+# all four. Comparing a trimmed install against the full expectation set fails for a reason that is not a bug, so
+# the expectations are filtered to the databases that are actually installed, and both numbers are reported.
+ALL_DATABASES = ("Rfam", "snapgene", "swissprot", "fpbase")
+OPEN_DATABASES = ("Rfam", "swissprot")
+
+
+def yaml_database_names(text: str) -> list[str]:
+    """Top-level keys of pLannotate's databases.yml: the databases this install will search."""
+    names = []
+    for line in text.splitlines():
+        if not line[:1].strip() or line.lstrip().startswith("#") or ":" not in line:
+            continue
+        name = line.split(":", 1)[0].strip().strip("\"'")
+        if name:
+            names.append(name)
+    return names
+
+
+def installed_databases() -> list[str]:
+    import plannotate.resources as rsc
+    return yaml_database_names(pathlib.Path(rsc.get_yaml_path()).read_text(encoding="utf-8"))
+
+
+def expected_for(annotations: list[dict], databases) -> list[dict]:
+    """The expected annotations an install with these databases can still produce (order kept)."""
+    have = {str(d).lower() for d in databases}
+    return [a for a in annotations if str(a.get("database", "")).lower() in have]
+
+
 def selftest(names: list[str] | None = None) -> dict:
     """Re-annotate pLannotate's bundled example plasmids and compare with the expected annotations that pLannotate's
-    own test suite records (tests/test_data/example_fasta_annotations.json, produced on Linux by the authors)."""
+    own test suite records (tests/test_data/example_fasta_annotations.json, produced on Linux by the authors).
+
+    Returns {"databases": [...], "trimmed": bool, "plasmids": {name: {...}}}. On a trimmed install `identical`
+    compares against the expectations of the installed databases only; `identical_full` always compares against
+    pLannotate's complete expectation set, so a trimmed package cannot quietly claim a full match.
+    """
     import json
     snap = json.loads((TOOLS / "testdata" / "example_fasta_annotations.json").read_text(encoding="utf-8"))["examples"]
     work = pathlib.Path(tempfile.mkdtemp(prefix="plann_", dir=_short(pathlib.Path(tempfile.gettempdir()))))
@@ -144,18 +188,21 @@ def selftest(names: list[str] | None = None) -> dict:
         from Bio import SeqIO
         import plannotate.resources as rsc
         from plannotate.annotate import annotate
+        dbs = installed_databases()
         fastas = pathlib.Path(rsc.__file__).parent / "data" / "fastas"
-        result = {}
+        plasmids = {}
         for name in names or sorted(snap):
             seq = str(SeqIO.read(fastas / name, "fasta").seq)
             recs = json.loads(rsc.get_clean_csv_df(annotate(seq)).to_json(orient="records"))
             recs = [{k: (round(v, 6) if isinstance(v, float) else v) for k, v in r.items()} for r in recs]
-            exp = snap[name]["annotations"]
-            result[name] = {"expected": len(exp), "got": len(recs), "identical": recs == exp,
-                            "features": sorted(r["Feature"] for r in recs),
-                            "missing": sorted({r["Feature"] for r in exp} - {r["Feature"] for r in recs}),
-                            "extra": sorted({r["Feature"] for r in recs} - {r["Feature"] for r in exp})}
-        return result
+            full = snap[name]["annotations"]
+            exp = expected_for(full, dbs)
+            plasmids[name] = {"expected": len(exp), "expected_full": len(full), "got": len(recs),
+                              "identical": recs == exp, "identical_full": recs == full,
+                              "features": sorted(r["Feature"] for r in recs),
+                              "missing": sorted({r["Feature"] for r in exp} - {r["Feature"] for r in recs}),
+                              "extra": sorted({r["Feature"] for r in recs} - {r["Feature"] for r in exp})}
+        return {"databases": dbs, "trimmed": sorted(dbs) != sorted(ALL_DATABASES), "plasmids": plasmids}
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

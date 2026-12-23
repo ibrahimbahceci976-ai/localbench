@@ -551,8 +551,12 @@ def test_plannotate_on_windows_reproduces_its_own_expected_annotations():
                         capture_output=True, text=True, timeout=900)
     assert r.returncode == 0, r.stderr[-2000:]
     out = _json.loads(r.stdout.strip().splitlines()[-1])
+    # the development install carries all four databases, so here the strict comparison has to hold as well
+    assert sorted(out["databases"]) == sorted(["Rfam", "snapgene", "swissprot", "fpbase"]), out["databases"]
+    assert out["trimmed"] is False
     for n in names:
-        assert out[n]["identical"], (n, out[n]["missing"], out[n]["extra"])
+        p = out["plasmids"][n]
+        assert p["identical"] and p["identical_full"], (n, p["missing"], p["extra"])
 
 
 @pytest.mark.skipif(not PL_READY, reason="pLannotate not installed (tools/setup_plannotate.py)")
@@ -569,3 +573,72 @@ def test_plannotate_wrapper_writes_genbank_and_csv(tmp_path):
     expected = {a["Feature"] + (" (fragment)" if a["fragment"] else "") for a in snap}
     assert names == expected and {"araC", "ori", "f1 ori", "5S rRNA"} <= names      # 5S rRNA comes from Rfam
     assert (tmp_path / "pXampl3_pLann.csv").read_text(encoding="utf-8").startswith("sseqid,")
+
+
+import sys as _sys  # noqa: E402
+
+
+# --- a trimmed install must say so instead of reporting missing features as "not found" ------------------------
+# The package ships only Rfam and Swiss-Prot. pLannotate's expected results were produced with all four databases,
+# so comparing a trimmed install against them fails for a reason that is not a bug. These are the pure helpers the
+# wrapper uses to tell the two apart; they need no pLannotate install, so they run in the main venv.
+
+def _plannotate_win():
+    import importlib.util
+    path = ROOT / "tools" / "plannotate_win.py"
+    spec = importlib.util.spec_from_file_location("plannotate_win_puretest", path)
+    mod = importlib.util.module_from_spec(spec)
+    before = list(_sys.path)                        # a portable layout would prepend its own site-packages
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        _sys.path[:] = before
+    return mod
+
+
+PLW = _plannotate_win()
+
+
+def test_the_wrapper_reads_the_installed_database_names_out_of_databases_yml():
+    full = ("---\nRfam:\n  method: infernal\nsnapgene:\n  method: blastn\nswissprot:\n  method: diamond\n"
+            "fpbase:\n  method: diamond\n")
+    assert PLW.yaml_database_names(full) == list(PLW.ALL_DATABASES)
+    trimmed = "---\n# snapgene ve fpbase cikarildi\nRfam:\n  method: infernal\nswissprot:\n  method: diamond\n"
+    assert PLW.yaml_database_names(trimmed) == list(PLW.OPEN_DATABASES)
+    assert set(PLW.OPEN_DATABASES) < set(PLW.ALL_DATABASES)
+
+
+def test_the_two_trimmings_agree_with_each_other():
+    """tools/build_full_portable.py cuts the file, tools/plannotate_win.py reads what is left: same two names."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("bfp_for_dbs", ROOT / "tools" / "build_full_portable.py")
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    assert tuple(build.KEEP_DBS) == PLW.OPEN_DATABASES
+    full = "---\n" + "".join(f"{d}:\n  method: x\n" for d in PLW.ALL_DATABASES)
+    assert PLW.yaml_database_names(build.trim_databases_yml(full)) == list(PLW.OPEN_DATABASES)
+
+
+def test_expectations_are_filtered_to_the_databases_that_are_installed():
+    anns = [{"Feature": "5S rRNA", "database": "Rfam"}, {"Feature": "AmpR", "database": "snapgene"},
+            {"Feature": "araC", "database": "swissprot"}, {"Feature": "mCherry", "database": "fpbase"},
+            {"Feature": "???"}]
+    kept = PLW.expected_for(anns, PLW.OPEN_DATABASES)
+    assert [a["Feature"] for a in kept] == ["5S rRNA", "araC"]                 # order kept, no database = dropped
+    assert len(PLW.expected_for(anns, PLW.ALL_DATABASES)) == 4
+    assert PLW.expected_for(anns, ["RFAM"]) == [anns[0]]                       # name comparison is case-blind
+    assert PLW.expected_for(anns, []) == []
+
+
+@pytest.mark.skipif(not (ROOT / "toolchains" / "plannotate" / "testdata" /
+                         "example_fasta_annotations.json").is_file(), reason="pLannotate testdata not installed")
+def test_the_real_expectation_set_really_carries_a_database_per_annotation():
+    """The filtering above is only honest if pLannotate's own expected results name the source database."""
+    data = _json.loads((ROOT / "toolchains" / "plannotate" / "testdata" / "example_fasta_annotations.json")
+                       .read_text(encoding="utf-8"))["examples"]
+    for name, ex in data.items():
+        dbs = {a.get("database") for a in ex["annotations"]}
+        assert dbs and None not in dbs, name
+        assert dbs <= set(PLW.ALL_DATABASES), (name, dbs)
+    anns = data["pXampl3.fa"]["annotations"]                                   # 19 features with all four databases
+    assert len(PLW.expected_for(anns, PLW.OPEN_DATABASES)) < len(anns), "trimming must cost features, or the note lies"

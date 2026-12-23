@@ -8,9 +8,10 @@ already installed and tested on this machine (nothing is downloaded here):
                 DNA Chisel, DNA Features Viewer, bcbio-gff, pytest ...)
   python313\\   CPython 3.13 (base of .venv-oc) + the .venv-oc packages: OpenCloning backend, edlib (local build)
   toolchains\\plannotate\\  pLannotate site-packages incl. the openly licensed databases (Swiss-Prot CC BY 4.0, Rfam
-                CC0), BLAST+, DIAMOND, ripgrep, Infernal (+ msys-2.0.dll), pLannotate source (GPL-3.0) and licence
-                files; the venv itself is not copied (it is not relocatable). The SnapGene and FPbase feature
-                compilations state no licence, so they are left out (see DB_SKIP / KEEP_DBS below).
+                CC0), BLAST+, DIAMOND, ripgrep, Infernal (+ msys-2.0.dll), pLannotate source (GPL-3.0, with the two
+                unlicensed data tables removed and the removal written next to it) and licence files; the venv
+                itself is not copied (it is not relocatable). The SnapGene and FPbase feature compilations state no
+                licence, so they are left out (see DB_SKIP / KEEP_DBS / audit_package below).
   references\\emboss-6.6.0  EMBOSS binaries + data (without the TAXONOMY/OBO databases the five tools never read)
   applications\\web\\static\\vendor  Mol*, SeqViz, Open Vector Editor
   + every file tracked by git (working tree) except SKIP_TRACKED, launchers and BENI OKU.txt.
@@ -23,6 +24,7 @@ import pathlib
 import shutil
 import subprocess
 import sys
+import tarfile
 import time
 import zipfile
 
@@ -45,19 +47,111 @@ KEEP_DBS = ("Rfam", "swissprot")
 DB_SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", "pip", "pip-*.dist-info", "snapgene.*", "fpbase.*")
 
 
+def _top_level_key(line: str) -> str | None:
+    """The database name a line opens, or None if the line is not a top-level key.
+
+    A top-level key starts in column 0 and its name is followed by ':'. The name may be quoted and the line may
+    carry a trailing comment or an inline value, so neither "ends with ':'" nor "the first word" is enough:
+    `snapgene:  # unlicensed` and `"snapgene": {...}` both open the snapgene block.
+    """
+    if not line[:1].strip() or line.lstrip().startswith("#"):
+        return None
+    head = line.split(":", 1)
+    if len(head) < 2:
+        return None
+    name = head[0].strip().strip("\"'")
+    return name if name and not name[0].isspace() else None
+
+
 def trim_databases_yml(text: str, keep: tuple[str, ...] = KEEP_DBS) -> str:
     """Keep only the named top-level blocks of pLannotate's databases.yml.
 
-    The file is a flat mapping of database name -> settings, so a top-level key is any line that begins in column 0
-    and ends with ':'. That is simple enough to do without a YAML parser, which the packaging venv does not have.
+    The file is a flat mapping of database name -> settings. The packaging venv has no YAML parser, so the blocks
+    are cut by hand -- and the result is verified: if the kept keys are not exactly `keep`, the build stops
+    instead of shipping a file that silently lost a database or silently kept an unlicensed one.
     """
-    out, keeping = [], True
+    out, keeping, kept = [], True, []
     for line in text.splitlines(keepends=True):
-        if line[:1].isalpha() and line.rstrip().endswith(":"):
-            keeping = line.rstrip()[:-1].strip() in keep
+        name = _top_level_key(line)
+        if name is not None:
+            keeping = name in keep
+            if keeping:
+                kept.append(name)
         if keeping:
             out.append(line)
+    if sorted(kept) != sorted(keep):
+        raise ValueError(f"databases.yml trimming kept {kept}, expected {list(keep)}: the file's layout changed, "
+                         "check it by hand before packaging")
     return "".join(out)
+
+
+# A distributed package must not carry the SnapGene / FPbase compilations in any shape -- not as a BLAST index, not
+# as an annotation table, and not inside the pLannotate source archive either. DB_SKIP only filters file names
+# while copying, so the archive slipped through until 23 Dec 2026; audit_package() is the check that reads inside
+# archives, and it runs after the package is written.
+FORBIDDEN_DATA = ("snapgene.", "fpbase.")
+ARCHIVE_SUFFIXES = (".tar.gz", ".tgz", ".zip")
+
+
+def forbidden_name(name: str) -> bool:
+    """True for a SnapGene/FPbase data file. Biopython's own SnapGeneIO.py reader is not one of them."""
+    return pathlib.PurePosixPath(name.replace("\\", "/")).name.lower().startswith(FORBIDDEN_DATA)
+
+
+def archive_members(path: pathlib.Path) -> list[str]:
+    low = path.name.lower()
+    if low.endswith(".zip"):
+        with zipfile.ZipFile(path) as z:
+            return z.namelist()
+    with tarfile.open(path) as t:
+        return t.getnames()
+
+
+def strip_source_archive(src: pathlib.Path, dst: pathlib.Path) -> list[str]:
+    """Copy a .tar.gz leaving out the unlicensed data tables. Returns the member names that were dropped."""
+    dropped = []
+    with tarfile.open(src) as old, tarfile.open(dst, "w:gz") as new:
+        for m in old.getmembers():
+            if forbidden_name(m.name):
+                dropped.append(m.name)
+                continue
+            new.addfile(m, old.extractfile(m) if m.isfile() else None)
+    return dropped
+
+
+def audit_package(root: pathlib.Path) -> list[str]:
+    """Every SnapGene/FPbase data file in the package, loose or inside an archive. Empty list = clean."""
+    hits = []
+    for f in root.rglob("*"):
+        if not f.is_file():
+            continue
+        rel_path = f.relative_to(root).as_posix()
+        if forbidden_name(f.name):
+            hits.append(rel_path)
+        elif f.name.lower().endswith(ARCHIVE_SUFFIXES):
+            try:
+                hits += [f"{rel_path}!{m}" for m in archive_members(f) if forbidden_name(m)]
+            except (tarfile.TarError, zipfile.BadZipFile, OSError) as e:
+                hits.append(f"{rel_path}!<okunamadi: {e}>")
+    return sorted(hits)
+
+
+SOURCE_NOTE = """pLannotate kaynak arsivi - bu paketteki durum
+============================================
+
+Arsiv: {name}
+Ust kaynak: pLannotate commit fa77888f929db3a240ebf49c4266318953601029 (GPL-3.0)
+  https://github.com/barricklab/pLannotate/archive/fa77888f929db3a240ebf49c4266318953601029.tar.gz
+
+Bu arsiv ust kaynaktaki arsivin aynisidir, SU IKI VERI DOSYASI CIKARILMISTIR:
+{dropped}
+
+Neden: bu iki derlemenin (SnapGene ortak ozellikler, FPbase) lisansi kaynaginda belirtilmemistir; lisans
+netlesene dek dagitilan pakete konmaz (bkz. THIRD_PARTY_NOTICES.md ve VERI-TABANLARI.txt). Cikarilan dosyalar
+pLannotate'in kendi kodu degil, veri tablolaridir; kodun tamami bu arsivde durur.
+
+Dokunulmamis arsivi yukaridaki adresten indirebilirsiniz.
+"""
 
 MAIN_BAT = r"""@echo off
 rem REA-Lab - tasinabilir surum. Kurulum gerekmez.
@@ -129,6 +223,10 @@ CALISTIRMA
    (2-5 dakika). Sonunda "SONUC: 8/8 bilesen calisiyor" yazmalidir.
 4. "pLannotate.bat" -> otomatik plazmit anotasyonu. Bir FASTA/GenBank dosyasini bu dosyanin uzerine surukleyin;
    sonuc (GenBank + CSV) ciktilar\\pLannotate klasorune yazilir.
+   DIKKAT: bu pakette pLannotate'in dort veri tabanindan yalnizca ikisi var (Swiss-Prot, Rfam); lisansi
+   belirtilmemis SnapGene ve FPbase derlemeleri konmadi. Bu yuzden ori, direnc genleri ve floresan protein gibi
+   yaygin omurga ozelliklerinin bir kismi BULUNAMAZ. Bilesen kontrolu bunu ayrica yazar, pLannotate.bat da her
+   calismada hangi veri tabanlarinin kurulu oldugunu bildirir. Ayrinti: toolchains\\plannotate\\VERI-TABANLARI.txt
 5. "OpenCloning-Sunucu.bat" -> OpenCloning klonlama sunucusu (API), yalnizca 127.0.0.1:8790.
 
 Windows "Bilgisayariniz korundu" uyarisi gosterirse: "Ek bilgi" -> "Yine de calistir".
@@ -167,6 +265,8 @@ Pakette bulunanlar:
 Pakette BULUNMAYANLAR:
 - SnapGene ortak ozellik derlemesi (snapgene.*)
 - FPbase derlemesi (fpbase.*)
+- Bu iki derleme pLannotate kaynak arsivinden de cikarilmistir (source\\KAYNAK-NOTU.txt).
+  Paket yazildiktan sonra arsivlerin ici dahil denetlenir; bulunursa zip uretilmez.
 
 Neden: bu iki derlemenin lisansi kaynaginda belirtilmemistir; lisans netlesene dek dagitilan pakete konmaz
 (bkz. THIRD_PARTY_NOTICES.md). pLannotate'in kendisi (GPL-3.0) ve arama araclari pakette; anotasyon yalnizca
@@ -224,7 +324,11 @@ def main() -> int:
     shutil.copy2(SRC / "toolchains" / "msys64" / "usr" / "bin" / "msys-2.0.dll", D / "infernal" / "bin")
     shutil.copytree(T / "testdata", D / "testdata")
     (D / "source").mkdir()
-    shutil.copy2(T / "pLannotate-fa77888.tar.gz", D / "source")
+    stripped = D / "source" / "pLannotate-fa77888-veri-cikarildi.tar.gz"
+    dropped = strip_source_archive(T / "pLannotate-fa77888.tar.gz", stripped)
+    (D / "source" / "KAYNAK-NOTU.txt").write_text(
+        SOURCE_NOTE.format(name=stripped.name, dropped="\n".join("- " + d for d in dropped) or "- (yok)"),
+        encoding="utf-8-sig", newline="\r\n")
     lic = D / "licenses"
     lic.mkdir()
     shutil.copy2(T / "bin" / "LICENSE.blast.txt", lic / "BLAST+_public_domain.txt")
@@ -256,6 +360,16 @@ def main() -> int:
         (PKG / name).write_text(text, encoding="ascii", newline="\r\n")
     (PKG / "BENI OKU.txt").write_text(README.replace("{DATE}", time.strftime("%d.%m.%Y")),
                                       encoding="utf-8-sig", newline="\r\n")
+
+    print("denetim (SnapGene/FPbase) ...", flush=True)
+    hits = audit_package(PKG)
+    if hits:
+        print("PAKET DENETIMI BASARISIZ - lisansi belirsiz veri dosyalari pakete girmis:", file=sys.stderr)
+        for h in hits:
+            print("  " + h, file=sys.stderr)
+        print("Zip uretilmedi. BENI OKU.txt ve VERI-TABANLARI.txt bu dosyalarin pakette olmadigini soyluyor, "
+              "yani alici yanlis beyan alirdi.", file=sys.stderr)
+        return 2
 
     print("zip ...", flush=True)
     tmp = ZIP.with_suffix(".tmp")

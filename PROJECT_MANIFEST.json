@@ -10,7 +10,7 @@
     "validation_engine": "validation/, tests/",
     "tool_registry": "engine/rea/registry/ (schema.py, acd.py, galaxy.py, catalog.py) -> library/registry/",
     "application_engine": "engine/rea/jobs.py + engine/rea/backends/emboss.py",
-    "research_library": "library/, research/state.db",
+    "research_library": "library/, var/state.db",
     "checkpoint_manager": "engine/rea/checkpoint.py, checkpoints/, PROJECT_STATUS.md",
     "user_interface": "applications/web/ (Guided + Expert, one API)"
   },
