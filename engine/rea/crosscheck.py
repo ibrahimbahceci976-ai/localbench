@@ -216,6 +216,79 @@ def primer(result: dict, params: dict | None = None) -> list:
     return out
 
 
+LIGATION_CHECK_CAP = 8      # products compared one by one; a planner job reports a handful
+
+
+def _same_circle(a: str, b: str) -> bool:
+    """Two circular sequences are the same molecule up to rotation and strand."""
+    if len(a) != len(b) or not a:
+        return False
+    from .native import restriction as rx
+    return b in (a + a) or rx.revcomp(b) in (a + a)
+
+
+def ligation(result: dict, params: dict, inputs_text: dict) -> list:
+    """Re-assemble the planned products with pydna's restriction_ligation_assembly and compare the molecules.
+
+    pydna searches the whole assembly graph, so it can also report assemblies this planner excludes by design
+    (more than one vector fragment per product). The check therefore asks the question the planner answers:
+    *is every product it reports a real pydna product?* The number of extra pydna assemblies is reported next
+    to it instead of being counted as a disagreement."""
+    try:
+        import pydna
+        from pydna.assembly2 import restriction_ligation_assembly
+        from pydna.dseqrecord import Dseqrecord
+    except ImportError as e:
+        return [_not_run("product_sequences", f"pydna not installed ({e})")]
+    try:
+        from Bio.Restriction import RestrictionBatch
+    except ImportError as e:                                    # pragma: no cover - pydna requires Biopython
+        return [_not_run("product_sequences", f"Bio.Restriction unavailable: {e}")]
+    from .native import restriction as rx
+    prods = [p for p in (result.get("products") or []) if p.get("sequence")][:LIGATION_CHECK_CAP]
+    if not prods:
+        if result.get("n_products"):
+            return [_not_run("product_sequences", "product sequences were not written into the result (too long)")]
+        return [{"name": "product_sequences", "subject": "no product planned", "executed": True, "agree": True,
+                 "reference": f"pydna {pydna.__version__} restriction_ligation_assembly", "reference_value": None,
+                 "engine_value": None, "tolerance": "exact circular sequence",
+                 "note": "nothing to assemble; vacuous check"}]
+    try:
+        _, vseq, _ = rx.parse_sequence(inputs_text.get("vector", ""))
+        _, iseq, _ = rx.parse_sequence(inputs_text.get("insert", ""))
+    except Exception as e:                                      # noqa: BLE001 - never break evidence on bad input
+        return [_not_run("product_sequences", f"input could not be parsed: {e}")]
+    try:
+        batch = list(RestrictionBatch(result.get("enzymes") or []))
+    except Exception as e:                                      # noqa: BLE001 - unknown name in Biopython's table
+        return [_not_run("product_sequences", f"Biopython does not know one of the enzymes: {e}")]
+    try:
+        ref = restriction_ligation_assembly(
+            [Dseqrecord(vseq, circular=bool(result["vector"].get("circular", True))),
+             Dseqrecord(iseq, circular=bool(result["insert"].get("circular", False)))],
+            batch, allow_blunt=bool(result.get("allow_blunt", False)), circular_only=True)
+    except Exception as e:                                      # noqa: BLE001 - pydna refuses some inputs
+        return [_not_run("product_sequences", f"pydna refused the assembly: {e}")]
+    ref_seqs = [str(p.seq).upper() for p in ref]
+    out, matched = [], set()
+    for p in prods:
+        hit = next((i for i, r in enumerate(ref_seqs) if _same_circle(r, p["sequence"])), None)
+        if hit is not None:
+            matched.add(hit)
+        out.append({"name": "product_sequences", "subject": f"{p['id']} ({p['length']} bp, insert {p['orientation']})",
+                    "executed": True, "agree": hit is not None,
+                    "reference": f"pydna {pydna.__version__} restriction_ligation_assembly "
+                                 f"({'+'.join(result.get('enzymes') or [])}, allow_blunt="
+                                 f"{bool(result.get('allow_blunt', False))})",
+                    "reference_value": (len(ref[hit]) if hit is not None else None),
+                    "engine_value": p["length"], "tolerance": "exact circular sequence (rotation and strand free)",
+                    "pydna_products": len(ref_seqs),
+                    "note": (f"{len(ref_seqs) - len(matched)} further pydna assembly/assemblies are not reported by "
+                             "this planner (one vector fragment plus one insert fragment per product, by design)"
+                             if len(ref_seqs) > len(prods) else None)})
+    return out
+
+
 def for_job(job: dict, payload: dict, inputs_text: dict) -> list:
     if job.get("status") != "done":
         return []
@@ -225,6 +298,8 @@ def for_job(job: dict, payload: dict, inputs_text: dict) -> list:
         return orf(payload.get("results") or {}, inputs_text)
     if job["tool"] == "native.primer":
         return primer(payload.get("results") or {}, job.get("params", {}))
+    if job["tool"] == "native.ligation":
+        return ligation(payload.get("results") or {}, job.get("params", {}), inputs_text)
     tool = job["tool"].split(".", 1)[1]
     if tool == "pepstats":
         return pepstats(payload.get("results"), inputs_text.get("sequence", ""))

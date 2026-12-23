@@ -11,6 +11,7 @@ it is not a refined structure. Regenerate with ``python -m rea.native.examples_d
 """
 from __future__ import annotations
 
+import functools
 import math
 import pathlib
 import random
@@ -110,6 +111,106 @@ def plasmid_sequence() -> str:
     return "".join(out)
 
 
+# --- cloning example (native.ligation) ------------------------------------------------------------------
+# The digest example above is deliberately a "messy" plasmid: its pseudo-random body carries extra sites.
+# A cloning example needs the opposite, a vector that each example enzyme cuts at most where it was planted,
+# so the body here is generated with a rejection rule: a base that would complete one of the recognition
+# sites below (or its reverse complement) is replaced by the next base. The result is still deterministic.
+CLEAN_ENZYMES = ("EcoRI", "HindIII", "BamHI", "BglII", "PstI", "SalI", "XhoI", "XbaI", "NheI", "SpeI", "AvrII",
+                 "KpnI", "NotI", "EcoRV", "SmaI", "SacI", "SphI", "NcoI", "NdeI", "ClaI", "MfeI", "BclI",
+                 "ApaI", "BsaI", "BsmBI")
+INSERT_NAME = "sentetik-ornek-insert"
+INSERT_LENGTH = 720
+INSERT_SITES = ((11, "GAATTC"), (701, "AAGCTT"))        # 1-based; leaves a 690 bp insert after the digest
+VECTOR_NAME = "sentetik-ornek-vektor"
+VECTOR_LENGTH = 2400
+VECTOR_MCS = 1201                                       # 1-based start of GAATTC ... 60 bp linker ... AAGCTT
+
+
+def _forbidden_sites() -> tuple:
+    from . import restriction as rx
+    out = set()
+    for name in CLEAN_ENZYMES:
+        e = rx.ENZYMES.get(name)
+        if e and set(e["site"]) <= set("ACGT"):         # unambiguous sites only; IUPAC codes are checked in tests
+            out.add(e["site"])
+            out.add(rx.revcomp(e["site"]))
+    return tuple(sorted(out))
+
+
+def _clean_body(length: int, seed: int) -> str:
+    """Deterministic pseudo-random DNA that contains none of ``_forbidden_sites()``."""
+    forbidden = _forbidden_sites()
+    longest = max(len(f) for f in forbidden)
+    x, out = seed, []
+    while len(out) < length:
+        x = (x * 48271) % 2147483647
+        for k in range(4):
+            tail = "".join(out[-(longest - 1):]) + "ACGT"[(x + k) % 4]
+            if not any(tail.endswith(f) for f in forbidden):
+                out.append(tail[-1])
+                break
+        else:                                            # pragma: no cover - four bases cannot all be forbidden
+            raise RuntimeError("no allowed base at this position")
+    return "".join(out)
+
+
+def _only_intended_sites(build, seeds, circular: bool, intended=("EcoRI", "HindIII")) -> str:
+    """First assembly whose only recognition sites are the intended ones, counted the way the tool will count.
+
+    ``_clean_body`` keeps one block clean, but a site can still appear where two blocks meet, where a site is
+    written over the body, or - on a circular molecule - across the origin. The sequence is therefore rebuilt
+    with the next seed until a full circular (or linear) scan over every enzyme in ``CLEAN_ENZYMES`` finds
+    exactly the intended sites and nothing else."""
+    from . import restriction as rx
+    want = {name: (1 if name in intended else 0) for name in CLEAN_ENZYMES}
+    for seed in seeds:
+        seq = build(seed)
+        if {name: len(rx.find_sites(seq, name, circular)) for name in CLEAN_ENZYMES} == want:
+            return seq
+    raise RuntimeError("no clean example sequence in the seed range")   # pragma: no cover - 100 seeds suffice
+
+
+@functools.lru_cache(maxsize=1)
+def insert_sequence() -> str:
+    """Deterministic synthetic insert: clean body with one EcoRI site near the 5' end and one HindIII near the 3'.
+
+    An example for the cloning planner, not a real gene and not a biological claim."""
+    def build(seed: int) -> str:
+        out = list(_clean_body(INSERT_LENGTH, seed))
+        for pos, site in INSERT_SITES:
+            out[pos - 1: pos - 1 + len(site)] = list(site)
+        return "".join(out)
+    return _only_intended_sites(build, range(20261223, 20261323), circular=False)
+
+
+@functools.lru_cache(maxsize=1)
+def cloning_vector_sequence() -> str:
+    """Deterministic synthetic cloning vector: one EcoRI and one HindIII site with a 60 bp stuffer between them.
+
+    A double digest therefore leaves one 2334 bp backbone (HindIII ... EcoRI) and one 66 bp stuffer, which is
+    the textbook directional-cloning case. Synthetic data: no origin, no resistance marker, no real vector."""
+    a = _clean_body(VECTOR_MCS - 1, 20261224)
+    linker = _clean_body(60, 20261225)
+    tail = VECTOR_LENGTH - (VECTOR_MCS - 1) - 72
+
+    def build(seed: int) -> str:
+        return a + "GAATTC" + linker + "AAGCTT" + _clean_body(tail, seed)
+    return _only_intended_sites(build, range(20261226, 20261326), circular=True)
+
+
+def insert_fasta() -> str:
+    seq = insert_sequence()
+    lines = "\n".join(seq[i: i + 70] for i in range(0, len(seq), 70))
+    return f">{INSERT_NAME} sentetik örnek ({INSERT_LENGTH} bp, doğrusal, EcoRI + HindIII uçlu)\n{lines}\n"
+
+
+def cloning_vector_fasta() -> str:
+    seq = cloning_vector_sequence()
+    lines = "\n".join(seq[i: i + 70] for i in range(0, len(seq), 70))
+    return (f">{VECTOR_NAME} sentetik örnek ({len(seq)} bp, dairesel, tek EcoRI + tek HindIII)\n{lines}\n")
+
+
 _ORF_DEMO = pathlib.Path(__file__).resolve().parents[3] / "examples" / "dna" / "01_demo_orf_yapay.fasta"
 
 
@@ -144,6 +245,12 @@ def write_examples(dst: pathlib.Path) -> list:
     written.append(p)
     p = dst / "plasmid_synthetic.fasta"
     p.write_text(plasmid_fasta(), encoding="utf-8", newline="\n")
+    written.append(p)
+    p = dst / "insert_synthetic.fasta"
+    p.write_text(insert_fasta(), encoding="utf-8", newline="\n")
+    written.append(p)
+    p = dst / "cloning_vector_synthetic.fasta"
+    p.write_text(cloning_vector_fasta(), encoding="utf-8", newline="\n")
     written.append(p)
     return written
 
