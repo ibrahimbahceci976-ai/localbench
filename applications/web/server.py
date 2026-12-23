@@ -71,6 +71,7 @@ STATIC = {"/static/app.css": ("app.css", "text/css"), "/static/app.js": ("app.js
           "/static/digest.js": ("digest.js", "text/javascript"),
           "/static/orf.js": ("orf.js", "text/javascript"),
           "/static/primer.js": ("primer.js", "text/javascript"),
+          "/static/cloning.js": ("cloning.js", "text/javascript"),
           "/static/compare.js": ("compare.js", "text/javascript")}
 # Content-Security-Policy for the HTML pages. Everything (script, style, font, fetch/XHR, image) may only come from this
 # server: even a vendored library that tries to reach Google Fonts, NCBI or a CORS proxy (SeqViz bundles such code)

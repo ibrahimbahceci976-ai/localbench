@@ -29,6 +29,10 @@ const NT_TXT = {
       "Sonuç Jalview'in korunum satırıyla birebir aynıdır.",
     empty: "Hizalanmış protein dizilerini (hizalı FASTA) yapıştırın, bir dosya seçin ya da örnekle başlayın. Sonuçta her sütunun skoru hizalamanın altında gösterilir." },
 };
+/* This view renders structure and alignment tools only (see NT_INPUT_TYPES and the ntSuperpose / ntConservation
+   bodies). The DNA tools have panels of their own - digest.js, orf.js, primer.js, cloning.js - so they are kept
+   out of the tab bar here instead of being listed with a body that cannot describe them. */
+const NT_VIEW_TOOLS = Object.keys(NT_TXT);
 const NT_INPUT = {
   mobile: { l: "Hareketli yapı", h: "Döndürülüp hedefin üzerine taşınan yapı. PDB veya mmCIF; yalnızca model 1 kullanılır.", accept: ".pdb,.ent,.cif,.mmcif,.txt" },
   target: { l: "Hedef yapı (sabit)", h: "Yerinde kalan referans yapı. PDB veya mmCIF; yalnızca model 1 kullanılır.", accept: ".pdb,.ent,.cif,.mmcif,.txt" },
@@ -159,7 +163,7 @@ function ntStaleCheck(spec) {         // re-render the result only when the stal
 async function ntLoad() {
   if (NTX.specs) return;
   NTX.loading ||= Promise.all([api("/api/tools/native"), api("/api/native/examples")])
-    .then(([s, e]) => { NTX.specs = s; NTX.examples = e; NTX.loadErr = null; })
+    .then(([s, e]) => { NTX.specs = s.filter(t => NT_VIEW_TOOLS.includes(t.id)); NTX.examples = e; NTX.loadErr = null; })
     .catch(e => { NTX.loadErr = e.message; NTX.loading = null; });
   await NTX.loading;
 }
