@@ -15,7 +15,7 @@ sources/ (archives, pinned)          references/ (built EMBOSS, patches, golden 
                      ┌─────────────┴──────────────┐
                 Guided mode                  Expert mode        (same request, same config_hash, same exports)
 Research Engine (rea.research): bundle → dry-run → approval → send → baselines/<tool>/abliteration (write-once)
-Checkpoint Manager (rea.checkpoint) + state DB (research/state.db) + PROJECT_STATUS.md
+Checkpoint Manager (rea.checkpoint) + state DB (var/state.db) + PROJECT_STATUS.md
 ```
 
 No services beyond one local HTTP server; no database server (SQLite); no containers; no LLM in the

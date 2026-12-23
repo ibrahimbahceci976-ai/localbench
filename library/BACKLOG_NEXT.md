@@ -30,7 +30,7 @@
 - [ ] CI (dal `gece/2026-12-02-ci-pytest`, PR #1) bu daldaki yeni testleri ve Biopython'u içermiyor; birleştirmede güncellenmeli.
 - [ ] `gece/2026-12-04-protparam-xcheck` (PR #2) ile çakışma yok, ancak iki ayrı MW çapraz kontrolü birleştirilmeli.
 - [ ] Linux/macOS, Python 3.12+, farklı tarayıcılar (yalnız Claude masaüstü tarayıcı paneli denendi) test edilmedi.
-- [ ] `research/state.db` git'te izleniyor ve her test çalıştırmasında değişiyor (önceden var olan durum) — test izolasyonu.
+- [x] `research/state.db` git'te izleniyor ve her test çalıştırmasında değişiyor — çözüldü: testler `REA_STATE_DB` ile ayrı dosyaya yazıyor (23 Ara 2026) ve veri tabanı git'in hiç izlemediği `var/state.db` yoluna taşındı.
 
 ## Yol haritası — MCP arayüzü (bu turda KURULMADI)
 REA-Lab motorunu ajanlara açan yerel bir MCP sunucusu: `list_tools`, `preview_file`, `run_analysis` (iş + kanıt kaydı

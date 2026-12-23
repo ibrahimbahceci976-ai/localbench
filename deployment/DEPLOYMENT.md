@@ -39,6 +39,10 @@ Hiçbiri sizin onayınız olmadan yapılmayacak. A seçeneği hemen kullanılabi
   `hmac.compare_digest` ile yapılır. Parola hiçbir dosyaya yazılmaz.
 * HTTPS, barındırma tarafından sağlanmalıdır (tünel ve HF Spaces otomatik sağlar). Basic auth düz HTTP
   üzerinden kullanılmamalıdır.
+* Sunucu yalnızca kendini **loopback adıyla** (`localhost`, `127.0.0.1`) çağıran isteklere yanıt verir; başka bir
+  ad `Host` başlığında gelirse **403** döner (DNS rebinding önlemi). Tünel alan adı, makine adı veya farklı bir
+  yayın portu kullanacaksanız o adları `REA_ALLOWED_HOSTS` değişkenine virgülle yazın — yoksa demo ilk açılışta
+  403 verir. Sunucu, loopback dışına bağlanıp bu değişken boşsa başlangıçta uyarı yazar.
 * Ücretli API (Abliteration) kapalıdır (`config/abliteration.json`: `paid_calls_enabled: false`).
 * Bilinen sınır: Demo tek kullanıcılıdır. Parolayı bilen herkes aynı iş listesini görür. Hoca için
   yeterlidir, çok kullanıcılı bir servis değildir.
@@ -55,6 +59,7 @@ Hiçbiri sizin onayınız olmadan yapılmayacak. A seçeneği hemen kullanılabi
 
 ```powershell
 $env:REA_DEMO_PASSWORD = "<güçlü bir parola>"
+$env:REA_ALLOWED_HOSTS = "<tünel alan adınız>"   # örn. abc-def.trycloudflare.com
 ```
 
 ```powershell
@@ -63,6 +68,11 @@ $env:REA_DEMO_PASSWORD = "<güçlü bir parola>"
 
 Sonra bir tünel aracıyla `http://127.0.0.1:8770` adresini HTTPS üzerinden açın. Tünel aracını kurmak bir
 sistem değişikliğidir; onayınızla yapılır.
+
+**Önemli:** Tünel, isteği kendi alan adıyla iletir. `REA_ALLOWED_HOSTS` o alan adını içermiyorsa sunucu 403
+döner ve sayfa hiç açılmaz. Alan adı her tünel oturumunda değişiyorsa (ücretsiz Cloudflare "quick tunnel") her
+başlatmada değişkeni güncelleyin. Tünel alan adını başkasıyla paylaşmayın: o ad izin listesinde olduğu sürece
+rebinding önlemi o ad için devre dışıdır, geriye yalnızca parola kalır.
 
 ### C/D — Kapsayıcı (Docker olan bir makinede)
 
@@ -78,11 +88,16 @@ docker build -f deployment/Dockerfile -t rea-lab .
 ```
 
 ```bash
-docker run -p 8770:8770 -e REA_DEMO_PASSWORD="<parola>" rea-lab
+docker run -p 8770:8770 -e REA_DEMO_PASSWORD="<parola>" -e REA_ALLOWED_HOSTS="localhost:8770" rea-lab
 ```
 
+Dışarıya **farklı bir port** yayınlıyorsanız (`-p 9000:8770`) tarayıcı `Host: localhost:9000` gönderir; bu ad
+izin listesinde olmadığı için 403 alırsınız. O durumda `REA_ALLOWED_HOSTS="localhost:9000,127.0.0.1:9000"` verin.
+Alan adı üzerinden erişimde o alan adını da ekleyin.
+
 Hugging Face Space için: kuruluş altında **private** bir Docker Space oluşturun, `README.md` ön bilgisine
-`sdk: docker` ve `app_port: 8770` yazın, `REA_DEMO_PASSWORD` değerini Space **Secrets** bölümüne girin.
+`sdk: docker` ve `app_port: 8770` yazın, `REA_DEMO_PASSWORD` ve `REA_ALLOWED_HOSTS` (Space'in alan adı,
+`<kullanıcı>-<space>.hf.space`) değerlerini Space **Secrets/Variables** bölümüne girin.
 EMBOSS arşivi (118 MB) için Git LFS gerekir.
 
 ## 5. Bağımlılıklar

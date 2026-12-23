@@ -19,9 +19,17 @@
    are tested in node: tests/test_cloning_panel.py. */
 
 const CL_KEY = "rea-lab-cloning-v1";
+const CL_SETTING_KEYS = ["enzymes", "vector_circular", "insert_circular", "dephosphorylated", "allow_blunt"];
 const CL = Object.assign({ vector: "", insert: "", enzymes: "EcoRI,HindIII", vector_circular: true,
   insert_circular: false, dephosphorylated: true, allow_blunt: false },
-  (() => { try { return JSON.parse(localStorage.getItem(CL_KEY)) || {}; } catch (e) { return {}; } })());
+  (() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CL_KEY)) || {};
+      const safe = {};
+      for (const k of CL_SETTING_KEYS) if (k in raw) safe[k] = raw[k];
+      return safe;
+    } catch (e) { return {}; }
+  })());
 // not persisted
 const CLX = { busy: false, err: null, res: null, job: null, key: "", enzymes: null, fetching: false, ex: null };
 
@@ -46,7 +54,8 @@ const CL_RISK = {
 
 function clSave() {
   try {
-    localStorage.setItem(CL_KEY, JSON.stringify({ vector: CL.vector, insert: CL.insert, enzymes: CL.enzymes,
+    // Only preferences go to localStorage; pasted DNA sequences stay in memory for this visit only (privacy rule).
+    localStorage.setItem(CL_KEY, JSON.stringify({ enzymes: CL.enzymes,
       vector_circular: CL.vector_circular, insert_circular: CL.insert_circular,
       dephosphorylated: CL.dephosphorylated, allow_blunt: CL.allow_blunt }));
   } catch (e) { /* storage full: the panel still works for this visit */ }
@@ -241,8 +250,9 @@ function renderCloning() {
       <div class="row dg-exp">
         <a class="btn ghost sm" href="/api/jobs/${esc(CLX.job)}/export/csv" download>Ürün tablosu (CSV)</a>
         <a class="btn ghost sm" href="/api/jobs/${esc(CLX.job)}/export/json" download>Sonuç (JSON)</a>
-        ${rows.length ? `<a class="btn ghost sm" href="/api/jobs/${esc(CLX.job)}/file/products.fasta" download>Ürün dizileri (FASTA)</a>` : ""}
+        ${(res.products || []).some(p => !p.sequence_omitted) ? `<a class="btn ghost sm" href="/api/jobs/${esc(CLX.job)}/file/products.fasta" download>Ürün dizileri (FASTA)</a>` : ""}
         <a class="btn ghost sm" href="/api/jobs/${esc(CLX.job)}/evidence" download>Kanıt kaydı</a>
+        <a class="btn ghost sm" href="/api/jobs/${esc(CLX.job)}/report" target="_blank" rel="noopener">Koşu raporu</a>
         <span class="muted mono">iş ${esc(CLX.job)}</span>
       </div>`;
   } else {
@@ -291,10 +301,10 @@ function renderCloning() {
   on("#cl-vector", "oninput", e => { CL.vector = e.target.value; clSave(); clRunStatus(); });
   on("#cl-insert", "oninput", e => { CL.insert = e.target.value; clSave(); clRunStatus(); });
   on("#cl-enz", "oninput", e => { CL.enzymes = e.target.value; clSave(); clRunStatus(); });
-  on("#cl-vc", "onchange", e => { CL.vector_circular = e.target.checked; clSave(); });
-  on("#cl-ic", "onchange", e => { CL.insert_circular = e.target.checked; clSave(); });
-  on("#cl-dp", "onchange", e => { CL.dephosphorylated = e.target.checked; clSave(); });
-  on("#cl-ab", "onchange", e => { CL.allow_blunt = e.target.checked; clSave(); });
+  on("#cl-vc", "onchange", e => { CL.vector_circular = e.target.checked; clSave(); renderCloning(); });
+  on("#cl-ic", "onchange", e => { CL.insert_circular = e.target.checked; clSave(); renderCloning(); });
+  on("#cl-dp", "onchange", e => { CL.dephosphorylated = e.target.checked; clSave(); renderCloning(); });
+  on("#cl-ab", "onchange", e => { CL.allow_blunt = e.target.checked; clSave(); renderCloning(); });
   on("#cl-run", "onclick", () => clRun());
   on("#cl-ex", "onclick", () => clLoadExample());
 }

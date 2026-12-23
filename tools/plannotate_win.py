@@ -68,10 +68,40 @@ class _ClosedTempFile:
         pass
 
 
+def _lookup_swissprot_gz(pattern: str, src: str | pathlib.Path, out: str | pathlib.Path) -> int:
+    """Pure-Python replacement for pLannotate's `rg -z "ID1|ID2|..." swissprot.csv.gz > OUT`.
+
+    Avoids both cmd.exe's 8191-character line limit and ripgrep's external `gzip.exe` dependency (which is not
+    bundled in the portable package, causing `rg -z` to fail silently with raw accession IDs and blank descriptions).
+    """
+    import gzip
+    import re
+
+    tokens = [t for t in pattern.split("|") if t]
+    opener = gzip.open if str(src).lower().endswith(".gz") else open
+    if not tokens:
+        pathlib.Path(out).write_bytes(b"")
+        return 0
+
+    # Plain UniProt accession list (the normal pLannotate call): exact first-column byte lookup (~2s on 27 MB .gz).
+    if all(re.fullmatch(r"[A-Za-z0-9_.-]+", t) for t in tokens):
+        targets = {t.encode("utf-8") for t in tokens}
+        with opener(src, "rb") as fin, open(out, "wb") as fout:
+            for line in fin:
+                if line.split(b",", 1)[0] in targets:
+                    fout.write(line)
+        return 0
+
+    rx = re.compile(pattern.encode("utf-8"))
+    with opener(src, "rb") as fin, open(out, "wb") as fout:
+        for line in fin:
+            if rx.search(line):
+                fout.write(line)
+    return 0
+
+
 class _SubprocessWin:
-    """pLannotate looks Swiss-Prot names up with `rg -z "ID1|ID2|..." FILE > OUT` through the shell. With many hits
-    that line exceeds cmd.exe's 8191-character limit and the lookup silently returns nothing. Same search, no shell:
-    the alternatives go to a pattern file (`rg -f`, one regex per line = the same alternation)."""
+    """Intercept pLannotate's `rg -z "ID1|ID2|..." FILE > OUT` shell call and execute it with Python's gzip."""
     def __init__(self, real):
         self._real = real
 
@@ -84,10 +114,7 @@ class _SubprocessWin:
         if not m:
             return self._real.call(cmd, *args, **kwargs)
         pattern, src, out = m.groups()
-        pat = out + ".patterns"
-        pathlib.Path(pat).write_text("\n".join(pattern.split("|")) + "\n", encoding="utf-8")
-        with open(out, "wb") as fh:
-            return self._real.call(["rg", "-z", "-f", pat, src], stdout=fh)
+        return _lookup_swissprot_gz(pattern, src, out)
 
 
 def _prepare(workdir: pathlib.Path) -> None:
@@ -107,8 +134,20 @@ def _prepare(workdir: pathlib.Path) -> None:
     ann.subprocess = _SubprocessWin(subprocess)                                                # 4.
 
 
-def run(inp: str, outdir: str, linear: bool = False) -> dict:
-    missing = [t for t in ("blastn", "diamond", "cmscan", "rg")
+def _trimmed_warning(dbs: list[str]) -> str | None:
+    if sorted(dbs) == sorted(ALL_DATABASES):
+        return None
+    missing_dbs = [d for d in ALL_DATABASES if d.lower() not in {x.lower() for x in dbs}]
+    return (
+        f"UYARI: yalnizca su veri tabanlari kurulu: {', '.join(dbs)}. "
+        f"Eksik: {', '.join(missing_dbs)}. "
+        "Yaygin plazmit omurgasi ozelliklerinin bir kismi (ori, direnc genleri, floresan proteinler) "
+        "bulunamayabilir; bkz. toolchains\\plannotate\\VERI-TABANLARI.txt"
+    )
+
+
+def run(inp: str, outdir: str, linear: bool = False, yaml_path: str | None = None) -> dict:
+    missing = [t for t in ("blastn", "diamond", "cmscan")
                if not shutil.which(t, path=os.pathsep.join(str(p) for p in PATHS))]
     if missing:
         sys.exit(f"missing tools {missing}: run tools/setup_plannotate.py")
@@ -119,43 +158,122 @@ def run(inp: str, outdir: str, linear: bool = False) -> dict:
         from plannotate.annotate import annotate
         if not rsc.databases_exist():
             sys.exit("pLannotate databases missing (toolchains/plannotate)")
+        yp = yaml_path or os.environ.get("REA_PLANNOTATE_YAML") or rsc.get_yaml_path()
+        dbs = installed_databases(yp)
         name, ext = rsc.get_name_ext(inp)
         seq = rsc.validate_file(inp, ext, max_length=float("inf"))
-        df = annotate(seq, rsc.get_yaml_path(), linear, False)
+        df = annotate(seq, yp, linear, False)
         out = pathlib.Path(outdir)
         out.mkdir(parents=True, exist_ok=True)
         gbk = out / f"{name}_pLann.gbk"
         gbk.write_text(rsc.get_gbk(df, seq, linear), encoding="utf-8")
         csv = out / f"{name}_pLann.csv"
         rsc.get_clean_csv_df(df).to_csv(csv, index=False)
-        return {"gbk": str(gbk), "csv": str(csv), "features": len(df)}
+        warn = _trimmed_warning(dbs)
+        if warn:
+            # Printed after annotate() so it is not buried in Streamlit's ScriptRunContext stderr lines.
+            print(warn, file=sys.stderr)
+        return {"gbk": str(gbk), "csv": str(csv), "features": len(df), "databases": dbs}
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
 
-def selftest(names: list[str] | None = None) -> dict:
-    """Re-annotate pLannotate's bundled example plasmids and compare with the expected annotations that pLannotate's
-    own test suite records (tests/test_data/example_fasta_annotations.json, produced on Linux by the authors)."""
+# pLannotate's own four search databases. A REA-Lab package carries only the openly licensed two, so an
+# annotation run there finds fewer features -- and the expected results shipped with pLannotate were produced with
+# all four. Comparing a trimmed install against the full expectation set fails for a reason that is not a bug, so
+# the expectations are filtered to the databases that are actually installed, and both numbers are reported.
+ALL_DATABASES = ("Rfam", "snapgene", "swissprot", "fpbase")
+OPEN_DATABASES = ("Rfam", "swissprot")
+
+
+def yaml_database_names(text: str) -> list[str]:
+    """Top-level keys of pLannotate's databases.yml: the databases this install will search."""
+    names = []
+    for line in text.splitlines():
+        if not line[:1].strip() or line.lstrip().startswith("#") or ":" not in line:
+            continue
+        name = line.split(":", 1)[0].strip().strip("\"'")
+        if name:
+            names.append(name)
+    return names
+
+
+OPEN2DB_GOLDEN_REL = pathlib.Path("tools") / "testdata" / "plannotate_open2db_annotations.json"
+
+
+def installed_databases(yaml_path: str | pathlib.Path | None = None) -> list[str]:
+    if yaml_path is None:
+        import plannotate.resources as rsc
+        yaml_path = rsc.get_yaml_path()
+    return yaml_database_names(pathlib.Path(yaml_path).read_text(encoding="utf-8"))
+
+
+def expected_for(annotations: list[dict], databases) -> list[dict]:
+    """Filter an annotation list to the named databases (kept for pure-helper compatibility).
+
+    Note: filtering a 4-DB run to Rfam+swissprot does NOT equal an actual 2-DB run because priority-1 SnapGene/FPbase
+    hits shadow overlapping priority-2/3 Swiss-Prot/Rfam hits; trimmed installs therefore compare against a genuine
+    2-DB golden file produced by running pLannotate with Rfam+swissprot only.
+    """
+    have = {str(d).lower() for d in databases}
+    return [a for a in annotations if str(a.get("database", "")).lower() in have]
+
+
+def _expectation_file(trimmed: bool) -> pathlib.Path:
+    if trimmed:
+        for cand in (
+            TOOLS / "testdata" / "example_fasta_annotations_open2db.json",
+            ROOT / OPEN2DB_GOLDEN_REL,
+        ):
+            if cand.is_file():
+                return cand
+        raise FileNotFoundError("2-DB open expectation file not found (example_fasta_annotations_open2db.json)")
+    return TOOLS / "testdata" / "example_fasta_annotations.json"
+
+
+def selftest(names: list[str] | None = None, yaml_path: str | None = None) -> dict:
+    """Re-annotate pLannotate's bundled example plasmids and compare with the matching golden expectation set.
+
+    Full 4-DB dev installs compare against pLannotate's upstream example_fasta_annotations.json.
+    Trimmed 2-DB installs (Rfam + swissprot only) compare against the genuine 2-DB golden file generated without
+    SnapGene or FPbase (which carries zero SnapGene/FPbase records).
+    """
     import json
-    snap = json.loads((TOOLS / "testdata" / "example_fasta_annotations.json").read_text(encoding="utf-8"))["examples"]
     work = pathlib.Path(tempfile.mkdtemp(prefix="plann_", dir=_short(pathlib.Path(tempfile.gettempdir()))))
     try:
         _prepare(work)
         from Bio import SeqIO
         import plannotate.resources as rsc
         from plannotate.annotate import annotate
+        yp = yaml_path or os.environ.get("REA_PLANNOTATE_YAML") or rsc.get_yaml_path()
+        dbs = installed_databases(yp)
+        trimmed = sorted(d.lower() for d in dbs) != sorted(d.lower() for d in ALL_DATABASES)
+        exp_path = _expectation_file(trimmed)
+        snap = json.loads(exp_path.read_text(encoding="utf-8"))["examples"]
         fastas = pathlib.Path(rsc.__file__).parent / "data" / "fastas"
-        result = {}
+        plasmids = {}
         for name in names or sorted(snap):
             seq = str(SeqIO.read(fastas / name, "fasta").seq)
-            recs = json.loads(rsc.get_clean_csv_df(annotate(seq)).to_json(orient="records"))
+            recs = json.loads(rsc.get_clean_csv_df(annotate(seq, yp)).to_json(orient="records"))
             recs = [{k: (round(v, 6) if isinstance(v, float) else v) for k, v in r.items()} for r in recs]
             exp = snap[name]["annotations"]
-            result[name] = {"expected": len(exp), "got": len(recs), "identical": recs == exp,
-                            "features": sorted(r["Feature"] for r in recs),
-                            "missing": sorted({r["Feature"] for r in exp} - {r["Feature"] for r in recs}),
-                            "extra": sorted({r["Feature"] for r in recs} - {r["Feature"] for r in exp})}
-        return result
+            full_count = int(snap[name].get("full_4db_count", len(exp)))
+            plasmids[name] = {
+                "expected": len(exp),
+                "expected_full": full_count,
+                "got": len(recs),
+                "identical": recs == exp,
+                "identical_full": (recs == exp) if not trimmed else False,
+                "features": sorted(r["Feature"] for r in recs),
+                "missing": sorted({r["Feature"] for r in exp} - {r["Feature"] for r in recs}),
+                "extra": sorted({r["Feature"] for r in recs} - {r["Feature"] for r in exp}),
+            }
+        return {
+            "databases": dbs,
+            "trimmed": trimmed,
+            "expectation_file": exp_path.name,
+            "plasmids": plasmids,
+        }
     finally:
         shutil.rmtree(work, ignore_errors=True)
 

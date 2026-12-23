@@ -27,6 +27,10 @@ vendor/*.zip
 # Çalışma zamanı çıktıları
 # Araştırma durum veri tabanı: her çalıştırmada değişen yerel kayıt (iş geçmişi, olaylar, API sayaçları).
 # İnsan tarafından okunan kopyası library/FINDINGS.md, yedeği tools/backup.py ile alınır.
+# var/ git'in hiç izlemediği bir yol: dal değiştirince veri tabanı ezilmesin diye DB buraya taşındı
+# (git, yok sayılan ama başka dalda izlenen dosyayı uyarmadan ezer). research/state.db eski konum,
+# eski dallarda hâlâ izleniyor; ilk açılışta var/state.db'ye kopyalanır (engine/rea/state.py).
+var/
 research/state.db
 research/state.db-wal
 research/state.db-shm

@@ -262,3 +262,20 @@ def test_the_example_the_button_loads_exists_with_the_fields_the_panel_reads(bas
     for key in ("enzymes", "vector_circular", "insert_circular", "dephosphorylated", "allow_blunt"):
         assert key in ex["params"], key
     assert ex["params"]["enzymes"] == "EcoRI,HindIII"
+
+
+# --------------------------------------------------------------- PR #6 audit: privacy & export links
+@needs_node
+def test_cloning_panel_never_persists_pasted_sequences_to_local_storage():
+    out = run_js(
+        r"CL.vector='>v\nGAATTCAAAAAA'; CL.insert='>i\nGAATTCGGGGGG'; CL.enzymes='EcoRI,BamHI'; clSave();"
+        "this.out=JSON.parse(localStorage.getItem(CL_KEY));"
+    )
+    assert "vector" not in out and "insert" not in out
+    assert out["enzymes"] == "EcoRI,BamHI"
+
+
+def test_cloning_panel_includes_run_report_link_and_guards_omitted_fasta():
+    js = (STATIC / "cloning.js").read_text(encoding="utf-8")
+    assert "/api/jobs/${esc(CLX.job)}/report" in js
+    assert "sequence_omitted" in js

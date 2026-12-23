@@ -1,6 +1,6 @@
 # Research Library — findings, decisions, failed approaches
 
-Machine-readable copy: `research/state.db` (tables `events`, `artifacts`, `checkpoints`). This file is the
+Machine-readable copy: `var/state.db` (tables `events`, `artifacts`, `checkpoints`). This file is the
 human summary; every entry below has evidence in the repository.
 
 ## Source facts (EMBOSS 6.6.0, official tarball sha256 `7184a763…10c6e`)

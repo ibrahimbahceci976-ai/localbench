@@ -283,7 +283,8 @@ function render(){
   document.querySelectorAll("[data-tool]").forEach(b => b.onclick = () => { S.tool = b.dataset.tool; save(); render(); });
   document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; save(); render(); });
   if ($("#run")) $("#run").onclick = run;
-  if ($("#cancel")) $("#cancel").onclick = () => api(`/api/jobs/${S.job.id}/cancel`, {method:"POST"});
+  if ($("#cancel")) $("#cancel").onclick = () => api(`/api/jobs/${S.job.id}/cancel`,
+    {method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"});   // server requires JSON on POST
   if ($("#reset")) $("#reset").onclick = () => { S.params[S.tool] = {}; save(); render(); };
   if ($("#cfg")) $("#cfg").onclick = () => navigator.clipboard?.writeText(JSON.stringify({tool:S.tool, params:P()}, null, 1));
   if (S.job && ["queued","running"].includes(S.job.status)) poll();

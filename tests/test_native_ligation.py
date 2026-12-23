@@ -380,3 +380,38 @@ def test_the_envelope_is_json_serialisable_and_names_its_oracles():
     assert env["tool"] == "native.ligation" and env["result"]["n_products"] == 2
     assert "pydna" in lg.TOOL.validation["oracle"] and "Bio.Restriction" in lg.TOOL.validation["oracle"]
     assert lg.TOOL.validation["test"] == "tests/test_native_ligation.py"
+
+
+# --- PR #6 audit: neoschizomers / overlapping cuts (Important #2) & ambiguous NNNN overhangs (Important #3) ---
+@pytest.mark.parametrize("pair", [["AatII", "ZraI", "EcoRI"], ["SmaI", "XmaI", "EcoRI"]])
+def test_neoschizomer_pairs_never_produce_zero_bp_flip_or_impossible_2bp_product(pair):
+    site = "GACGTC" if "AatII" in pair else "CCCGGG"
+    vector = clean(200, 11) + site + clean(200, 12) + "GAATTC" + clean(200, 13)
+    insert = clean(150, 14) + site + clean(150, 15) + "GAATTC" + clean(150, 16)
+    res = lg.plan(vector, insert, pair, vector_circular=True, insert_circular=False, allow_blunt=True)
+    for p in res["products"]:
+        assert p["length"] > 20, p
+        assert p["insert_bp"] > 0 and p["backbone_bp"] > 0, p
+    assert any("overlapping cuts" in w for w in res["warnings"])
+
+
+def test_flip_raises_explicit_error_on_overlapping_cut_fragment():
+    bad = {"id": "V1", "sequence": "GT", "length": 2, "orientation": "+",
+           "left": {"enzyme": "ZraI", "overhang": 0, "overhang_seq": "", "end": "blunt"},
+           "right": {"enzyme": "AatII", "overhang": -4, "overhang_seq": "ACGT", "end": "3' overhang"}}
+    assert lg.has_overlapping_cuts(bad) is True
+    with pytest.raises(ValueError, match="overlapping cuts"):
+        lg.flip(bad)
+
+
+def test_ambiguous_iupac_overhangs_like_nnnn_are_not_treated_as_compatible():
+    up = {"enzyme": "BsaI", "overhang": 4, "overhang_seq": "NNNN", "end": "5' overhang"}
+    down = {"enzyme": "BsaI", "overhang": 4, "overhang_seq": "NNNN", "end": "5' overhang"}
+    fit = lg.compatible(up, down, allow_blunt=False)
+    assert fit["ok"] is False
+    assert "ambiguous" in fit["reason"]
+
+    vector = clean(150, 21) + "GGTCTCANNNN" + clean(150, 22) + "GAATTC" + clean(150, 23)
+    insert = clean(100, 24) + "GGTCTCANNNN" + clean(100, 25) + "GAATTC" + clean(100, 26)
+    res = lg.plan(vector, insert, ["BsaI", "EcoRI"], vector_circular=True, insert_circular=False)
+    assert res["n_products"] == 0

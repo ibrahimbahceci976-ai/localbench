@@ -1,4 +1,4 @@
-"""Research state database (SQLite). One file: research/state.db.
+"""Research state database (SQLite). One file: var/state.db.
 
 Tables
   tools        researched / integrated tools and their status
@@ -21,7 +21,13 @@ from typing import Any, Iterable, Optional
 
 from .fsutil import ROOT, now_iso, rel, sha256_file
 
-DB_PATH = ROOT / "research" / "state.db"
+# The database lives under var/, a path git has never tracked. It used to live at research/state.db, which git
+# still tracks on older branches; because the file is listed in .gitignore here, `git checkout` of such a branch
+# silently overwrites it and coming back deletes it ("Silently overwrite ignored files when switching branches.
+# This is the default behavior." - git-checkout, --overwrite-ignore). An ignored file under a path that was never
+# tracked anywhere is not touched by a branch switch, so the research log survives one.
+DB_PATH = ROOT / "var" / "state.db"
+LEGACY_DB_PATH = ROOT / "research" / "state.db"
 
 SCHEMA = """
 PRAGMA journal_mode=WAL;
@@ -54,9 +60,46 @@ def default_db_path() -> pathlib.Path:
     return pathlib.Path(env) if env else DB_PATH
 
 
+def adopt_legacy_db(new: pathlib.Path, legacy: pathlib.Path, timeout: float = 5.0) -> bool:
+    """One-time atomic copy of an older research/state.db to the new home. Returns True if it copied something.
+
+    Copies through SQLite's backup API into a sibling temporary file, closes both handles, and publishes `new`
+    via os.replace(). If the legacy file is corrupt, exclusively locked past `timeout`, or backup fails mid-copy,
+    the temporary file is removed and `new` is never left half-written or empty (so the next start retries).
+    The legacy file is left in place because older branches still track it.
+    """
+    if new.exists() or not legacy.is_file():
+        return False
+    new.parent.mkdir(parents=True, exist_ok=True)
+    tmp = new.parent / f".{new.name}.tmp.{os.getpid()}.{threading.get_ident()}"
+    src = None
+    dst = None
+    try:
+        src = sqlite3.connect(legacy, timeout=timeout)
+        # Probe schema first: verifies SQLite validity AND honors busy timeout (backup() retries SQLITE_BUSY forever).
+        src.execute("SELECT name FROM sqlite_master LIMIT 1").fetchall()
+        dst = sqlite3.connect(tmp, timeout=timeout)
+        src.backup(dst)
+        dst.close()
+        dst = None
+        src.close()
+        src = None
+        os.replace(tmp, new)
+        return True
+    except BaseException:
+        if dst is not None:
+            dst.close()
+        if src is not None:
+            src.close()
+        tmp.unlink(missing_ok=True)
+        raise
+
+
 class State:
     def __init__(self, path=None):
         self.path = pathlib.Path(path) if path is not None else default_db_path()
+        if path is None and self.path == DB_PATH:
+            adopt_legacy_db(DB_PATH, LEGACY_DB_PATH)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.conn() as c:
             c.executescript(SCHEMA)
