@@ -11,6 +11,9 @@
 
 const PR_KEY = "rea-lab-protocol-v1";          // lasting: which pack, which source mode, which example
 const PR_TEXT_KEY = "rea-lab-protocol-text";   // this browser session only: the sequence someone pasted
+const PR_CHECK_KEY = "rea-lab-protocol-checks-v1"; // this browser session only: ticked wet-lab step IDs
+const PR_TOOL_LABELS = { cloning: "Klonlama panelini aç", calc: "Hesaplar panelini aç",
+  map: "Plazmit haritasını aç", workbench: "Tezgâhı aç", inventory: "Envanteri aç", protocol: "Protokolleri aç" };
 const PR_MAX_ROWS = 60;                // comparison rows shown per step before the rest is summarised
 /* A pasted sequence is somebody's data, so it stays out of lasting storage: only the choices are kept.
    An earlier build of this view wrote the sequence into PR_KEY; that field is dropped here and the
@@ -75,6 +78,39 @@ function prSetText(v) {
 }
 /* One report describes one input. While a run is going, and while its results are on the screen, the
    source cannot be changed: otherwise step 1 would answer for sequence A and step 2 for sequence B. */
+function prChecksLoad() {
+  try {
+    const raw = JSON.parse(sessionStorage.getItem(PR_CHECK_KEY) || "{}");
+    return raw && typeof raw === "object" ? raw : {};
+  } catch (e) { return {}; }
+}
+function prChecksSave(map) {
+  try { sessionStorage.setItem(PR_CHECK_KEY, JSON.stringify(map)); } catch (e) { /* session storage unavailable */ }
+}
+function prChecksFor(pid) {
+  const all = prChecksLoad();
+  return new Set(Array.isArray(all[pid]) ? all[pid] : []);
+}
+function prToggleCheck(pid, sid, forceVal) {
+  const all = prChecksLoad();
+  const cur = new Set(Array.isArray(all[pid]) ? all[pid] : []);
+  const next = forceVal !== undefined ? !!forceVal : !cur.has(sid);
+  if (next) cur.add(sid); else cur.delete(sid);
+  all[pid] = Array.from(cur);
+  prChecksSave(all);
+  return next;
+}
+function prResetChecks(pid) {
+  const all = prChecksLoad();
+  delete all[pid];
+  prChecksSave(all);
+}
+function prWetlabTally(pack) {
+  const done = prChecksFor(pack.id);
+  const total = (pack.steps || []).length;
+  const completed = (pack.steps || []).filter(s => done.has(s.id)).length;
+  return { total, completed, pct: total ? Math.round(100 * completed / total) : 0, done };
+}
 function prLocked() { return PRX.busy || Object.values(PRX.runs).some(Boolean); }
 /* Why a step is not running, in Turkish. A code the interface has no sentence for still gets one:
    a machine code on the screen tells the person in front of it nothing. */
@@ -101,7 +137,11 @@ function prUseSource(mode) {
   PRX.runs = {}; PRX.open = {}; PRX.ranAs = null; PRX.frozen = null;
 }
 function openProtocol(pid) {
-  if (pid) { PR.pack = pid; PRX.pack = null; PRX.runs = {}; PRX.ranAs = null; PRX.frozen = null; }
+  if (pid && pid !== PR.pack && PRX.busy) {
+    toast("Koşu sürüyor: paket değiştirmeden önce “Durdur”.");
+    return;
+  }
+  if (pid) { PR.pack = pid; PRX.pack = null; PRX.runs = {}; PRX.open = {}; PRX.ranAs = null; PRX.frozen = null; }
   prSave(); S.view = "protocol"; save(); render();
 }
 
@@ -177,23 +217,30 @@ function prRowSrc(st, r) {
 }
 
 /* ---------------------------------------------------------------- running */
-async function prRunStep(id) {
+async function prRunStep(id, packId) {
+  const pid = packId || (PRX.frozen && PRX.frozen.pack) || PR.pack;
   const body = PRX.frozen ? PRX.frozen.body : prBody();   // one run, one input: never re-read the form
   PRX.runs[id] = { state: "running" };
   prPaintRow(id);
   try {
-    const out = await api(`/api/protocols/${PR.pack}/steps/${id}`, {
+    const out = await api(`/api/protocols/${pid}/steps/${id}`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
     });
+    if (PR.pack !== pid) return;
     PRX.runs[id] = { state: "done", out };
   } catch (e) {
+    if (PR.pack !== pid) return;
     // a refused input is reported by the server as a result, so an exception here is a request problem
     PRX.runs[id] = { state: "error", err: e.message };
   }
   prPaintRow(id); prPaintFoot();
 }
+function prPaintTabsLock() {
+  if (typeof $$ !== "function") return;
+  $$("[data-prpack]").forEach(b => { b.disabled = PRX.busy && b.dataset.prpack !== PR.pack; });
+}
 async function prRun(onlyNext) {
-  if (PRX.busy || !prReady()) return;
+  if (PRX.busy || !prReady() || !PRX.pack || PRX.pack.pack_type === "wetlab") return;
   const plan = prPlan().filter(p => p.run);
   if (!plan.length) return toast("Bu girdi için koşturulacak adım yok.");
   // a step that has not finished is still pending: "queued" from an earlier call must not block it
@@ -203,20 +250,21 @@ async function prRun(onlyNext) {
   });
   const queue = onlyNext ? pending.slice(0, 1) : pending;
   if (!queue.length) return toast("Tüm adımlar koştu. Yeniden koşmak için “Sıfırla”.");
-  // the input is copied once and the form is locked, so every step of one report answers for one sequence
-  if (!PRX.frozen) PRX.frozen = { body: prBody(), label: prSourceText(), mode: PR.src.mode };
+  // the input and pack id are copied once and the form is locked, so every step of one report answers for one sequence
+  if (!PRX.frozen) PRX.frozen = { pack: PR.pack, body: prBody(), label: prSourceText(), mode: PR.src.mode };
+  const pid = PRX.frozen.pack;
   PRX.busy = true; PRX.stop = false; PRX.ranAs = PRX.frozen.label;
   for (const p of queue) if (!PRX.runs[p.step]) PRX.runs[p.step] = { state: "queued" };
-  prPaintSrc(); prPaintSteps(); prPaintBar();
+  prPaintTabsLock(); prPaintSrc(); prPaintSteps(); prPaintBar();
   for (const p of queue) {
-    if (PRX.stop) break;
-    await prRunStep(p.step);
+    if (PRX.stop || PR.pack !== pid) break;
+    await prRunStep(p.step, pid);
     prPaintBar();
   }
   PRX.busy = false; PRX.stop = false;
   // a step that never started shows as "not run", not as waiting for ever
   for (const p of queue) if (PRX.runs[p.step] && PRX.runs[p.step].state === "queued") delete PRX.runs[p.step];
-  prPaintSrc(); prPaintSteps(); prPaintBar(); prPaintFoot();
+  prPaintTabsLock(); prPaintSrc(); prPaintSteps(); prPaintBar(); prPaintFoot();
   if (!onlyNext) {
     const s = prTally();
     if (s.compared) toast(s.failed ? `${s.failed} adım kayıtlı değerlerden ayrıldı.` : `${s.passed}/${s.ran} adım kayıtlı değerleri yeniden üretti.`);
@@ -255,10 +303,18 @@ function renderProtocol() {
     return;
   }
   const p = PRX.pack, meta = (PRX.list || []).find(x => x.id === p.id) || {};
+  const tabsHtml = (PRX.list || []).length > 1
+    ? `<div class="seg pr-packtabs" role="tablist" aria-label="Protokol paketleri">${PRX.list.map(x =>
+      `<button type="button" role="tab" data-prpack="${esc(x.id)}" aria-selected="${x.id === p.id}" ${PRX.busy && x.id !== p.id ? "disabled" : ""}>${esc(x.title)}</button>`).join("")}</div>`
+    : "";
+  if (p.pack_type === "wetlab") {
+    el.innerHTML = prRenderWetlab(p, tabsHtml);
+    prBindWetlab(p);
+    return;
+  }
   el.innerHTML = `<div class="pr">
     <div class="pr-head">
-      ${PRX.list.length > 1 ? `<div class="seg" role="tablist" aria-label="Protokol paketleri">${PRX.list.map(x =>
-        `<button role="tab" data-prpack="${esc(x.id)}" aria-selected="${x.id === p.id}" aria-pressed="${x.id === p.id}">${esc(x.title)}</button>`).join("")}</div>` : ""}
+      ${tabsHtml}
       <h2 class="pr-title">${esc(p.title)}</h2>
       <p class="pr-lead">${esc(PR_LEAD)}</p>
       <p class="muted pr-meta">${esc(p.description || "")}<br>
@@ -273,6 +329,114 @@ function renderProtocol() {
   </div>`;
   prBind();
 }
+
+function prRenderWetlab(p, tabsHtml) {
+  const t = prWetlabTally(p);
+  const reagents = (p.reagents || []).length
+    ? `<section class="rcard pr-wl-card" aria-label="Malzeme ve reaktifler">
+        <h3 class="pr-wl-h">Malzeme ve reaktifler</h3>
+        <ul class="pr-wl-list">${p.reagents.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
+      </section>` : "";
+  const tables = (p.tables || []).map(tbl => `<section class="rcard pr-wl-card" aria-label="${esc(tbl.title)}">
+      <h3 class="pr-wl-h">${esc(tbl.title)}</h3>
+      <div class="pr-wl-tblwrap"><table class="pv-tab pr-tbl">
+        <thead><tr>${tbl.columns.map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead>
+        <tbody>${tbl.rows.map(row => `<tr>${row.map(cell => `<td>${esc(cell)}</td>`).join("")}</tr>`).join("")}</tbody>
+      </table></div>
+      ${tbl.note ? `<p class="muted pr-note">${esc(tbl.note)}</p>` : ""}
+    </section>`).join("");
+  const steps = p.steps.map((st, i) => {
+    const checked = t.done.has(st.id);
+    const metaChips = [
+      st.temp_c ? `<span class="chip">${esc(st.temp_c)}</span>` : "",
+      st.duration_min ? `<span class="chip">~${esc(String(st.duration_min))} dk</span>` : "",
+    ].filter(Boolean).join("");
+    const subList = (st.checklist || []).length
+      ? `<ul class="pr-wl-sub">${st.checklist.map(c => `<li>${esc(c)}</li>`).join("")}</ul>` : "";
+    const toolBtn = st.rea_tool && PR_TOOL_LABELS[st.rea_tool]
+      ? `<div class="pr-links"><button type="button" class="btn ghost sm" data-prtool="${esc(st.rea_tool)}">${esc(PR_TOOL_LABELS[st.rea_tool])}</button></div>` : "";
+    return `<article class="pr-step pr-wl-step ${checked ? "is-checked" : ""}" data-prstep="${esc(st.id)}">
+      <div class="pr-rowhead">
+        <label class="pr-chk-lbl"><input type="checkbox" data-prchk="${esc(st.id)}" ${checked ? "checked" : ""} aria-label="${esc(st.title)} tamamlandı">
+          <span class="pr-no">${i + 1}</span></label>
+        <div class="pr-what"><b>${esc(st.title)}</b></div>
+        ${metaChips}
+        <span class="chip ${checked ? "ok" : ""}">${checked ? "tamamlandı" : "bekliyor"}</span>
+      </div>
+      <div class="pr-wl-body">
+        <p>${esc(st.instruction)}</p>
+        ${st.tip ? `<p class="pr-wl-tip"><b>İpucu:</b> ${esc(st.tip)}</p>` : ""}
+        ${st.safety ? `<p class="pr-wl-safety" role="note"><b>Güvenlik:</b> ${esc(st.safety)}</p>` : ""}
+        ${subList}
+        ${toolBtn}
+      </div>
+    </article>`;
+  }).join("");
+  const sources = (p.sources || []).length
+    ? `<section class="rcard pr-wl-card" aria-label="Kaynaklar ve atıflar">
+        <h3 class="pr-wl-h">Kaynaklar ve atıflar</h3>
+        <ul class="pr-wl-list">${p.sources.map(s => `<li><b>${esc(s.title)}</b> — ${esc(s.citation)}</li>`).join("")}</ul>
+      </section>` : "";
+  return `<div class="pr">
+    <div class="pr-head">
+      ${tabsHtml}
+      <h2 class="pr-title">${esc(p.title)}</h2>
+      <p class="pr-lead">${esc(p.description || "")}</p>
+      <p class="muted pr-meta">${esc(p.category || "Tezgâh")} · ${esc(p.steps.length)} adım${p.duration_min ? ` · tahmini ~${esc(String(p.duration_min))} dk` : ""} · ${(p.sources || []).length} kaynak · tamamen çevrimdışı</p>
+      <div class="warns" role="note">${esc(p.disclaimer || "")}</div>
+    </div>
+    ${reagents}
+    ${tables}
+    <div class="pr-bar">
+      <div class="pr-actions">
+        <button type="button" class="btn" id="pr-wl-next" ${t.completed >= t.total ? "disabled" : ""}>Sıradaki adımı işaretle</button>
+        <button type="button" class="btn ghost sm" id="pr-wl-reset" ${t.completed === 0 ? "disabled" : ""}>Takibi sıfırla</button>
+        <button type="button" class="btn ghost sm" id="pr-wl-dl">Protokol kaydını indir (JSON)</button>
+        <span class="grow"></span>
+        <span class="muted">${t.completed}/${t.total} adım tamamlandı (%${t.pct})</span>
+      </div>
+      <div class="pr-prog" role="progressbar" aria-valuenow="${t.pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Protokol ilerlemesi"><i style="width:${t.pct}%"></i></div>
+    </div>
+    <div class="pr-steps">${steps}</div>
+    ${sources}
+  </div>`;
+}
+
+function prBindWetlab(p) {
+  $$("[data-prpack]").forEach(b => b.onclick = () => openProtocol(b.dataset.prpack));
+  $$("[data-prchk]").forEach(cb => cb.onchange = () => {
+    prToggleCheck(p.id, cb.dataset.prchk, cb.checked);
+    renderProtocol();
+  });
+  $("#pr-wl-next") && ($("#pr-wl-next").onclick = () => {
+    const done = prChecksFor(p.id);
+    const next = (p.steps || []).find(s => !done.has(s.id));
+    if (!next) return;
+    prToggleCheck(p.id, next.id, true);
+    renderProtocol();
+  });
+  $("#pr-wl-reset") && ($("#pr-wl-reset").onclick = () => {
+    prResetChecks(p.id);
+    renderProtocol();
+  });
+  $("#pr-wl-dl") && ($("#pr-wl-dl").onclick = () => prDownloadWetlab(p));
+  $$("[data-prtool]").forEach(b => b.onclick = () => {
+    if (typeof nav === "function") nav(b.dataset.prtool);
+  });
+}
+
+function prDownloadWetlab(p) {
+  const t = prWetlabTally(p);
+  const out = {
+    protocol: p.id, title: p.title, pack_type: "wetlab", category: p.category || "",
+    exported_at: new Date().toISOString(),
+    progress: { completed: t.completed, total: t.total, percent: t.pct },
+    steps: p.steps.map(s => ({ id: s.id, title: s.title, done: t.done.has(s.id) })),
+    sources: p.sources || [],
+  };
+  const day = new Date().toISOString().slice(0, 10);
+  download(`rea-lab-protokol-${p.id}-${day}.json`, JSON.stringify(out, null, 1), "application/json");
+}
 function prSourceForm() {
   const m = PR.src.mode, d = doc();
   const kinds = { protein: "protein", dna: "DNA", mixed: "karışık" };
@@ -282,7 +446,7 @@ function prSourceForm() {
     .map(([k, e]) => `<option value="${esc(k)}" ${k === PR.src.example ? "selected" : ""}>${esc(e.label)}</option>`).join("");
   const lock = prLocked();
   const pair = m === "example" && EXAMPLES[PR.src.example] && Object.keys(EXAMPLES[PR.src.example].inputs).length > 1;
-  return `<div class="pr-srchead"><b>Girdi kaynağı</b><span class="muted">${esc(prSourceText())}</span></div>
+  return `<div class="pr-srchead"><b>Girdi kaynağı</b><span class="muted" id="pr-src-txt">${esc(prSourceText())}</span></div>
     <div class="pr-modes" role="radiogroup" aria-label="Girdi kaynağı">
       ${Object.entries(PR_SRC).map(([k, t]) => `<label class="pr-mode ${k === m ? "on" : ""} ${lock ? "off" : ""}" title="${esc(t.h)}">
         <input type="radio" name="pr-src" value="${k}" ${k === m ? "checked" : ""} ${(k === "doc" && !d) || lock ? "disabled" : ""}>
@@ -448,7 +612,10 @@ function prBindSrc() {
   const ta = $("#pr-text");
   if (ta) ta.oninput = () => {
     if (prLocked()) { ta.value = prText(); return; }
-    prSetText(ta.value); prPaintBar(); prPaintFoot();
+    prSetText(ta.value);
+    const stEl = $("#pr-src-txt");
+    if (stEl) stEl.textContent = prSourceText();
+    prPaintBar(); prPaintSteps(); prPaintFoot();
   };
   const fi = $("#pr-fi");
   if (fi) fi.onchange = e => {
@@ -474,9 +641,14 @@ function prBindFoot() { $("#pr-dl") && ($("#pr-dl").onclick = prDownload); }
 function prOpenInBench(id) {
   const st = prStep(id), r = PRX.runs[id];
   const mode = r && r.state === "done" ? r.out.input.mode : (PRX.frozen ? PRX.frozen.mode : PR.src.mode);
+  if (mode === "doc" && (!r || r.state !== "done") && doc()) {
+    S.view = "workbench"; save(); render(); return;
+  }
   let text = "", label = "";
-  if (mode === "text") { text = (PRX.frozen ? PRX.frozen.body : prBody()).text; label = "protokol girdisi"; }
-  else {
+  if (mode === "text" || mode === "doc") {
+    text = (PRX.frozen ? PRX.frozen.body : prBody()).text || "";
+    label = mode === "doc" && doc() ? `belge: ${doc().name}` : "protokol girdisi";
+  } else {
     const eid = (r && r.state === "done" ? r.out.input.example : null) || (mode === "example" ? PR.src.example : st.example);
     const e = EXAMPLES[eid]; if (!e) return toast("Örnek bulunamadı.");
     text = e.inputs.sequence || e.inputs.asequence || Object.values(e.inputs)[0];
@@ -513,7 +685,14 @@ function prDownload() {
 
 /* ---------------------------------------------------------------- command palette (app.js) */
 function protocolCommands() {
-  return [{ l: "Protokol — uygulamayı sına (paketin kendi örnekleriyle)", run: () => { prUseSource("pack"); openProtocol(); } },
+  return [
+    { l: "Protokol — uygulamayı sına (paketin kendi örnekleriyle)", run: () => { prUseSource("pack"); openProtocol("referans"); } },
     { l: "Protokol — aynı adımları tezgâhtaki belgede koştur", off: doc() ? null : "belge yok",
-      run: () => { prUseSource("doc"); openProtocol(); } }];
+      run: () => { prUseSource("doc"); openProtocol("referans"); } },
+    { l: "Protokol — Restriksiyon Klonlama (tezgâh)", run: () => openProtocol("klonlama_kesim_ligasyon") },
+    { l: "Protokol — E. coli Transformasyon (tezgâh)", run: () => openProtocol("ecoli_transformasyon") },
+    { l: "Protokol — Plazmit Miniprep (tezgâh)", run: () => openProtocol("plazmit_miniprep") },
+    { l: "Protokol — Agaroz Jel & Yüzde Seçimi (tezgâh)", run: () => openProtocol("agaroz_jel") },
+    { l: "Protokol — TAE / TBE Tampon Tarifleri (tezgâh)", run: () => openProtocol("tampon_tarifleri") },
+  ];
 }

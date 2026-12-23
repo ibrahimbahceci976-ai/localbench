@@ -45,7 +45,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(HERE))
 
-from rea import crosscheck, evidence, formats, parsers, protocols, report  # noqa: E402
+from rea import crosscheck, evidence, formats, inventory, parsers, protocols, report  # noqa: E402
 from rea import examples as example_sets  # noqa: E402
 from rea import project as projects  # noqa: E402
 from rea.adapters import opencloning  # noqa: E402
@@ -72,7 +72,9 @@ STATIC = {"/static/app.css": ("app.css", "text/css"), "/static/app.js": ("app.js
           "/static/orf.js": ("orf.js", "text/javascript"),
           "/static/primer.js": ("primer.js", "text/javascript"),
           "/static/cloning.js": ("cloning.js", "text/javascript"),
-          "/static/compare.js": ("compare.js", "text/javascript")}
+          "/static/compare.js": ("compare.js", "text/javascript"),
+          "/static/labcalc.js": ("labcalc.js", "text/javascript"),
+          "/static/inventory.js": ("inventory.js", "text/javascript")}
 # Content-Security-Policy for the HTML pages. Everything (script, style, font, fetch/XHR, image) may only come from this
 # server: even a vendored library that tries to reach Google Fonts, NCBI or a CORS proxy (SeqViz bundles such code)
 # is stopped by the browser. 'unsafe-eval' is required by Mol* (WebAssembly / new Function); the classic page keeps
@@ -197,6 +199,8 @@ def run_protocol_step(pid: str, sid: str, body: dict) -> dict:
     expected outcome, so it is reported as status "rejected" with the engine's message.
     """
     pack = protocols.load(pid)                       # KeyError -> 404
+    if pack.get("pack_type", "run") == "wetlab":
+        raise ValueError("wet-lab checklist protocols are followed at the bench and do not run backend jobs")
     step = protocols.step(pack, sid)                 # KeyError -> 404
     # only an empty body means "the pack's own example": a malformed field is reported, never silently
     # turned into a self-check run of a different sequence
@@ -441,8 +445,26 @@ class Handler(BaseHTTPRequestHandler):
             if m:
                 pack = protocols.load(m.group(1))
                 # which steps fit a sequence the user brings; the interface turns the codes into text
-                pack["own_plan"] = {k: protocols.plan(pack, k) for k in ("protein", "dna")}
+                pack["own_plan"] = ({k: protocols.plan(pack, k) for k in ("protein", "dna")}
+                                    if pack.get("pack_type", "run") == "run" else {})
                 return self._send(200, pack)
+            if path == "/api/inventory":
+                qs = parse_qs(urlparse(self.path).query)
+                return self._send(200, inventory.list_all(
+                    JOBS.state,
+                    q=(qs.get("q") or [""])[0],
+                    kind=(qs.get("kind") or [""])[0],
+                    scope=(qs.get("scope") or ["all"])[0],
+                ))
+            m = re.fullmatch(r"/api/inventory/artifact/(\d+)", path)
+            if m:
+                return self._send(200, inventory.get_artifact_record(JOBS.state, int(m.group(1))))
+            m = re.fullmatch(r"/api/inventory/job/([\w-]+)", path)
+            if m:
+                return self._send(200, inventory.get_job_record(JOBS.state, m.group(1)))
+            m = re.fullmatch(r"/api/inventory/([\w-]+)", path)
+            if m:
+                return self._send(200, inventory.get_item(JOBS.state, m.group(1)))
             if path == "/api/jobs":
                 return self._send(200, [{k: j[k] for k in ("id", "tool", "mode", "status", "created", "runtime_s")}
                                         for j in JOBS.state.jobs(50)])
@@ -531,6 +553,16 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(200, run_protocol_step(m.group(1), m.group(2), body))
                 except KeyError as e:                # unknown pack, step or example id
                     return self._send(404, {"error": f"not found: {e}"})
+            if path == "/api/inventory":
+                item = inventory.save_item(JOBS.state, body)
+                return self._send(201, item)
+            m = re.fullmatch(r"/api/inventory/([\w-]+)/delete", path)
+            if m:
+                try:
+                    inventory.delete_item(JOBS.state, m.group(1))
+                    return self._send(200, {"deleted": True, "id": m.group(1)})
+                except KeyError:
+                    return self._send(404, {"error": "not found"})
             if path == "/api/files/preview":
                 data = base64.b64decode(body.get("data_b64") or "", validate=True)
                 return self._send(200, formats.read_file(str(body.get("name") or "file")[:200], data))

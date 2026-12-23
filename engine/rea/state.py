@@ -50,6 +50,11 @@ CREATE TABLE IF NOT EXISTS jobs(
 CREATE TABLE IF NOT EXISTS events(
   id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, tool TEXT, kind TEXT, message TEXT, data TEXT);
 CREATE TABLE IF NOT EXISTS checkpoints(name TEXT PRIMARY KEY, ts TEXT, data TEXT);
+CREATE TABLE IF NOT EXISTS inventory(
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL, sequence TEXT NOT NULL,
+  length INTEGER NOT NULL, circular INTEGER DEFAULT 0, source TEXT DEFAULT '',
+  tags TEXT DEFAULT '[]', notes TEXT DEFAULT '', sha256 TEXT NOT NULL,
+  job_id TEXT DEFAULT '', created TEXT NOT NULL, updated TEXT NOT NULL);
 """
 
 _lock = threading.RLock()
@@ -140,6 +145,11 @@ class State:
             q = "SELECT * FROM artifacts" + (" WHERE tool=?" if tool else "") + " ORDER BY id"
             return [dict(r) for r in c.execute(q, (tool,) if tool else ())]
 
+    def artifact_by_id(self, artifact_id: int) -> Optional[dict]:
+        with self.conn() as c:
+            r = c.execute("SELECT * FROM artifacts WHERE id=?", (int(artifact_id),)).fetchone()
+            return dict(r) if r else None
+
     # ---- events
     def log(self, kind: str, message: str, tool: Optional[str] = None, **data: Any) -> None:
         with self.conn() as c:
@@ -195,6 +205,39 @@ class State:
     def jobs(self, limit: int = 100) -> list[dict]:
         with self.conn() as c:
             return [dict(r) for r in c.execute("SELECT * FROM jobs ORDER BY created DESC LIMIT ?", (limit,))]
+
+    def job_by_id(self, job_id: str) -> Optional[dict]:
+        with self.conn() as c:
+            r = c.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone()
+            return dict(r) if r else None
+
+    # ---- inventory (saved plasmids, primers, DNA/protein records)
+    def save_inventory_item(self, item: dict) -> dict:
+        cols = ["id", "name", "kind", "sequence", "length", "circular", "source",
+                "tags", "notes", "sha256", "job_id", "created", "updated"]
+        vals = [json.dumps(item[k], ensure_ascii=False) if k == "tags" else item.get(k) for k in cols]
+        with self.conn() as c:
+            c.execute(f"INSERT OR REPLACE INTO inventory({','.join(cols)}) VALUES ({','.join('?' * len(cols))})", vals)
+        return item
+
+    def list_inventory(self, kind: Optional[str] = None, limit: int = 500) -> list[dict]:
+        with self.conn() as c:
+            if kind:
+                rows = c.execute("SELECT * FROM inventory WHERE kind=? ORDER BY updated DESC LIMIT ?",
+                                 (kind, limit)).fetchall()
+            else:
+                rows = c.execute("SELECT * FROM inventory ORDER BY updated DESC LIMIT ?", (limit,)).fetchall()
+            return [dict(r) for r in rows]
+
+    def get_inventory_item(self, item_id: str) -> Optional[dict]:
+        with self.conn() as c:
+            r = c.execute("SELECT * FROM inventory WHERE id=?", (item_id,)).fetchone()
+            return dict(r) if r else None
+
+    def delete_inventory_item(self, item_id: str) -> bool:
+        with self.conn() as c:
+            cur = c.execute("DELETE FROM inventory WHERE id=?", (item_id,))
+            return cur.rowcount > 0
 
     # ---- checkpoints
     def checkpoint(self, name: str, data: Optional[dict] = None) -> Optional[dict]:

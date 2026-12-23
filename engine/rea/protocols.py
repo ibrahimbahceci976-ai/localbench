@@ -30,7 +30,10 @@ SCHEMA = "rea-lab.protocol"
 # Relative tolerance. The engine reproduces its own recorded numbers, so this only absorbs float
 # repr differences; a real change in a scientific value must fail the step.
 TOLERANCE = 1e-6
+PACK_TYPES = {"run", "wetlab"}
 STEP_KEYS = {"id", "tool", "example", "params", "kind", "scenario", "substitute", "expect"}
+WETLAB_STEP_KEYS = {"id", "title", "instruction", "duration_min", "temp_c", "tip", "safety", "checklist", "rea_tool"}
+WETLAB_TOOLS = {"cloning", "calc", "map", "workbench", "protocol", "inventory"}
 SKIP_SCENARIO = "scenario"
 SKIP_KIND = "kind"
 SKIP_DUPLICATE = "duplicate-tool"
@@ -61,7 +64,45 @@ def load(pid: str) -> dict:
             raise ProtocolError(f"{rel(path)}: '{key}' is required")
     if data["id"] != pid:
         raise ProtocolError(f"{rel(path)}: id '{data['id']}' does not match the file name")
+    pack_type = data.get("pack_type", "run")
+    if pack_type not in PACK_TYPES:
+        raise ProtocolError(f"{rel(path)}: pack_type must be one of {sorted(PACK_TYPES)}")
+    data["pack_type"] = pack_type
     seen = set()
+    if pack_type == "wetlab":
+        for req in ("description", "category", "disclaimer"):
+            if not isinstance(data.get(req), str) or not data[req].strip():
+                raise ProtocolError(f"{rel(path)}: wetlab pack requires non-empty '{req}'")
+        sources = data.get("sources")
+        if not isinstance(sources, list) or not sources:
+            raise ProtocolError(f"{rel(path)}: wetlab pack requires at least one citation in 'sources'")
+        for idx, src_item in enumerate(sources):
+            if not isinstance(src_item, dict) or not src_item.get("title") or not src_item.get("citation"):
+                raise ProtocolError(f"{rel(path)}: sources[{idx}] requires 'title' and 'citation'")
+        for tbl_idx, tbl in enumerate(data.get("tables") or []):
+            if (not isinstance(tbl, dict) or not tbl.get("title")
+                    or not isinstance(tbl.get("columns"), list) or not isinstance(tbl.get("rows"), list)):
+                raise ProtocolError(f"{rel(path)}: tables[{tbl_idx}] requires 'title', 'columns' and 'rows'")
+        for st in data["steps"]:
+            if not isinstance(st, dict):
+                raise ProtocolError(f"{rel(path)}: every step must be an object")
+            unknown = set(st) - WETLAB_STEP_KEYS
+            if unknown:
+                raise ProtocolError(f"{rel(path)}: step '{st.get('id')}' has unknown key(s) "
+                                    f"{', '.join(sorted(unknown))}")
+            for key in ("id", "title", "instruction"):
+                if not isinstance(st.get(key), str) or not st[key].strip():
+                    raise ProtocolError(f"{rel(path)}: wetlab step requires non-empty '{key}'")
+            if st["id"] in seen:
+                raise ProtocolError(f"{rel(path)}: duplicate step id '{st['id']}'")
+            seen.add(st["id"])
+            if "checklist" in st and (not isinstance(st["checklist"], list)
+                                      or not all(isinstance(x, str) and x.strip() for x in st["checklist"])):
+                raise ProtocolError(f"{rel(path)}: step '{st['id']}' checklist must be a list of strings")
+            if "rea_tool" in st and st["rea_tool"] not in WETLAB_TOOLS:
+                raise ProtocolError(f"{rel(path)}: step '{st['id']}' unknown rea_tool '{st['rea_tool']}'")
+        return data
+
     for st in data["steps"]:
         unknown = set(st) - STEP_KEYS
         if unknown:
@@ -92,9 +133,14 @@ def step(pack: dict, step_id: str) -> dict:
 def catalogue() -> list[dict]:
     """Short description of every pack, for the interface and for ``GET /api/protocols``."""
     out = []
-    for pid in ids():
-        p = load(pid)
+    loaded = [load(pid) for pid in ids()]
+    loaded.sort(key=lambda p: (0 if p.get("pack_type", "run") == "run" else 1, p["id"]))
+    for p in loaded:
         out.append({"id": p["id"], "title": p["title"], "description": p.get("description", ""),
+                    "pack_type": p.get("pack_type", "run"),
+                    "category": p.get("category", "Doğrulama" if p.get("pack_type", "run") == "run" else "Tezgâh"),
+                    "duration_min": p.get("duration_min"),
+                    "sources_count": len(p.get("sources") or []),
                     "engine": p.get("engine", ""), "source": p.get("source", ""),
                     "generated_by": p.get("generated_by", ""), "generated": p.get("generated", ""),
                     "steps": len(p["steps"]),
@@ -109,6 +155,8 @@ def plan(pack: dict, kind: str) -> list[dict]:
     A tool runs once per plan — the pack repeats tools on different examples on purpose, which would
     only mean running the same configuration on the same input several times here.
     """
+    if pack.get("pack_type", "run") == "wetlab":
+        return []
     out, seen = [], set()
     for st in pack["steps"]:
         key = (st["tool"], json.dumps(st.get("params") or {}, sort_keys=True))

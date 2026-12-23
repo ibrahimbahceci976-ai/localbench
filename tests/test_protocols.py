@@ -376,3 +376,152 @@ def test_running_a_step_leaves_an_evidence_record_behind(base):
     ev = get(base, f"/api/jobs/{out['job_id']}/evidence")
     assert ev["tool"]["id"] == "emboss.iep" and ev["provenance"]["config_hash"] == out["config_hash"]
     assert ev["evidence_id"].startswith("ev-")
+
+
+# ---------------------------------------------------------------- P0-3 wet-lab packs & UI bugfixes
+WETLAB_IDS = (
+    "klonlama_kesim_ligasyon",
+    "ecoli_transformasyon",
+    "plazmit_miniprep",
+    "agaroz_jel",
+    "tampon_tarifleri",
+)
+
+
+def test_all_five_wetlab_protocol_packs_load_with_citations_and_tables():
+    all_ids = set(pr.ids())
+    for pid in WETLAB_IDS:
+        assert pid in all_ids, f"missing wet-lab pack: {pid}"
+        p = pr.load(pid)
+        assert p["pack_type"] == "wetlab"
+        assert p["title"] and p["description"] and p["category"] and p["disclaimer"]
+        assert len(p["steps"]) >= 5
+        assert len(p["sources"]) >= 2
+        assert p.get("tables"), f"{pid} should include at least one reference table"
+        assert pr.plan(p, "dna") == [] and pr.plan(p, "protein") == []
+
+    # Agarose gel percentage table & TAE/TBE recipes are explicitly present
+    jel = pr.load("agaroz_jel")
+    jel_text = json.dumps(jel["tables"], ensure_ascii=False)
+    assert "%0,5" in jel_text and "%1,0" in jel_text and "%2,0" in jel_text
+    tamp = pr.load("tampon_tarifleri")
+    tamp_text = json.dumps(tamp["tables"], ensure_ascii=False)
+    assert "50× TAE" in tamp_text and "10× TBE" in tamp_text and "242 g" in tamp_text and "108 g" in tamp_text
+
+
+def test_malformed_wetlab_pack_is_rejected_with_protocol_error(tmp_path, monkeypatch):
+    monkeypatch.setattr(pr, "DIR", tmp_path)
+    base_pack = {
+        "schema": pr.SCHEMA, "id": "bad_wl", "pack_type": "wetlab",
+        "title": "Test", "description": "Desc", "category": "Test",
+        "disclaimer": "Not.", "sources": [{"title": "S", "citation": "C"}],
+        "steps": [{"id": "s1", "title": "A1", "instruction": "Yap."}],
+    }
+    # Missing sources
+    p1 = dict(base_pack, sources=[])
+    (tmp_path / "bad_wl.json").write_text(json.dumps(p1), encoding="utf-8")
+    with pytest.raises(pr.ProtocolError, match="sources"):
+        pr.load("bad_wl")
+
+    # Unknown rea_tool
+    p2 = dict(base_pack, steps=[{"id": "s1", "title": "A1", "instruction": "Yap.", "rea_tool": "unknown_view"}])
+    (tmp_path / "bad_wl.json").write_text(json.dumps(p2), encoding="utf-8")
+    with pytest.raises(pr.ProtocolError, match="rea_tool"):
+        pr.load("bad_wl")
+
+
+def test_wetlab_protocol_http_routes_and_post_refusal(base):
+    cat = {p["id"]: p for p in get(base, "/api/protocols")}
+    for pid in WETLAB_IDS:
+        assert pid in cat and cat[pid]["pack_type"] == "wetlab" and cat[pid]["sources_count"] >= 2
+    p = get(base, "/api/protocols/agaroz_jel")
+    assert p["pack_type"] == "wetlab" and p["own_plan"] == {}
+    with pytest.raises(urllib.error.HTTPError) as e:
+        post(base, "/api/protocols/agaroz_jel/steps/jel_yuzde", {})
+    assert e.value.code == 400 and "wet-lab" in json.loads(e.value.read())["error"]
+
+
+def test_protocol_ui_bugfixes_and_wetlab_checklist_in_node():
+    import shutil
+    import subprocess
+    if shutil.which("node") is None:
+        pytest.skip("node not available")
+    proto_js = ROOT / "applications" / "web" / "static" / "protocol.js"
+    wetlab_pack = pr.load("agaroz_jel")
+    body = r"""
+PRX.pack = {id:'referans', pack_type:'run', steps:[{id:'s1', tool:'emboss.pepstats', example:'ex1', kind:'protein', params:{}, substitute:'sequence'}], own_plan:{protein:[{step:'s1',run:true,reason:null}], dna:[{step:'s1',run:false,reason:'kind:protein'}]}};
+PR.src.mode = 'text';
+prPaintBar = ()=>{}; prPaintFoot = ()=>{}; prPaintSteps = ()=>{ paintedSteps++; };
+
+// Bug #1: typing in #pr-text repaints steps and updates #pr-src-txt
+prBindSrc();
+ta.value = '>q\nMKVLAGIWSTR\n';
+ta.oninput();
+
+// Bug #2: switching pack while PRX.busy is refused
+PRX.busy = true;
+PR.pack = 'referans';
+openProtocol('agaroz_jel');
+const stillReferans = PR.pack;
+PRX.busy = false;
+
+// Bug #3: prOpenInBench in doc mode switches to workbench without opening pack example
+PR.src.mode = 'doc';
+PRX.runs = {}; PRX.frozen = null;
+prOpenInBench('s1');
+const viewAfterDocOpen = S.view;
+
+// P0-3 wetlab checklist + XSS escape + zero localStorage leak
+const wl = __WETLAB__;
+wl.title = 'Jel <script>alert(1)</script>';
+const htmlBefore = prRenderWetlab(wl, '');
+prToggleCheck(wl.id, wl.steps[0].id, true);
+const tally1 = prWetlabTally(wl);
+prResetChecks(wl.id);
+const tally0 = prWetlabTally(wl);
+
+this.out = {
+  paintedSteps, srcTxt: srcTxt.textContent, stillReferans, toasts,
+  viewAfterDocOpen, benchOpensCount: benchOpens.length,
+  escapedTitle: htmlBefore.includes('&lt;script&gt;') && !htmlBefore.includes('<script>'),
+  tally1: {c: tally1.completed, t: tally1.total},
+  tally0: {c: tally0.completed, t: tally0.total},
+  lstoreKeys: Object.keys(lstore),
+  sstoreHasCheck: !!sstore['rea-lab-protocol-checks-v1'],
+};
+""".replace("__WETLAB__", json.dumps(wetlab_pack, ensure_ascii=False))
+    runner = f"""
+const vm=require('vm'),fs=require('fs');
+const lstore={{}}, sstore={{}};
+const web=s=>({{getItem:k=>s[k]||null,setItem:(k,v)=>s[k]=String(v),removeItem:k=>{{delete s[k]}}}});
+const ta={{value:'', oninput:null}}, srcTxt={{textContent:''}};
+const ctx={{
+  localStorage:web(lstore), sessionStorage:web(sstore), lstore, sstore, console,
+  paintedSteps:0, toasts:[], benchOpens:[], navs:[], ta, srcTxt,
+  S:{{view:'protocol'}}, EXAMPLES:{{ex1:{{label:'Ex1',kind:'protein',inputs:{{sequence:'>a\\nMKVL\\n'}}}}}},
+  T:{{parseFasta:t=>[{{seq:t.replace(/^>.*$/mg,'').replace(/\\s+/g,'')}}], detectType:s=>/^[ACGT]+$/i.test(s)?'dna':'protein'}},
+  esc:s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c])),
+  fmt:(x,d)=>Number(x).toFixed(d),
+  doc:()=>({{name:'AktifBelge',seq:'ATGCGATCG',type:'dna'}}),
+  fastaOf:d=>'>'+d.name+'\\n'+d.seq+'\\n',
+  openFasta:(t,l)=>ctx.benchOpens.push({{t,l}}),
+  save:()=>{{}}, render:()=>{{}}, toast:m=>ctx.toasts.push(m), download:()=>{{}}, trMsg:m=>m, nav:w=>ctx.navs.push(w),
+  $:sel=>sel==='#pr-text'?ta:sel==='#pr-src-txt'?srcTxt:null,
+  $$:()=>[],
+}};
+ctx.globalThis=ctx; vm.createContext(ctx);
+vm.runInContext(fs.readFileSync({json.dumps(str(proto_js))},'utf8'),ctx);
+vm.runInContext({json.dumps(body)},ctx);
+console.log(JSON.stringify(ctx.out));
+"""
+    r = subprocess.run(["node", "-e", runner], capture_output=True, text=True, encoding="utf-8")
+    assert r.returncode == 0, r.stderr
+    out = json.loads(r.stdout)
+    assert out["paintedSteps"] == 1
+    assert "kendi dizim" in out["srcTxt"]
+    assert out["stillReferans"] == "referans" and any("Durdur" in t for t in out["toasts"])
+    assert out["viewAfterDocOpen"] == "workbench" and out["benchOpensCount"] == 0
+    assert out["escapedTitle"] is True
+    assert out["tally1"]["c"] == 1 and out["tally1"]["t"] == len(wetlab_pack["steps"])
+    assert out["tally0"]["c"] == 0
+    assert "rea-lab-protocol-checks-v1" not in out["lstoreKeys"]

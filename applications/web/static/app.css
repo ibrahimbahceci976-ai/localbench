@@ -863,3 +863,32 @@ a.btn{text-decoration:none}
 .lc-mm-head{font-size:.78rem;color:var(--mut,#666);margin-top:12px}
 .lc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .lc-caveat{margin-top:12px;font-size:.82rem}
+
+/* Wet-lab protocols & Inventory views (P0-2 / P0-3) */
+.pr-packtabs{flex-wrap:wrap;gap:2px;margin-bottom:10px}
+.pr-wl-card{padding:14px 16px;margin-top:12px}
+.pr-wl-h{margin:0 0 8px;font-size:.95rem}
+.pr-wl-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:.9rem}
+.pr-wl-tblwrap{overflow-x:auto}
+.pr-wl-step.is-checked{opacity:.78;border-left:3px solid var(--ok,#1f7a4c)}
+.pr-chk-lbl{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.pr-wl-body{padding:6px 0 2px 34px;font-size:.92rem;display:flex;flex-direction:column;gap:6px}
+.pr-wl-body p{margin:0}
+.pr-wl-tip{padding:6px 10px;border-radius:6px;background:rgba(35,58,64,.05);font-size:.86rem}
+.pr-wl-safety{padding:6px 10px;border-radius:6px;background:rgba(180,83,9,.09);color:#7c2d12;font-size:.86rem}
+.pr-wl-sub{margin:2px 0;padding-left:18px;font-size:.86rem;color:var(--ink-2)}
+.inv-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.inv-search{flex:1 1 240px;min-width:180px}
+.inv-add{padding:14px 16px;margin:12px 0}
+.inv-add-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.inv-chk{display:flex;align-items:center;gap:8px;flex-direction:row!important;padding-top:18px}
+.inv-sec-h{margin:16px 0 8px;font-size:.92rem;color:var(--ink-2)}
+.inv-list{display:flex;flex-direction:column;gap:10px}
+.inv-card{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.inv-card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.inv-name{font-size:.96rem;margin-left:6px}
+.inv-meta,.inv-path{font-size:.82rem;margin:0}
+.inv-notes{margin:0;font-size:.88rem}
+.inv-tags{display:flex;flex-wrap:wrap;gap:6px}
+.inv-preview{font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inv-del{color:#991b1b}

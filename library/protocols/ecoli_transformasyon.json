@@ -1,0 +1,119 @@
+{
+ "schema": "rea-lab.protocol",
+ "schema_version": "1.0.0",
+ "pack_type": "wetlab",
+ "id": "ecoli_transformasyon",
+ "title": "E. coli Isı Şoku Transformasyonu",
+ "category": "Transformasyon",
+ "duration_min": 100,
+ "description": "Kimyasal olarak yetkin E. coli hücrelerine (ör. DH5α, XL1-Blue) plazmit veya ligasyon karışımı aktarımı için klasik 42 °C ısı şoku protokolü.",
+ "disclaimer": "Isı şoku süresi ve toparlanma koşulları yetkin hücre suşuna ve antibiyotik direncine göre değişebilir; ticari hücre kullanılıyorsa üretici kılavuzu esastır.",
+ "reagents": [
+  "Kimyasal yetkin E. coli hücreleri (50 µL alikot, −80 °C'den yeni çıkarılmış)",
+  "Plazmit DNA (1–10 ng) veya ligasyon karışımı (2–5 µL, toplam hücre hacminin ≤ %10'u)",
+  "Antibiyotiksiz SOC (tercih edilir) veya LB sıvı besiyeri (950 µL / reaksiyon)",
+  "Uygun antibiyotikli LB-agar plakları (37 °C'de önceden ısıtılmış)",
+  "Pozitif kontrol (ör. 10 pg–1 ng intakt pUC19) ve negatif kontrol (DNA'sız hücre / vektör ligasyon kontrolü)"
+ ],
+ "tables": [
+  {
+   "title": "Yaygın antibiyotik seçim ve toparlanma (outgrowth) özeti",
+   "columns": [
+    "Antibiyotik",
+    "Yaygın çalışma derişimi",
+    "Toparlanma süresi (37 °C)",
+    "Not"
+   ],
+   "rows": [
+    [
+     "Ampisilin / Karbenisilin",
+     "100 µg/mL",
+     "30–45 dk (intakt plazmitte kısa tutulabilir)",
+     "Karbenisilin uydu koloni oluşumunu azaltır"
+    ],
+    [
+     "Kanamisin",
+     "50 µg/mL",
+     "45–60 dk (zorunlu)",
+     "Direnç proteini sentezi için antibiyotiksiz toparlanma gerekir"
+    ],
+    [
+     "Kloramfenikol",
+     "25 µg/mL",
+     "45–60 dk (zorunlu)",
+     "Etanol stok; ışığa duyarlı"
+    ],
+    [
+     "Spektinomisin",
+     "50 µg/mL",
+     "60 dk (zorunlu)",
+     "Düşük kopya vektörlerde koloniler daha geç çıkabilir"
+    ]
+   ],
+   "note": "Stok → çalışma hacmi için Hesaplar > Antibiyotik / stok sekmesini kullanabilirsiniz."
+  }
+ ],
+ "steps": [
+  {
+   "id": "tr_cozme",
+   "title": "Yetkin hücrelerin buzda çözülmesi",
+   "instruction": "−80 °C'den alınan 50 µL yetkin hücre tüplerini 10–15 dk yalnız buz üzerinde nazikçe çözün. Parmakla ısıtmayın ve vortekslemeyin.",
+   "duration_min": 15,
+   "temp_c": "0 °C (buz üstü)",
+   "tip": "Yetkin hücrelerin zarı kırılgandır; sert pipetleme veya ısınma transformasyon verimini dramatik biçimde düşürür."
+  },
+  {
+   "id": "tr_dna",
+   "title": "DNA ekleme ve buzda inkübasyon",
+   "instruction": "Hücrelere 1–5 µL DNA (1–10 ng plazmit veya ≤5 µL ligasyon) ekleyin, tüpün tabanına hafifçe fiske vurarak karıştırın ve 30 dk buzda bekletin.",
+   "duration_min": 30,
+   "temp_c": "0 °C (buz üstü)",
+   "tip": "Ligasyon hacmi hücre hacminin %10'unu aşmamalıdır (50 µL hücreye en fazla 5 µL ligasyon), aksi hâlde tuz/PEG verimi düşürür.",
+   "checklist": [
+    "Örnek tüpüne DNA eklendi",
+    "Pozitif kontrol tüpü hazır",
+    "Negatif kontrol tüpü hazır"
+   ]
+  },
+  {
+   "id": "tr_isisoku",
+   "title": "42 °C ısı şoku ve buzda şok soğutma",
+   "instruction": "Tüpleri önceden dengelenmiş 42 °C su banyosuna tam 45 saniye (çalkalamadan) daldırın, ardından hemen 2 dk buz üzerine alın.",
+   "duration_min": 3,
+   "temp_c": "42 °C → 0 °C",
+   "tip": "Süre ve sıcaklık kritiktir: 42 °C'de 30–45 sn arası çoğu suş için optimaldir; 90 sn üstü hücre canlılığını belirgin azaltır."
+  },
+  {
+   "id": "tr_toparlanma",
+   "title": "SOC/LB ile 37 °C çalkalamalı toparlanma",
+   "instruction": "Her tüpe 950 µL oda sıcaklığında antibiyotiksiz SOC (veya LB) ekleyin ve 37 °C'de 200–250 rpm çalkalamalı inkübatörde 45–60 dk inkübe edin.",
+   "duration_min": 60,
+   "temp_c": "37 °C",
+   "tip": "SOC içindeki glukoz ve Mg²⁺ özellikle ligasyon transformasyonlarında LB'ye göre belirgin biçimde daha yüksek koloni verimi verir.",
+   "rea_tool": "calc"
+  },
+  {
+   "id": "tr_ekim",
+   "title": "Antibiyotikli agar plağına ekim ve gece inkübasyonu",
+   "instruction": "Önceden 37 °C'de ısıtılmış antibiyotikli LB-agar plaklarına 50–150 µL yayın (ligasyon için kalan hücreleri 3.000 ×g'de 2 dk çöktürüp ~100 µL'de çözerek ikinci plağa ekin). Plakları ters çevirip 37 °C'de 16–18 saat inkübe edin.",
+   "duration_min": 15,
+   "temp_c": "37 °C (16–18 sa)",
+   "safety": "Biyogüvenlik (BSL-1) ve alev/steril çalışma kurallarına uyun; alkol kabını alevden uzak tutun.",
+   "tip": "18 saati aşan ampisilin inkübasyonunda beta-laktamaz antibiyotiği parçaladığı için dirençsiz uydu koloniler gelişebilir."
+  }
+ ],
+ "sources": [
+  {
+   "title": "Studies on transformation of Escherichia coli with plasmids",
+   "citation": "Hanahan, D. (1983). Journal of Molecular Biology, 166(4), 557–580."
+  },
+  {
+   "title": "High efficiency transformation of Escherichia coli with plasmids",
+   "citation": "Inoue, H., Nojima, H., & Okayama, H. (1990). Gene, 96(1), 23–28."
+  },
+  {
+   "title": "Transformation of E. coli by Heat Shock",
+   "citation": "Green, M. R. & Sambrook, J. (2018). Cold Spring Harbor Protocols, doi:10.1101/pdb.prot101196."
+  }
+ ]
+}

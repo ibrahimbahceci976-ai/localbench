@@ -1,0 +1,112 @@
+{
+ "schema": "rea-lab.protocol",
+ "schema_version": "1.0.0",
+ "pack_type": "wetlab",
+ "id": "plazmit_miniprep",
+ "title": "Alkali Lizis ile Plazmit Miniprep",
+ "category": "DNA Saflaştırma",
+ "duration_min": 45,
+ "description": "Birnboim & Doly alkali lizis ilkesine dayalı küçük ölçekli plazmit DNA izolasyonu ve spektrofotometrik saflık kontrolü.",
+ "disclaimer": "Ticari silika spin-kolon kiti kullanıyorsanız yıkama tamponu hacimleri, santrifüj hızları ve bekleme süreleri için kit kılavuzu esastır.",
+ "reagents": [
+  "Tek koloniden büyütülmüş 3–5 mL antibiyotikli LB gece kültürü (12–16 saat)",
+  "Tampon P1 (50 mM Tris-Cl pH 8,0 · 10 mM EDTA · 100 µg/mL RNaz A, 4 °C'de saklanır)",
+  "Tampon P2 (200 mM NaOH · %1 SDS, oda sıcaklığında, ağzı sıkı kapalı)",
+  "Tampon P3 / N3 (3,0 M potasyum asetat pH ~5,5 veya kit nötralizasyon/bağlama tamponu)",
+  "Etanol katkılı yıkama tamponu (PE) ve elüsyon tamponu (10 mM Tris-Cl pH 8,5 veya nükleazsız su)"
+ ],
+ "tables": [
+  {
+   "title": "Alkali lizis çözeltilerinin işlevi ve kritik sınırları",
+   "columns": [
+    "Aşama",
+    "Çözelti",
+    "Biyokimyasal işlev",
+    "Kritik sınır"
+   ],
+   "rows": [
+    [
+     "Süspansiyon",
+     "P1 (Tris-EDTA + RNaz A)",
+     "EDTA divalent katyonları bağlar (DNaz inhibisyonu); RNaz A RNA'yı parçalar",
+     "Hücre topağı kalmayana dek tam homojenleştir"
+    ],
+    [
+     "Alkali lizis",
+     "P2 (NaOH + SDS)",
+     "SDS zarı çözer; yüksek pH (~12) DNA'yı denatüre eder",
+     "Vorteksleme! En fazla 4–5 dk beklet (genomik DNA kırılır)"
+    ],
+    [
+     "Nötralizasyon",
+     "P3 (K-asetat, asidik)",
+     "pH'ı düşürür: küçük plazmit hızla yeniden eşleşir; genomik DNA + protein/KDS çöker",
+     "Nazik alt-üst et; beyaz pıhtı oluşmalı"
+    ]
+   ],
+   "note": "Santrifüj rpm ↔ ×g dönüşümü ve elde edilen DNA'nın OD260/A260/280 kontrolü için Hesaplar panelini kullanın."
+  }
+ ],
+ "steps": [
+  {
+   "id": "mp_hasat",
+   "title": "Gece kültürünün santrifüjle çöktürülmesi",
+   "instruction": "12–16 saatlik 3–5 mL LB kültürünü mikrosantrifüj tüplerine alıp 6.000–8.000 ×g'de 3 dk çöktürün; süpernatantı tamamen uzaklaştırın.",
+   "duration_min": 5,
+   "tip": "16 saati aşan aşırı büyümüş kültürlerde hücre ölümü artar ve genomik DNA/endotoksin bulaşması yükselir.",
+   "rea_tool": "calc"
+  },
+  {
+   "id": "mp_p1",
+   "title": "P1 tamponuyla tam süspansiyon",
+   "instruction": "Hücre çökeltisini 250 µL soğuk P1 (RNaz A eklenmiş) içinde pipetleyerek veya kısa vorteksle hiç topak kalmayana kadar çözün.",
+   "duration_min": 3,
+   "tip": "Çözülmemiş hücre topakları lizis adımında açılmaz ve verimi doğrudan düşürür."
+  },
+  {
+   "id": "mp_p2",
+   "title": "P2 ile nazik alkali lizis (vorteks yok)",
+   "instruction": "250 µL P2 ekleyin ve tüpü 4–6 kez nazikçe alt-üst edin. Çözelti berrak ve hafif viskoz olunca durun; lizis süresini 5 dakikanın altında tutun.",
+   "duration_min": 4,
+   "safety": "NaOH aşındırıcıdır; göz ve cilt temasından kaçının.",
+   "tip": "Bu aşamada asla vortekslemeyin: mekanik kesme kuvveti büyük genomik DNA'yı parçalayıp plazmit fraksiyonuna karıştırır."
+  },
+  {
+   "id": "mp_p3",
+   "title": "P3/N3 ile nötralizasyon ve berraklaştırma",
+   "instruction": "350 µL nötralizasyon tamponu ekleyip hemen 4–6 kez nazikçe alt-üst edin (beyaz pıhtı oluşur). Maksimum hızda (~13.000–17.000 ×g) 10 dk santrifüjleyin.",
+   "duration_min": 12,
+   "tip": "Süpernatantı alırken beyaz çökeltiye dokunmayın; berrak olmayan sıvı silika kolonu tıkayıp protein bulaştırır."
+  },
+  {
+   "id": "mp_kolon",
+   "title": "Bağlama, etanol yıkama ve membran kurutma",
+   "instruction": "Berrak süpernatantı silika kolona aktarıp 1 dk santrifüjleyin. Etanol içeren yıkama tamponuyla yıkayın (gerekiyorsa PB/AW1 + PE) ve süzüntüyü attıktan sonra kolonu 1–2 dk boş santrifüjleyerek etanol kalıntısını uzaklaştırın.",
+   "duration_min": 10,
+   "tip": "Kalan etanol elüsyondan sonra restriksiyon enzimlerini ve PCR'ı inhibe eder, ayrıca örnek jelde kuyucuktan taşar."
+  },
+  {
+   "id": "mp_elusyon",
+   "title": "Elüsyon ve OD260 / saflık ölçümü",
+   "instruction": "Kolonu temiz 1,5 mL tüpe alın; membranın tam ortasına 30–50 µL elüsyon tamponu (veya nükleazsız su) damlatıp 1–2 dk bekletin ve 1 dk santrifüjleyin. A260, A260/A280 (~1,8) ve A260/A230 (~2,0–2,2) oranlarını ölçün.",
+   "duration_min": 8,
+   "tip": "Büyük (>10 kb) plazmitlerde elüsyon tamponunu 50–60 °C'ye önceden ısıtmak geri kazanımı artırır.",
+   "checklist": [
+    "A260 derişimi kaydedildi",
+    "A260/A280 ≈ 1,8 doğrulandı",
+    "Tüp etiketi (plazmit adı, tarih, derişim) yazıldı"
+   ],
+   "rea_tool": "calc"
+  }
+ ],
+ "sources": [
+  {
+   "title": "A rapid alkaline extraction procedure for screening recombinant plasmid DNA",
+   "citation": "Birnboim, H. C. & Doly, J. (1979). Nucleic Acids Research, 7(6), 1513–1523."
+  },
+  {
+   "title": "Preparation of Plasmid DNA by Alkaline Lysis with SDS: Minipreparation",
+   "citation": "Sambrook, J. & Russell, D. W. (2001). Molecular Cloning (3rd ed.), Chapter 1, Protocol 1."
+  }
+ ]
+}

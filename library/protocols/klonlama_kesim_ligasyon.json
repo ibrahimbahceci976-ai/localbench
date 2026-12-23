@@ -1,0 +1,115 @@
+{
+ "schema": "rea-lab.protocol",
+ "schema_version": "1.0.0",
+ "pack_type": "wetlab",
+ "id": "klonlama_kesim_ligasyon",
+ "title": "Restriksiyon Klonlama (Kesim & Ligasyon)",
+ "category": "Klonlama",
+ "duration_min": 180,
+ "description": "Çift restriksiyon enzimi ile yönlü vektör–insert kesimi, saflaştırma, molar oran hesabı ve T4 DNA ligaz ile ligasyon için standart tezgâh akışı.",
+ "disclaimer": "Bu kılavuz yaygın moleküler klonlama literatürünü özetler; kullandığınız enzim üreticisinin tampon tablosu, birim tanımı ve laboratuvar protokolünüz esastır.",
+ "reagents": [
+  "Plazmit vektörü (tipik 1–2 µg) ve saflaştırılmış insert DNA (PCR ürünü veya plazmit)",
+  "İki uyumlu restriksiyon enzimi ve ortak 10× reaksiyon tamponu",
+  "İsteğe bağlı alkalen fosfataz (rSAP / CIP — tek enzim veya künt uç kesiminde)",
+  "Jel / PCR kolon saflaştırma kiti, nükleazsız su",
+  "T4 DNA Ligaz ve ATP içeren 10× T4 DNA Ligaz tamponu (taze alikot)"
+ ],
+ "tables": [
+  {
+   "title": "Örnek 50 µL çift restriksiyon kesimi ve 20 µL ligasyon kurulumu",
+   "columns": [
+    "Reaksiyon",
+    "Temel bileşenler",
+    "Tipik koşul",
+    "Kontrol / not"
+   ],
+   "rows": [
+    [
+     "Çift kesim (50 µL)",
+     "1 µg DNA · 5 µL 10× ortak tampon · 1 µL Enzim A · 1 µL Enzim B · su",
+     "37 °C, 15–60 dk",
+     "Toplam enzim hacmi ≤ %10 (gliserol ≤ %5) olmalı; yıldız aktivite riskini önler"
+    ],
+    [
+     "Ligasyon (20 µL)",
+     "50 ng kesilmiş vektör · 3:1 molar oran insert · 2 µL 10× ligaz tamponu · 1 µL T4 ligaz · su",
+     "16 °C gece boyu veya 22 °C 10–60 dk",
+     "Aynı koşullarda insertsiz negatif kontrol (yalnız kesilmiş vektör + ligaz) kur"
+    ]
+   ],
+   "note": "Insert kütlesi (ng) = 3 × vektör(ng) × (insert bç / vektör bç). Hesaplar ve Klonlama panelleri bu değerleri doğrudan çıkarır."
+  }
+ ],
+ "steps": [
+  {
+   "id": "klon_plan",
+   "title": "Enzim seçimi ve in-silico ligasyon planı",
+   "instruction": "Vektörün çoklu klonlama bölgesinde (MCS) tek kesen ve insert içinde kesmeyen iki uyumsuz uçlu enzim seçin. Kesim parçalarını ve ligasyon yönünü doğrulayın.",
+   "duration_min": 10,
+   "tip": "Yönlü (iki farklı yapışkan uçlu) klonlama vektörün kendi üzerine kapanmasını azaltır ve insertin yönünü garanti eder.",
+   "rea_tool": "cloning"
+  },
+  {
+   "id": "klon_kesim",
+   "title": "Vektör ve insert çift kesimi",
+   "instruction": "50 µL hacimde 1 µg DNA, 1× ortak tampon ve üretici önerisine göre enzimleri (toplam enzim hacmi ≤ 5 µL) karıştırın; 37 °C'de 15–60 dk inkübe edin.",
+   "duration_min": 60,
+   "temp_c": "37 °C",
+   "tip": "Yüksek fideliteli (HF) veya hızlı kesim enzimlerinde süre 15 dk olabilir; standart enzimlerde 1 saat yaygındır.",
+   "checklist": [
+    "Vektör kesim tüpü hazır",
+    "Insert kesim tüpü hazır",
+    "Toplam gliserol oranı ≤ %5 doğrulandı"
+   ]
+  },
+  {
+   "id": "klon_inakt",
+   "title": "Isı inaktivasyonu ve isteğe bağlı defosforilasyon",
+   "instruction": "Enzimler ısı ile inaktive olabiliyorsa üretici sıcaklığında (genellikle 65 °C veya 80 °C, 20 dk) durdurun. Tek enzim veya künt uç kesimi yapıldıysa kesilmiş vektöre alkalen fosfataz uygulayın.",
+   "duration_min": 20,
+   "temp_c": "65–80 °C",
+   "tip": "Çift uyumsuz yapışkan uçta defosforilasyon şart değildir; ancak arka plan koloni yüksekse rSAP/CIP eklenmesi zemini belirgin düşürür."
+  },
+  {
+   "id": "klon_saflastirma",
+   "title": "Agaroz jelde doğrulama ve saflaştırma",
+   "instruction": "Kesilmiş vektör ve inserti agaroz jelde yürütüp beklenen bant boyunu doğrulayın, hedef bantları kesip jel ekstraksiyonu veya kolon kitiyle saflaştırın. OD260 ile derişimi ölçün.",
+   "duration_min": 45,
+   "tip": "UV ışığına uzun maruziyet DNA'da timin dimeri oluşturup klonlama verimini düşürür; mümkünse mavi ışık veya uzun dalga boyu (365 nm) kullanın.",
+   "safety": "UV transilluminatör kullanılıyorsa yüz siperi ve eldiven zorunludur.",
+   "rea_tool": "calc"
+  },
+  {
+   "id": "klon_molar",
+   "title": "Molar oran hesabı (3:1 insert:vektör)",
+   "instruction": "50 ng vektör için insert:vektör molar oranını 3:1 (büyük veya künt uçlu insertlerde 5:1'e kadar) olacak şekilde gereken insert kütlesini ve hacmini hesaplayın.",
+   "duration_min": 5,
+   "tip": "Molar oranı kütle oranıyla karıştırmayın: 3000 bç vektöre 1000 bç insert için 3:1 molar oran, kütlece 1:1'e (50 ng vektör + 50 ng insert) denk gelir.",
+   "rea_tool": "calc"
+  },
+  {
+   "id": "klon_ligasyon",
+   "title": "T4 DNA ligasyon ve negatif kontrol",
+   "instruction": "20 µL reaksiyonda vektör, insert, 1× ATP'li T4 ligaz tamponu ve 1 µL T4 DNA ligazı buz üzerinde birleştirin. Paralel olarak insertsiz vektör kontrolü kurun; 22 °C'de 10–60 dk veya 16 °C'de gece boyu inkübe edin.",
+   "duration_min": 60,
+   "temp_c": "16 °C / 22 °C",
+   "tip": "Ligaz tamponundaki ATP tekrarlı donma-çözülmede bozulur; küçük alikotlar kullanın ve tamponu buzda çözün.",
+   "checklist": [
+    "Örnek ligasyon tüpü (vektör + insert + ligaz)",
+    "Negatif kontrol tüpü (yalnız vektör + ligaz)",
+    "Ligasyon sonrası 65 °C 10 dk inaktivasyon (isteğe bağlı)"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "title": "Molecular Cloning: A Laboratory Manual (3rd ed.)",
+   "citation": "Sambrook, J. & Russell, D. W. (2001). Cold Spring Harbor Laboratory Press, Chapter 1 (Plasmids and Their Usefulness in Molecular Cloning)."
+  },
+  {
+   "title": "Molecular Cloning: A Laboratory Manual (4th ed.)",
+   "citation": "Green, M. R. & Sambrook, J. (2012). Cold Spring Harbor Laboratory Press, Protocols for Restriction Digestion and Ligation."
+  }
+ ]
+}

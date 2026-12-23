@@ -1,0 +1,129 @@
+{
+ "schema": "rea-lab.protocol",
+ "schema_version": "1.0.0",
+ "pack_type": "wetlab",
+ "id": "agaroz_jel",
+ "title": "Agaroz Jel Hazırlama & Yüzde Seçimi",
+ "category": "Elektroforez",
+ "duration_min": 65,
+ "description": "Hedef DNA boyutuna göre agaroz yüzdesi seçimi, jel dökümü, yürütme voltajı ve görüntüleme adımları.",
+ "disclaimer": "Yürütme voltajı ve süre, tank elektrotlar arası mesafesine (cm) ve seçilen tampona (TAE/TBE) göre ayarlanmalıdır.",
+ "reagents": [
+  "Moleküler biyoloji saflığında agaroz tozu",
+  "1× TAE veya 0,5×–1× TBE çalışma tamponu (jel dökümü ve tank aynı tampondan olmalı)",
+  "Güvenli nükleik asit boyası (SYBR Safe, GelRed vb. — laboratuvar protokolüne göre)",
+  "6× DNA yükleme boyası (loading dye) ve uygun DNA boyut merdiveni (100 bp veya 1 kb ladder)"
+ ],
+ "tables": [
+  {
+   "title": "DNA parça boyutuna göre agaroz jel yüzdesi seçim tablosu",
+   "columns": [
+    "Agaroz (% w/v)",
+    "Etkin doğrusal DNA ayrım aralığı",
+    "100 mL jel için agaroz",
+    "Tipik kullanım"
+   ],
+   "rows": [
+    [
+     "%0,5",
+     "1.000 – 30.000 bç",
+     "0,50 g",
+     "Büyük plazmitler, kozmitler, genomik DNA"
+    ],
+    [
+     "%0,7",
+     "800 – 12.000 bç",
+     "0,70 g",
+     "Büyük plazmit kesimleri (5–12 kb)"
+    ],
+    [
+     "%1,0",
+     "400 – 8.000 bç",
+     "1,00 g",
+     "Standart plazmitler ve çoğu PCR/kesim ürünü"
+    ],
+    [
+     "%1,5",
+     "200 – 3.000 bç",
+     "1,50 g",
+     "Orta ve küçük PCR ürünleri, orta boy kesim parçaları"
+    ],
+    [
+     "%2,0",
+     "100 – 2.000 bç",
+     "2,00 g",
+     "Küçük PCR ürünleri, koloni PCR taraması"
+    ],
+    [
+     "%2,5 – %3,0",
+     "50 – 500 bç",
+     "2,50 – 3,00 g",
+     "Çok kısa amplikonlar, RFLP kısa bantları"
+    ]
+   ],
+   "note": "50 mL küçük tepsi için tabloda verilen agaroz kütlesinin yarısını tartın (ör. %1,0 için 0,50 g / 50 mL)."
+  }
+ ],
+ "steps": [
+  {
+   "id": "jel_yuzde",
+   "title": "Hedef boyuta göre agaroz yüzdesi seçimi ve tartım",
+   "instruction": "Yukarıdaki tablodan beklenen DNA bant aralığına uygun yüzdeyi seçin. Uygun ağırlıktaki agarozu, hacminin en az 3 katı büyüklükte bir erlene tartıp 1× çalışma tamponu ekleyin.",
+   "duration_min": 5,
+   "tip": "Beklenen bant desenini önceden görmek için Tezgâh > Kesim & Sanal Jel panelini kullanabilirsiniz.",
+   "rea_tool": "workbench"
+  },
+  {
+   "id": "jel_eritme",
+   "title": "Mikrodalgada berraklaşana kadar eritme",
+   "instruction": "Kısa aralıklarla (20–30 sn) ısıtıp her aralıkta erleni ısıya dayanıklı eldivenle nazikçe çalkalayın. İçinde hiç saydam agaroz kristali kalmayınca durun; kaynatarak taşırmayın.",
+   "duration_min": 5,
+   "safety": "Aşırı ısınmış agaroz aniden köpürüp sıçrayabilir: ısıya dayanıklı eldiven ve koruyucu gözlük takın, şişenin kapağını asla kapalı bırakmayın.",
+   "tip": "Buharlaşma kaybı fazla olduysa saf su ekleyip başlangıç ağırlığına tamamlayın; aksi hâlde jel yüzdesi yükselir."
+  },
+  {
+   "id": "jel_boya",
+   "title": "Soğutma (~55–60 °C) ve boya ekleme",
+   "instruction": "Erlen elle tutulabilecek sıcaklığa (~55–60 °C) gelince önerilen oranda (genellikle 1×) nükleik asit boyası ekleyip kabarcık yapmadan yavaşça karıştırın.",
+   "duration_min": 8,
+   "temp_c": "55–60 °C",
+   "tip": "Çok sıcak jele boya eklemek bazı boyaları bozar ve buharlaşma riskini artırır; 50 °C altına düşerse jel dökmeden katılaşmaya başlar."
+  },
+  {
+   "id": "jel_dokum",
+   "title": "Jel dökümü ve polimerizasyon",
+   "instruction": "Jel tepsisini düz zemine alın, tarağı yerleştirin ve agarozu yavaşça dökün (hava kabarcıklarını pipet ucuyla kenara itin). Oda sıcaklığında 20–30 dk tam katılaşmasını bekleyin.",
+   "duration_min": 25,
+   "temp_c": "Oda sıcaklığı",
+   "checklist": [
+    "Tepsi uçları sızdırmaz kapatıldı",
+    "Tarak dişleri tabana değmiyor (~1 mm boşluk)",
+    "Jel opaklaşarak tam katılaştı"
+   ]
+  },
+  {
+   "id": "jel_yukleme",
+   "title": "Tampona alma, örnek yükleme ve yürütme",
+   "instruction": "Tarağı dikey olarak nazikçe çıkarın, jeli tanka yerleştirip üstünü 2–3 mm örtecek kadar aynı 1× tamponu ekleyin. DNA merdivenini ve 1× yükleme boyalı örnekleri kuyucuklara yükleyin; elektrotlar arası mesafeye göre 5–8 V/cm (tipik mini jelde 80–110 V) ile yürütün.",
+   "duration_min": 35,
+   "tip": "DNA negatif yüklüdür: siyah (katot, −) uçtan kırmızı (anot, +) uca doğru yürür (\"siyahtan kırmızıya\")."
+  },
+  {
+   "id": "jel_goruntuleme",
+   "title": "Görüntüleme ve kayıt",
+   "instruction": "İzleme boyası jelin ~%70–80'ine ulaşınca akımı kesin. Mavi ışık veya UV görüntüleyicide fotoğraf alın; merdiven bantlarına göre beklenen boyutları doğrulayın.",
+   "duration_min": 5,
+   "safety": "Kullanılan boyaya uygun atık kutusunu kullanın; etidyum bromür kullanıldıysa özel tehlikeli atık prosedürünü izleyin."
+  }
+ ],
+ "sources": [
+  {
+   "title": "Agarose Gel Electrophoresis for the Separation of DNA Fragments",
+   "citation": "Lee, P. Y., Costumbrado, J., Hsu, C.-Y., & Kim, Y. H. (2012). Journal of Visualized Experiments (JoVE), (62), e3923."
+  },
+  {
+   "title": "Gel Electrophoresis of DNA",
+   "citation": "Sambrook, J. & Russell, D. W. (2001). Molecular Cloning (3rd ed.), Chapter 5, Protocol 1."
+  }
+ ]
+}

@@ -1,0 +1,129 @@
+{
+ "schema": "rea-lab.protocol",
+ "schema_version": "1.0.0",
+ "pack_type": "wetlab",
+ "id": "tampon_tarifleri",
+ "title": "TAE ve TBE Elektroforez Tampon Tarifleri",
+ "category": "Tamponlar",
+ "duration_min": 30,
+ "description": "50× TAE ve 10× TBE stok çözeltilerinin 1 L hazırlama tarifleri, 1× / 0,5× çalışma seyreltmeleri ve TAE–TBE seçim rehberi.",
+ "disclaimer": "Kimyasal tartım ve asit/baz hazırlama işlemlerinde güvenlik bilgi formları (SDS) ve laboratuvar güvenlik kuralları esastır.",
+ "reagents": [
+  "Tris baz (Tris(hidroksimetil)aminometan, MW 121,14 g/mol)",
+  "Glasiyal asetik asit (%99–100 — yalnız TAE için, çeker ocakta)",
+  "Borik asit (H3BO3 — yalnız TBE için)",
+  "0,5 M EDTA stok çözeltisi, pH 8,0 (NaOH ile pH 8,0'a ayarlanmış)",
+  "Deiyonize / distile saf su (ddH2O)"
+ ],
+ "tables": [
+  {
+   "title": "50× TAE ve 10× TBE stok çözeltisi tarifleri (1.000 mL son hacim)",
+   "columns": [
+    "Stok çözelti",
+    "Tris baz",
+    "Asit bileşeni",
+    "0,5 M EDTA (pH 8,0)",
+    "1× / 0,5× çalışma seyreltmesi (1 L için)"
+   ],
+   "rows": [
+    [
+     "50× TAE (1 L)",
+     "242 g",
+     "57,1 mL glasiyal asetik asit",
+     "100 mL",
+     "1× TAE (40 mM Tris-asetat, 1 mM EDTA): 20 mL 50× + 980 mL su"
+    ],
+    [
+     "10× TBE (1 L)",
+     "108 g",
+     "55 g borik asit",
+     "40 mL",
+     "0,5× TBE: 50 mL 10× + 950 mL su · 1× TBE: 100 mL 10× + 900 mL su"
+    ]
+   ],
+   "note": "Farklı son hacimler için Hesaplar > Seyreltme (C₁V₁ = C₂V₂) sekmesini kullanabilirsiniz."
+  },
+  {
+   "title": "TAE mi TBE mi? Hızlı seçim rehberi",
+   "columns": [
+    "Kriter",
+    "1× TAE",
+    "0,5× – 1× TBE"
+   ],
+   "rows": [
+    [
+     "En iyi ayrım aralığı",
+     "Büyük parçalar (> 2 kb), süper sarmal plazmitler",
+     "Küçük parçalar (< 1 kb), yakın bantlar"
+    ],
+    [
+     "Jelden DNA geri kazanımı",
+     "Tercih edilir (enzimlerle uyumlu)",
+     "Borat bazı enzimleri ve jel ekstraksiyonunu inhibe edebilir"
+    ],
+    [
+     "Tamponlama kapasitesi / ısınma",
+     "Daha düşük; uzun yürütmede hızla tükenir",
+     "Yüksek; uzun ve yüksek voltajlı yürütmelerde kararlı"
+    ],
+    [
+     "Stok kararlılığı",
+     "Oda sıcaklığında kararlı",
+     "10× stok uzun süre bekleyince beyaz borat çökeltisi oluşturabilir"
+    ]
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "tamp_edta",
+   "title": "0,5 M EDTA (pH 8,0) hazır mı kontrol et",
+   "instruction": "0,5 M EDTA stokunun pH 8,0'da berrak olduğunu doğrulayın (hazırlanacaksa: 186,1 g Na₂EDTA·2H₂O + 800 mL su; NaOH peletleriyle pH 8,0'a gelene kadar çözün ve 1 L'ye tamamlayın).",
+   "duration_min": 5,
+   "tip": "Disodyum EDTA pH 8,0 civarına yaklaşmadan suda çözünmez; pH ayarlanmadan berraklaşmasını beklemeyin."
+  },
+  {
+   "id": "tamp_tartim",
+   "title": "Katı bileşenlerin ~600 mL suda çözülmesi",
+   "instruction": "1 L'lik temiz behere ~600 mL saf su ve manyetik karıştırıcı çubuğu koyun. 50× TAE için 242 g Tris baz; 10× TBE için 108 g Tris baz + 55 g borik asit ekleyip tamamen çözün.",
+   "duration_min": 10,
+   "tip": "Önce su, sonra katılar sırası topaklanmayı önler; 50× TAE yüksek derişimlidir, hafif ılık su çözünmeyi hızlandırır."
+  },
+  {
+   "id": "tamp_asit",
+   "title": "Glasiyal asetik asit (TAE) ve EDTA eklenmesi",
+   "instruction": "50× TAE için çeker ocak altında 57,1 mL glasiyal asetik asidi yavaşça ekleyin, ardından 100 mL 0,5 M EDTA (pH 8,0) ilave edin. 10× TBE için 40 mL 0,5 M EDTA (pH 8,0) ekleyin.",
+   "duration_min": 5,
+   "safety": "Glasiyal asetik asit keskin buharlı ve yakıcıdır: mutlaka çeker ocak altında, eldiven ve gözlükle ölçüp ekleyin."
+  },
+  {
+   "id": "tamp_tamamla",
+   "title": "1.000 mL'ye tamamlama ve pH/berraklık kontrolü",
+   "instruction": "Çözelti oda sıcaklığına dengelenince mezürde saf su ile tam 1.000 mL'ye tamamlayın. Otoklavlama gerekmez; temiz şişeye aktarıp stok adı, derişim (50×/10×), tarih ve hazırlayan bilgisini etiketleyin.",
+   "duration_min": 5,
+   "tip": "50× TAE (~pH 8,5) ve 10× TBE (~pH 8,3) pH'ı tarif doğru tartıldıysa kendiliğinden oturur; HCl ile ayar yapılmaz."
+  },
+  {
+   "id": "tamp_seyreltme",
+   "title": "Çalışma tamponunun (1× TAE veya 0,5× TBE) hazırlanması",
+   "instruction": "1 L çalışma tamponu için: 1× TAE = 20 mL 50× TAE + 980 mL su; 0,5× TBE = 50 mL 10× TBE + 950 mL su. 10× TBE şişesinde beyaz çökelti varsa yeni stok hazırlayın veya 5× stok olarak saklayın.",
+   "duration_min": 5,
+   "checklist": [
+    "Stok şişesi etiketlendi",
+    "Çalışma tamponu seyreltildi",
+    "Jel ve tankta aynı tampon kullanılıyor"
+   ],
+   "rea_tool": "calc"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Molecular Cloning: A Laboratory Manual (3rd ed.), Appendix 1",
+   "citation": "Sambrook, J. & Russell, D. W. (2001). Cold Spring Harbor Laboratory Press, Preparation of Reagents and Buffers (TAE and TBE Electrophoresis Buffers)."
+  },
+  {
+   "title": "History and principles of conductive media for standard DNA electrophoresis",
+   "citation": "Brody, J. R. & Kern, S. E. (2004). BioTechniques, 36(2), 214–216."
+  }
+ ]
+}
