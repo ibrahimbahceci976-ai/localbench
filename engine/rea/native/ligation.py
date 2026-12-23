@@ -102,6 +102,27 @@ def _flip_end(e: dict) -> dict:
             "overhang_seq": rx.revcomp(e["overhang_seq"]) if e["overhang_seq"] else "", "end": e["end"]}
 
 
+_DEFINITE_DNA = frozenset("ACGT")
+
+
+def _overhang_span(rec: dict) -> tuple[int, int]:
+    """Top-strand overhang base counts (left 5' overhang k, right 3' overhang m) carried inside rec['sequence']."""
+    left, right = rec["left"], rec["right"]
+    k = len(left["overhang_seq"]) if left["overhang"] > 0 else 0
+    m = len(right["overhang_seq"]) if right["overhang"] < 0 else 0
+    return k, m
+
+
+def has_overlapping_cuts(rec: dict) -> bool:
+    """True when two cuts overlap inside a fragment (e.g. neoschizomers AatII+ZraI or SmaI+XmaI on one site).
+
+    When len(sequence) < k + m, the fragment's top-strand overhang intervals collide: flipping it would slice
+    with a negative bound and fabricate a 0 bp sequence / impossible circular product.
+    """
+    k, m = _overhang_span(rec)
+    return len(rec["sequence"]) < k + m
+
+
 def flip(rec: dict) -> dict:
     """The same fragment read from the other strand, kept in the same top-strand convention.
 
@@ -112,8 +133,12 @@ def flip(rec: dict) -> dict:
     to the front, the old left 5' overhang leaves the top strand (the bottom strand now carries it), and 3'
     overhangs move the other way. Concatenating top strands therefore keeps working after a flip."""
     s, left, right = rec["sequence"], rec["left"], rec["right"]
-    k = len(left["overhang_seq"]) if left["overhang"] > 0 else 0
-    m = len(right["overhang_seq"]) if right["overhang"] < 0 else 0
+    k, m = _overhang_span(rec)
+    if len(s) < k + m:
+        raise ValueError(
+            f"overlapping cuts on fragment {rec.get('id', '?')}: length {len(s)} bp < overhang span {k + m} bp "
+            f"({left.get('enzyme')}/{right.get('enzyme')})"
+        )
     core = s[k: len(s) - m] if m else s[k:]
     head = rx.revcomp(right["overhang_seq"]) if right["overhang"] > 0 else ""
     tail = rx.revcomp(left["overhang_seq"]) if left["overhang"] < 0 else ""
@@ -134,6 +159,8 @@ def compatible(up: dict, down: dict, allow_blunt: bool = False) -> dict:
     if up["overhang"] == 0:
         return {"ok": bool(allow_blunt), "reason": "blunt ends: possible but non-directional and inefficient"
                 if allow_blunt else "blunt ligation is switched off"}
+    if not (set(up["overhang_seq"]) <= _DEFINITE_DNA and set(down["overhang_seq"]) <= _DEFINITE_DNA):
+        return {"ok": False, "reason": f"ambiguous base in overhang ({up['overhang_seq']} vs {down['overhang_seq']})"}
     if up["overhang_seq"] != down["overhang_seq"]:
         return {"ok": False, "reason": f"overhangs do not anneal ({up['overhang_seq']} vs {down['overhang_seq']})"}
     return {"ok": True, "reason": f"{up['end']} {up['overhang_seq']} anneals"}
@@ -174,7 +201,11 @@ def products(backbones: list[dict], inserts: list[dict], enzymes: list[str], all
     """Every circular vector+insert product whose two junctions both anneal, longest backbone first."""
     out: list[dict] = []
     for b in sorted(backbones, key=lambda r: -r["length"]):
+        if has_overlapping_cuts(b):
+            continue
         for ins in sorted(inserts, key=lambda r: -r["length"]):
+            if has_overlapping_cuts(ins):
+                continue
             hits = []
             for cand in (ins, flip(ins)):
                 j1 = junction(b, cand, enzymes, allow_blunt)
@@ -204,6 +235,8 @@ def vector_reassembly(backbone: dict, others: list[dict], enzymes: list[str], al
     gel-purified: the planner reports it, but does not model its efficiency."""
     out = []
     for f in others:
+        if has_overlapping_cuts(f):
+            continue
         for cand in (f, flip(f)):
             if (junction(backbone, cand, enzymes, allow_blunt)["ok"]
                     and junction(cand, backbone, enzymes, allow_blunt)["ok"]):
@@ -218,8 +251,10 @@ def plan(vector_seq: str, insert_seq: str, enzymes: list[str], vector_circular: 
     vfrags, vsum = fragment_records("vector", vector_seq, enzymes, vector_circular)
     ifrags, isum = fragment_records("insert", insert_seq, enzymes, insert_circular)
     prods = products(vfrags, ifrags, enzymes, allow_blunt)
-    religation = [self_circularisation(f, enzymes, allow_blunt) for f in vfrags if f["cut_ends"] == 2]
-    insert_self = [self_circularisation(f, enzymes, allow_blunt) for f in ifrags if f["cut_ends"] == 2]
+    religation = [self_circularisation(f, enzymes, allow_blunt)
+                  for f in vfrags if f["cut_ends"] == 2 and not has_overlapping_cuts(f)]
+    insert_self = [self_circularisation(f, enzymes, allow_blunt)
+                   for f in ifrags if f["cut_ends"] == 2 and not has_overlapping_cuts(f)]
     used = sorted({p["backbone"] for p in prods})
     by_id = {f["id"]: f for f in vfrags}
     reassembly = {b: vector_reassembly(by_id[b], [f for f in vfrags if f["id"] != b], enzymes, allow_blunt)
@@ -253,13 +288,24 @@ def plan(vector_seq: str, insert_seq: str, enzymes: list[str], vector_circular: 
                                 "colonies must be screened for orientation",
                       "suppressed_by": "cut with two different enzymes that leave different overhangs",
                       "active": True})
+    plan_warnings = []
+    for mol, frags in (("vector", vfrags), ("insert", ifrags)):
+        bad = [f for f in frags if has_overlapping_cuts(f)]
+        if bad:
+            desc = ", ".join(
+                f"{f['id']} ({f['length']} bp, {f['left']['enzyme']}/{f['right']['enzyme']})" for f in bad
+            )
+            plan_warnings.append(
+                f"{mol}: overlapping cuts (e.g. neoschizomers on the same site) produced invalid fragment(s) "
+                f"{desc}; excluded from ligation — select one enzyme per recognition site"
+            )
     recommended = next((p["id"] for p in prods if p["directional"]), prods[0]["id"] if prods else None)
     return {"enzymes": enzymes, "vector": vsum, "insert": isum,
             "fragments": {"vector": vfrags, "insert": ifrags},
             "products": prods, "n_products": len(prods), "recommended": recommended,
             "religation": religation, "insert_self_ligation": insert_self, "reassembly": reassembly,
             "risks": risks, "dephosphorylated": bool(dephosphorylated), "allow_blunt": bool(allow_blunt),
-            "backbones_used": used}
+            "backbones_used": used, "warnings": plan_warnings}
 
 
 def _why_no_product(result: dict, allow_blunt: bool) -> list[str]:
@@ -366,6 +412,7 @@ class LigationTool(NativeTool):
                    bool(params.get("insert_circular", False)), allow_blunt,
                    bool(params.get("dephosphorylated", True)))
         res["vector"]["name"], res["insert"]["name"] = vname, iname
+        warnings.extend(res.get("warnings", ()))
         if not res["products"]:
             warnings.extend(_why_no_product(res, allow_blunt))
         if any(p["blunt"] for p in res["products"]):
