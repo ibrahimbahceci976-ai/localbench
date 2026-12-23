@@ -207,3 +207,77 @@ def test_trimming_stops_the_build_when_a_database_it_must_keep_is_not_there():
         BUILD.trim_databases_yml("---\nRfam:\n  version: 1\nsnapgene:\n  version: 2\n")
     with pytest.raises(ValueError, match="layout changed"):
         BUILD.trim_databases_yml("---\n# every key indented, so nothing matches\n  Rfam:\n    version: 1\n")
+
+
+# --- PR #7 audit: Important #2 (OpenCloning URL catalog allowlist), Important #4 (testdata), Small #1 (archives)
+
+def test_mit_opencloning_url_catalog_is_exempt_only_at_its_exact_path(tmp_path):
+    ok = tmp_path / "python313" / "Lib" / "site-packages" / "opencloning" / "catalogs" / "snapgene.yaml"
+    ok.parent.mkdir(parents=True)
+    ok.write_text("pUC19: https://example.test/puc19\n", encoding="utf-8")
+    assert BUILD.audit_package(tmp_path) == []
+
+    # Same filename anywhere else must STILL be caught.
+    bad = tmp_path / "toolchains" / "snapgene.yaml"
+    bad.parent.mkdir(parents=True)
+    bad.write_text("not allowed here\n", encoding="utf-8")
+    assert BUILD.audit_package(tmp_path) == ["toolchains/snapgene.yaml"]
+
+
+def test_audit_catches_extended_archive_formats_nested_archives_and_prefixed_data_names(tmp_path):
+    import io as _io
+    import tarfile as _tarfile
+    import zipfile as _zip
+
+    # Prefixed and directory-nested data names (while keeping .py/.txt safe)
+    assert BUILD.forbidden_name("snapgene_features.csv")
+    assert BUILD.forbidden_name("snapgene/ozellik.csv")
+    assert BUILD.forbidden_name("data/fpbase/table.tsv")
+    assert not BUILD.forbidden_name("snapgene_reader.py")
+
+    # .whl, .egg, .jar, .tar, .tar.bz2, .tar.xz
+    for ext in (".whl", ".egg", ".jar"):
+        with _zip.ZipFile(tmp_path / f"pkg{ext}", "w") as z:
+            z.writestr("inner/snapgene_features.csv", "x")
+    for ext, mode in ((".tar", "w"), (".tar.bz2", "w:bz2"), (".tar.xz", "w:xz")):
+        with _tarfile.open(tmp_path / f"arc{ext}", mode) as t:
+            info = _tarfile.TarInfo("fpbase/items.json")
+            info.size = 2
+            t.addfile(info, _io.BytesIO(b"{}"))
+
+    # Nested archive: .tar.gz inside .zip
+    inner_buf = _io.BytesIO()
+    with _tarfile.open(fileobj=inner_buf, mode="w:gz") as t:
+        info = _tarfile.TarInfo("deep/snapgene.csv")
+        info.size = 1
+        t.addfile(info, _io.BytesIO(b"a"))
+    with _zip.ZipFile(tmp_path / "outer.zip", "w") as z:
+        z.writestr("nested.tar.gz", inner_buf.getvalue())
+
+    hits = BUILD.audit_package(tmp_path)
+    assert "pkg.whl!inner/snapgene_features.csv" in hits
+    assert "pkg.egg!inner/snapgene_features.csv" in hits
+    assert "pkg.jar!inner/snapgene_features.csv" in hits
+    assert "arc.tar!fpbase/items.json" in hits
+    assert "arc.tar.bz2!fpbase/items.json" in hits
+    assert "arc.tar.xz!fpbase/items.json" in hits
+    assert "outer.zip!nested.tar.gz!deep/snapgene.csv" in hits
+
+
+def test_audit_catches_snapgene_or_fpbase_records_inside_testdata_json_and_csv(tmp_path):
+    import json as _json
+
+    td = tmp_path / "toolchains" / "plannotate" / "testdata"
+    td.mkdir(parents=True)
+    # Clean 2-DB golden file must pass
+    clean = ROOT / "tools" / "testdata" / "plannotate_open2db_annotations.json"
+    assert clean.is_file(), "2-DB golden file must exist in tools/testdata"
+    (td / "example_fasta_annotations_open2db.json").write_text(clean.read_text(encoding="utf-8"), encoding="utf-8")
+    assert BUILD.audit_package(tmp_path) == []
+
+    # Leaked SnapGene record in JSON or CSV must fail
+    (td / "leak.json").write_text(_json.dumps({"examples": {"x.fa": {"annotations": [{"database": "snapgene"}]}}}), encoding="utf-8")
+    (td / "leak.csv").write_text("sseqid,db,Feature\naraC,snapgene,araC\n", encoding="utf-8")
+    hits = BUILD.audit_package(tmp_path)
+    assert any("leak.json" in h for h in hits)
+    assert any("leak.csv" in h for h in hits)

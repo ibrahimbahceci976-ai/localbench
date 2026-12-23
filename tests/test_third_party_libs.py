@@ -642,3 +642,63 @@ def test_the_real_expectation_set_really_carries_a_database_per_annotation():
         assert dbs <= set(PLW.ALL_DATABASES), (name, dbs)
     anns = data["pXampl3.fa"]["annotations"]                                   # 19 features with all four databases
     assert len(PLW.expected_for(anns, PLW.OPEN_DATABASES)) < len(anns), "trimming must cost features, or the note lies"
+
+
+def test_pure_python_swissprot_gzip_lookup_works_without_rg_or_gzip_exe(tmp_path):
+    import gzip as _gzip
+
+    gz = tmp_path / "swissprot.csv.gz"
+    out = tmp_path / "hits.csv"
+    with _gzip.open(gz, "wt", encoding="utf-8", newline="\n") as fh:
+        fh.write("P0A9E1,araC,L-arabinose regulatory protein\n")
+        fh.write("Q99999,other,Unrelated protein\n")
+        fh.write("P62593,bla,Beta-lactamase TEM\n")
+    rc = PLW._lookup_swissprot_gz("P0A9E1|P62593", gz, out)
+    assert rc == 0
+    lines = out.read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 2 and lines[0].startswith("P0A9E1,araC,") and lines[1].startswith("P62593,bla,")
+
+
+def test_open2db_golden_file_contains_only_openly_licensed_databases():
+    golden = ROOT / "tools" / "testdata" / "plannotate_open2db_annotations.json"
+    assert golden.is_file()
+    data = _json.loads(golden.read_text(encoding="utf-8"))
+    assert data["meta"]["databases"] == ["Rfam", "swissprot"]
+    assert len(data["examples"]) == 10
+    for name, ex in data["examples"].items():
+        assert isinstance(ex["full_4db_count"], int) and ex["full_4db_count"] > 0
+        for ann in ex["annotations"]:
+            assert ann["database"] in ("Rfam", "swissprot"), (name, ann["database"])
+
+
+@pytest.mark.skipif(not (ROOT / "toolchains" / "plannotate" / "venv" / "Scripts" / "python.exe").is_file(),
+                    reason="pLannotate not installed")
+def test_plannotate_trimmed_2db_selftest_passes_without_gzip_exe_on_path(tmp_path):
+    """Real 2-DB (Rfam + swissprot) run with msys64/gzip.exe stripped from PATH must match the 2-DB golden file."""
+    import importlib.util
+    import os as _os
+    import subprocess as _sp
+
+    spec = importlib.util.spec_from_file_location("bfp_2db_test", ROOT / "tools" / "build_full_portable.py")
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    full_yml = ROOT / "toolchains" / "plannotate" / "venv" / "Lib" / "site-packages" / "plannotate" / "data" / "data" / "databases.yml"
+    trimmed_yml = tmp_path / "databases.yml"
+    trimmed_yml.write_text(build.trim_databases_yml(full_yml.read_text(encoding="utf-8")), encoding="utf-8")
+
+    # Strip any msys64 / gzip folder from inherited PATH to simulate the portable package environment.
+    clean_path = _os.pathsep.join(
+        p for p in _os.environ.get("PATH", "").split(_os.pathsep) if "msys" not in p.lower()
+    )
+    env = dict(_os.environ, PATH=clean_path, REA_PLANNOTATE_YAML=str(trimmed_yml))
+    pl_py = ROOT / "toolchains" / "plannotate" / "venv" / "Scripts" / "python.exe"
+    r = _sp.run([str(pl_py), "-I", str(ROOT / "tools" / "plannotate_win.py"), "--selftest", "pXampl3.fa", "pBTK562.fa"],
+                cwd=ROOT, env=env, capture_output=True, text=True, timeout=600)
+    assert r.returncode == 0, r.stderr[-1500:]
+    out = _json.loads(r.stdout.strip().splitlines()[-1])
+    assert out["trimmed"] is True and out["databases"] == ["Rfam", "swissprot"]
+    for name in ("pXampl3.fa", "pBTK562.fa"):
+        res = out["plasmids"][name]
+        assert res["identical"] is True, (name, res["missing"], res["extra"])
+    assert "araC" in out["plasmids"]["pXampl3.fa"]["features"], "Swiss-Prot gzip lookup must resolve P0A9E1 -> araC"
+    assert "GFP" in out["plasmids"]["pBTK562.fa"]["features"]

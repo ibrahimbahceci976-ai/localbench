@@ -210,8 +210,8 @@ def _():
     if out["trimmed"]:
         full = sum(v["expected_full"] for v in plasmids.values())
         here = sum(v["expected"] for v in plasmids.values())
-        note = (f"; veri tabanları: {', '.join(dbs)} (SnapGene/FPbase pakete konmadı, bu yüzden "
-                f"{full - here} özellik beklenmiyor: {here}/{full})")
+        note = (f"; veri tabanları: {', '.join(dbs)} (SnapGene/FPbase pakete konmadı; "
+                f"2-DB altın küme: {here} özellik, tam 4-DB: {full})")
     return f"{len(plasmids)}/{len(plasmids)} plazmit birebir ({', '.join(plasmids)}){note}"
 
 

@@ -19,6 +19,7 @@ The lighter tools/build_portable.py (embeddable Python, EMBOSS only) is unchange
 """
 from __future__ import annotations
 
+import io
 import os
 import pathlib
 import shutil
@@ -90,20 +91,74 @@ def trim_databases_yml(text: str, keep: tuple[str, ...] = KEEP_DBS) -> str:
 # while copying, so the archive slipped through until 23 Dec 2026; audit_package() is the check that reads inside
 # archives, and it runs after the package is written.
 FORBIDDEN_DATA = ("snapgene.", "fpbase.")
-ARCHIVE_SUFFIXES = (".tar.gz", ".tgz", ".zip")
+FORBIDDEN_PREFIXES = ("snapgene_", "snapgene-", "fpbase_", "fpbase-")
+FORBIDDEN_DIRS = frozenset({"snapgene", "fpbase"})
+DATA_EXTS = (
+    ".csv", ".tsv", ".json", ".yaml", ".yml", ".fasta", ".fa", ".fna", ".faa", ".gb", ".gbk",
+    ".dmnd", ".nin", ".nhr", ".nsq", ".ndb", ".not", ".ntf", ".nto", ".pin", ".phr", ".psq",
+    ".gz", ".bz2", ".xz",
+)
+ZIP_SUFFIXES = (".zip", ".whl", ".egg", ".jar")
+TAR_SUFFIXES = (".tar.gz", ".tgz", ".tar", ".tar.bz2", ".tbz2", ".tar.xz", ".txz")
+ARCHIVE_SUFFIXES = TAR_SUFFIXES + ZIP_SUFFIXES
+# Exact path allowlist for MIT OpenCloning's SnapGene plasmid URL dictionary (names -> public web URLs, NOT
+# pLannotate's unlicensed feature/sequence compilation; required by opencloning.catalogs on import).
+ALLOWED_PATHS = frozenset({
+    "python313/Lib/site-packages/opencloning/catalogs/snapgene.yaml",
+})
 
 
 def forbidden_name(name: str) -> bool:
-    """True for a SnapGene/FPbase data file. Biopython's own SnapGeneIO.py reader is not one of them."""
-    return pathlib.PurePosixPath(name.replace("\\", "/")).name.lower().startswith(FORBIDDEN_DATA)
+    """True for a SnapGene/FPbase data file. Biopython's SnapGeneIO.py and plain code/notes are not flagged."""
+    p = pathlib.PurePosixPath(name.replace("\\", "/"))
+    base = p.name.lower()
+    if base.startswith(FORBIDDEN_DATA):
+        return True
+    if any(base.endswith(ext) for ext in DATA_EXTS):
+        if base.startswith(FORBIDDEN_PREFIXES):
+            return True
+        if any(seg.lower() in FORBIDDEN_DIRS for seg in p.parts[:-1]):
+            return True
+    return False
+
+
+def _scan_archive_bytes(prefix: str, low_name: str, raw: bytes, depth: int = 0, max_depth: int = 3) -> list[str]:
+    """Recursively inspect zip/tar/whl/egg/jar archives (and nested archives up to max_depth) for forbidden files."""
+    hits: list[str] = []
+    try:
+        if low_name.endswith(ZIP_SUFFIXES):
+            with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                for info in z.infolist():
+                    if info.is_dir():
+                        continue
+                    mname = info.filename
+                    if forbidden_name(mname):
+                        hits.append(f"{prefix}!{mname}")
+                    elif depth < max_depth and mname.lower().endswith(ARCHIVE_SUFFIXES):
+                        hits.extend(_scan_archive_bytes(f"{prefix}!{mname}", mname.lower(), z.read(mname), depth + 1, max_depth))
+        else:
+            with tarfile.open(fileobj=io.BytesIO(raw), mode="r:*") as t:
+                for m in t.getmembers():
+                    if not m.isfile():
+                        continue
+                    mname = m.name
+                    if forbidden_name(mname):
+                        hits.append(f"{prefix}!{mname}")
+                    elif depth < max_depth and mname.lower().endswith(ARCHIVE_SUFFIXES):
+                        fh = t.extractfile(m)
+                        if fh is not None:
+                            hits.extend(_scan_archive_bytes(f"{prefix}!{mname}", mname.lower(), fh.read(), depth + 1, max_depth))
+    except (tarfile.TarError, zipfile.BadZipFile, OSError, EOFError) as e:
+        hits.append(f"{prefix}!<okunamadi: {e}>")
+    return hits
 
 
 def archive_members(path: pathlib.Path) -> list[str]:
     low = path.name.lower()
-    if low.endswith(".zip"):
+    if low.endswith(ZIP_SUFFIXES):
         with zipfile.ZipFile(path) as z:
             return z.namelist()
-    with tarfile.open(path) as t:
+    with tarfile.open(path, mode="r:*") as t:
         return t.getnames()
 
 
@@ -119,19 +174,49 @@ def strip_source_archive(src: pathlib.Path, dst: pathlib.Path) -> list[str]:
     return dropped
 
 
+def _testdata_has_forbidden_db(path: pathlib.Path) -> bool:
+    """Detect SnapGene/FPbase annotation records inside testdata JSON/CSV expectation files."""
+    import csv as _csv
+    import json as _json
+
+    low = path.name.lower()
+    if low.endswith(".json"):
+        data = _json.loads(path.read_text(encoding="utf-8"))
+        examples = data.get("examples", {}) if isinstance(data, dict) else {}
+        if isinstance(examples, dict):
+            for ex in examples.values():
+                if isinstance(ex, dict):
+                    for ann in ex.get("annotations", ()):
+                        if isinstance(ann, dict) and str(ann.get("database", "")).lower() in ("snapgene", "fpbase"):
+                            return True
+        return False
+    if low.endswith(".csv"):
+        with path.open("r", encoding="utf-8", errors="replace", newline="") as fh:
+            for row in _csv.DictReader(fh):
+                db = str(row.get("db") or row.get("database") or "").strip().lower()
+                if db in ("snapgene", "fpbase"):
+                    return True
+    return False
+
+
 def audit_package(root: pathlib.Path) -> list[str]:
-    """Every SnapGene/FPbase data file in the package, loose or inside an archive. Empty list = clean."""
+    """Every SnapGene/FPbase data file in the package, loose, inside (nested) archives, or in testdata records."""
     hits = []
     for f in root.rglob("*"):
         if not f.is_file():
             continue
         rel_path = f.relative_to(root).as_posix()
-        if forbidden_name(f.name):
+        if rel_path in ALLOWED_PATHS:
+            continue
+        if forbidden_name(rel_path):
             hits.append(rel_path)
         elif f.name.lower().endswith(ARCHIVE_SUFFIXES):
+            hits.extend(_scan_archive_bytes(rel_path, f.name.lower(), f.read_bytes()))
+        elif "testdata" in [seg.lower() for seg in pathlib.PurePosixPath(rel_path).parts[:-1]] and f.suffix.lower() in (".json", ".csv"):
             try:
-                hits += [f"{rel_path}!{m}" for m in archive_members(f) if forbidden_name(m)]
-            except (tarfile.TarError, zipfile.BadZipFile, OSError) as e:
+                if _testdata_has_forbidden_db(f):
+                    hits.append(f"{rel_path}!<icerik: snapgene/fpbase kaydi>")
+            except Exception as e:
                 hits.append(f"{rel_path}!<okunamadi: {e}>")
     return sorted(hits)
 
@@ -322,7 +407,13 @@ def main() -> int:
     shutil.copytree(T / "bin", D / "bin")
     shutil.copytree(T / "infernal" / "bin", D / "infernal" / "bin")
     shutil.copy2(SRC / "toolchains" / "msys64" / "usr" / "bin" / "msys-2.0.dll", D / "infernal" / "bin")
-    shutil.copytree(T / "testdata", D / "testdata")
+    td = D / "testdata"
+    td.mkdir()
+    for fa in ("pXampl3.fa", "random_dna.fa"):
+        if (T / "testdata" / fa).is_file():
+            shutil.copy2(T / "testdata" / fa, td / fa)
+    shutil.copy2(SRC / "tools" / "testdata" / "plannotate_open2db_annotations.json",
+                 td / "example_fasta_annotations_open2db.json")
     (D / "source").mkdir()
     stripped = D / "source" / "pLannotate-fa77888-veri-cikarildi.tar.gz"
     dropped = strip_source_archive(T / "pLannotate-fa77888.tar.gz", stripped)
