@@ -14,6 +14,13 @@ installed and three Windows incompatibilities are worked around here, in REA-Lab
      with many protein hits -> the same search is run without the shell, patterns read from a file.
 Privacy: BLAST+ usage reporting to NCBI is switched off (BLAST_USAGE_REPORT=false); no HTML map is written (the
 pLannotate HTML loads Bokeh from a CDN). Nothing in an annotation run contacts the network.
+
+Licence status of THIS file (audit of 22 December 2026): REA-Lab's own engine and web application never load
+pLannotate -- there is no `import plannotate` anywhere under engine/ or applications/, and annotation is reached
+only by running this script with pLannotate's own interpreter. This script, however, imports the GPL-3.0 modules
+in-process and patches their internals, so it must be treated as a work combined with GPL-3.0 code, not as
+"separate process, nothing embedded". Keep that boundary: code that has to touch pLannotate objects belongs here,
+never in engine/. See THIRD_PARTY_NOTICES.md and library/adr/ADR-002.
 """
 from __future__ import annotations
 

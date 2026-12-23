@@ -34,6 +34,8 @@ STEP_KEYS = {"id", "tool", "example", "params", "kind", "scenario", "substitute"
 SKIP_SCENARIO = "scenario"
 SKIP_KIND = "kind"
 SKIP_DUPLICATE = "duplicate-tool"
+# Shown wherever an example's label would be shown, when the sequence came from the user instead.
+OWN_TEXT_LABEL = "kendi diziniz (yapıştırılan metin)"
 
 
 class ProtocolError(RuntimeError):
@@ -161,7 +163,11 @@ def resolve_inputs(st: dict, own=None, catalogue_: dict | None = None) -> tuple[
         if not isinstance(value, str) or not value.strip():
             raise ValueError("empty sequence input")
         inputs[st["substitute"]] = value
-        source.update(mode="text", example=None, label="", kind="", substituted=[st["substitute"]])
+        # An empty label and kind made the record read as "source unknown" in the report and the interface
+        # (audit of 22 December 2026, small item 4). Say plainly where the sequence came from, and keep the
+        # step's own input kind: the user's text was put into exactly that slot.
+        source.update(mode="text", example=None, label=OWN_TEXT_LABEL, kind=st.get("kind") or "",
+                      substituted=[st["substitute"]])
     else:
         raise ValueError(f"unknown input mode '{mode}'")
     return inputs, source

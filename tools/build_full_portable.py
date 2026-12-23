@@ -104,14 +104,14 @@ pause
 """
 
 OPENCLONING_BAT = r"""@echo off
-rem OpenCloning backend (API sunucusu) - yalnizca bu bilgisayarda: http://127.0.0.1:8000
+rem OpenCloning backend (API sunucusu) - yalnizca bu bilgisayarda: http://127.0.0.1:8790
 rem Not: /docs sayfasi Swagger arayuzunu internetten (CDN) yukler; API'nin kendisi yereldir.
 title OpenCloning backend
 cd /d "%~dp0"
 set PYTHONHOME=
 set PYTHONPATH=
-echo OpenCloning backend: http://127.0.0.1:8000/version   (kapatmak icin pencereyi kapatin)
-"%~dp0python313\python.exe" -I -X utf8 -m uvicorn opencloning.main:app --host 127.0.0.1 --port 8000
+echo OpenCloning backend: http://127.0.0.1:8790/version   (kapatmak icin pencereyi kapatin)
+"%~dp0python313\python.exe" -I -X utf8 -m uvicorn opencloning.main:app --host 127.0.0.1 --port 8790
 pause
 """
 
@@ -129,7 +129,7 @@ CALISTIRMA
    (2-5 dakika). Sonunda "SONUC: 8/8 bilesen calisiyor" yazmalidir.
 4. "pLannotate.bat" -> otomatik plazmit anotasyonu. Bir FASTA/GenBank dosyasini bu dosyanin uzerine surukleyin;
    sonuc (GenBank + CSV) ciktilar\\pLannotate klasorune yazilir.
-5. "OpenCloning-Sunucu.bat" -> OpenCloning klonlama sunucusu (API), yalnizca 127.0.0.1:8000.
+5. "OpenCloning-Sunucu.bat" -> OpenCloning klonlama sunucusu (API), yalnizca 127.0.0.1:8790.
 
 Windows "Bilgisayariniz korundu" uyarisi gosterirse: "Ek bilgi" -> "Yine de calistir".
 

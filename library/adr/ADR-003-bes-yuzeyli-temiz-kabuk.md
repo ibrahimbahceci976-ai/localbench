@@ -5,7 +5,7 @@
 - **Etkilenen modüller:** `applications/web/static/index.html`, `app.css`, `app.js`, `labkit.js`, `nativetools.js`, `protocol.js`
 
 ## Bağlam
-Mevcut arayüz protein tezgâhı + Protokol sekmesi üzerine kurulu. SeqViz/OVE plazmit haritası, restriksiyon/jel, primer tasarımı, klonlama sihirbazları, karşılaştırma sekmesi ve yerel AI eklendiğinde tek sayfalık buton yığını kullanılabilirliği bozar. `applications/web/server.py` statik dosya beyaz listesi (`STATIC`) ve katı CSP (`default-src 'self'`) korunmalıdır.
+Mevcut arayüz protein tezgâhı + Protokol sekmesi üzerine kurulu. SeqViz/OVE plazmit haritası, restriksiyon/jel, primer tasarımı, klonlama sihirbazları, karşılaştırma sekmesi ve yerel AI eklendiğinde tek sayfalık buton yığını kullanılabilirliği bozar. `applications/web/server.py` statik dosya beyaz listesi (`STATIC`) ve katı CSP korunmalıdır. (22 Ara 2026 denetimi: bu ADR CSP'yi `default-src 'self'` diye anıyordu; gerçek değer daha katı — `default-src 'none'` ve her kaynak türü tek tek açılıyor; 23 Aralık'ta `frame-ancestors 'none'` de eklendi.)
 
 ## Karar (Öneri)
 1. **5 Sıralı Çalışma Yüzeyi (Üst Gezinme):**

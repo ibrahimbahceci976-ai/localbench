@@ -19,6 +19,8 @@
    - `cross_check_with`: bağımsız açık kaynak doğrulayıcı kimliği (varsa)
 2. **İzole Adaptör Kuralı:**
    - GPL/ayrı-venv araçları çekirdek Python sürecine doğrudan `import` edilmez; `subprocess` veya `127.0.0.1` alt süreç adaptörü üzerinden çağrılır ve yokluğunda uygulama çökmez (`status: "unavailable"`).
+   - **Sınırı net yazalım (22 Ara 2026 denetimi):** bu kural REA-Lab'in *kendi* sürecini (motor + web uygulaması) kapsar; `engine/` ve `applications/` içinde pLannotate'e ait tek bir `import` yoktur. Ancak sarmalayıcı betiğin kendisi ayrı bir mesele: `tools/plannotate_win.py` pLannotate'in kendi yorumlayıcısında çalışır, `plannotate.annotate`/`plannotate.resources` modüllerini **aynı süreçte** `import` eder ve iç ayrıntılarını (`NamedTemporaryFile`, `shlex`, `subprocess`) yamalar. Dolayısıyla "REA-Lab koduna gömülmedi" ifadesi *motor* için doğru, *o dosya* için değildir: `tools/plannotate_win.py` GPL-3 kodla birleşik bir yapıt sayılmalı ve dağıtım kararında (H maddesi) öyle değerlendirilmelidir. Yeni GPL-3 araç zincirlerinin (pLannotate 1.2.5, DIAMOND 2.2.9) eklendiği `THIRD_PARTY_NOTICES.md` "Ürün kararı bekleyen" listesine yazıldı.
+   - Kayıt defteri uygulandığında `license_tag` bu ayrımı taşıyacak: motor tarafı `GPL-3.0-external`, sarmalayıcı dosya `GPL-3.0-combined` (alan henüz koda girmedi; Dilim 2A).
 3. **`JobManager` + `ResourceGate` Genişletmesi:**
    - 16 GB RAM üst sınırı için eşzamanlı en fazla **1 `cpu_heavy` iş** + en fazla **2 `cpu_light`/`cpu_medium` iş** politikası uygulanır.
    - `state.py` `REA_STATE_DB` ortam değişkenini destekler; testler `research/state.db` dosyasını kirletmez.

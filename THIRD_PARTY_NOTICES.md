@@ -1,6 +1,7 @@
 # Üçüncü taraf bileşenler ve lisans kayıtları
 
-Son güncelleme: 2026-12-10 (dal `gece/2026-12-10-kutuphaneler`). Etiketler bir rapordan kopyalanmadı: her satır,
+Son güncelleme: 2026-12-23 (dal `gece/2026-12-23-denetim-duzeltmeleri`; 22 Aralık denetiminin lisans düzeltmeleri).
+Etiketler bir rapordan kopyalanmadı: her satır,
 kullanılan sabit sürümün kendi LICENSE dosyasından veya paket meta verisinden okundu. "Kontrol edilmedi" yazan yerler
 açık iştir. Bu dosya hukuki görüş değildir.
 
@@ -27,7 +28,7 @@ açık iştir. Bu dosya hukuki görüş değildir.
 | Open Vector Editor | 18.3.6, npm sha512 `nTVKhLQQ…` (`tools/fetch_ove.py`) | İsteğe bağlı: tam plazmit düzenleyici (tarayıcı); yalnızca `labkit.js` `drawSeqEditor` ile açılır | MIT, "Copyright (c) 2017 Teselagen Biotechnology" (paket LICENSE okundu) | Git-ignore'lu `static/vendor/ove/` (~5 MB). **Dikkat:** paketin içinde hizalama aracı var; kullanılırsa dizileri `http://j5server.teselagen.com`'a POST eder. Arayüzde etkinleştirilmedi; sunucu CSP'si (`connect-src 'self'`) isteği tarayıcıda reddediyor (denendi). Google Fonts kullanmıyor; yazı tipleri yerel. Alt bağımlılıklarının lisans envanteri çıkarılmadı |
 | OpenCloning backend (`opencloning`) | 3.0.0 (ayrı ortam `.venv-oc`, Python 3.13) | İsteğe bağlı, **ayrı sanal ortam**: `requirements-opencloning.txt`. Ana `.venv`'e girmez (Python ≥3.12, Biopython ≥1.87, pydna 5.5.17b1 ister). Yalnızca 127.0.0.1'de çalıştırılır | MIT (paket METADATA `License-Expression`; pakette LICENSE dosyası yok). Bağımlılıkları: opencloning-linkml 2.0.2 MIT; pydna 5.5.17b1 BSD; Biopython 1.88 Biopython lisansı | Çalışıyor: kesim (EcoRI), gerçek `.ab1` iziyle Sanger hizalaması test edildi. **Veri notu:** `/repository_id/*` ve `/genome_coordinates` uç noktaları tasarımı gereği NCBI/Addgene/iGEM vb.'ye istek atar; bunlar kullanılırsa "veriler bu bilgisayardan çıkmaz" ifadesi o işlem için geçerli olmaz. Diğer uç noktalar (kesim, PCR, Gibson, Golden Gate, Sanger hizalama…) yereldir |
 | edlib (OpenCloning bağımlılığı) | 1.3.9.post1, PyPI kaynak sha256 `b0fb6e85…` | PyPI'da Windows paketi yok; `tools/build_edlib_windows.py` ile pip'ten gelen Zig C++ derleyicisiyle yerel derlendi (yönetici izni / MSVC gerekmedi) | MIT ("Copyright (c) 2014 Martin Šošić", proje deposu) | Doğruluk: 600 rastgele karşılaştırmada düz dinamik programlama ile 0 fark; testte de kontrol ediliyor. Wheel `toolchains/wheels/` (git-ignore) |
-| pLannotate | 1.2.5, git commit `fa77888f` (ayrı ortam `toolchains/plannotate/venv`, Python 3.11) | İsteğe bağlı: otomatik plazmit anotasyonu. `tools/setup_plannotate.py` kurar, `tools/plannotate_win.py` çalıştırır. pLannotate kodu değiştirilmedi; Windows uyumsuzlukları (kilitli geçici dosyalar, ters eğik çizgili yollar) REA-Lab'in kendi sarmalayıcısında çözüldü | **GPL-3.0** (depo LICENSE okundu) | **Dağıtım kararı gerekir** (GPL-3; primer3/EMBOSS GPL-2 sorusuyla aynı türden ama daha güçlü). Ayrı süreç olarak çağrılır, REA-Lab koduna gömülmedi |
+| pLannotate | 1.2.5, git commit `fa77888f` (ayrı ortam `toolchains/plannotate/venv`, Python 3.11) | İsteğe bağlı: otomatik plazmit anotasyonu. `tools/setup_plannotate.py` kurar, `tools/plannotate_win.py` çalıştırır. pLannotate kodu değiştirilmedi; Windows uyumsuzlukları (kilitli geçici dosyalar, ters eğik çizgili yollar) REA-Lab'in kendi sarmalayıcısında çözüldü | **GPL-3.0** (depo LICENSE okundu) | **Dağıtım kararı gerekir** (GPL-3; primer3/EMBOSS GPL-2 sorusuyla aynı türden ama daha güçlü). Ayrı süreç olarak çağrılır: `engine/` ve `applications/` içinde tek bir `import plannotate` yoktur, REA-Lab'in kendi süreci pLannotate'i hiç yüklemez. **Düzeltme (22 Ara 2026 denetimi):** buna karşılık sarmalayıcı `tools/plannotate_win.py` pLannotate'in kendi yorumlayıcısıyla çalışır, `plannotate.annotate` ve `plannotate.resources` modüllerini aynı süreçte `import` eder ve iç ayrıntılarını (`NamedTemporaryFile`, `shlex`, `subprocess`) yamalar; bu dosya GPL-3 kodla **birleşik yapıt** sayılmalıdır. "REA-Lab koduna gömülmedi" ifadesi motor için doğru, bu dosya için değil |
 | pLannotate veri tabanları | v1.2.0 `BLAST_dbs.tar.gz`, sha256 `34c7bacb…` (886 MB açılmış) | pLannotate'in arama veri tabanları: SnapGene ortak özellikleri, FPbase, Swiss-Prot (2021_03), Rfam 14.5 | **Okunmadı / karışık:** Swiss-Prot CC BY 4.0, Rfam CC0, FPbase ve SnapGene özellik derlemesinin lisansı belirtilmemiş | Yalnızca yerel kullanım; dağıtılan pakete konmamalı (lisans netleşmeden) |
 | NCBI BLAST+ | 2.17.0 win64, sha256 `ccde8788…` (NCBI md5 de eşleşti) | pLannotate için `blastn` | Kamu malı ("United States Government Work", pakette LICENSE okundu) | **Kullanım raporu NCBI'ye gider** (pakette BLAST_PRIVACY); sarmalayıcı `BLAST_USAGE_REPORT=false` ile kapatıyor |
 | DIAMOND | 2.2.9 Windows, sha256 `72c38e1b…` | pLannotate için protein araması (Swiss-Prot, FPbase) | GPL-3.0 (GitHub depo lisansı) | Ayrı ikili, ayrı süreç |
@@ -40,6 +41,11 @@ açık iştir. Bu dosya hukuki görüş değildir.
   "bilinmeyen/desteklenmeyen" raporlamasında yalnızca açıklama amaçlıdır.
 
 ## Ürün kararı bekleyen (kesinleşmemiş)
+- **pLannotate 1.2.5 ve DIAMOND 2.2.9 (ikisi de GPL-3.0) projeye sonradan eklendi.** Önceki özetlerdeki "yeni GPL
+  bağımlılığı yok" ifadesi bu iki araç zinciri için geçerli değildir; GPL-2 (EMBOSS, primer3-py) sorusunun daha
+  güçlü bir sürümü masaya geldi. Ayrıca `tools/plannotate_win.py` GPL-3 modülleri aynı süreçte `import` ettiği için
+  birleşik yapıttır (yukarıdaki pLannotate satırı). Karar İbrahim'in hukuki envanterindeki H maddelerine yazılmalı;
+  bu dosya kararı vermez, durumu kaydeder.
 - Primer3 (primer3-py, GPL-2.0-or-later) ürüne bağlanacak mı, yoksa yalnızca doğrulama oracle'ı olarak mı kalacak? (EMBOSS ile aynı GPL sorusu)
 - EMBOSS ikililerini REA-Lab paketiyle dağıtmak mı, yoksa kullanıcının ayrı kurmasını mı istemek (GPL-2 yükümlülükleri).
 - Mol* paketinin içindeki alt bağımlılıkların lisans envanteri çıkarılmadan dağıtılan pakete girmesi.
