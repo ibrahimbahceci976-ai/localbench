@@ -19,7 +19,7 @@ from typing import Optional
 
 from ..registry.schema import ToolSpec
 
-ERROR_CODES = ("invalid_input", "invalid_parameter", "numerical", "resource", "internal")
+ERROR_CODES = ("invalid_input", "invalid_parameter", "numerical", "resource", "unavailable", "internal")
 RESULT_SCHEMA = "rea-lab.native-result"
 RESULT_SCHEMA_VERSION = "1.0.0"
 

@@ -43,6 +43,8 @@ const CD_LIMITS = [
     "internetten TaxID veya tablo indirilmez.",
   "Protein dizisinin korunduğu hem DNA Chisel (MIT) kısıtı hem de bağımsız NCBI Standart Genetik Kod (Tablo 1) " +
     "ve Biopython çapraz kontrolüyle doğrulanır; mitokondriyal veya alternatif genetik kodlar desteklenmez.",
+  "Terminal durdurma kodonu (TAA/TAG/TGA) hedef konakta tercih edilen eşanlamlı durdurma kodonuna dönüştürülebilir " +
+    "(protein çevirisi '*' korunur); amber/opal sonlanma kritikse 3' ucunu doğrulayın.",
 ];
 
 const CD_REFS = [
@@ -74,6 +76,8 @@ const CD = Object.assign({
 const CDX = {
   busy: false,
   saving: false,
+  runSeq: 0,
+  unavailableReason: null,
   err: null,
   res: null,
   job: null,
@@ -140,31 +144,38 @@ function cdEnzymeCheck(raw, knownList) {
   return { names, unknown: [], tooMany: names.length > CD_MAX_ENZYMES };
 }
 
+function cdStrictNum(v) {
+  if (v === "" || v == null || typeof v === "boolean") return NaN;
+  if (typeof v === "string" && v.trim() === "") return NaN;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : NaN;
+}
+
 function cdValidateParams(state, knownEnzymes) {
   const s = state || CD;
   const fasta = cdFasta(s.sequence, "cds");
   if (!fasta) return { ok: false, field: "sequence", message: "Kodlama dizisi (CDS) gerekli." };
-  const gcMinPct = Number(s.gc_min);
-  const gcMaxPct = Number(s.gc_max);
-  if (s.gc_min === "" || !Number.isFinite(gcMinPct) || gcMinPct < 15 || gcMinPct > 85) {
+  const gcMinPct = cdStrictNum(s.gc_min);
+  const gcMaxPct = cdStrictNum(s.gc_max);
+  if (!Number.isFinite(gcMinPct) || gcMinPct < 15 || gcMinPct > 85) {
     return { ok: false, field: "gc_min", message: "Minimum GC% 15 ile 85 arasında olmalı." };
   }
-  if (s.gc_max === "" || !Number.isFinite(gcMaxPct) || gcMaxPct < 15 || gcMaxPct > 85) {
+  if (!Number.isFinite(gcMaxPct) || gcMaxPct < 15 || gcMaxPct > 85) {
     return { ok: false, field: "gc_max", message: "Maksimum GC% 15 ile 85 arasında olmalı." };
   }
-  if (gcMinPct >= gcMaxPct || (gcMaxPct - gcMinPct) < 5) {
+  if (gcMinPct >= gcMaxPct || Math.round((gcMaxPct - gcMinPct) * 1e6) / 1e6 < 5) {
     return { ok: false, field: "gc_min", message: "GC% aralığı geçersiz: minimum < maksimum ve fark en az %5 olmalı." };
   }
-  const gcWin = Number(s.gc_window);
-  if (s.gc_window === "" || !Number.isInteger(gcWin) || gcWin < 0 || gcWin > 500 || (gcWin > 0 && gcWin < 15)) {
+  const gcWin = cdStrictNum(s.gc_window);
+  if (!Number.isInteger(gcWin) || gcWin < 0 || gcWin > 500 || (gcWin > 0 && gcWin < 15)) {
     return { ok: false, field: "gc_window", message: "GC penceresi 0 (kapalı) veya 15–500 nt tam sayı olmalı." };
   }
-  const maxHp = Number(s.max_homopolymer);
-  if (s.max_homopolymer === "" || !Number.isInteger(maxHp) || maxHp < 0 || maxHp > 12 || (maxHp > 0 && maxHp < 4)) {
+  const maxHp = cdStrictNum(s.max_homopolymer);
+  if (!Number.isInteger(maxHp) || maxHp < 0 || maxHp > 12 || (maxHp > 0 && maxHp < 4)) {
     return { ok: false, field: "max_homopolymer", message: "Homopolimer sınırı 0 (kapalı) veya 4–12 tam sayı olmalı." };
   }
-  const seed = Number(s.seed);
-  if (s.seed === "" || !Number.isInteger(seed) || seed < 0 || seed > 2147483647) {
+  const seed = cdStrictNum(s.seed);
+  if (!Number.isInteger(seed) || seed < 0 || seed > 2147483647) {
     return { ok: false, field: "seed", message: "Tohum (seed) 0 ile 2147483647 arasında tam sayı olmalı." };
   }
   const enz = cdEnzymeCheck(s.avoid_enzymes, knownEnzymes);
@@ -203,6 +214,7 @@ function cdSummary(res) {
 
 function cdLoadSequence(fasta, label) {
   CD.sequence = cdFasta(fasta, label || "cds");
+  CDX.runSeq += 1;
   CDX.err = null;
   CDX.res = null;
   CDX.job = null;
@@ -215,6 +227,9 @@ async function cdLoadCatalogues() {
     CDX.fetchingHosts = true;
     try {
       const h = await api("/api/native/codon/hosts");
+      CDX.unavailableReason = (h && h.available === false)
+        ? (h.unavailable_reason || "Kodon optimizasyonu için isteğe bağlı paketler kurulu değil.")
+        : null;
       CDX.hosts = (h && Array.isArray(h.hosts) && h.hosts.length) ? h.hosts : CD_FALLBACK_HOSTS;
     } catch (e) {
       CDX.hosts = CD_FALLBACK_HOSTS;
@@ -265,6 +280,10 @@ async function cdLoadExample() {
       CD.max_homopolymer = ex.params.max_homopolymer ?? 5;
       CD.seed = ex.params.seed ?? 42;
     }
+    CDX.runSeq += 1;
+    CDX.res = null;
+    CDX.job = null;
+    CDX.key = "";
     CDX.err = null;
     cdSave();
   } catch (e) {
@@ -276,6 +295,7 @@ async function cdLoadExample() {
 }
 
 function cdPullWorkbench() {
+  if (CDX.busy) { toast("Kodon optimizasyonu sürerken yeni dizi yüklenemez."); return; }
   const d = typeof doc === "function" ? doc() : null;
   if (!d) { toast("Tezgâhta açık belge yok."); return; }
   if (d.type !== "dna") { toast("Tezgâhtaki etkin belge DNA değil (protein dizisi optimize edilemez)."); return; }
@@ -313,6 +333,7 @@ async function cdRun() {
     if (S.view === "codon") renderCodon();
     return;
   }
+  const seq = ++CDX.runSeq;
   CDX.busy = true;
   CDX.err = null;
   if (S.view === "codon") renderCodon();
@@ -329,9 +350,11 @@ async function cdRun() {
     }
     let j = posted;
     for (let i = 0; i < 400 && (j.status === "queued" || j.status === "running"); i++) {
+      if (seq !== CDX.runSeq) return;
       await new Promise(res => setTimeout(res, 150));
-      j = await api("/api/jobs/" + posted.id);
+      j = await api("/api/jobs/" + encodeURIComponent(posted.id));
     }
+    if (seq !== CDX.runSeq) return;
     if (j.status !== "done") {
       throw Object.assign(
         new Error(trMsg((j.error_detail || {}).message || j.error || "iş tamamlanamadı")),
@@ -343,13 +366,16 @@ async function cdRun() {
     CDX.key = v.fasta + "\u0000" + JSON.stringify(v.params);
     CDX.err = null;
   } catch (e) {
+    if (seq !== CDX.runSeq) return;
     CDX.res = null;
     CDX.job = null;
     CDX.key = "";
     CDX.err = { message: e.message || String(e), field: e.field || null };
   } finally {
-    CDX.busy = false;
-    if (S.view === "codon") renderCodon();
+    if (seq === CDX.runSeq) {
+      CDX.busy = false;
+      if (S.view === "codon") renderCodon();
+    }
   }
 }
 
@@ -377,6 +403,7 @@ async function cdSaveToInventory() {
     CDX.invList = null;
     if (typeof INVX === "object" && INVX) INVX.data = null;
     toast(`${res.optimized_name} envantere kaydedildi (var/state.db).`);
+    if (S.view === "codon") cdLoadCatalogues();
   } catch (e) {
     toast("Envantere kaydedilemedi: " + (e.message || e));
   } finally {
@@ -443,6 +470,7 @@ function renderCodon() {
 
     body = `
       ${stale ? `<div class="warns" role="status">Girdiler veya parametreler son koşudan sonra değişti; güncel sonuç için yeniden çalıştırın.</div>` : ""}
+      ${r.stop_codon_changed ? `<div class="warns" role="status">Not: Terminal durdurma kodonu <code>${cdEsc(r.original_stop_codon)}</code> → <code>${cdEsc(r.optimized_stop_codon)}</code> olarak hedef konakta tercih edilen eşanlamlı durdurma kodonuna dönüştürüldü (protein çevirisi korunur).</div>` : ""}
       <div class="cd-head">
         <div>
           <h3 class="cd-title">${cdEsc(r.optimized_name)}</h3>
@@ -505,11 +533,11 @@ function renderCodon() {
       </details>
 
       <div class="row dg-exp">
-        <a class="btn ghost sm" href="/api/jobs/${cdEsc(CDX.job)}/file/optimized.fasta" download>Optimize FASTA</a>
-        <a class="btn ghost sm" href="/api/jobs/${cdEsc(CDX.job)}/export/csv" download>Kodon tablosu (CSV)</a>
-        <a class="btn ghost sm" href="/api/jobs/${cdEsc(CDX.job)}/export/json" download>Sonuç (JSON)</a>
-        <a class="btn ghost sm" href="/api/jobs/${cdEsc(CDX.job)}/evidence" download>Kanıt kaydı</a>
-        <a class="btn ghost sm" href="/api/jobs/${cdEsc(CDX.job)}/report" target="_blank" rel="noopener">Koşu raporu</a>
+        <a class="btn ghost sm" href="/api/jobs/${cdEsc(encodeURIComponent(CDX.job || ""))}/file/optimized.fasta" download>Optimize FASTA</a>
+        <a class="btn ghost sm" href="/api/jobs/${cdEsc(encodeURIComponent(CDX.job || ""))}/export/csv" download>Kodon tablosu (CSV)</a>
+        <a class="btn ghost sm" href="/api/jobs/${cdEsc(encodeURIComponent(CDX.job || ""))}/export/json" download>Sonuç (JSON)</a>
+        <a class="btn ghost sm" href="/api/jobs/${cdEsc(encodeURIComponent(CDX.job || ""))}/evidence" download>Kanıt kaydı</a>
+        <a class="btn ghost sm" href="/api/jobs/${cdEsc(encodeURIComponent(CDX.job || ""))}/report" target="_blank" rel="noopener">Koşu raporu</a>
         <span class="muted mono">iş ${cdEsc(CDX.job)}</span>
       </div>`;
   } else {
@@ -566,7 +594,7 @@ function renderCodon() {
           <input id="cd-enz" class="in mono${errField("avoid_enzymes")}" value="${cdEsc(CD.avoid_enzymes)}" spellcheck="false" autocomplete="off" placeholder="EcoRI,BamHI,HindIII,BsaI">
         </label>
         <div class="lc-chips">
-          ${CD_PRESETS.map((p, i) => `<button type="button" class="btn ghost sm" data-cdpreset="${i}">${cdEsc(p.label)}</button>`).join("")}
+          ${CD_PRESETS.map((p, i) => `<button type="button" class="btn ghost sm" data-cdpreset="${i}" ${CDX.busy ? "disabled" : ""}>${cdEsc(p.label)}</button>`).join("")}
         </div>
         <p class="muted cl-enzinfo">${CDX.enzymes
           ? `${cdEsc(CDX.enzymes.enzymes.length)} enzim katalogda · seçili: ${cdEsc(enz.names.length)}/${CD_MAX_ENZYMES}`
@@ -584,6 +612,7 @@ function renderCodon() {
         <div class="dg-form pr-bar">
           <button type="button" class="btn primary" id="cd-run" ${CDX.busy || !cdReady() ? "disabled" : ""}>${CDX.busy ? "Optimize ediliyor…" : "Kodonları optimize et"}</button>
         </div>
+        ${CDX.unavailableReason ? `<div class="warns" role="status">${cdEsc(CDX.unavailableReason)}</div>` : ""}
         ${CDX.err ? `<div class="warns err" role="alert">${cdEsc(CDX.err.message)}</div>` : ""}
         <p class="muted lc-caveat">Gizlilik: Yalnızca ayar tercihleri <code>localStorage</code>'da tutulur; DNA dizileri tarayıcı kalıcı belleğine yazılmaz ve dışarıya gönderilmez.</p>
       </section>
@@ -625,6 +654,7 @@ function renderCodon() {
     }
   });
   $$("[data-cdpreset]").forEach(b => b.onclick = () => {
+    if (CDX.busy) return;
     const p = CD_PRESETS[Number(b.dataset.cdpreset)];
     if (!p) return;
     CD.avoid_enzymes = p.value;

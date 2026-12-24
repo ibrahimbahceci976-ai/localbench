@@ -290,18 +290,26 @@ def ligation(result: dict, params: dict, inputs_text: dict) -> list:
 
 
 def codon(result: dict, inputs_text: dict) -> list:
-    """Cross-check native.codon translation preservation and GC% against Biopython."""
+    """Cross-check native.codon translation preservation and GC% against Biopython using raw job inputs."""
     try:
         import Bio
         from Bio.Seq import Seq
         from Bio.SeqUtils import gc_fraction
     except ImportError as e:
         return [_not_run("translation_identity", f"Biopython not installed ({e})")]
+    raw_text = (inputs_text or {}).get("sequence") or ""
+    if not isinstance(raw_text, str) or not raw_text.strip():
+        return [_not_run("translation_identity", "input coding sequence text not available")]
+    raw_lines = [ln.strip() for ln in raw_text.replace("\r\n", "\n").replace("\r", "\n").split("\n")]
+    raw_input_seq = "".join("".join(ln.split()) for ln in raw_lines if ln and not ln.startswith(">")).upper()
     orig = (result.get("original_sequence") or "").upper()
     opt = (result.get("optimized_sequence") or "").upper()
-    if not orig or not opt or len(orig) % 3 != 0 or len(opt) % 3 != 0:
+    if (
+        not raw_input_seq or not orig or not opt
+        or len(raw_input_seq) % 3 != 0 or len(orig) % 3 != 0 or len(opt) % 3 != 0
+    ):
         return [_not_run("translation_identity", "missing or non-triplet coding sequence")]
-    ref_orig_aa = str(Seq(orig).translate(table=1))
+    ref_orig_aa = str(Seq(raw_input_seq).translate(table=1))
     ref_opt_aa = str(Seq(opt).translate(table=1))
     eng_aa = str(result.get("protein_sequence") or "")
     ref_gc = round(gc_fraction(opt) * 100.0, 2)
@@ -309,10 +317,10 @@ def codon(result: dict, inputs_text: dict) -> list:
     subj = str(result.get("name") or "cds")
     return [
         {"name": "translation_identity", "subject": subj, "executed": True,
-         "agree": (ref_orig_aa == ref_opt_aa == eng_aa),
-         "reference": f"Biopython {Bio.__version__} Seq.translate(table=1)",
-         "reference_value": len(ref_opt_aa), "engine_value": len(eng_aa),
-         "tolerance": "exact amino-acid identity (NCBI Table 1)"},
+         "agree": (raw_input_seq == orig and ref_orig_aa == ref_opt_aa == eng_aa),
+         "reference": f"Biopython {Bio.__version__} Seq.translate(table=1) on raw input & optimised CDS",
+         "reference_value": len(ref_orig_aa), "engine_value": len(eng_aa),
+         "tolerance": "exact input identity and amino-acid identity (NCBI Table 1)"},
         {"name": "gc_after_pct", "subject": subj, "executed": True,
          "agree": (eng_gc is not None and abs(float(eng_gc) - ref_gc) <= 0.02),
          "reference": f"Biopython {Bio.__version__} Bio.SeqUtils.gc_fraction",

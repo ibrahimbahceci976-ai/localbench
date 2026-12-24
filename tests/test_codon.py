@@ -26,7 +26,8 @@ def test_codon_is_registered_and_documented():
     assert "10.1093/nar/15.3.1281" in " ".join(spec["references"])
     assert "10.1093/bioinformatics/btaa558" in " ".join(spec["references"])
     assert "native.codon" in evidence.NATIVE_LIMITATIONS
-    assert len(evidence.NATIVE_LIMITATIONS["native.codon"]) == 3
+    assert len(evidence.NATIVE_LIMITATIONS["native.codon"]) == 4
+    assert any("stop codon" in s.lower() for s in evidence.NATIVE_LIMITATIONS["native.codon"])
 
 
 def test_offline_only_hosts_never_open_a_network_socket(monkeypatch):
@@ -234,3 +235,94 @@ def test_job_manager_evidence_and_biopython_crosscheck(tmp_path):
         assert crosscheck.for_job({"tool": "native.codon", "status": "failed"}, payload, {}) == []
     finally:
         mgr.pool.shutdown(wait=True)
+
+
+def test_crosscheck_codon_verifies_raw_inputs_text_and_detects_tampering():
+    fasta = examples_data.codon_demo_fasta()
+    inp, _ = codon.TOOL.prepare({}, {"sequence": fasta})
+    res = codon.TOOL.run({}, inp)
+
+    # Clean run agrees against raw inputs_text
+    checks_ok = crosscheck.codon(res, {"sequence": fasta})
+    assert len(checks_ok) == 2 and all(c["executed"] and c["agree"] for c in checks_ok)
+
+    # Tampered original_sequence inside result must be caught against raw inputs_text
+    tampered = dict(res, original_sequence="ATGGCTGCTTAA", optimized_sequence="ATGGCTGCTTAA",
+                    protein_sequence="MAA*")
+    checks_bad = crosscheck.codon(tampered, {"sequence": fasta})
+    tr_check = next(c for c in checks_bad if c["name"] == "translation_identity")
+    assert tr_check["executed"] is True and tr_check["agree"] is False
+
+    # Missing inputs_text cannot claim agreement
+    checks_missing = crosscheck.codon(res, {})
+    assert checks_missing[0]["executed"] is False
+
+
+def test_optimized_name_slugs_never_collide_and_terminal_stop_change_is_reported():
+    # TAG terminal stop in E. coli is typically optimised to TAA -> must be reported explicitly
+    fasta = ">demo_tag\nATGAGACTAATACCCGGACGATAG\n"
+    res_ec = codon.TOOL.run({"host": "e_coli_316407", "gc_min": 0.25, "gc_max": 0.75,
+                             "gc_window": 0, "avoid_enzymes": ""}, {"sequence": fasta})
+    assert res_ec["optimized_name"] == "demo_tag_opt_e_coli"
+    assert res_ec["original_stop_codon"] == "TAG"
+    assert res_ec["optimized_stop_codon"] in codon.STOP_CODONS
+    assert res_ec["stop_codon_changed"] is (res_ec["optimized_stop_codon"] != "TAG")
+
+    res_mm = codon.TOOL.run({"host": "m_musculus_10090", "gc_min": 0.25, "gc_max": 0.75,
+                             "gc_window": 0, "avoid_enzymes": ""}, {"sequence": fasta})
+    res_mmd = codon.TOOL.run({"host": "m_musculus_domesticus_10092", "gc_min": 0.25, "gc_max": 0.75,
+                              "gc_window": 0, "avoid_enzymes": ""}, {"sequence": fasta})
+    assert res_mm["optimized_name"] == "demo_tag_opt_m_musculus"
+    assert res_mmd["optimized_name"] == "demo_tag_opt_m_musculus_domesticus"
+    assert res_mm["optimized_name"] != res_mmd["optimized_name"]
+
+
+def test_core_server_and_registry_start_cleanly_without_optional_codon_packages():
+    """K1 regression: simulate stdlib-only / portable / Docker env without dnachisel/numpy/python_codon_tables."""
+    import subprocess
+    probe = r"""
+import importlib.abc, sys, json, pathlib
+BLOCKED = {"dnachisel", "python_codon_tables", "numpy"}
+class _Blocker(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path, target=None):
+        if fullname.split(".")[0] in BLOCKED:
+            raise ModuleNotFoundError(f"simulated missing package: {fullname}")
+        return None
+sys.meta_path.insert(0, _Blocker())
+root = pathlib.Path(sys.argv[1])
+sys.path.insert(0, str(root / "engine"))
+sys.path.insert(0, str(root / "applications" / "web"))
+import server
+from rea.native import codon, orf, registry
+from rea.native.base import ToolError
+hosts_info = server.native_codon_hosts()
+prep_code = run_code = None
+try:
+    codon.TOOL.prepare({}, {"sequence": "ATGGCTGCTTAA"})
+except ToolError as e:
+    prep_code = e.code
+try:
+    codon.TOOL.run({}, {"sequence": "ATGGCTGCTTAA"})
+except ToolError as e:
+    run_code = e.code
+orf_res = orf.TOOL.run({"min_aa": 10}, {"sequence": ">x\nATG" + "GCT" * 12 + "TAA\n"})
+print(json.dumps({
+    "has_codon": "native.codon" in registry.ids(),
+    "hosts_available": hosts_info["available"],
+    "hosts_count": len(hosts_info["hosts"]),
+    "reason_present": bool(hosts_info["unavailable_reason"]),
+    "prep_code": prep_code,
+    "run_code": run_code,
+    "orf_ok": len(orf_res["orfs"]) >= 1,
+}))
+"""
+    proc = subprocess.run([sys.executable, "-c", probe, str(ROOT)], capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stderr
+    out = __import__("json").loads(proc.stdout)
+    assert out["has_codon"] is True
+    assert out["hosts_available"] is False
+    assert out["hosts_count"] == 0
+    assert out["reason_present"] is True
+    assert out["prep_code"] == "unavailable"
+    assert out["run_code"] == "unavailable"
+    assert out["orf_ok"] is True

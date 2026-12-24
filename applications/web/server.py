@@ -143,7 +143,9 @@ def native_examples() -> dict:
 def native_codon_hosts() -> dict:
     """Locally bundled offline codon tables and limits for native.codon."""
     from rea.native import codon as cd
-    return {"hosts": cd.available_hosts(), "methods": list(cd.METHODS),
+    avail, reason = cd.dependencies_status()
+    return {"available": avail, "unavailable_reason": reason,
+            "hosts": cd.available_hosts(), "methods": list(cd.METHODS),
             "max_enzymes": cd.MAX_ENZYMES, "min_cds_nt": cd.MIN_CDS_NT, "max_cds_nt": cd.MAX_CDS_NT}
 
 
@@ -560,7 +562,8 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     job = JOBS.submit(body["tool"], body.get("params") or {}, body.get("inputs") or {}, mode)
                 except ToolError as e:           # typed error for native tools: {error, code, field}
-                    return self._send(400, {"error": e.message, "code": e.code, "field": e.field})
+                    status = 503 if e.code == "unavailable" else 400
+                    return self._send(status, {"error": e.message, "code": e.code, "field": e.field})
                 return self._send(201, job)
             m = re.fullmatch(r"/api/jobs/([\w-]+)/cancel", path)
             if m:

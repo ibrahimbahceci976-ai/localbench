@@ -35,5 +35,5 @@ def describe(tool_id: str) -> dict:
              interface={"inputs": [p.name for p in t.spec.params if p.type in ("structure", "alignment", "sequence")],
                         "result_schema": "rea-lab.native-result 1.x (result.json)",
                         "errors": "ToolError {code, message, field}; code in invalid_input, invalid_parameter, "
-                                  "numerical, resource, internal"})
+                                  "numerical, resource, unavailable, internal"})
     return d

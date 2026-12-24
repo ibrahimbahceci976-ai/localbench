@@ -138,6 +138,10 @@ async function invOpenIn(source, id, target) {
       return;
     }
     if (target === "codon") {
+      if (typeof CDX === "object" && CDX && CDX.busy) {
+        toast("Kodon optimizasyonu sürerken yeni dizi aktarılamaz.");
+        return;
+      }
       if (typeof cdLoadSequence === "function") cdLoadSequence(fasta, rec.name);
       else if (typeof CD === "object" && CD) { CD.sequence = fasta; }
       if (typeof nav === "function") nav("codon");

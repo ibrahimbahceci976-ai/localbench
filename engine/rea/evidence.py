@@ -175,7 +175,10 @@ NATIVE_LIMITATIONS = {
                      "(CC0-1.0); no TaxID is ever fetched from the internet.",
                      "Translation preservation is enforced by DNA Chisel (MIT) and independently re-checked against "
                      "NCBI Standard Genetic Code (Table 1); non-standard mitochondrial or alternative genetic codes "
-                     "are not supported."],
+                     "are not supported.",
+                     "A terminal stop codon (TAA/TAG/TGA) may be replaced by a synonymous stop codon preferred by "
+                     "the target host (preserving '*' in translation); verify the 3' stop codon when specific "
+                     "amber/opal termination behaviour matters."],
 }
 
 

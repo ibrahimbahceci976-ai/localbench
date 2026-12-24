@@ -27,10 +27,8 @@ import re
 import threading
 from typing import Any
 
-import dnachisel as dc
-import numpy as np
-import python_codon_tables as pct
-from dnachisel.DnaOptimizationProblem import NoSolutionError
+# Optional dependencies (dnachisel, numpy, python_codon_tables) are imported lazily via _load_deps()
+# so the standard-library core server, portable zip, and Docker image always start cleanly without them.
 
 from ..registry.schema import Param, ToolSpec
 from . import restriction
@@ -98,8 +96,49 @@ _ENZYME_BY_LOWER: dict[str, str] = {name.lower(): name for name in restriction.E
 _RNG_LOCK = threading.Lock()
 
 
+def _load_deps():
+    """Lazily import optional codon-optimisation packages (dnachisel, numpy, python_codon_tables)."""
+    missing: list[str] = []
+    try:
+        import dnachisel as dc
+        from dnachisel.DnaOptimizationProblem import NoSolutionError
+    except ImportError:
+        dc = NoSolutionError = None
+        missing.append("dnachisel")
+    try:
+        import numpy as np
+    except ImportError:
+        np = None
+        missing.append("numpy")
+    try:
+        import python_codon_tables as pct
+    except ImportError:
+        pct = None
+        missing.append("python_codon_tables")
+    if missing:
+        raise ToolError(
+            "unavailable",
+            f"Kodon optimizasyonu için isteğe bağlı paket(ler) kurulu değil: {', '.join(missing)}. "
+            "Kurulum: pip install -r requirements-lib.txt (yalnız MIT/CC0/BSD paketler).",
+        )
+    return dc, NoSolutionError, np, pct
+
+
+def dependencies_status() -> tuple[bool, str | None]:
+    """Check whether optional codon-optimisation packages are importable without raising."""
+    try:
+        _load_deps()
+        return True, None
+    except ToolError as exc:
+        return False, exc.message
+
+
 def available_hosts() -> list[dict[str, str]]:
-    """Return metadata for locally bundled offline host codon tables."""
+    """Return metadata for locally bundled offline host codon tables (empty if optional deps are missing)."""
+    try:
+        _, _, _, pct = _load_deps()
+    except ToolError:
+        return []
     bundled = set(pct.available_codon_tables_names)
     return [dict(h) for h in HOST_ORGANISMS if h["id"] in bundled]
 
@@ -234,6 +273,7 @@ def _as_int(val: Any, field: str, lo: int, hi: int) -> int:
 
 def load_local_codon_table(host_id: str) -> dict[str, dict[str, float]]:
     """Load a bundled codon usage table strictly from local python_codon_tables (never touches the network)."""
+    _, _, _, pct = _load_deps()
     if host_id not in HOST_BY_ID or host_id not in pct.available_codon_tables_names:
         raise ToolError("invalid_parameter", f"Desteklenmeyen yerel konak tablosu: '{host_id}'.", "host")
     return copy.deepcopy(pct.get_codons_table(host_id))
@@ -457,6 +497,7 @@ class CodonTool(NativeTool):
     }
 
     def prepare(self, params: dict, inputs: dict) -> tuple[dict, list]:
+        _load_deps()
         warnings: list[str] = []
         raw_seq = (inputs or {}).get("sequence", "")
         name, seq = parse_cds(raw_seq)
@@ -506,6 +547,7 @@ class CodonTool(NativeTool):
         return {"sequence": to_fasta(name, seq)}, warnings
 
     def run(self, params: dict, inputs: dict) -> dict:
+        dc, NoSolutionError, np, _ = _load_deps()
         name, orig_seq = parse_cds(inputs["sequence"])
         host = str(params.get("host", "e_coli_316407") or "e_coli_316407").strip()
         method = str(params.get("method", "use_best_codon") or "use_best_codon").strip()
@@ -588,7 +630,12 @@ class CodonTool(NativeTool):
             for enz in enzymes
         ]
 
-        opt_name = f"{name}_opt_{host.split('_')[0]}"
+        parts = host.split("_")
+        host_slug = "_".join(parts[:-1]) if len(parts) > 1 and parts[-1].isdigit() else host
+        opt_name = f"{name}_opt_{host_slug}"
+        orig_stop = orig_seq[-3:] if has_terminal_stop else None
+        opt_stop = opt_seq[-3:] if has_terminal_stop else None
+        stop_codon_changed = bool(has_terminal_stop and orig_stop != opt_stop)
         return {
             "name": name,
             "optimized_name": opt_name,
@@ -603,6 +650,9 @@ class CodonTool(NativeTool):
             "length_nt": len(orig_seq),
             "n_codons": n_codons,
             "has_terminal_stop": has_terminal_stop,
+            "original_stop_codon": orig_stop,
+            "optimized_stop_codon": opt_stop,
+            "stop_codon_changed": stop_codon_changed,
             "protein_length": len(orig_protein.rstrip("*")),
             "translation_verified": True,
             "all_constraints_passed": all_passed,
