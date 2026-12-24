@@ -5,11 +5,11 @@ Everything else (catalogue, job engine, exports, evidence, HTTP API) discovers i
 """
 from __future__ import annotations
 
-from . import conservation, ligation, orf, primer, restriction, superpose
+from . import codon, conservation, ligation, orf, primer, restriction, superpose
 from .base import NativeTool
 
 _TOOLS: dict[str, NativeTool] = {t.spec.id: t for t in (superpose.TOOL, conservation.TOOL, restriction.TOOL,
-                                                        orf.TOOL, primer.TOOL, ligation.TOOL)}
+                                                        orf.TOOL, primer.TOOL, ligation.TOOL, codon.TOOL)}
 
 
 def ids() -> list[str]:

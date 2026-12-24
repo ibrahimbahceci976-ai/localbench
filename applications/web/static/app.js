@@ -236,6 +236,7 @@ function render() {
   if (S.view === "cloning" && typeof renderCloning === "function") { sh.innerHTML = `<div class="view" id="cloning"></div>`; hideCtx(); renderCloning(); return; }
   if (S.view === "calc" && typeof renderLabCalc === "function") { sh.innerHTML = `<div class="view" id="labcalc"></div>`; hideCtx(); renderLabCalc(); return; }
   if (S.view === "inventory" && typeof renderInventory === "function") { sh.innerHTML = `<div class="view" id="inventory"></div>`; hideCtx(); renderInventory(); return; }
+  if (S.view === "codon" && typeof renderCodon === "function") { sh.innerHTML = `<div class="view" id="codon"></div>`; hideCtx(); renderCodon(); return; }
   if (S.view === "launcher" || !doc()) { S.view = "launcher"; sh.innerHTML = `<div class="view" id="launch">${launcher()}</div>`; bindLauncher(); hideCtx(); return; }
   sh.innerHTML = `<div class="split ${S.canvas.open ? "" : "no-canvas"} ${S.pane === "cv" ? "show-canvas" : ""}" id="split"
       style="--wb:${S.canvas.ratio}fr;--cv:${1 - S.canvas.ratio}fr">
@@ -268,6 +269,7 @@ function renderRail() {
       ${typeof renderCompare === "function" ? `<button data-nav="compare" ${S.view === "compare" ? 'aria-current="page"' : ""}>Karşılaştır</button>` : ""}
       ${typeof renderLabCalc === "function" ? `<button data-nav="calc" ${S.view === "calc" ? 'aria-current="page"' : ""}>Hesaplar</button>` : ""}
       ${typeof renderInventory === "function" ? `<button data-nav="inventory" ${S.view === "inventory" ? 'aria-current="page"' : ""}>Envanter</button>` : ""}
+      ${typeof renderCodon === "function" ? `<button data-nav="codon" ${S.view === "codon" ? 'aria-current="page"' : ""}>Kodon</button>` : ""}
     </nav>
     ${opts ? `<select class="doc-switch hide-s" id="doc-switch" aria-label="Etkin belge">${opts}</select>` : ""}
     <span class="grow"></span>
@@ -316,6 +318,7 @@ function nav(where) {
   else if (where === "cloning") { exitFocus(true); S.view = "cloning"; }
   else if (where === "calc") { exitFocus(true); S.view = "calc"; }
   else if (where === "inventory") { exitFocus(true); S.view = "inventory"; }
+  else if (where === "codon") { exitFocus(true); S.view = "codon"; }
   else if (where === "canvas") {
     const from = S.view;
     S.view = "workbench";
@@ -1518,6 +1521,7 @@ function commands() {
     ...(typeof nativeCommands === "function" ? nativeCommands() : []),
     ...(typeof protocolCommands === "function" ? protocolCommands() : []),
     ...(typeof inventoryCommands === "function" ? inventoryCommands() : []),
+    ...(typeof codonCommands === "function" ? codonCommands() : []),
   ];
 }
 function openPalette() {

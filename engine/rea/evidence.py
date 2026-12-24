@@ -168,6 +168,14 @@ NATIVE_LIMITATIONS = {
                         "taken as fully effective, which in a real reaction is a strong reduction, not a guarantee.",
                         "Products are cross-checked at runtime against pydna restriction_ligation_assembly when "
                         "pydna is installed; cut positions come from native.restriction (Biopython-validated)."],
+    "native.codon": ["High CAI alone does not guarantee high protein expression: mRNA secondary structure near the "
+                     "ribosome binding site (RBS), promoter strength, cryptic Shine-Dalgarno/splice sites and "
+                     "co-translational folding kinetics are not modelled.",
+                     "Optimisation uses only the 9 offline codon usage tables bundled in python_codon_tables "
+                     "(CC0-1.0); no TaxID is ever fetched from the internet.",
+                     "Translation preservation is enforced by DNA Chisel (MIT) and independently re-checked against "
+                     "NCBI Standard Genetic Code (Table 1); non-standard mitochondrial or alternative genetic codes "
+                     "are not supported."],
 }
 
 

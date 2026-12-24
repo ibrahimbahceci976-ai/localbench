@@ -137,6 +137,13 @@ async function invOpenIn(source, id, target) {
       toast(`${rec.name} klonlama paneline ${target === "cloning-vector" ? "vektör" : "insert"} olarak aktarıldı.`);
       return;
     }
+    if (target === "codon") {
+      if (typeof cdLoadSequence === "function") cdLoadSequence(fasta, rec.name);
+      else if (typeof CD === "object" && CD) { CD.sequence = fasta; }
+      if (typeof nav === "function") nav("codon");
+      toast(`${rec.name} Kodon optimizasyonu paneline aktarıldı.`);
+      return;
+    }
     if (target === "calc") {
       if (typeof LC_STATE === "object" && LC_STATE) {
         LC_STATE.tab = "ngpmol";
@@ -282,7 +289,8 @@ function invRenderSavedCard(x) {
       <button type="button" class="btn sm" data-invopen="item|${invEsc(x.id)}|workbench">Tezgâhta aç</button>
       ${(x.kind === "plasmid" || x.kind === "dna") ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|map">Harita</button>
         <button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|cloning-vector">Klonlama: Vektör</button>
-        <button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|cloning-insert">Klonlama: İnsert</button>` : ""}
+        <button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|cloning-insert">Klonlama: İnsert</button>
+        <button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|codon">Kodon</button>` : ""}
       ${isDna ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|calc">Hesaplar (ng↔pmol)</button>` : ""}
       <span class="grow"></span>
       <button type="button" class="btn ghost sm inv-del" data-invdel="${invEsc(x.id)}" data-invname="${invEsc(x.name)}" ${INVX.busy ? "disabled" : ""}>Sil</button>

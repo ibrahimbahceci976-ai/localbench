@@ -74,7 +74,8 @@ STATIC = {"/static/app.css": ("app.css", "text/css"), "/static/app.js": ("app.js
           "/static/cloning.js": ("cloning.js", "text/javascript"),
           "/static/compare.js": ("compare.js", "text/javascript"),
           "/static/labcalc.js": ("labcalc.js", "text/javascript"),
-          "/static/inventory.js": ("inventory.js", "text/javascript")}
+          "/static/inventory.js": ("inventory.js", "text/javascript"),
+          "/static/codon.js": ("codon.js", "text/javascript")}
 # Content-Security-Policy for the HTML pages. Everything (script, style, font, fetch/XHR, image) may only come from this
 # server: even a vendored library that tries to reach Google Fonts, NCBI or a CORS proxy (SeqViz bundles such code)
 # is stopped by the browser. 'unsafe-eval' is required by Mol* (WebAssembly / new Function); the classic page keeps
@@ -130,7 +131,20 @@ def native_examples() -> dict:
                 "inputs": {"vector": examples_data.cloning_vector_fasta(),
                            "insert": examples_data.insert_fasta()},
                 "params": {"enzymes": "EcoRI,HindIII", "vector_circular": True, "insert_circular": False,
-                           "dephosphorylated": True, "allow_blunt": False}}}}
+                           "dephosphorylated": True, "allow_blunt": False}}},
+            "native.codon": {"cds": {
+                "label": "Sentetik 210 nt CDS: nadir E. coli kodonları + EcoRI/BamHI/HindIII/BsaI + 9xA (yapay veri)",
+                "inputs": {"sequence": examples_data.codon_demo_fasta()},
+                "params": {"host": "e_coli_316407", "method": "use_best_codon",
+                           "gc_min": 0.35, "gc_max": 0.65, "gc_window": 50,
+                           "avoid_enzymes": "EcoRI,BamHI,HindIII,BsaI", "max_homopolymer": 5, "seed": 42}}}}
+
+
+def native_codon_hosts() -> dict:
+    """Locally bundled offline codon tables and limits for native.codon."""
+    from rea.native import codon as cd
+    return {"hosts": cd.available_hosts(), "methods": list(cd.METHODS),
+            "max_enzymes": cd.MAX_ENZYMES, "min_cds_nt": cd.MIN_CDS_NT, "max_cds_nt": cd.MAX_CDS_NT}
 
 
 def native_enzymes() -> dict:
@@ -435,6 +449,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, native_examples())
             if path == "/api/native/enzymes":
                 return self._send(200, native_enzymes())
+            if path == "/api/native/codon/hosts":
+                return self._send(200, native_codon_hosts())
             if path == "/api/resources":
                 return self._send(200, JOBS.gate.status())
             if path == "/api/examples":

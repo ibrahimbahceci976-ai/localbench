@@ -289,6 +289,38 @@ def ligation(result: dict, params: dict, inputs_text: dict) -> list:
     return out
 
 
+def codon(result: dict, inputs_text: dict) -> list:
+    """Cross-check native.codon translation preservation and GC% against Biopython."""
+    try:
+        import Bio
+        from Bio.Seq import Seq
+        from Bio.SeqUtils import gc_fraction
+    except ImportError as e:
+        return [_not_run("translation_identity", f"Biopython not installed ({e})")]
+    orig = (result.get("original_sequence") or "").upper()
+    opt = (result.get("optimized_sequence") or "").upper()
+    if not orig or not opt or len(orig) % 3 != 0 or len(opt) % 3 != 0:
+        return [_not_run("translation_identity", "missing or non-triplet coding sequence")]
+    ref_orig_aa = str(Seq(orig).translate(table=1))
+    ref_opt_aa = str(Seq(opt).translate(table=1))
+    eng_aa = str(result.get("protein_sequence") or "")
+    ref_gc = round(gc_fraction(opt) * 100.0, 2)
+    eng_gc = (result.get("after") or {}).get("gc_pct")
+    subj = str(result.get("name") or "cds")
+    return [
+        {"name": "translation_identity", "subject": subj, "executed": True,
+         "agree": (ref_orig_aa == ref_opt_aa == eng_aa),
+         "reference": f"Biopython {Bio.__version__} Seq.translate(table=1)",
+         "reference_value": len(ref_opt_aa), "engine_value": len(eng_aa),
+         "tolerance": "exact amino-acid identity (NCBI Table 1)"},
+        {"name": "gc_after_pct", "subject": subj, "executed": True,
+         "agree": (eng_gc is not None and abs(float(eng_gc) - ref_gc) <= 0.02),
+         "reference": f"Biopython {Bio.__version__} Bio.SeqUtils.gc_fraction",
+         "reference_value": ref_gc, "engine_value": eng_gc,
+         "tolerance": "0.02 %"},
+    ]
+
+
 def for_job(job: dict, payload: dict, inputs_text: dict) -> list:
     if job.get("status") != "done":
         return []
@@ -300,6 +332,8 @@ def for_job(job: dict, payload: dict, inputs_text: dict) -> list:
         return primer(payload.get("results") or {}, job.get("params", {}))
     if job["tool"] == "native.ligation":
         return ligation(payload.get("results") or {}, job.get("params", {}), inputs_text)
+    if job["tool"] == "native.codon":
+        return codon(payload.get("results") or {}, inputs_text)
     tool = job["tool"].split(".", 1)[1]
     if tool == "pepstats":
         return pepstats(payload.get("results"), inputs_text.get("sequence", ""))

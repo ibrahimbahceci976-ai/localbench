@@ -222,6 +222,25 @@ def primer_demo_fasta() -> str:
     return "".join(f">{name}\n{seq}\n" for name, seq in _PRIMER_DEMO)
 
 
+# Synthetic 210 nt CDS (69 aa + stop) with rare E. coli codons (AGA/AGG/CTA/ATA/CCC),
+# EcoRI (GAATTC), BamHI (GGATCC), HindIII (AAGCTT), BsaI (GGTCTC) and a 9xA homopolymer.
+_CODON_DEMO_SEQ = (
+    "ATG" "AGA" "CTA" "ATA" "CCC" "GGG" "AAT" "TCC" "CTA" "AGG"
+    "ATA" "ACA" "GGA" "TCC" "AGA" "CTA" "GTC" "CTA" "CCC" "AAA"
+    "AAA" "AAA" "GCT" "TCT" "AGA" "ATA" "CTA" "GGT" "CTC" "AGA"
+    "AGG" "CTA" "ATA" "CCC" "ACA" "GGA" "TCA" "AGA" "CTA" "ATA"
+    "CCC" "GGA" "AGA" "AGG" "CTA" "ATA" "TCC" "ACA" "GGA" "CTA"
+    "ATA" "AGA" "CCC" "ACA" "GGA" "CTA" "ATA" "AGG" "TCC" "CCC"
+    "AGA" "CTA" "ATA" "GGA" "ACA" "CTA" "AGA" "CCC" "ATA" "TAG"
+)
+
+
+def codon_demo_fasta() -> str:
+    """Synthetic 210 nt CDS with rare E. coli codons, EcoRI/BamHI/HindIII/BsaI sites and 9xA run (yapay veri)."""
+    lines = "\n".join(_CODON_DEMO_SEQ[i: i + 70] for i in range(0, len(_CODON_DEMO_SEQ), 70))
+    return f">ornek_cds_210nt sentetik CDS (yapay veri; EcoRI/BamHI/HindIII/BsaI + nadir kodonlar)\n{lines}\n" 
+
+
 def orf_demo_fasta() -> str:
     """The synthetic demo ORF sequence (285 nt, one 94 aa ORF in frame +1; not biological data)."""
     return _ORF_DEMO.read_text(encoding="utf-8")
