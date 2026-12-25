@@ -45,7 +45,11 @@ açık iştir. Bu dosya hukuki görüş değildir.
   bağımlılığı yok" ifadesi bu iki araç zinciri için geçerli değildir; GPL-2 (EMBOSS, primer3-py) sorusunun daha
   güçlü bir sürümü masaya geldi. Ayrıca `tools/plannotate_win.py` GPL-3 modülleri aynı süreçte `import` ettiği için
   birleşik yapıttır (yukarıdaki pLannotate satırı). Karar İbrahim'in hukuki envanterindeki H maddelerine yazılmalı;
-  bu dosya kararı vermez, durumu kaydeder.
+  bu dosya kararı vermez, durumu kaydeder. **Seçenekler ve öneri 25 Ara 2026'da ayrıştırıldı:
+  `library/adr/ADR-005-plannotate-gpl3-dagitim-karari.md`** — kullanım (serbest), paketle dağıtım (GPL-3
+  yükümlülükleri + birleşik yapıt) ve veri tabanı dağıtımı (SnapGene/FPbase derleme lisansı belirsiz) üç ayrı
+  sorudur; önerilen yol pLannotate'i paketle dağıtmayan isteğe bağlı dış araç olarak tutmaktır. Karar hâlâ
+  İbrahim'in; bu yüzden `native.plannotate` aracı yazılmadı ve arayüze anotasyon düğmesi eklenmedi.
 - **GPL modülünü kendi sürecine alan dosyaların tam listesi** (23 Ara 2026 denetimi, Önemsiz 7: önceki metin yalnız
   birini sayıyordu; 25 Ara 2026'da primer QC altın dosyası eklendi). Dördü de geliştirme/doğrulama aracıdır;
   `engine/` ve `applications/` bunların hiçbirini çağırmaz:
