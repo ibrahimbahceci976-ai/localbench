@@ -216,6 +216,173 @@ def primer(result: dict, params: dict | None = None) -> list:
     return out
 
 
+PRIMERQC_TOL = 1e-6         # kcal/mol and cal/(mol K): both sides sum the same NN table, so this is exact
+PRIMERQC_CHECK_CAP = 12     # two primers x (hairpin, self-dimer, 3' self-dimer) + two cross-dimers
+
+
+def _bio_duplex_dh_ds(seq: str, na_mm: float):
+    """Recover a perfect duplex's dH and dS from two Biopython ``Tm_NN`` calls (exact, concentration-free).
+
+    ``Tm = 1000 * dH / (dS + R ln k) - 273.15`` holds for both strand concentrations with the same dH and dS,
+    so the two equations determine them:
+    ``dH = R ln(k1/k2) / (1000 (1/T1 - 1/T2))`` and ``dS = 1000 dH / T1 - R ln k1``. This is an independent
+    derivation: Biopython sums its own DNA_NN3 table and applies its own saltcorr=5 correction."""
+    import math
+
+    from Bio.SeqUtils import MeltingTemp as mt
+    t1 = mt.Tm_NN(seq, nn_table=mt.DNA_NN3, Na=na_mm, dnac1=25, dnac2=25, saltcorr=5, selfcomp=False) + 273.15
+    t2 = mt.Tm_NN(seq, nn_table=mt.DNA_NN3, Na=na_mm, dnac1=2500, dnac2=2500, saltcorr=5, selfcomp=False) + 273.15
+    k1, k2 = 12.5e-9, 1250e-9
+    r = 1.987
+    dh = r * math.log(k1 / k2) / (1000.0 * (1.0 / t1 - 1.0 / t2))
+    ds = 1000.0 * dh / t1 - r * math.log(k1)
+    return dh, ds
+
+
+def _primerqc_structures(result: dict):
+    """(subject, structure, open_ends) for every structure in a native.primerqc result."""
+    out = []
+    for p in result.get("primers") or []:
+        base = f"{p.get('name', 'primer')} ({p.get('length_nt', '?')} nt)"
+        for key, open_ends in (("hairpin", 1), ("self_dimer", 2), ("self_dimer_3p", 2)):
+            s = p.get(key)
+            if s:
+                out.append((f"{base} {key}", s, open_ends))
+    pair = result.get("pair") or {}
+    for key in ("cross_dimer", "cross_dimer_3p"):
+        s = pair.get(key)
+        if s:
+            out.append((f"forward+reverse {key}", s, 2))
+    return out[:PRIMERQC_CHECK_CAP]
+
+
+def primerqc(result: dict) -> list:
+    """Re-derive the helix dH/dS of every reported structure from Biopython and compare.
+
+    Only the helix is checked - that is the part both implementations compute by the same definition. The
+    hairpin loop initiation term and the structure *search* (which helix is the most stable one) have no
+    second implementation in this installation and are reported as unknowns in the evidence record."""
+    ver = _bio()
+    if not ver:
+        return [_not_run("helix_dh_kcal", "Biopython not installed")]
+    try:
+        from Bio.SeqUtils import MeltingTemp as mt           # noqa: F401  (import check only)
+    except ImportError as e:
+        return [_not_run("helix_dh_kcal", f"Biopython MeltingTemp unavailable: {e}")]
+    na = float((result.get("conditions") or {}).get("na_mm", 50.0))
+    structures = _primerqc_structures(result)
+    if not structures:
+        return [{"name": "helix_dh_kcal", "subject": "no structure reported", "executed": True, "agree": True,
+                 "reference": f"Biopython {ver} MeltingTemp.Tm_NN (DNA_NN3, saltcorr=5)", "reference_value": None,
+                 "engine_value": None, "tolerance": f"absolute {PRIMERQC_TOL}",
+                 "note": "no hairpin or dimer passed the minimum helix length; vacuous check"}]
+    out = []
+    for subject, s, open_ends in structures:
+        top = s.get("stem5_seq") or s.get("duplex_seq") or ""
+        if len(top) < 2:
+            out.append(_not_run("helix_dh_kcal", f"{subject}: helix shorter than one stack"))
+            continue
+        try:
+            dh, ds = _bio_duplex_dh_ds(top, na)
+        except Exception as e:                               # noqa: BLE001 - never break evidence on bad input
+            out.append(_not_run("helix_dh_kcal", f"{subject}: Biopython refused '{top}': {e}"))
+            continue
+        if open_ends == 1:                                   # hairpin: no initiation at the loop-closing end
+            if top[-1] in "AT":
+                dh, ds = dh - 2.3, ds - 4.1
+            else:
+                dh, ds = dh - 0.1, ds + 2.8
+        for name, ref, eng, unit in (("helix_dh_kcal", dh, s.get("helix_dh_kcal"), "kcal/mol"),
+                                     ("helix_ds_cal", ds, s.get("helix_ds_cal"), "cal/(mol K)")):
+            ref_r = round(ref, 2)                            # the engine rounds its reported value to 2 decimals
+            diff = abs(ref_r - float(eng)) if eng is not None else None
+            out.append({"name": name, "subject": f"{subject}: {top}", "executed": True,
+                        "agree": diff is not None and diff <= 0.005 + 1e-9,
+                        "reference": f"Biopython {ver} MeltingTemp.Tm_NN(DNA_NN3, saltcorr=5, Na={na:g} mM) "
+                                     f"solved at two strand concentrations",
+                        "reference_value": ref_r, "engine_value": eng, "unit": unit,
+                        "tolerance": "absolute 0.005 after rounding both sides to 2 decimals (the unrounded "
+                                     "sums agree to ~1e-12)",
+                        "difference": (round(diff, 6) if diff is not None else None)})
+    return out
+
+
+def mutagenesis(result: dict) -> list:
+    """Re-derive the annealed-arm Tm, the reverse primer and the amino acids from Biopython and compare.
+
+    Three independent quantities, each computed by both sides under the same definition:
+
+    * the nearest-neighbour Tm of the perfectly matched arm the engine reports as ``tm_nn_c``;
+    * the reverse primer as the reverse complement of its top-strand window (``Bio.Seq``);
+    * the amino acid before and after the edit (``Bio.Seq.translate``, NCBI Table 1).
+
+    The vendor-scale Tm is deliberately NOT cross-checked: it is a published empirical fit, not a quantity a
+    second thermodynamic implementation can confirm. The mismatch contribution is not modelled by either side
+    here, which is why only the matched arm is compared."""
+    ver = _bio()
+    if not ver:
+        return [_not_run("tm_nn_c", "Biopython not installed")]
+    try:
+        from Bio.Seq import Seq
+        from Bio.SeqUtils import MeltingTemp as mt
+    except ImportError as e:                                    # pragma: no cover - Biopython always ships both
+        return [_not_run("tm_nn_c", f"Biopython MeltingTemp/Seq unavailable: {e}")]
+    cond = result.get("conditions") or {}
+    na = float(cond.get("na_mm", 50.0))
+    d1 = float(cond.get("dnac1_nm", 250.0))
+    d2 = float(cond.get("dnac2_nm", 250.0))
+    out = []
+    for p in (result.get("primers") or []):
+        arm = (p.get("annealed_arms") or {}).get("anchor")
+        if not arm or not arm.get("sequence"):
+            out.append(_not_run("tm_nn_c", f"{p.get('name', 'primer')}: no annealed arm long enough to score"))
+        else:
+            try:
+                ref = float(mt.Tm_NN(arm["sequence"], nn_table=mt.DNA_NN3, Na=na, dnac1=d1, dnac2=d2,
+                                     saltcorr=5, selfcomp=False))
+            except Exception as e:                              # noqa: BLE001 - never break evidence on bad input
+                out.append(_not_run("tm_nn_c", f"{p.get('name')}: Biopython refused '{arm['sequence']}': {e}"))
+            else:
+                eng = p.get("tm_nn_c")
+                diff = abs(ref - float(eng)) if eng is not None else None
+                out.append({"name": "tm_nn_c",
+                            "subject": f"{p.get('name')} ({p.get('role')}) annealed arm {arm['sequence']} "
+                                       f"({arm['length_nt']} nt)",
+                            "executed": True, "agree": diff is not None and diff <= 0.05 + 1e-9,
+                            "reference": f"Biopython {ver} MeltingTemp.Tm_NN(DNA_NN3, saltcorr=5, Na={na:g} mM, "
+                                         f"dnac1={d1:g} nM, dnac2={d2:g} nM)",
+                            "reference_value": round(ref, 3), "engine_value": eng, "unit": "°C",
+                            "tolerance": "absolute 0.05 °C",
+                            "difference": (round(diff, 4) if diff is not None else None)})
+        if p.get("role") == "reverse" and p.get("top_strand_window"):
+            ref_rc = str(Seq(p["top_strand_window"]).reverse_complement())
+            out.append({"name": "reverse_primer_sequence",
+                        "subject": f"{p.get('name')} = reverse complement of the top-strand window "
+                                   f"({len(p['top_strand_window'])} nt)",
+                        "executed": True, "agree": ref_rc == p.get("sequence"),
+                        "reference": f"Biopython {ver} Bio.Seq.reverse_complement",
+                        "reference_value": ref_rc, "engine_value": p.get("sequence"),
+                        "tolerance": "exact"})
+    pr = result.get("protein")
+    if pr and pr.get("codon_before") and pr.get("codon_after"):
+        for key, codon_key in (("aa_before", "codon_before"), ("aa_after", "codon_after")):
+            codon = pr[codon_key]
+            try:
+                ref_aa = str(Seq(codon).translate(table=1))
+            except Exception as e:                              # noqa: BLE001 - never break evidence on bad input
+                out.append(_not_run(key, f"Biopython refused codon '{codon}': {e}"))
+                continue
+            out.append({"name": key, "subject": f"codon {pr.get('codon_number')} = {codon}", "executed": True,
+                        "agree": ref_aa == pr.get(key),
+                        "reference": f"Biopython {ver} Bio.Seq.translate(table=1)",
+                        "reference_value": ref_aa, "engine_value": pr.get(key), "tolerance": "exact"})
+    elif pr is None:
+        out.append(_not_run("aa_after", "cds_start not given; no amino acid was reported"))
+    if not out:
+        out.append(_not_run("tm_nn_c", "no primers in the result"))
+    return out
+
+
 LIGATION_CHECK_CAP = 8      # products compared one by one; a planner job reports a handful
 
 
@@ -338,6 +505,10 @@ def for_job(job: dict, payload: dict, inputs_text: dict) -> list:
         return orf(payload.get("results") or {}, inputs_text)
     if job["tool"] == "native.primer":
         return primer(payload.get("results") or {}, job.get("params", {}))
+    if job["tool"] == "native.primerqc":
+        return primerqc(payload.get("results") or {})
+    if job["tool"] == "native.mutagenesis":
+        return mutagenesis(payload.get("results") or {})
     if job["tool"] == "native.ligation":
         return ligation(payload.get("results") or {}, job.get("params", {}), inputs_text)
     if job["tool"] == "native.codon":

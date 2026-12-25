@@ -75,7 +75,9 @@ STATIC = {"/static/app.css": ("app.css", "text/css"), "/static/app.js": ("app.js
           "/static/compare.js": ("compare.js", "text/javascript"),
           "/static/labcalc.js": ("labcalc.js", "text/javascript"),
           "/static/inventory.js": ("inventory.js", "text/javascript"),
-          "/static/codon.js": ("codon.js", "text/javascript")}
+          "/static/codon.js": ("codon.js", "text/javascript"),
+          "/static/primerqc.js": ("primerqc.js", "text/javascript"),
+          "/static/mutagenesis.js": ("mutagenesis.js", "text/javascript")}
 # Content-Security-Policy for the HTML pages. Everything (script, style, font, fetch/XHR, image) may only come from this
 # server: even a vendored library that tries to reach Google Fonts, NCBI or a CORS proxy (SeqViz bundles such code)
 # is stopped by the browser. 'unsafe-eval' is required by Mol* (WebAssembly / new Function); the classic page keeps
@@ -126,6 +128,36 @@ def native_examples() -> dict:
                                        "inputs": {"primers": examples_data.primer_demo_fasta()},
                                        "params": {"na_mm": 50.0, "dnac1_nm": 25.0, "dnac2_nm": 25.0,
                                                   "max_tm_diff_c": 5.0}}},
+            "native.primerqc": {
+                "problem": {"label": "Sentetik sorunlu çift: saç tokası + 3' ucu tutunan primer-dimer (yapay veri)",
+                            "inputs": {"primers": examples_data.primerqc_demo_fasta()},
+                            "params": {"assay": "standard", "temp_c": 37.0, "na_mm": 50.0,
+                                       "min_stem_bp": 3, "min_loop_nt": 3, "hairpin_dg_limit": -2.0,
+                                       "dimer_dg_limit": -9.0, "dimer_3p_dg_limit": -5.0, "amplicon_bp": 0}},
+                "clean": {"label": "Sentetik temiz çift: 20 nt, Tm farkı 0,07 °C (yapay veri)",
+                          "inputs": {"primers": examples_data.primer_demo_fasta()},
+                          "params": {"assay": "standard", "temp_c": 37.0, "na_mm": 50.0,
+                                     "min_stem_bp": 3, "min_loop_nt": 3, "hairpin_dg_limit": -2.0,
+                                     "dimer_dg_limit": -9.0, "dimer_3p_dg_limit": -5.0, "amplicon_bp": 0}}},
+            "native.mutagenesis": {
+                "point": {"label": "Sentetik CDS (297 nt): K42A nokta mutasyonu, QuikChange çifti (yapay veri)",
+                          "inputs": {"sequence": examples_data.mutagenesis_demo_fasta()},
+                          "params": {"edit_type": "substitution",
+                                     "position": examples_data.MUTAGENESIS_DEMO_POSITION,
+                                     "new_bases": "GCA", "method": "complementary", "min_flank_nt": 12,
+                                     "max_primer_len": 45, "min_tm_vendor_c": 78.0, "cds_start": 1}},
+                "insertion": {"label": "Sentetik CDS (297 nt): 6 nt çerçeve içi ekleme, kısmi örtüşme (yapay veri)",
+                              "inputs": {"sequence": examples_data.mutagenesis_demo_fasta()},
+                              "params": {"edit_type": "insertion",
+                                         "position": examples_data.MUTAGENESIS_DEMO_POSITION - 1,
+                                         "new_bases": "GGTGGC", "method": "partial_overlap", "min_flank_nt": 15,
+                                         "max_primer_len": 45, "min_tm_vendor_c": 78.0, "cds_start": 1}},
+                "deletion": {"label": "Sentetik CDS (297 nt): 3 nt kodon silme (yapay veri)",
+                             "inputs": {"sequence": examples_data.mutagenesis_demo_fasta()},
+                             "params": {"edit_type": "deletion",
+                                        "position": examples_data.MUTAGENESIS_DEMO_POSITION,
+                                        "delete_len": 3, "method": "partial_overlap", "min_flank_nt": 15,
+                                        "max_primer_len": 45, "min_tm_vendor_c": 78.0, "cds_start": 1}}},
             "native.ligation": {"directional": {
                 "label": "Sentetik vektör (2400 bp) + 720 bp insert: EcoRI/HindIII yönlü klonlama (yapay veri)",
                 "inputs": {"vector": examples_data.cloning_vector_fasta(),

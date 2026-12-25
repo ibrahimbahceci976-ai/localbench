@@ -42,7 +42,8 @@ def test_the_application_process_never_imports_a_gpl_tool():
     assert not offenders, "GPL module imported inside the application process: " + "; ".join(offenders)
 
 
-ALLOWED_IMPORTERS = ("tools/plannotate_win.py", "tools/make_primer_golden.py", "tools/portable_check.py")
+ALLOWED_IMPORTERS = ("tools/plannotate_win.py", "tools/make_primer_golden.py", "tools/make_primerqc_golden.py",
+                     "tools/portable_check.py")
 
 
 def _gpl_importers() -> set[str]:

@@ -156,6 +156,28 @@ NATIVE_LIMITATIONS = {
                       "Tm is cross-checked at runtime against Biopython 1.85 MeltingTemp.Tm_NN (DNA_NN3, "
                       "saltcorr=5) when Biopython is installed; primer3-py agreement is a test-time check under "
                       "identical conditions."],
+    "native.primerqc": ["A structure here is one gapless Watson-Crick helix. Bulges, internal loops, mismatched "
+                        "stacks, dangling ends, terminal-mismatch stacking and tri/tetra-loop bonuses are not "
+                        "modelled, and only the single most stable helix is scored - there is no partition "
+                        "function and no ensemble of competing structures.",
+                        "Measured against primer3-py 2.4.0 under matched conditions (36 frozen cases, "
+                        "references/golden/native/primerqc_primer3.json): fully paired duplexes agree within "
+                        "0.05 kcal/mol, but partial dimers read 0.4-2.4 kcal/mol and hairpins 0.3-3.7 kcal/mol "
+                        "less stable than primer3's ntthal, which stacks the single-stranded dangling ends and "
+                        "the first loop base that this model ignores. This model is therefore never more than "
+                        "0.05 kcal/mol more stable than primer3: it can miss a structure primer3 would flag and "
+                        "never invents one. The default thresholds are set on this model's scale, not ntthal's.",
+                        "Salt is monovalent Na+ only (SantaLucia 1998 entropy correction). Mg2+, K+, Tris, dNTPs "
+                        "and PCR additives are not modelled, so a real hot-start PCR buffer stabilises every "
+                        "structure more than these numbers show.",
+                        "The hairpin loop initiation term comes from the published DNA hairpin-loop table "
+                        "(SantaLucia & Hicks 2004), is treated as purely entropic and is interpolated between "
+                        "table entries. Neither the loop term nor the structure search (which helix is the most "
+                        "stable one) has an independent second implementation in this installation; only the "
+                        "helix dH/dS of each reported structure is cross-checked, against Biopython.",
+                        "The ΔG thresholds and the length / GC / Tm / 3'-clamp / amplicon bands are published "
+                        "design guidelines. A flag means 'look at this primer again', not 'this primer fails'; "
+                        "an unflagged primer pair is not a validated assay."],
     "native.ligation": ["A product is exactly one vector fragment plus one insert fragment. Partial digests, "
                         "three-fragment ligations, Gibson/HiFi and Golden Gate assemblies and PCR-generated ends "
                         "are not planned here; pydna sees a wider assembly graph and the cross-check reports how "
@@ -179,6 +201,32 @@ NATIVE_LIMITATIONS = {
                      "A terminal stop codon (TAA/TAG/TGA) may be replaced by a synonymous stop codon preferred by "
                      "the target host (preserving '*' in translation); verify the 3' stop codon when specific "
                      "amber/opal termination behaviour matters."],
+    "native.mutagenesis": ["Two different Tm scales are reported side by side and they do not agree. 'tm_vendor_c' "
+                           "is the QuikChange-style guideline formula 81.5 + 0.41*GC% - 675/N - mismatch%, which is "
+                           "the only scale on which the familiar '>= 78 C' rule is defined; 'tm_nn_c' is the "
+                           "nearest-neighbour Tm of the perfectly matched arms alone. The same primer typically "
+                           "reads several degrees lower on the nearest-neighbour scale. The threshold is applied on "
+                           "the vendor scale only; the nearest-neighbour value is the thermodynamic measurement.",
+                           "Mismatch thermodynamics are not modelled. Allawi & SantaLucia mismatch stacks and "
+                           "loop/bulge penalties are not implemented, so the mismatched or inserted bases are "
+                           "excluded from the nearest-neighbour sum rather than scored. A long or GC-poor edit is "
+                           "therefore destabilising by an amount this result does not quantify.",
+                           "Secondary structure of the designed primers is not screened here. Hairpins and dimers "
+                           "matter a great deal for the long, self-complementary primers this tool produces: run "
+                           "native.primerqc on the designed pair before ordering.",
+                           "Only a single edit at a single position is planned (substitution, insertion or "
+                           "deletion). Multi-site mutagenesis, saturation/degenerate libraries, cassette exchange, "
+                           "megaprimer and Gibson-based editing are out of scope, as is any check that the edit is "
+                           "unique in a repeated region beyond the reported occurrence count.",
+                           "Design is a deterministic search over primer windows ranked by a published guideline "
+                           "score (vendor Tm, GC band, 3' GC clamp, flank balance, length), not an experimentally "
+                           "validated prediction: a top-ranked pair is a starting point, and amplification of a "
+                           "long or GC-rich plasmid still depends on polymerase, extension time and DpnI digestion, "
+                           "none of which are modelled.",
+                           "Primer arm Tm is cross-checked at runtime against Biopython 1.85 MeltingTemp.Tm_NN "
+                           "(DNA_NN3, saltcorr=5) and the protein consequence against Bio.Seq.translate (NCBI "
+                           "Table 1) when Biopython is installed; the mutant sequence is re-derived by an "
+                           "independent inverse edit inside the engine on every run."],
 }
 
 

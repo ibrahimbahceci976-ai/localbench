@@ -1,0 +1,86 @@
+﻿<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>REA-Lab · Danışman görüşmesi öncesi not (2)</title>
+<style>
+@page{size:A4;margin:16mm 15mm}
+body{font:10.5pt/1.5 "Segoe UI",Arial,sans-serif;color:#1d2b2e;margin:0}
+h1{font-size:19pt;margin:0 0 2px;color:#17393f}
+.sub{color:#5b6c70;margin:0 0 14px}
+h2{font-size:12.5pt;color:#17393f;border-bottom:1.5px solid #cfdcdc;padding-bottom:3px;margin:18px 0 8px}
+table{border-collapse:collapse;width:100%;font-size:9.4pt;margin:4px 0}
+th,td{border:1px solid #d5dfdf;padding:5px 7px;text-align:left;vertical-align:top}
+th{background:#eef4f3}
+.ok{color:#1f6b45;font-weight:600}.no{color:#9a3b22;font-weight:600}.wait{color:#8a6a12;font-weight:600}
+.lead{background:#f2f7f6;border-left:3px solid #3f7d74;padding:8px 11px;margin:6px 0 4px}
+.warn{background:#fbf4ea;border-left:3px solid #c98a2b;padding:8px 11px;margin:8px 0}
+figure{margin:8px 0 12px;page-break-inside:avoid}
+figure img{width:100%;border:1px solid #cfd9d9;border-radius:4px}
+figure.half img{width:70%}
+figcaption{font-size:9pt;color:#5b6c70;margin-top:3px}
+ul{margin:4px 0 4px 18px;padding:0}li{margin:2px 0}
+code{font:9pt Consolas,monospace;background:#f1f4f4;padding:0 3px;border-radius:3px}
+.pb{page-break-before:always}
+.small{font-size:9pt;color:#5b6c70}
+</style></head><body>
+
+<h1>REA-Lab — Görüşme öncesi not (2)</h1>
+<p class="sub">Bitirme projesi · 10 Aralık 2026 · 7 Aralık özetinin üzerine: yeni kütüphaneler, bağımsız denetim ve düzeltmeler</p>
+
+<div class="lead"><b>Kısaca.</b> 7 Aralık'taki durum (5 doğrulanmış EMBOSS aracı, kendi yazdığımız yapı süperpozisyonu ve protein korunumu aracı) aynen duruyor. Bu not iki şeyi ekler: (1) DNA/klonlama için ihtiyaç duyulan açık kaynak kütüphaneler kuruldu, sürümleri sabitlendi, lisansları kaydedildi ve çalıştıkları testle gösterildi; <b>henüz arayüze bağlı değiller</b>. (2) Bu işi başka bir ajan denetledi, iki bulgu çıktı; ikisi de ben ayrıca doğruladım ve düzelttim. Bu denetim bağımsız bir insan incelemesi değil, başka bir ajanın incelemesidir.</div>
+
+<h2>1. Neler kuruldu</h2>
+<table>
+<tr><th style="width:23%">Kütüphane</th><th style="width:15%">Sürüm</th><th style="width:20%">Lisans</th><th>Ne için / durum</th></tr>
+<tr><td>Biopython parçaları (Restriction, MeltingTemp, EMBL, <code>.ab1</code>)</td><td>1.85 (sabit)</td><td>Biopython / BSD-3</td><td>Zaten kuruluydu; kesim bölgeleri, Tm, EMBL ve Sanger izi okuma testlerle gösterildi</td></tr>
+<tr><td>pydna</td><td>5.5.7</td><td>BSD (LICENSE okundu)</td><td>Golden Gate / Gibson, bilinen yapılarla ve bağımsız beklentiyle test edildi</td></tr>
+<tr><td>primer3-py</td><td>2.4.0</td><td class="no">GPL-2.0 veya üstü</td><td>Primer tasarımı/Tm. <b>Dağıtımdan önce ürün kararı gerekiyor</b> (aşağıda)</td></tr>
+<tr><td>DNA Chisel</td><td>3.2.16</td><td>MIT</td><td>Kodon eniyileme</td></tr>
+<tr><td>DNA Features Viewer</td><td>3.1.5</td><td>MIT</td><td>Özellik haritası çizimi</td></tr>
+<tr><td>bcbio-gff</td><td>0.7.1</td><td>Biopython lisansı</td><td>GFF3 okuma/yazma, gidiş-dönüş testli</td></tr>
+<tr><td>SeqViz</td><td>3.10.26</td><td>MIT</td><td>Plazmit haritası (tarayıcıda). Bütünlük özeti sabit; uyuşmazsa hiçbir şey yazılmaz</td></tr>
+<tr><td>regex (pydna bağımlılığı)</td><td>2026.12.8</td><td>Apache-2.0 <i>ve</i> CNRI-Python</td><td>Denetimin istediği gibi lisansı açıkça belirtildi</td></tr>
+</table>
+<p class="small">Kurulum <code>requirements-lib.txt</code> ile tek komut; Biopython/NumPy sürümleri sabit, böylece mevcut altın doğrulamalar kaymıyor. pLannotate lisans riski nedeniyle <b>kurulmadı</b>.</p>
+
+<h2>2. Denetim bulguları ve ne yaptım</h2>
+<table>
+<tr><th style="width:22%">Bulgu</th><th>Ben ne buldum</th><th style="width:28%">Sonuç</th></tr>
+<tr><td><b>1 · Orta</b><br>SeqViz "ağ isteği yapmıyor" denmişti; yanlış.</td><td>Haklı. Tarayıcıda yeniden ürettim: harita çizilirken <code>fonts.googleapis.com</code>'a yazı tipi stil isteği gidiyor (pakette gömülü yazı tipi yükleyici var); ayrıca <code>accession</code> verilirse NCBI/iGEM'e istek atabiliyor. Dizi verisi gitmez ama IP adresi ve tarayıcı bilgisi gider. Benim ilk "ağ isteği yok" kontrolüm, henüz çizilmemiş bir görüntüleyiciye ve stil bağlantılarını göstermeyen bir istek listesine bakıyordu — yanlış kanıttı.</td><td class="ok">Düzeltildi: harita yalnız tek bir sarmalayıcıyla açılıyor (yazı tipi yükleme kapalı, <code>accession</code> atılıyor) + sunucu her HTML sayfasına katı bir İçerik Güvenliği Politikası (CSP) ekliyor: dış adrese hiçbir şey çıkamaz. Tarayıcıda denendi: ham görüntüleyici ve dış <code>fetch</code> engellendi; uygulamanın diğer akışlarında ihlal yok.</td></tr>
+<tr><td><b>2 · Küçük</b><br>Tm testi "SantaLucia 2004" diyor, kod başka tablo kullanıyor.</td><td>Haklı. Biopython'un kendi belgesinden okudum: <code>DNA_NN3</code> = Allawi &amp; SantaLucia (1997), <code>DNA_NN4</code> = SantaLucia &amp; Hicks (2004); primer3 <code>santalucia</code> = SantaLucia (1998). Aynı koşulda 49,168 °C (NN3) ile 49,018 °C (NN4) arasında fark var. Ayrıca 54,7 °C ile 49,2 °C arasındaki "varsayılan" fark yöntem farkı değil: primer3 varsayılanı Mg²⁺ 1,5 mM ve dNTP 0,6 mM ekliyor.</td><td class="ok">Adlar ve test açıklaması düzeltildi; test artık farkın gerçek nedenini de doğruluyor. Tm değeri her yerde yöntem adıyla birlikte gösterilecek (arayüze bağlanınca).</td></tr>
+</table>
+<div class="warn"><b>Dürüst not:</b> 7 Aralık sonrası yaptığım ilk commit mesajında "çalışırken ağ isteği yok" yazıyordu. Bu yanlıştı; mesajı değiştirmedim (geçmiş dürüst kalsın), düzeltmeyi ayrı bir commit olarak yaptım ve notices dosyasındaki ifadeyi düzelttim.</div>
+
+<h2>3. Denetimin çalıştırmadığı kontroller — şimdi çalıştırdıklarım</h2>
+<table>
+<tr><th style="width:38%">Kontrol</th><th>Sonuç</th></tr>
+<tr><td>Temiz bir sanal ortamda <code>requirements-lib.txt</code> ile sıfırdan kurulum</td><td class="ok">Temiz ortamda kurulum hatasız, <code>pip check</code> temiz; tüm test takımı 408 geçti, 1 atlandı. Kullanılan sürümler: Biopython 1.85, NumPy 2.4.6, pydna 5.5.7, primer3-py 2.4.0, DNA Chisel 3.2.16.</td></tr>
+<tr><td>Doğrudan bağımlılıkların LICENSE dosyaları</td><td class="ok">primer3-py, pydna, DNA Chisel, DNA Features Viewer, bcbio-gff, matplotlib, python-codon-tables ve regex için dosyalar okundu; kayıtla uyumlu. Alt bağımlılıkların dosyaları tek tek okunmadı (kayıtta öyle yazıyor).</td></tr>
+<tr><td>SeqViz dosya yolu güvenliği</td><td class="ok">Yalnız 3 dosya sunuluyor; <code>..</code>, kodlanmış <code>%2e%2e</code>, ters eğik çizgi ve dizin istekleri 404</td></tr>
+<tr><td>Testler (bu makinede)</td><td class="ok">408 geçti, 1 atlandı (7 Aralık: 394 + 1). Yeni testler bilerek bozularak denendi, ikisi de yakaladı.</td></tr>
+<tr><td>Gerçek bir <code>.ab1</code> dosyasıyla deneme</td><td class="wait">Yapılmadı: elimizde gerçek dosya yok; testte elle üretilmiş ABIF kullanıldı. Biopython'un herkese açık örnek dosyalarından biri indirilebilir (indirmek için sizin onayınız gerekir).</td></tr>
+</table>
+
+<figure class="half"><img src="img/5_seqviz.jpg"><figcaption>SeqViz haritası, yeni sarmalayıcı ve CSP altında çiziliyor (yapay "DEMO" dizi — biyolojik veri değil). Yazı tipi yerel monospace; dış istek yok.</figcaption></figure>
+
+<h2>4. Açık kalanlar / sizden beklenenler</h2>
+<table>
+<tr><th style="width:30%">Konu</th><th>Durum</th></tr>
+<tr><td><b>primer3-py GPL-2.0+</b></td><td class="wait">Karar gerekiyor. Ürünü dağıtırsak GPL yükümlülükleri doğar (EMBOSS'taki GPL-2 durumuyla aynı türden). Seçenekler: isteğe bağlı eklenti olarak ayrı tutmak, GPL'e uymak ya da kullanmamak.</td></tr>
+<tr><td><b>Ek açıklama (pLannotate)</b></td><td class="wait">Lisans riski nedeniyle kurulmadı; plazmit özellik açıklaması için bir alternatif seçilmedi.</td></tr>
+<tr><td><b>Arayüze bağlanma</b></td><td class="wait">Kütüphaneler çalışır durumda ve testli, ama kullanıcıya henüz görünmüyor. Hangi sırayla bağlanacağı sizin önceliğinize bağlı.</td></tr>
+<tr><td><b>Taşınabilir paket</b></td><td class="wait">7 Aralık'ta hazırlanan zip bu kütüphanelerden önce üretildi; içermiyor. İsterseniz yenilenir.</td></tr>
+<tr><td><b>Dal durumu</b></td><td class="wait">Çalışma <code>gece/2026-12-10-kutuphaneler</code> dalında, 2 commit; GitHub'a gönderilmedi, <code>main</code>'e girmedi.</td></tr>
+<tr><td><b>Gerçek <code>.ab1</code></b></td><td class="wait">Yukarıda anlatıldığı gibi.</td></tr>
+</table>
+
+<h2>5. 7 Aralık'tan beri değişmeyen sınırlamalar</h2>
+<ul>
+<li>EMBOSS araçlarının bağımsız uygulamaları yok; o araçlarda sonuç EMBOSS'tan geliyor.</li>
+<li>Süperpozisyon katı cisimdir; esnek hizalama yok. Başlamış yerel iş durdurulamıyor.</li>
+<li>Tarayıcı testleri elle; depoda otomatik tarayıcı testi yok (CSP ve sarmalayıcı için dosya/sunucu düzeyi testler var).</li>
+<li>Galaxy karşılaştırmasında moleküler ağırlıkta 0,12 Da fark açıklanamadı.</li>
+</ul>
+
+<h2>6. Çalıştırma</h2>
+<p><code>.venv\Scripts\python.exe applications\web\server.py</code> → <code>http://127.0.0.1:8770</code> · Testler: <code>.venv\Scripts\python.exe -m pytest</code> · Kütüphaneler: <code>pip install -r requirements-lib.txt</code>, harita için <code>tools/fetch_seqviz.py</code> · Kayıtlar: <code>THIRD_PARTY_NOTICES.md</code>, <code>tests/test_third_party_libs.py</code>.</p>
+</body></html>
+

@@ -47,14 +47,16 @@ açık iştir. Bu dosya hukuki görüş değildir.
   birleşik yapıttır (yukarıdaki pLannotate satırı). Karar İbrahim'in hukuki envanterindeki H maddelerine yazılmalı;
   bu dosya kararı vermez, durumu kaydeder.
 - **GPL modülünü kendi sürecine alan dosyaların tam listesi** (23 Ara 2026 denetimi, Önemsiz 7: önceki metin yalnız
-  birini sayıyordu). Üçü de geliştirme/doğrulama aracıdır; `engine/` ve `applications/` bunların hiçbirini çağırmaz:
+  birini sayıyordu; 25 Ara 2026'da primer QC altın dosyası eklendi). Dördü de geliştirme/doğrulama aracıdır;
+  `engine/` ve `applications/` bunların hiçbirini çağırmaz:
   | Dosya | Aldığı GPL modül | Niçin |
   | --- | --- | --- |
   | `tools/plannotate_win.py` | `plannotate.*` (GPL-3.0) | anotasyonu Windows'ta çalıştıran sarmalayıcı, pLannotate'in kendi yorumlayıcısıyla |
   | `tools/make_primer_golden.py` | `primer3` (GPL-2.0-or-later) | altın değerleri üretirken ikinci oracle; üretilen JSON veridir, kod değil |
+  | `tools/make_primerqc_golden.py` | `primer3` (GPL-2.0-or-later) | saç tokası/dimer altın dosyası; `calc_hairpin`/`calc_heterodimer` ikincil oracle, üretilen JSON veridir |
   | `tools/portable_check.py` | `primer3` (GPL-2.0-or-later) | kurulu paketin gerçekten çalıştığını doğrulayan bileşen kontrolü |
 
-  Listeyi `tests/test_license_boundary.py` denetler: yeni bir dosya GPL modülü import ederse test düşer, ve bu üç
+  Listeyi `tests/test_license_boundary.py` denetler: yeni bir dosya GPL modülü import ederse test düşer, ve bu dört
   dosyanın her biri durumu kendi docstring'inde yazmak zorundadır.
 - Primer3 (primer3-py, GPL-2.0-or-later) ürüne bağlanacak mı, yoksa yalnızca doğrulama oracle'ı olarak mı kalacak? (EMBOSS ile aynı GPL sorusu)
 - EMBOSS ikililerini REA-Lab paketiyle dağıtmak mı, yoksa kullanıcının ayrı kurmasını mı istemek (GPL-2 yükümlülükleri).

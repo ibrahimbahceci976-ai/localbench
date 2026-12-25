@@ -913,3 +913,70 @@ a.btn{text-decoration:none}
 .cd-sec h4,.cd-refh{margin:8px 0 6px;font-size:.9rem}
 .cd-sec summary{cursor:pointer;font-weight:600;font-size:.9rem}
 @media (forced-colors:active){.cd-kpi{border-color:CanvasText}}
+
+/* Primer secondary-structure QC panel (primerqc.js).
+   The badge rules are shared with the codon panel, which used the same markup without a scoped rule. */
+.cd-badges .badge,.pq-badges .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid transparent;white-space:nowrap}
+.cd-badges .badge.ok,.pq-badges .badge.ok{background:#e7f4e7;color:#1f4f22;border-color:#9fcca3}
+.cd-badges .badge.err,.pq-badges .badge.err{background:#fbe9e7;color:#7a1e14;border-color:#e3a59d}
+.cd-badges .badge.warn,.pq-badges .badge.warn{background:#fff3dc;color:#634300;border-color:#e3c27e}
+.pq-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.pq-title{margin:0;font-size:1.02rem}
+.pq-sub{margin:2px 0 0;font-size:.82rem}
+.pq-badges{display:flex;flex-wrap:wrap;gap:6px}
+.pq-sec{margin-top:14px}
+.pq-sec h4{margin:8px 0 6px;font-size:.9rem}
+.pq-ok-note{margin:10px 0;padding:8px 10px;border-radius:8px;border:1px solid var(--line,#d4dcde);background:var(--bg2,rgba(0,0,0,.03));font-size:.86rem}
+.pq-pcard{margin-top:14px;padding:12px;border-radius:10px;border:1px solid var(--line,#d4dcde)}
+.pq-phead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+.pq-pname{margin:0;font-size:.98rem}
+.pq-pseq{font-size:.8rem;word-break:break-all}
+.pq-pkpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.pq-pkpis>div{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:8px;background:var(--bg2,rgba(0,0,0,.03))}
+.pq-pkpis strong{font-size:1rem;font-family:var(--mono,monospace)}
+.pq-pkpis span.muted{font-size:.74rem}
+.pq-structs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.pq-struct{padding:10px;border-radius:8px;border:1px solid var(--line,#d4dcde);background:var(--bg2,rgba(0,0,0,.02))}
+.pq-struct.pq-flagged{border-color:var(--warn,#9a5b00);border-width:2px}
+.pq-struct.pq-none{opacity:.85}
+.pq-struct-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px;font-size:.86rem}
+.pq-struct-h .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid transparent;white-space:nowrap}
+.pq-struct-h .badge.ok{background:#e7f4e7;color:#1f4f22;border-color:#9fcca3}
+.pq-struct-h .badge.warn{background:#fff3dc;color:#634300;border-color:#e3c27e}
+.pq-dia{margin:4px 0;padding:8px;border-radius:6px;background:var(--bg,#fff);border:1px solid var(--line,#d4dcde);font-size:.78rem;line-height:1.35;overflow-x:auto;white-space:pre}
+.pq-thermo{margin:4px 0 0;font-size:.75rem}
+.pq-adv{margin:8px 0 0;padding-left:18px;font-size:.84rem}
+.pq-adv li{margin:2px 0}
+.pq-adv-box{margin-top:10px}
+.pq-adv-box summary{cursor:pointer;font-weight:600;font-size:.9rem}
+@media (forced-colors:active){.pq-pcard,.pq-struct,.pq-dia,.pq-ok-note{border-color:CanvasText}}
+
+/* Site-directed mutagenesis panel (mutagenesis.js). Shares the badge pills with the codon and QC panels. */
+.mg-badges .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid transparent;white-space:nowrap}
+.mg-badges .badge.ok{background:#e7f4e7;color:#1f4f22;border-color:#9fcca3}
+.mg-badges .badge.warn{background:#fff3dc;color:#634300;border-color:#e3c27e}
+.mg-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.mg-title{margin:0;font-size:1.02rem}
+.mg-sub{margin:2px 0 0;font-size:.82rem}
+.mg-badges{display:flex;flex-wrap:wrap;gap:6px}
+.mg-sec{margin-top:14px}
+.mg-sec h4{margin:8px 0 6px;font-size:.9rem}
+.mg-sec summary,.mg-adv-box summary{cursor:pointer;font-weight:600;font-size:.9rem}
+.mg-pcard{margin-top:14px;padding:12px;border-radius:10px;border:1px solid var(--line,#d4dcde)}
+.mg-phead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+.mg-pname{margin:0;font-size:.98rem}
+.mg-pseq{font-size:.8rem;word-break:break-all}
+.mg-pkpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.mg-pkpis>div{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:8px;background:var(--bg2,rgba(0,0,0,.03))}
+.mg-pkpis strong{font-size:1rem;font-family:var(--mono,monospace)}
+.mg-pkpis span.muted{font-size:.74rem}
+.mg-arm{margin:2px 0 0;font-size:.76rem;line-height:1.45;word-break:break-all}
+.mg-dia{margin:4px 0;padding:8px;border-radius:6px;background:var(--bg,#fff);border:1px solid var(--line,#d4dcde);font-size:.78rem;line-height:1.35;overflow-x:auto;white-space:pre}
+.mg-adv{margin:8px 0 0;padding-left:18px;font-size:.84rem}
+.mg-adv li{margin:2px 0}
+.mg-noadv{margin:8px 0 0;font-size:.8rem}
+.mg-adv-box{margin-top:10px}
+.mg-eff-ok{color:var(--ok,#1f7a4c)}
+.mg-eff-warn{color:var(--warn,#9a5b00)}
+.mg-eff-bad{color:var(--err,#9a2a1c)}
+@media (forced-colors:active){.mg-pcard,.mg-dia{border-color:CanvasText}}

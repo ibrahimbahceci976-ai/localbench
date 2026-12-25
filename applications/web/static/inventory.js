@@ -148,6 +148,37 @@ async function invOpenIn(source, id, target) {
       toast(`${rec.name} Kodon optimizasyonu paneline aktarıldı.`);
       return;
     }
+    if (target === "primerqc") {
+      if (typeof PQX === "object" && PQX && PQX.busy) {
+        toast("Primer taraması sürerken yeni dizi aktarılamaz.");
+        return;
+      }
+      if ((rec.sequence || "").length > 100) {
+        toast(`${rec.name} ${(rec.sequence || "").length} nt; primer ikincil yapı taraması için sınır 100 nt.`);
+        return;
+      }
+      if (typeof pqLoadSequence === "function") pqLoadSequence(fasta);
+      else if (typeof PQ === "object" && PQ) { PQ.primers = fasta; }
+      if (typeof nav === "function") nav("primerqc");
+      toast(`${rec.name} Primer QC paneline aktarıldı.`);
+      return;
+    }
+    if (target === "mutagenesis") {
+      if (typeof MGX === "object" && MGX && MGX.busy) {
+        toast("Mutagenez tasarımı sürerken yeni dizi aktarılamaz.");
+        return;
+      }
+      const n = (rec.sequence || "").length;
+      if (n < 30 || n > 200000) {
+        toast(`${rec.name} ${n} nt; mutagenez kalıbı 30–200000 nt olmalı.`);
+        return;
+      }
+      if (typeof mgLoadSequence === "function") mgLoadSequence(fasta);
+      else if (typeof MG === "object" && MG) { MG.sequence = fasta; }
+      if (typeof nav === "function") nav("mutagenesis");
+      toast(`${rec.name} Mutagenez paneline aktarıldı.`);
+      return;
+    }
     if (target === "calc") {
       if (typeof LC_STATE === "object" && LC_STATE) {
         LC_STATE.tab = "ngpmol";
@@ -294,8 +325,10 @@ function invRenderSavedCard(x) {
       ${(x.kind === "plasmid" || x.kind === "dna") ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|map">Harita</button>
         <button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|cloning-vector">Klonlama: Vektör</button>
         <button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|cloning-insert">Klonlama: İnsert</button>
-        <button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|codon">Kodon</button>` : ""}
+        <button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|codon">Kodon</button>
+        ${Number(x.length) >= 30 ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|mutagenesis">Mutagenez</button>` : ""}` : ""}
       ${isDna ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|calc">Hesaplar (ng↔pmol)</button>` : ""}
+      ${(x.kind === "primer" || (x.kind === "dna" && Number(x.length) <= 100)) ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|primerqc">Primer QC</button>` : ""}
       <span class="grow"></span>
       <button type="button" class="btn ghost sm inv-del" data-invdel="${invEsc(x.id)}" data-invname="${invEsc(x.name)}" ${INVX.busy ? "disabled" : ""}>Sil</button>
     </div>

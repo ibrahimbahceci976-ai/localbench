@@ -43,6 +43,8 @@ backups/
 # IDE / OS
 .vscode/
 .idea/
+# Claude Code'un yerel oturum ayarları (launch.json, settings.local.json): kişiye özel, depoya girmez
+.claude/
 *.swp
 Thumbs.db
 .DS_Store
@@ -52,3 +54,8 @@ applications/web/static/vendor/
 
 # CI: EMBOSS veri dosyaları (tools/fetch_emboss_acd.py --data-prefix)
 .ci-emboss/
+
+# Danışman paketi çıktıları: 42 MB taşınabilir zip ve PDF'ler yeniden üretilebilir
+# (zip: tools/package.py, PDF: reports/danisman/ozet*.html'den yazdırma). HTML kaynakları izlenir.
+reports/danisman/*.zip
+reports/danisman/*.pdf

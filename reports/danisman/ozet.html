@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>REA-Lab · Danışman görüşmesi özeti</title>
+<style>
+@page{size:A4;margin:16mm 15mm}
+body{font:10.5pt/1.5 "Segoe UI",Arial,sans-serif;color:#1d2b2e;margin:0}
+h1{font-size:19pt;margin:0 0 2px;color:#17393f}
+.sub{color:#5b6c70;margin:0 0 14px}
+h2{font-size:12.5pt;color:#17393f;border-bottom:1.5px solid #cfdcdc;padding-bottom:3px;margin:18px 0 8px}
+table{border-collapse:collapse;width:100%;font-size:9.6pt;margin:4px 0}
+th,td{border:1px solid #d5dfdf;padding:5px 7px;text-align:left;vertical-align:top}
+th{background:#eef4f3}
+.ok{color:#1f6b45;font-weight:600}.no{color:#9a3b22;font-weight:600}
+.lead{background:#f2f7f6;border-left:3px solid #3f7d74;padding:8px 11px;margin:6px 0 4px}
+figure{margin:8px 0 12px;page-break-inside:avoid}
+figure img{width:100%;border:1px solid #cfd9d9;border-radius:4px}
+figcaption{font-size:9pt;color:#5b6c70;margin-top:3px}
+ul{margin:4px 0 4px 18px;padding:0}li{margin:2px 0}
+code{font:9pt Consolas,monospace;background:#f1f4f4;padding:0 3px;border-radius:3px}
+.pb{page-break-before:always}
+.small{font-size:9pt;color:#5b6c70}
+</style></head><body>
+
+<h1>REA-Lab — Herkes İçin Biyoinformatik</h1>
+<p class="sub">Bitirme projesi · danışman görüşmesi özeti · 7 Aralık 2026</p>
+
+<div class="lead"><b>Ne yapıyor?</b> REA-Lab, internete veri göndermeden kişisel bilgisayarda çalışan, yalnızca işlemci (CPU) kullanan bir protein biyoinformatiği çalışma alanıdır. Aynı hesap motoru iki arayüze hizmet eder: yeni başlayanlar için <b>Rehberli</b> mod, araştırmacılar için <b>Uzman</b> mod. Her sonuç, hangi yöntemle ve hangi referansa karşı doğrulandığını gösteren bir <b>kanıt kartı</b> taşır.</div>
+
+<h2>1. Mevcut durum</h2>
+<table>
+<tr><th style="width:27%">Bileşen</th><th>Ne var</th><th style="width:30%">Doğrulama</th></tr>
+<tr><td><b>EMBOSS 6.6.0 araçları</b> (referans arka uç)</td><td>pepstats, iep, pepinfo, needle, water. Resmi kaynaktan derlendi.</td><td class="ok">23/23 golden vaka birebir; ubikuitin MW 8564,84 Da (ExPASy ile aynı)</td></tr>
+<tr><td><b>Yapı süperpozisyonu + RMSD</b> (kendi uygulamamız)</td><td>PDB/mmCIF, Horn kuaterniyon yöntemi, PyMOL'ün aykırı çift eleme döngüsü, 3B üst üste gösterim (Mol*)</td><td class="ok">PyMOL 3.1.0'a karşı 129 vaka; en büyük RMSD farkı 0,00008 Å. Biopython ile ikinci kontrol.</td></tr>
+<tr><td><b>Protein korunumu (AMAS)</b> (kendi uygulamamız)</td><td>Livingstone &amp; Barton (1993), 10 fizikokimyasal özellik, sütun başına sembol ve skor</td><td class="ok">Jalview 2.11.5.3'e karşı 104/104 vaka birebir</td></tr>
+<tr><td><b>Dosya okuma</b></td><td>FASTA, GenBank, SnapGene (salt okunur), PDB/mmCIF; okunamayan alanlar raporlanır</td><td>Otomatik testler</td></tr>
+<tr><td><b>Arayüz</b></td><td>Başlangıç, Tezgâh, Kanvas, Yapı &amp; hizalama; Rehberli/Uzman; CSV/JSON/HTML/ZIP dışa aktarma</td><td>Bağımsız kullanılabilirlik incelemesi yapıldı; 10 bulgunun tamamı düzeltildi</td></tr>
+<tr><td><b>Otomatik testler</b></td><td>395 test</td><td class="ok">394 geçiyor, 1 atlanıyor (isteğe bağlı OpenCloning doğrulaması)</td></tr>
+</table>
+<p class="small">Yerel araçlar yalnızca Python standart kütüphanesiyle yazıldı; PyMOL ve Jalview ürünün parçası değil, yalnızca doğrulama sırasında "oracle" (referans) olarak çalıştırıldı. Hiçbir üçüncü taraf kaynak kodu kopyalanmadı.</p>
+
+<h2>2. Doğrulama sırasında bulunanlar</h2>
+<ul>
+<li><b>PyMOL 3.1.0'da belgelenmemiş davranış:</b> <code>fit</code> komutu eşik (cutoff) değerini tam sayıya kırpıyor; <code>align</code> ondalık değeri koruyor. Kaynak kodda ve çalıştırarak doğrulandı. REA-Lab ondalık değeri kullanıyor.</li>
+<li><b>Jalview'de B kalıntısı:</b> Özellik tablosunda B için satır olmadığından, B ile başka bir kalıntının bulunduğu sütunlar skor 0 alıyor. REA-Lab Jalview ile uyumlu davranıyor ve bunu belgeliyor.</li>
+<li><b>Galaxy (EMBOSS 5.0.0) karşılaştırması:</b> hizalama skorları birebir aynı; pI farkı, 6.6.0'daki belgelenmiş pKa değişikliğiyle açıklanıyor; moleküler ağırlıkta 0,12 Da farkın nedeni henüz bulunamadı.</li>
+</ul>
+
+<h2>3. Bilinen sınırlamalar</h2>
+<ul>
+<li>EMBOSS araçlarının kendi (bağımsız) uygulamaları henüz yazılmadı; bu araçlarda sonuçlar EMBOSS'tan geliyor.</li>
+<li>Süperpozisyon katı cisimdir; dizi tabanlı eşleştirme ve esnek hizalama yok.</li>
+<li>Başlamış bir yerel iş durdurulamıyor (yalnızca kuyruktayken iptal edilebiliyor).</li>
+<li>Tarayıcı testleri elle yapıldı; depoda otomatik tarayıcı testi yok.</li>
+<li>EMBOSS ikili dosyaları boyut nedeniyle depoda yok; betikle derleniyor.</li>
+</ul>
+
+<h2>4. Ekran görüntüleri</h2>
+<figure><img src="img/1_baslangic.jpg"><figcaption>Başlangıç: dizi yapıştırma, dosya bırakma, örnekler ve yapı/hizalama araçları. Alt satırda doğrulanmış araç sayısı.</figcaption></figure>
+<figure><img src="img/2_pepstats.jpg"><figcaption>Tezgâh: insan ubikuitini üzerinde fizikokimyasal profil (EMBOSS pepstats). Moleküler ağırlık 8564,84 Da, pI 7,01; amino asit bileşimi grafiği.</figcaption></figure>
+<figure><img src="img/3_superpoz.jpg"><figcaption>Yapı süperpozisyonu: sonuç başlığında hangi girdiyle çalışıldığı, RMSD, eşleşen/elenen çiftler, "3B karşılaştır" ve kanıt kartı ("bağımsız kontrol: uyumlu").</figcaption></figure>
+<figure><img src="img/4_korunum.jpg"><figcaption>Protein korunumu (AMAS): hizalama ızgarası, sütun sembolleri ve skor çubukları. Kanıt kartı ikinci bir kontrol yapılmadığını açıkça belirtiyor.</figcaption></figure>
+
+<h2>5. Nasıl çalıştırılır</h2>
+<p><code>.venv\Scripts\python.exe applications\web\server.py</code> → tarayıcıda <code>http://127.0.0.1:8770</code>. Testler: <code>.venv\Scripts\python.exe -m pytest</code>. Ayrıntılı raporlar depoda: <code>reports/EMBOSS_VALIDATION.md</code>, <code>reports/NATIVE_TOOLS.md</code>, <code>reports/BENCHMARK.md</code>.</p>
+
+</body></html>

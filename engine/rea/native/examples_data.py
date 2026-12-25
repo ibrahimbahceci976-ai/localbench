@@ -222,6 +222,22 @@ def primer_demo_fasta() -> str:
     return "".join(f">{name}\n{seq}\n" for name, seq in _PRIMER_DEMO)
 
 
+# Deliberately problematic synthetic pair for native.primerqc. Each defect is planted on purpose:
+#   * ornek_qc_fwd carries a 5 bp GC stem (GGCGC / GCGCC) around a TTTT tetraloop -> a flagged hairpin;
+#   * its 3' end CTGCAGC is the reverse complement of ornek_qc_rev's 3' end GCTGCAG -> a flagged 3'-end
+#     cross-dimer, the kind that gives a primer-dimer band instead of a product;
+#   * the 3' GC clamp of the forward primer (4 of the last 5 bases) and the Tm gap between the two primers
+#     are outside the advisory bands as well.
+# Synthetic data: no template, no gene, not a validated PCR assay.
+_PRIMERQC_DEMO = (("ornek_qc_fwd", "GGCGCTTTTGCGCCATTATCTGCAGC"),
+                  ("ornek_qc_rev", "ACGTTAGCATAAGCTGCAG"))
+
+
+def primerqc_demo_fasta() -> str:
+    """Synthetic primer pair with a planted hairpin and a planted 3'-end cross-dimer (yapay veri)."""
+    return "".join(f">{name}\n{seq}\n" for name, seq in _PRIMERQC_DEMO)
+
+
 # Synthetic 210 nt CDS (69 aa + stop) with rare E. coli codons (AGA/AGG/CTA/ATA/CCC),
 # EcoRI (GAATTC), BamHI (GGATCC), HindIII (AAGCTT), BsaI (GGTCTC) and a 9xA homopolymer.
 _CODON_DEMO_SEQ = (
@@ -239,6 +255,29 @@ def codon_demo_fasta() -> str:
     """Synthetic 210 nt CDS with rare E. coli codons, EcoRI/BamHI/HindIII/BsaI sites and 9xA run (yapay veri)."""
     lines = "\n".join(_CODON_DEMO_SEQ[i: i + 70] for i in range(0, len(_CODON_DEMO_SEQ), 70))
     return f">ornek_cds_210nt sentetik CDS (yapay veri; EcoRI/BamHI/HindIII/BsaI + nadir kodonlar)\n{lines}\n" 
+
+
+# Synthetic 297 nt CDS (98 aa + stop) for native.mutagenesis: GC 50.8 %, no stop codon inside the frame, no
+# 5-base homopolymer, and codon 42 is AAG (lysine) so the demo can make the textbook K42A alanine substitution
+# (c.124_126delAAGinsGCA) with GC-balanced flanks on both sides. Built once with a seeded generator over the
+# sense codons and then frozen here; it is not a real gene and encodes no known protein (yapay veri).
+_MUTAGENESIS_DEMO_SEQ = (
+    "ATGCACTCGGAGGAAAAGCAGATGTGGGAGACGCGACTGAGTTGCACTGTTTGCACAGCA"
+    "TTCGATAACACAAGGTGGTGCCAAGTTCTGACTTTCATGGAACTGCCAGTTCCTGAGCTA"
+    "CGAAAGTGCACCCTTGCTCTGCAGTGGCTAGTTTCAAGGGAGCGTGTAGATTGCGGAGAC"
+    "GAGCACGAAATCACATACATCCATATGCGAACTGACATCACCCCACCTGACCGTGATGAA"
+    "TGGTGTGTTAACGAAGCTCCACGTCTTAGGACCTGCCTGCTTGTATCGCACAGGTAA"
+)
+MUTAGENESIS_DEMO_NAME = "ornek_mut_cds_297nt"
+MUTAGENESIS_DEMO_CODON = 42          # AAG (Lys); the demo replaces it with GCA (Ala)
+MUTAGENESIS_DEMO_POSITION = 124      # 1-based first base of that codon
+
+
+def mutagenesis_demo_fasta() -> str:
+    """Synthetic 297 nt CDS whose codon 42 is AAG, for the K42A mutagenesis demo (yapay veri)."""
+    lines = "\n".join(_MUTAGENESIS_DEMO_SEQ[i: i + 70] for i in range(0, len(_MUTAGENESIS_DEMO_SEQ), 70))
+    return (f">{MUTAGENESIS_DEMO_NAME} sentetik CDS (yapay veri; kodon {MUTAGENESIS_DEMO_CODON} = AAG)\n"
+            f"{lines}\n")
 
 
 def orf_demo_fasta() -> str:

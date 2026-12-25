@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>REA-Lab · Danışman görüşmesi öncesi not (3)</title>
+<style>
+@page{size:A4;margin:15mm 14mm}
+body{font:10.2pt/1.45 "Segoe UI",Arial,sans-serif;color:#1d2b2e;margin:0}
+h1{font-size:19pt;margin:0 0 2px;color:#17393f}
+.sub{color:#5b6c70;margin:0 0 12px}
+h2{font-size:12.3pt;color:#17393f;border-bottom:1.5px solid #cfdcdc;padding-bottom:3px;margin:16px 0 7px}
+table{border-collapse:collapse;width:100%;font-size:9.1pt;margin:4px 0}
+th,td{border:1px solid #d5dfdf;padding:4px 6px;text-align:left;vertical-align:top}
+th{background:#eef4f3}
+.ok{color:#1f6b45;font-weight:600}.no{color:#9a3b22;font-weight:600}.wait{color:#8a6a12;font-weight:600}
+.lead{background:#f2f7f6;border-left:3px solid #3f7d74;padding:8px 11px;margin:6px 0 4px}
+.warn{background:#fbf4ea;border-left:3px solid #c98a2b;padding:8px 11px;margin:8px 0}
+.figs{display:flex;gap:10px;page-break-inside:avoid;margin:8px 0}
+.figs figure{flex:1;margin:0}
+figure img{width:100%;border:1px solid #cfd9d9;border-radius:4px}
+figcaption{font-size:8.6pt;color:#5b6c70;margin-top:3px}
+ul{margin:4px 0 4px 18px;padding:0}li{margin:2px 0}
+code{font:8.6pt Consolas,monospace;background:#f1f4f4;padding:0 3px;border-radius:3px}
+.small{font-size:8.8pt;color:#5b6c70}
+.avoid{page-break-inside:avoid}
+</style></head><body>
+
+<h1>REA-Lab — Görüşme öncesi not (3)</h1>
+<p class="sub">Bitirme projesi · 10 Aralık 2026 · güncel ve son durum: istenen tüm kütüphaneler kurulu, çalışıyor ve doğrulanmış</p>
+
+<div class="lead"><b>Kısaca.</b> Ajanlarla birlikte ihtiyaç listesine alınan kütüphanelerin <b>hepsi kuruldu</b>; daha önce "kurulmadı" diye işaretlenen üç bileşen de (Open Vector Editor, OpenCloning, pLannotate) artık bu Windows bilgisayarda <b>çalışıyor</b>. Her biri bağımsız bir beklentiyle sınandı: pLannotate kendi geliştiricilerinin beklenen sonuçlarıyla <b>10/10 birebir</b>, OpenCloning gerçek bir Sanger iziyle <b>500/500</b>. Otomatik testler: <b>419 test, hepsi geçiyor</b>. 7 Aralık'taki çekirdek (5 doğrulanmış EMBOSS aracı, kendi süperpozisyon ve korunum araçlarımız) aynen duruyor. Bu kütüphaneler kurulu ve testli, ama henüz arayüzde birer düğme değiller (bkz. §3). Taşınabilir paket de her şeyi içerecek biçimde yenilendi.</div>
+
+<h2>1. Kurulu bileşenler ve nasıl doğrulandıkları</h2>
+<table>
+<tr><th style="width:21%">Bileşen (sürüm)</th><th style="width:22%">Ne için</th><th>Doğrulama</th><th style="width:14%">Lisans</th></tr>
+<tr><td>Biopython 1.85 parçaları</td><td>Kesim bölgeleri, Tm, EMBL, Sanger <code>.ab1</code></td><td class="ok">Bağımsız tarama ve gidiş-dönüş testleri; <b>gerçek iki <code>.ab1</code></b> (ABI 3730 ve 310) bağımsız yazdığımız okuyucuyla aynı okunuyor</td><td>Biopython / BSD</td></tr>
+<tr><td>pydna 5.5.7</td><td>Golden Gate, Gibson, PCR</td><td class="ok">Bilinen yapılar ve bağımsız beklenti</td><td>BSD</td></tr>
+<tr><td>primer3-py 2.4.0</td><td>Primer tasarımı, Tm</td><td class="ok">Biopython ile aynı koşulda &lt;0,05 °C (yöntem adları kaynaktan okundu)</td><td class="no">GPL-2.0+</td></tr>
+<tr><td>DNA Chisel 3.2.16 · DNA Features Viewer 3.1.5 · bcbio-gff 0.7.1</td><td>Kodon eniyileme · harita çizimi · GFF3</td><td class="ok">Çalışma testleri, GFF3 gidiş-dönüş</td><td>MIT · MIT · Biopython</td></tr>
+<tr><td>SeqViz 3.10.26</td><td>Plazmit haritası (tarayıcı)</td><td class="ok">Tarayıcıda çiziliyor; dış istek yok (CSP + sarmalayıcı)</td><td>MIT</td></tr>
+<tr><td><b>Open Vector Editor 18.3.6</b></td><td>Tam plazmit düzenleyici</td><td class="ok">Tarayıcıda çiziliyor (dairesel + dizi haritası); dış istek yok, paketteki Teselagen hizalama isteği CSP ile engelli</td><td>MIT</td></tr>
+<tr><td><b>OpenCloning backend 3.0.0</b> (ayrı ortam)</td><td>Klonlama stratejisi sunucusu</td><td class="ok">Yerelde çalışıyor. EcoRI kesimi bağımsız taramayla aynı 3 parça. Gerçek 3730 izi ters çevrilip verildi: yönü bulundu, doğru bölgeye 500/500 eşleşme. Resmi şema doğrulaması artık atlanmıyor</td><td>MIT</td></tr>
+<tr><td><b>pLannotate 1.2.5</b> (ayrı ortam) + BLAST+ 2.17, DIAMOND 2.2.9, Infernal 1.1.5, ripgrep 16</td><td>Otomatik plazmit anotasyonu</td><td class="ok">pLannotate'in kendi 10 örnek plazmidi: geliştiricilerin Linux'ta kaydettiği beklenen anotasyonlarla <b>10/10, her alanda birebir</b> (koordinat, özdeşlik %, dizi, ad). Dört arama motoru da (SnapGene/blastn, Swiss-Prot ve FPbase/DIAMOND, Rfam/Infernal) kapsandı. Ağ bağlantısı denemesi: 0</td><td class="no">GPL-3.0</td></tr>
+</table>
+<p class="small">Her indirme sabit sürüm ve özet (sha256) ile doğrulanıyor; uyuşmazsa hiçbir şey kurulmuyor. Büyük araçlar git dışında <code>toolchains/</code> altında; kurulum tek komut: <code>tools/setup_plannotate.py</code>, <code>requirements-lib.txt</code>, <code>requirements-opencloning.txt</code>, <code>tools/fetch_seqviz.py</code>, <code>tools/fetch_ove.py</code>.</p>
+
+<h2 class="avoid">2. Bugün çözülen sorunlar (Windows'a özgü)</h2>
+<table class="avoid">
+<tr><th style="width:30%">Sorun</th><th>Çözüm</th></tr>
+<tr><td>OpenCloning'in zorunlu parçası <code>edlib</code>'in Windows paketi yok; derlemek için Visual Studio Build Tools gerekiyordu (yönetici izni onaylanmadı)</td><td>pip'ten gelen taşınabilir Zig C++ derleyicisiyle, sabit kaynaktan, yönetici izni olmadan derlendi (<code>tools/build_edlib_windows.py</code>). Doğruluk: 600 rastgele karşılaştırmada düz dinamik programlamayla 0 fark.</td></tr>
+<tr><td>pLannotate Windows'u desteklemiyor (yalnız conda/Linux)</td><td>pLannotate koduna dokunmadan, kendi sarmalayıcımızda 4 sorun giderildi: kilitli geçici dosyalar, ters eğik çizgili yollar, araç yolları ve <b>sessiz bir hata</b>: çok isabetli plazmitlerde Swiss-Prot ad araması Windows komut satırı sınırını (8191 karakter) aşıp boş dönüyordu. Bu, ancak beklenen sonuçlarla karşılaştırınca görüldü (önce 9/10, düzeltince 10/10).</td></tr>
+<tr><td>Infernal (Rfam taraması) Windows için dağıtılmıyor</td><td>Projede zaten bulunan MSYS2 ile kaynaktan derlendi.</td></tr>
+<tr><td>BLAST+ kullanım bilgisini NCBI'ye gönderiyor</td><td>Sarmalayıcı bunu kapatıyor (<code>BLAST_USAGE_REPORT=false</code>); pLannotate'in CDN'den yüklenen HTML çıktısı kullanılmıyor.</td></tr>
+<tr><td>Önceki denetim bulguları</td><td>SeqViz'in dışarıya yazı tipi isteği (CSP ve sarmalayıcıyla kapatıldı) ve Tm yöntem adlarının yanlış etiketlenmesi (kaynaktan okunup düzeltildi), 2. notta anlatıldığı gibi.</td></tr>
+</table>
+
+<div class="figs">
+<figure><img src="img/6_ove.jpg"><figcaption>Open Vector Editor, REA-Lab sunucusunda, CSP altında (yapay DEMO dizisi).</figcaption></figure>
+<figure><img src="img/5_seqviz.jpg"><figcaption>SeqViz plazmit haritası, aynı koşullarda (yapay DEMO dizisi).</figcaption></figure>
+</div>
+
+<h2>3. Kurulumla ilgili olmayan, karar bekleyen konular</h2>
+<table>
+<tr><th style="width:28%">Konu</th><th>Durum</th></tr>
+<tr><td><b>GPL lisansları</b></td><td class="wait">primer3-py (GPL-2+), pLannotate ve DIAMOND (GPL-3), EMBOSS (GPL-2). Kendi bilgisayarımızda kullanmak serbest; <b>ürünü dağıtırken</b> GPL yükümlülükleri doğar. Seçenekler: isteğe bağlı ayrı araç olarak tutmak, GPL'e uymak ya da çıkarmak.</td></tr>
+<tr><td><b>pLannotate veri tabanları</b></td><td class="wait">Swiss-Prot (CC BY 4.0) ve Rfam (CC0) açık; SnapGene ve FPbase derlemelerinin lisansı belirtilmemiş. Netleşmeden veri tabanları dağıtılmamalı.</td></tr>
+<tr><td><b>OpenCloning'in internet uç noktaları</b></td><td class="wait">Kesim, PCR, Gibson, Sanger hizalama gibi işlemler yerel. Ama "veri tabanından getir" uç noktaları (NCBI, Addgene, iGEM…) tasarımı gereği internete gider; kullanılırlarsa "veriler bilgisayardan çıkmaz" ifadesi o işlem için geçerli olmaz.</td></tr>
+<tr><td><b>Arayüze bağlama</b></td><td class="wait">Tüm bu araçlar kurulu ve test edilmiş; komutla ve API ile kullanılabiliyor. Ancak REA-Lab arayüzünde henüz bunlar için menü/düğme yok. Hangi sırayla ekleneceği önceliğe bağlı.</td></tr>
+<tr><td><b>Taşınabilir paket</b></td><td class="ok">Yenilendi: <code>REA-Lab_tasinabilir_tam.zip</code> (açılmış hali ~1,8 GB) artık her bileşeni içerir — iki Python sürümü, kütüphaneler, OpenCloning, pLannotate ve veri tabanları, EMBOSS, görüntüleyiciler. Hedef bilgisayara hiçbir şey kurulmaz. İçindeki <b>Bilesen-Kontrol.bat</b> tüm bileşenleri çalıştırıp beklenen sonuçlarla karşılaştırır; paketin içinde çalıştırıldı: <b>8/8</b>. Uygulama da paketten açılıp gerçek bir EMBOSS işi koşturularak denendi.</td></tr>
+<tr><td><b>Kod durumu</b></td><td class="wait">Çalışma <code>gece/2026-12-10-kutuphaneler</code> dalında, 4 commit; GitHub'a gönderilmedi, <code>main</code>'e girmedi.</td></tr>
+</table>
+
+<h2>4. Dürüstlük notları</h2>
+<ul>
+<li>Bu notun bulguları bir ajan denetimine ve benim (yapay zekâ) doğrulamalarıma dayanıyor; bağımsız bir insan incelemesi değil.</li>
+<li>"10/10 birebir", pLannotate'in kendi beklenen sonuçlarıyla karşılaştırmadır (aynı veri tabanı sürümü). Biyolojik doğruluğun ayrıca bir uzmanca değerlendirilmesi değildir.</li>
+<li>Gerçek <code>.ab1</code> dosyaları Biopython'un herkese açık test dosyalarıdır; kendi laboratuvar verimiz değildir.</li>
+<li>Tarayıcı denemeleri elle yapıldı; depoda otomatik tarayıcı testi yok (CSP ve beyaz liste için sunucu düzeyinde testler var).</li>
+</ul>
+
+<h2>5. Çalıştırma</h2>
+<p class="small">Uygulama: <code>.venv\Scripts\python.exe applications\web\server.py</code> → <code>http://127.0.0.1:8770</code> · Testler: <code>.venv\Scripts\python.exe -m pytest</code> (419) · pLannotate: <code>toolchains\plannotate\venv\Scripts\python.exe tools\plannotate_win.py plazmit.fa çıktı_klasörü</code> · OpenCloning: <code>.venv-oc\Scripts\python.exe -m uvicorn opencloning.main:app --host 127.0.0.1</code> · Lisans kayıtları: <code>THIRD_PARTY_NOTICES.md</code>.</p>
+</body></html>
