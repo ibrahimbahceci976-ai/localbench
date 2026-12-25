@@ -250,6 +250,24 @@ async function invOpenIn(source, id, target) {
       toast(`${rec.name} BLAST hedef listesine eklendi.`);
       return;
     }
+    if (target === "accession") {
+      if (typeof ACX === "object" && ACX && ACX.busy) {
+        toast("Denetim sürerken yeni accession aktarılamaz.");
+        return;
+      }
+      if (typeof AC !== "object" || !AC) { toast("Accession paneli yüklü değil."); return; }
+      // The sequence is not what this panel needs: it reads the record's own text (name, source, notes)
+      // for accession-like strings and lets the engine decide which of them are real accessions.
+      if (typeof acPullInventory === "function") acPullInventory(rec.id);
+      else {
+        const found = typeof acScanText === "function"
+          ? acScanText([rec.name, rec.source, rec.notes].filter(Boolean).join(" ")) : [];
+        if (!found.length) { toast(`${rec.name} içinde accession benzeri bir dizgi yok.`); return; }
+        AC.accessions = (AC.accessions && AC.accessions.trim() ? AC.accessions.trim() + "\n" : "") + found.join("\n");
+      }
+      if (typeof nav === "function") nav("accession");
+      return;
+    }
     if (target === "calc") {
       if (typeof LC_STATE === "object" && LC_STATE) {
         LC_STATE.tab = "ngpmol";
@@ -405,6 +423,7 @@ function invRenderSavedCard(x) {
       ${((x.kind === "dna" || x.kind === "plasmid") && Number(x.length) >= 20 && Number(x.length) <= 500000) ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|assembly">Kurgu parçası</button>` : ""}
       ${(Number(x.length) >= 10 && Number(x.length) <= 2000) ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|msa">Hizalamaya ekle</button>` : ""}
       ${(Number(x.length) >= 10 && Number(x.length) <= 1000000) ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|blast">BLAST hedefine ekle</button>` : ""}
+      ${(typeof acScanText === "function" && acScanText([x.name, x.source, x.notes].filter(Boolean).join(" ")).length) ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|accession">Accession denetle</button>` : ""}
       <span class="grow"></span>
       <button type="button" class="btn ghost sm inv-del" data-invdel="${invEsc(x.id)}" data-invname="${invEsc(x.name)}" ${INVX.busy ? "disabled" : ""}>Sil</button>
     </div>

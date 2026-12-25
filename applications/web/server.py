@@ -81,7 +81,8 @@ STATIC = {"/static/app.css": ("app.css", "text/css"), "/static/app.js": ("app.js
           "/static/sanger.js": ("sanger.js", "text/javascript"),
           "/static/assembly.js": ("assembly.js", "text/javascript"),
           "/static/msa.js": ("msa.js", "text/javascript"),
-          "/static/blast.js": ("blast.js", "text/javascript")}
+          "/static/blast.js": ("blast.js", "text/javascript"),
+          "/static/accession.js": ("accession.js", "text/javascript")}
 # Content-Security-Policy for the HTML pages. Everything (script, style, font, fetch/XHR, image) may only come from this
 # server: even a vendored library that tries to reach Google Fonts, NCBI or a CORS proxy (SeqViz bundles such code)
 # is stopped by the browser. 'unsafe-eval' is required by Mol* (WebAssembly / new Function); the classic page keeps
@@ -239,7 +240,27 @@ def native_examples() -> dict:
                                "subject": examples_data.blast_protein_subject_fasta()},
                     "params": {"program": "blastp", "task": "auto", "evalue": 1e-5, "max_targets": 50,
                                "min_identity": 0.0, "min_coverage": 0.0, "word_size": 0, "strand": "both",
-                               "filter_low_complexity": True}}}}
+                               "filter_low_complexity": True}}},
+            "native.accession": {
+                "genbank": {
+                    "label": "İki sentetik GenBank kaydı (NM_999999.1 + XX999999.2): biri sürüm "
+                             "uyuşmazlığı, biri eşleşme (yapay veri)",
+                    "inputs": {"record": examples_data.accession_genbank_records()},
+                    "params": {"accessions": "NM_999999.1\nXX999999.1\nP04637",
+                               "database": "auto", "fetch_format": "auto", "strict_version": True}},
+                "uniprot": {
+                    "label": "Sentetik UniProt düz metni (P99999): CRC64 sağlaması ve ikincil "
+                             "accession denetimi (yapay veri)",
+                    "inputs": {"record": examples_data.accession_uniprot_record()},
+                    "params": {"accessions": "P99999\nQ99998\nSYNTH_REALB",
+                               "database": "auto", "fetch_format": "uniprot-text",
+                               "strict_version": True}},
+                "plan": {
+                    "label": "Kayıt yok: yalnız biçim denetimi ve indirme planı (NM_000546.6, P04637, "
+                             "1TUP)",
+                    "inputs": {},
+                    "params": {"accessions": "NM_000546.6 P04637 1TUP",
+                               "database": "auto", "fetch_format": "auto", "strict_version": True}}}}
 
 
 def native_codon_hosts() -> dict:
@@ -273,6 +294,28 @@ def native_blast_status() -> dict:
                        "timeout_s": bl.TIMEOUT_S, "short_query": bl.SHORT_QUERY},
             "tasks": list(bl.TASKS), "programs_offered": list(bl.PROGRAMS), "strands": list(bl.STRANDS),
             "word_limits": {k: list(v) for k, v in bl.WORD_LIMITS.items()}}
+
+
+def native_accession_formats() -> dict:
+    """The identifier rules and provider policies of native.accession, straight from the engine.
+
+    The panel must be able to explain *why* a string was accepted, rejected or called ambiguous, and it
+    must say plainly that nothing is downloaded. Keeping the rules here means the interface never holds
+    its own copy of an accession pattern that could drift from the engine's.
+    """
+    from rea.native import accession as ac
+    return {"network": "none", "network_note": ac.TOOL.spec.status["network"],
+            "formats": [{"key": k, "pattern": p, "molecule": m, "label": lab, "versioned": v, "rule": r}
+                        for k, p, m, lab, v, r in ac.PATTERNS],
+            "prefixes": [{"prefix": p, "label": lab, "databases": list(keys)}
+                         for p, lab, keys in ac.ID_PREFIXES],
+            "databases": list(ac.DATABASES), "fetch_formats": list(ac.FETCH_FORMATS),
+            "risk_types": list(ac.RISK_TYPES),
+            "policies": {"ncbi": ac.NCBI_POLICY, "uniprot": ac.UNIPROT_POLICY, "rcsb": ac.RCSB_POLICY},
+            "limits": {"max_accessions": ac.MAX_ACCESSIONS,
+                       "max_accession_length": ac.MAX_ACCESSION_LENGTH,
+                       "max_record_chars": ac.MAX_RECORD_CHARS, "max_records": ac.MAX_RECORDS,
+                       "max_sequence_length": ac.MAX_SEQUENCE_LENGTH}}
 
 
 def native_enzymes() -> dict:
@@ -581,6 +624,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, native_codon_hosts())
             if path == "/api/native/blast/status":
                 return self._send(200, native_blast_status())
+            if path == "/api/native/accession/formats":
+                return self._send(200, native_accession_formats())
             if path == "/api/resources":
                 return self._send(200, JOBS.gate.status())
             if path == "/api/examples":

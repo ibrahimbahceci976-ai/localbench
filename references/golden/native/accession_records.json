@@ -1,0 +1,382 @@
+{
+ "schema": "rea-lab.accession-golden",
+ "schema_version": "1",
+ "tool": "native.accession",
+ "tool_version": "1.0.0",
+ "biopython_version": "1.85",
+ "oracle": "identifier classification against the published NCBI / UniProt / RCSB rules (expectations written by hand in tools/make_accession_golden.py); record fields and CRC64 against Biopython Bio.SeqIO and Bio.SeqUtils.CheckSum.crc64 on the same bytes",
+ "note": "All fixtures are synthetic (tools/make_accession_fixtures.py). The accession numbers follow the published identifier rules so the classifier can be exercised; no claim is made about any real database entry that may carry the same number. No network request is made by the tool, by this script or by the tests.",
+ "classification": [
+  {
+   "identifier": "NM_000546.6",
+   "databases": [
+    "refseq-nucleotide"
+   ],
+   "base": "NM_000546",
+   "version": "6",
+   "ambiguous": false,
+   "rule": "RefSeq mRNA: NM_ + six digits, version in the accession"
+  },
+  {
+   "identifier": "NC_000017.11",
+   "databases": [
+    "refseq-nucleotide"
+   ],
+   "base": "NC_000017",
+   "version": "11",
+   "ambiguous": false,
+   "rule": "RefSeq complete genomic molecule"
+  },
+  {
+   "identifier": "XM_011517126.2",
+   "databases": [
+    "refseq-nucleotide"
+   ],
+   "base": "XM_011517126",
+   "version": "2",
+   "ambiguous": false,
+   "rule": "RefSeq predicted mRNA: XM_ + nine digits"
+  },
+  {
+   "identifier": "NP_000537.3",
+   "databases": [
+    "refseq-protein"
+   ],
+   "base": "NP_000537",
+   "version": "3",
+   "ambiguous": false,
+   "rule": "RefSeq protein: NP_ + six digits"
+  },
+  {
+   "identifier": "WP_000123456.1",
+   "databases": [
+    "refseq-protein"
+   ],
+   "base": "WP_000123456",
+   "version": "1",
+   "ambiguous": false,
+   "rule": "RefSeq non-redundant protein: WP_ + nine digits"
+  },
+  {
+   "identifier": "L09137",
+   "databases": [
+    "insdc-nucleotide"
+   ],
+   "base": "L09137",
+   "version": "",
+   "ambiguous": false,
+   "rule": "INSDC one letter + five digits, no version given"
+  },
+  {
+   "identifier": "AF086833.2",
+   "databases": [
+    "insdc-nucleotide"
+   ],
+   "base": "AF086833",
+   "version": "2",
+   "ambiguous": false,
+   "rule": "INSDC two letters + six digits"
+  },
+  {
+   "identifier": "AB123456789",
+   "databases": [],
+   "base": "AB123456789",
+   "version": "",
+   "ambiguous": false,
+   "rule": "two letters + nine digits is not an allocated INSDC form"
+  },
+  {
+   "identifier": "AAAB01000001",
+   "databases": [
+    "insdc-nucleotide"
+   ],
+   "base": "AAAB01000001",
+   "version": "",
+   "ambiguous": false,
+   "rule": "WGS contig: four letters + two-digit assembly version + six digits"
+  },
+  {
+   "identifier": "AAA12345",
+   "databases": [
+    "insdc-protein"
+   ],
+   "base": "AAA12345",
+   "version": "",
+   "ambiguous": false,
+   "rule": "INSDC protein (GenPept): three letters + five digits"
+  },
+  {
+   "identifier": "P04637",
+   "databases": [
+    "uniprot",
+    "insdc-nucleotide"
+   ],
+   "base": "P04637",
+   "version": "",
+   "ambiguous": true,
+   "rule": "genuinely ambiguous: a valid UniProtKB accession and a valid 1+5 INSDC nucleotide accession"
+  },
+  {
+   "identifier": "Q9Y6K9",
+   "databases": [
+    "uniprot"
+   ],
+   "base": "Q9Y6K9",
+   "version": "",
+   "ambiguous": false,
+   "rule": "UniProtKB accession, [OPQ] form"
+  },
+  {
+   "identifier": "A0A023GPI8",
+   "databases": [
+    "uniprot"
+   ],
+   "base": "A0A023GPI8",
+   "version": "",
+   "ambiguous": false,
+   "rule": "UniProtKB accession, ten-character TrEMBL form"
+  },
+  {
+   "identifier": "P04637-2",
+   "databases": [
+    "uniprot"
+   ],
+   "base": "P04637-2",
+   "version": "",
+   "ambiguous": false,
+   "rule": "UniProtKB isoform suffix stays on the accession"
+  },
+  {
+   "identifier": "P53_HUMAN",
+   "databases": [
+    "uniprot-name"
+   ],
+   "base": "P53_HUMAN",
+   "version": "",
+   "ambiguous": false,
+   "rule": "UniProtKB entry name, not an accession"
+  },
+  {
+   "identifier": "sp|P04637|P53_HUMAN",
+   "databases": [
+    "uniprot"
+   ],
+   "base": "P04637",
+   "version": "",
+   "ambiguous": false,
+   "rule": "the sp| prefix vouches for UniProt, so the 1+5 INSDC reading is dropped"
+  },
+  {
+   "identifier": "gb|AF086833.2|",
+   "databases": [
+    "insdc-nucleotide"
+   ],
+   "base": "AF086833",
+   "version": "2",
+   "ambiguous": false,
+   "rule": "FASTA gb| prefix stripped"
+  },
+  {
+   "identifier": "1TUP",
+   "databases": [
+    "pdb"
+   ],
+   "base": "1TUP",
+   "version": "",
+   "ambiguous": false,
+   "rule": "PDB identifier: digit 1-9 then three alphanumerics"
+  },
+  {
+   "identifier": "1tup",
+   "databases": [
+    "pdb"
+   ],
+   "base": "1tup",
+   "version": "",
+   "ambiguous": false,
+   "rule": "PDB identifiers are case-insensitive"
+  },
+  {
+   "identifier": "XSYN",
+   "databases": [],
+   "base": "XSYN",
+   "version": "",
+   "ambiguous": false,
+   "rule": "a PDB identifier cannot start with a letter"
+  },
+  {
+   "identifier": "PDB_00001TUP",
+   "databases": [
+    "pdb-extended"
+   ],
+   "base": "PDB_00001TUP",
+   "version": "",
+   "ambiguous": false,
+   "rule": "extended PDB identifier"
+  },
+  {
+   "identifier": "NM_12345",
+   "databases": [
+    "uniprot-name"
+   ],
+   "base": "NM_12345",
+   "version": "",
+   "ambiguous": false,
+   "rule": "too few digits for RefSeq; it only fits the entry-name shape"
+  },
+  {
+   "identifier": "",
+   "databases": [],
+   "base": "",
+   "version": "",
+   "ambiguous": false,
+   "rule": "empty string"
+  },
+  {
+   "identifier": "not-an-accession",
+   "databases": [],
+   "base": "not-an-accession",
+   "version": "",
+   "ambiguous": false,
+   "rule": "free text"
+  },
+  {
+   "identifier": "12345",
+   "databases": [],
+   "base": "12345",
+   "version": "",
+   "ambiguous": false,
+   "rule": "digits alone belong to no namespace here"
+  }
+ ],
+ "record_sets": [
+  {
+   "fixture": "accession_uniprot.txt",
+   "format": "uniprot-text",
+   "biopython_format": "swiss",
+   "sha256": "482656afbabd255c51098a5c7ffca516150e125e15ef28f3efad85db8eb14a95",
+   "characters": 1078,
+   "notes": [],
+   "records": [
+    {
+     "accession": "P99999",
+     "accessions": [
+      "P99999",
+      "Q99998"
+     ],
+     "version": "3",
+     "name": "SYNTH_REALB",
+     "description": "Synthetic REA-Lab test protein",
+     "organism": "synthetic construct",
+     "molecule": "protein",
+     "length": 330,
+     "declared_length": 330,
+     "declared_crc64": "7EC5043FB8455FDF",
+     "crc64": "7EC5043FB8455FDF",
+     "biopython_id": "P99999",
+     "biopython_length": 330,
+     "biopython_crc64": "7EC5043FB8455FDF",
+     "sequence_sha256": "84b06ae6680d3d08ce8c201f4310a4dd4573d146a777f45a305339f4b3775038"
+    }
+   ]
+  },
+  {
+   "fixture": "accession_genbank.gb",
+   "format": "genbank",
+   "biopython_format": "genbank",
+   "sha256": "c0cdcde55bf19bc8a4b291efcf5a856c24ebd303d1ffe0fc3fa5ec91a6b32434",
+   "characters": 2879,
+   "notes": [],
+   "records": [
+    {
+     "accession": "NM_999999",
+     "accessions": [
+      "NM_999999"
+     ],
+     "version": "1",
+     "name": "SYNA_mRNA",
+     "description": "Synthetic construct synthetic REA-Lab test gene (synA), mRNA",
+     "organism": "synthetic construct",
+     "molecule": "nucleotide",
+     "length": 495,
+     "declared_length": 495,
+     "declared_crc64": "",
+     "crc64": "44F6CEAD1F49E417",
+     "biopython_id": "NM_999999.1",
+     "biopython_length": 495,
+     "biopython_crc64": "44F6CEAD1F49E417",
+     "sequence_sha256": "682b3b5d97443fd66c43496c5749ebbc38417491026307aad1e958bb86550124"
+    },
+    {
+     "accession": "XX999999",
+     "accessions": [
+      "XX999999"
+     ],
+     "version": "2",
+     "name": "pSYNTEST",
+     "description": "Synthetic construct plasmid pSYNTEST, complete sequence",
+     "organism": "synthetic construct",
+     "molecule": "nucleotide",
+     "length": 495,
+     "declared_length": 495,
+     "declared_crc64": "",
+     "crc64": "44F6CEAD1F49E417",
+     "biopython_id": "XX999999.2",
+     "biopython_length": 495,
+     "biopython_crc64": "44F6CEAD1F49E417",
+     "sequence_sha256": "682b3b5d97443fd66c43496c5749ebbc38417491026307aad1e958bb86550124"
+    }
+   ]
+  },
+  {
+   "fixture": "accession_records.fasta",
+   "format": "fasta",
+   "biopython_format": "fasta",
+   "sha256": "64faf83be885afdea2b6a1432cf75bf150cd56e131ddd9a2c3372dd799558ec7",
+   "characters": 1000,
+   "notes": [],
+   "records": [
+    {
+     "accession": "P99999",
+     "accessions": [
+      "P99999"
+     ],
+     "version": "",
+     "name": "sp|P99999|SYNTH_REALB",
+     "description": "Synthetic REA-Lab test protein OS=synthetic construct OX=32630",
+     "organism": "",
+     "molecule": "nucleotide",
+     "length": 330,
+     "declared_length": null,
+     "declared_crc64": "",
+     "crc64": "7EC5043FB8455FDF",
+     "biopython_id": "sp|P99999|SYNTH_REALB",
+     "biopython_length": 330,
+     "biopython_crc64": "7EC5043FB8455FDF",
+     "sequence_sha256": "84b06ae6680d3d08ce8c201f4310a4dd4573d146a777f45a305339f4b3775038"
+    },
+    {
+     "accession": "NM_999999",
+     "accessions": [
+      "NM_999999",
+      "NM_999999.1"
+     ],
+     "version": "1",
+     "name": "NM_999999.1",
+     "description": "Synthetic construct synthetic REA-Lab test gene (synA), mRNA",
+     "organism": "",
+     "molecule": "nucleotide",
+     "length": 495,
+     "declared_length": null,
+     "declared_crc64": "",
+     "crc64": "44F6CEAD1F49E417",
+     "biopython_id": "NM_999999.1",
+     "biopython_length": 495,
+     "biopython_crc64": "44F6CEAD1F49E417",
+     "sequence_sha256": "682b3b5d97443fd66c43496c5749ebbc38417491026307aad1e958bb86550124"
+    }
+   ]
+  }
+ ],
+ "disagreements": []
+}

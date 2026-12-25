@@ -341,6 +341,41 @@ NATIVE_LIMITATIONS = {
                      "reverse complement taken for a minus-strand hit. A hit that fails this is flagged "
                      "'recount_disagreement'. The verification covers what BLAST reported, never what it "
                      "may have missed."],
+    "native.accession": ["Nothing is downloaded. This tool makes no network request in either "
+                         "direction: it validates the identifier, names the database that owns it and "
+                         "writes the official URL and curl command as text. You run the download "
+                         "yourself and bring the file back. REA-Lab's rule is that sequence data does "
+                         "not leave the machine, and a fetch button would break it.",
+                         "Format validity is not existence. A string can match the published accession "
+                         "rules perfectly and still point at nothing, at a withdrawn record, or at an "
+                         "older version than the one in use. Offline there is no way to tell: the only "
+                         "evidence of existence is the record you download and supply here.",
+                         "Accession formats are allocated by the databases and have been extended "
+                         "before (2+6 to 2+8 letters and digits, WGS prefixes, the extended 'pdb_' "
+                         "identifier). An identifier reported as 'unrecognised' may be valid in a "
+                         "namespace newer than the rules recorded here.",
+                         "Some identifiers are genuinely ambiguous. 'P04637' fits both the UniProtKB "
+                         "accession pattern and the 1-letter + 5-digit INSDC nucleotide pattern. Such "
+                         "a string is reported as ambiguous with a fetch plan for every candidate; it "
+                         "is never silently assigned to one database.",
+                         "NCBI asks automated clients of E-utilities to identify themselves with "
+                         "'tool=' and 'email=' parameters and to stay under three requests per second. "
+                         "The generated URL deliberately leaves both blank, because filling them in "
+                         "would send the user's e-mail address to a third party. Add them yourself if "
+                         "you choose to.",
+                         # the numbers mirror rea.native.accession MAX_ACCESSIONS / MAX_RECORDS /
+                         # MAX_RECORD_CHARS; tests/test_native_accession.py asserts they stay in step
+                         # (evidence.py stays standard-library only and must not import the native package)
+                         "Scope is capped on purpose: 50 accessions per run, a record file of at most "
+                         "8,000,000 characters and 200 records inside it. UniProt ID mapping, Entrez "
+                         "links and PDB-to-UniProt cross-references all need the network and are not "
+                         "offered. A PDB or mmCIF file is read only for its identifier and title; its "
+                         "coordinates are native.superpose's work.",
+                         "The provenance block describes the bytes you supplied, not the database. The "
+                         "sha256 is the checksum of your file. The accession match and the record's "
+                         "own integrity claims (the CRC64 a UniProt entry prints in its SQ line, the "
+                         "length a GenBank LOCUS declares) are recomputed and reported; beyond those, "
+                         "nothing offline can prove where a file came from."],
 }
 
 

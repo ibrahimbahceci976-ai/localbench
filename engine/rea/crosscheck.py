@@ -958,6 +958,113 @@ def blast(result: dict, params: dict, inputs_text: dict) -> list:
     return out
 
 
+def accession(result: dict, inputs_text: dict) -> list:
+    """Re-read the supplied record with Biopython and with the record's own checksum.
+
+    There is nothing to cross-check about a fetch URL: it is generated text, and this tool never calls
+    it. What can be checked is the half that produces numbers — the record the user downloaded:
+
+    1. ``record_fields``: the accession, version, sequence length and the sequence letters of every
+       parsed record, against ``Bio.SeqIO`` reading the same bytes (``genbank`` for GenBank, ``swiss``
+       for a UniProt flat file, ``fasta`` for FASTA). A field this engine reads out of the wrong line
+       shows up here.
+    2. ``record_crc64``: the CRC64 the engine recomputed from the letters, against
+       ``Bio.SeqUtils.CheckSum.crc64`` — and, for a UniProt record, against the checksum the file
+       prints for itself. That is an independent integrity statement from the database itself.
+
+    Neither check can say the accession *exists*, or that the file came from the database it claims:
+    offline, the accession match and the file's own checksum are the whole of the evidence."""
+    import io
+
+    records = result.get("records") or []
+    if not records:
+        return [_not_run("record_fields", "no record was supplied: there is nothing to re-parse "
+                                          "(the fetch plan is generated text and is never called)")]
+    ver = _bio()
+    if not ver:
+        return [_not_run("record_fields", "Biopython not installed")]
+    fmt = {"genbank": "genbank", "uniprot-text": "swiss", "fasta": "fasta"}.get(result.get("record_format"))
+    if not fmt:
+        return [_not_run("record_fields", f"Biopython has no reader for a "
+                                          f"{result.get('record_format')!r} record in this role")]
+    text = inputs_text.get("record", "")
+    try:
+        from Bio import SeqIO
+        from Bio.SeqUtils.CheckSum import crc64 as bio_crc64
+        bio = list(SeqIO.parse(io.StringIO(text), fmt))
+    except Exception as e:                                      # noqa: BLE001
+        return [_not_run("record_fields", f"Biopython could not re-parse the record: {e}")]
+    if len(bio) != len(records):
+        return [{"name": "record_fields", "subject": f"{result.get('record_format')} input",
+                 "executed": True, "agree": False,
+                 "reference": f"Biopython {ver} Bio.SeqIO '{fmt}'", "reference_value": len(bio),
+                 "engine_value": len(records), "tolerance": "exact",
+                 "detail": "the two readers disagree on how many records the file contains"}]
+
+    bad: list = []
+    for mine, theirs in zip(records, bio):
+        label = mine.get("accession") or mine.get("name") or theirs.id
+        their_id = theirs.id or ""
+        their_base, _, their_ver = their_id.rpartition(".")
+        if not (their_ver.isdigit() and their_base):
+            their_base, their_ver = their_id, ""
+        # a FASTA header keeps its database prefix; compare on the part this engine extracted
+        names = {their_base.upper(), their_id.upper(), (theirs.name or "").upper()}
+        names |= {p.upper() for p in their_id.split("|") if p}
+        if (mine.get("accession") or "").upper() not in names:
+            bad.append(f"{label}: accession {mine.get('accession')!r} vs Biopython {their_id!r}")
+            continue
+        if mine.get("version") and their_ver and mine["version"] != their_ver:
+            bad.append(f"{label}: version .{mine['version']} vs Biopython .{their_ver}")
+            continue
+        if (mine.get("sequence") or "").upper() != str(theirs.seq).upper():
+            bad.append(f"{label}: sequence differs ({len(mine.get('sequence') or '')} vs "
+                       f"{len(theirs.seq)} letters)")
+    out = [{"name": "record_fields", "subject": f"{len(records)} record(s), "
+                                                f"{result.get('record_format')}",
+            "executed": True, "agree": not bad,
+            "reference": f"Biopython {ver} Bio.SeqIO '{fmt}' on the same bytes",
+            "reference_value": len(bio), "engine_value": len(records) - len(bad),
+            "tolerance": "exact (accession, version and every sequence letter)",
+            **({"detail": "; ".join(bad[:5])} if bad else {})}]
+
+    prov = result.get("provenance") or {}
+    checked = [r for r in (prov.get("records") or []) if r.get("crc64")]
+    if not checked:
+        out.append(_not_run("record_crc64", "no record carried a sequence to checksum"))
+        return out
+    wrong: list = []
+    for r, theirs in zip(prov["records"], bio):
+        if not r.get("crc64"):
+            continue
+        want = bio_crc64(str(theirs.seq)).replace("CRC-", "")
+        if r["crc64"] != want:
+            wrong.append(f"{r.get('accession') or r.get('name')}: {r['crc64']} vs Biopython {want}")
+    declared = [c for rec in records for c in check_record_claims(rec)]
+    for name, want, got in declared:
+        if want != got:
+            wrong.append(f"{name}: the file declares {want}, the letters give {got}")
+    out.append({"name": "record_crc64", "subject": f"{len(checked)} sequence(s)",
+                "executed": True, "agree": not wrong,
+                "reference": f"Biopython {ver} Bio.SeqUtils.CheckSum.crc64"
+                             + (" and the CRC64 the UniProt file prints for itself"
+                                if result.get("record_format") == "uniprot-text" else ""),
+                "reference_value": len(checked), "engine_value": len(checked) - len(wrong),
+                "tolerance": "exact (16 hex digits)",
+                **({"detail": "; ".join(wrong[:5])} if wrong else {})})
+    return out
+
+
+def check_record_claims(rec: dict) -> list:
+    """(label, declared, computed) for every checksum a record states about itself."""
+    out = []
+    if rec.get("source_format") == "uniprot-text" and rec.get("declared_crc64"):
+        from .native import accession as native_accession
+        out.append((rec.get("accession") or rec.get("name") or "record", rec["declared_crc64"],
+                    native_accession.crc64(rec.get("sequence") or "")))
+    return out
+
+
 def for_job(job: dict, payload: dict, inputs_text: dict) -> list:
     if job.get("status") != "done":
         return []
@@ -985,6 +1092,8 @@ def for_job(job: dict, payload: dict, inputs_text: dict) -> list:
         return msa(payload.get("results") or {}, job.get("params", {}), inputs_text)
     if job["tool"] == "native.blast":
         return blast(payload.get("results") or {}, job.get("params", {}), inputs_text)
+    if job["tool"] == "native.accession":
+        return accession(payload.get("results") or {}, inputs_text)
     tool = job["tool"].split(".", 1)[1]
     if tool == "pepstats":
         return pepstats(payload.get("results"), inputs_text.get("sequence", ""))

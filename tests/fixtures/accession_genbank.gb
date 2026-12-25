@@ -1,0 +1,60 @@
+LOCUS       SYNA_mRNA                495 bp    mRNA    linear   SYN 06-DEC-2026
+DEFINITION  Synthetic construct synthetic REA-Lab test gene (synA), mRNA.
+ACCESSION   NM_999999
+VERSION     NM_999999.1
+KEYWORDS    synthetic; test.
+SOURCE      synthetic construct
+  ORGANISM  synthetic construct
+            other sequences; artificial sequences.
+REFERENCE   1  (bases 1 to 495)
+  AUTHORS   REA-Lab
+  TITLE     Synthetic example for the accession desk
+COMMENT     Generated example. Not a real database record.
+FEATURES             Location/Qualifiers
+     source          1..495
+                     /organism="synthetic construct"
+                     /mol_type="other DNA"
+     CDS             1..495
+                     /gene="synA"
+                     /product="synthetic REA-Lab test protein"
+ORIGIN
+        1 atgaaaacag cttatattgc caaacaacgc cagatttcct ttgtgaaatc gcattttagc
+       61 cgccagctgg aagaacgtct gggcctgatt gaagtgcagg cgccgattct gagccgcgtg
+      121 ggcgatggca cccaggataa cctgagcggc gcggaaaaag cggtgcaggt gaaagtgaaa
+      181 gcgctgccgg atgcgcagtt tgaagtggtg catagcctgg cgaaatggaa acgccagacc
+      241 ctgggccagc atgattttag cgcgggcgaa ggcctgtata cccatatgaa agcgctgcgc
+      301 ccggatgaag atcgcctgag cccgctgcat agcgtgtatg tggatcagtg ggattgggaa
+      361 cgcgtgatgg gcgatggcga acgccagttt agcaccctga aaagcaccgt ggaagcgatt
+      421 tgggcgggca ttaaagcgac cgaagcggcg gtgagcgaag aatttggcct ggcgccgttt
+      481 ctgccggatc agatt
+//
+LOCUS       pSYNTEST                 495 bp    DNA     circular SYN 06-DEC-2026
+DEFINITION  Synthetic construct plasmid pSYNTEST, complete sequence.
+ACCESSION   XX999999
+VERSION     XX999999.2
+KEYWORDS    synthetic; test.
+SOURCE      synthetic construct
+  ORGANISM  synthetic construct
+            other sequences; artificial sequences.
+REFERENCE   1  (bases 1 to 495)
+  AUTHORS   REA-Lab
+  TITLE     Synthetic example for the accession desk
+COMMENT     Generated example. Not a real database record.
+FEATURES             Location/Qualifiers
+     source          1..495
+                     /organism="synthetic construct"
+                     /mol_type="other DNA"
+     CDS             1..495
+                     /gene="synA"
+                     /product="synthetic REA-Lab test protein"
+ORIGIN
+        1 atgaaaacag cttatattgc caaacaacgc cagatttcct ttgtgaaatc gcattttagc
+       61 cgccagctgg aagaacgtct gggcctgatt gaagtgcagg cgccgattct gagccgcgtg
+      121 ggcgatggca cccaggataa cctgagcggc gcggaaaaag cggtgcaggt gaaagtgaaa
+      181 gcgctgccgg atgcgcagtt tgaagtggtg catagcctgg cgaaatggaa acgccagacc
+      241 ctgggccagc atgattttag cgcgggcgaa ggcctgtata cccatatgaa agcgctgcgc
+      301 ccggatgaag atcgcctgag cccgctgcat agcgtgtatg tggatcagtg ggattgggaa
+      361 cgcgtgatgg gcgatggcga acgccagttt agcaccctga aaagcaccgt ggaagcgatt
+      421 tgggcgggca ttaaagcgac cgaagcggcg gtgagcgaag aatttggcct ggcgccgttt
+      481 ctgccggatc agatt
+//

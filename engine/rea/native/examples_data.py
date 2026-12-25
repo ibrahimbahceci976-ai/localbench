@@ -670,6 +670,116 @@ def blast_protein_query_fasta() -> str:
     return _msa_fasta((("ornek_sorgu_protein", seq),), "aa")
 
 
+# --------------------------------------------------------------------------- native.accession
+# Synthetic database records for the accession desk. The accession numbers follow the published
+# identifier rules so the classifier has something real to chew on; the sequences, the organism
+# ("synthetic construct") and the entries themselves are made up. No database content is copied.
+ACCESSION_PROTEIN = ("MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAPILSRVGDGTQDNLSGAEKAVQVKVKALPDAQFEVVHSLAKWKRQ"
+                     "TLGQHDFSAGEGLYTHMKALRPDEDRLSPLHSVYVDQWDWERVMGDGERQFSTLKSTVEAIWAGIKATEAAVSEEFGLA"
+                     "PFLPDQIHFVHSQELLSRYPDLDAKGRERAIAKDLGAVFLVGIGGKLSDGHRHDVRAPDYDDWSTPSELGHAGLNGDIL"
+                     "VWNPVLEDAFELSSMGIRVDADTLKHQLALTGDEDRLELEWHQALLRGEMPQTIGGGIGQSRLTMLLLQLPHIGQVQAG"
+                     "VWPAAVRESVPSLL")
+ACCESSION_NUCLEOTIDE = (
+    "atgaaaacagcttatattgccaaacaacgccagatttcctttgtgaaatcgcattttagccgccagctggaagaacgtctgggc"
+    "ctgattgaagtgcaggcgccgattctgagccgcgtgggcgatggcacccaggataacctgagcggcgcggaaaaagcggtgcag"
+    "gtgaaagtgaaagcgctgccggatgcgcagtttgaagtggtgcatagcctggcgaaatggaaacgccagaccctgggccagcat"
+    "gattttagcgcgggcgaaggcctgtatacccatatgaaagcgctgcgcccggatgaagatcgcctgagcccgctgcatagcgtg"
+    "tatgtggatcagtgggattgggaacgcgtgatgggcgatggcgaacgccagtttagcaccctgaaaagcaccgtggaagcgatt"
+    "tgggcgggcattaaagcgaccgaagcggcggtgagcgaagaatttggcctggcgccgtttctgccggatcagatt")
+ACCESSION_UNIPROT_ID = "P99999"
+ACCESSION_UNIPROT_SECONDARY = "Q99998"
+ACCESSION_UNIPROT_NAME = "SYNTH_REALB"
+ACCESSION_REFSEQ_ID = "NM_999999"
+ACCESSION_REFSEQ_VERSION = "1"
+ACCESSION_INSDC_ID = "XX999999"
+ACCESSION_INSDC_VERSION = "2"
+# average residue masses, only so the MW field of the SQ line is a plausible integer
+_AA_MASS = {"A": 71, "C": 103, "D": 115, "E": 129, "F": 147, "G": 57, "H": 137, "I": 113, "K": 128,
+            "L": 113, "M": 131, "N": 114, "P": 97, "Q": 128, "R": 156, "S": 87, "T": 101, "V": 99,
+            "W": 186, "Y": 163}
+
+
+def _wrap(seq: str, width: int) -> list:
+    return [seq[i:i + width] for i in range(0, len(seq), width)]
+
+
+def accession_uniprot_record() -> str:
+    """A synthetic UniProtKB flat file, with a CRC64 that is genuinely the checksum of its sequence."""
+    from . import accession as _acc                      # local import: avoids an import cycle
+    seq = ACCESSION_PROTEIN
+    crc = _acc.crc64(seq)
+    mw = sum(_AA_MASS[c] for c in seq) + 18
+    lines = [f"ID   {ACCESSION_UNIPROT_NAME:<23} Reviewed;{len(seq):>14} AA.",
+             f"AC   {ACCESSION_UNIPROT_ID}; {ACCESSION_UNIPROT_SECONDARY};",
+             "DT   06-DEC-2026, integrated into UniProtKB/Swiss-Prot.",
+             "DT   06-DEC-2026, sequence version 3.",
+             "DT   25-DEC-2026, entry version 7.",
+             "DE   RecName: Full=Synthetic REA-Lab test protein;",
+             "DE            Short=SynTest;",
+             "GN   Name=synA;",
+             "OS   synthetic construct.",
+             "OC   other sequences; artificial sequences.",
+             "OX   NCBI_TaxID=32630;",
+             "CC   -!- CAUTION: Synthetic example written for REA-Lab. Not a real entry.",
+             f"DR   EMBL; {ACCESSION_REFSEQ_ID}; XXX99999.1; -; mRNA.",
+             "KW   Synthetic; Test.",
+             f"FT   CHAIN           1..{len(seq)}",
+             'FT                   /note="Synthetic REA-Lab test protein"',
+             f"SQ   SEQUENCE{len(seq):>5} AA; {mw:>6} MW; {crc} CRC64;"]
+    for block in _wrap(seq, 60):
+        lines.append("     " + " ".join(_wrap(block, 10)))
+    lines.append("//")
+    return "\n".join(lines) + "\n"
+
+
+def accession_genbank_records() -> str:
+    """Two synthetic GenBank records: one RefSeq-style mRNA, one INSDC-style circular plasmid."""
+    seq = ACCESSION_NUCLEOTIDE
+    out = []
+    specs = ((ACCESSION_REFSEQ_ID, ACCESSION_REFSEQ_VERSION, "SYNA_mRNA",
+              "Synthetic construct synthetic REA-Lab test gene (synA), mRNA", "mRNA", "linear"),
+             (ACCESSION_INSDC_ID, ACCESSION_INSDC_VERSION, "pSYNTEST",
+              "Synthetic construct plasmid pSYNTEST, complete sequence", "DNA", "circular"))
+    for acc, ver, name, definition, mol, topo in specs:
+        # canonical GenBank LOCUS columns: name 13-28, length 30-40, 'bp' 42-43, molecule 48-53,
+        # topology 56-63, division 65-67, date 69-79
+        out += [f"LOCUS       {name:<16} {len(seq):>11} bp    {mol:<8}{topo:<9}SYN 06-DEC-2026",
+                f"DEFINITION  {definition}.",
+                f"ACCESSION   {acc}",
+                f"VERSION     {acc}.{ver}",
+                "KEYWORDS    synthetic; test.",
+                "SOURCE      synthetic construct",
+                "  ORGANISM  synthetic construct",
+                "            other sequences; artificial sequences.",
+                f"REFERENCE   1  (bases 1 to {len(seq)})",
+                "  AUTHORS   REA-Lab",
+                "  TITLE     Synthetic example for the accession desk",
+                "COMMENT     Generated example. Not a real database record.",
+                "FEATURES             Location/Qualifiers",
+                f"     source          1..{len(seq)}",
+                '                     /organism="synthetic construct"',
+                '                     /mol_type="other DNA"',
+                f"     CDS             1..{len(seq) - len(seq) % 3}",
+                '                     /gene="synA"',
+                '                     /product="synthetic REA-Lab test protein"',
+                "ORIGIN"]
+        for i in range(0, len(seq), 60):
+            out.append(f"{i + 1:>9} " + " ".join(_wrap(seq[i:i + 60], 10)))
+        out.append("//")
+    return "\n".join(out) + "\n"
+
+
+def accession_fasta_records() -> str:
+    """The same two entries as FASTA, with a ``sp|`` prefixed header the desk has to strip."""
+    out = [f">sp|{ACCESSION_UNIPROT_ID}|{ACCESSION_UNIPROT_NAME} Synthetic REA-Lab test protein "
+           f"OS=synthetic construct OX=32630"]
+    out += _wrap(ACCESSION_PROTEIN, 60)
+    out.append(f">{ACCESSION_REFSEQ_ID}.{ACCESSION_REFSEQ_VERSION} Synthetic construct synthetic "
+               f"REA-Lab test gene (synA), mRNA")
+    out += _wrap(ACCESSION_NUCLEOTIDE.upper(), 60)
+    return "\n".join(out) + "\n"
+
+
 def write_examples(dst: pathlib.Path) -> list:
     dst.mkdir(parents=True, exist_ok=True)
     written = []
@@ -700,6 +810,12 @@ def write_examples(dst: pathlib.Path) -> list:
     written.append(p)
     p = dst / "blast_queries_synthetic.fasta"
     p.write_text(blast_query_fasta(), encoding="utf-8", newline="\n")
+    written.append(p)
+    p = dst / "accession_genbank_synthetic.gb"
+    p.write_text(accession_genbank_records(), encoding="utf-8", newline="\n")
+    written.append(p)
+    p = dst / "accession_uniprot_synthetic.txt"
+    p.write_text(accession_uniprot_record(), encoding="utf-8", newline="\n")
     written.append(p)
     return written
 
