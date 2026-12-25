@@ -253,6 +253,42 @@ NATIVE_LIMITATIONS = {
                       "against Biopython 1.85 (Bio.SeqIO 'abi' and 'abi-trim', Bio.Align.PairwiseAligner with the "
                       "same gap model) when Biopython is installed; the ABIF reader itself is validated against it "
                       "on two real instrument files in the test suite."],
+    "native.pcr": ["Binding is an exact 3' footprint of at least the chosen length. A primer with a mismatch "
+                   "inside that footprint is not reported as binding, and a 3'-terminal mismatch removes the site "
+                   "entirely, so a real mispriming event can be missed. The tool never invents a site: every "
+                   "reported amplicon rests on two exactly matching footprints.",
+                   "There is no reaction model. 'Product' means two footprints exist and face each other, not that "
+                   "the band will be clean: polymerase processivity, GC-rich stalling, cycle number, template "
+                   "amount, product competition and primer depletion are not modelled.",
+                   "No annealing temperature is predicted. The footprint Tm values use the same nearest-neighbour "
+                   "model (and the same Na+-only limits) as native.primer, and the suggested range is simply the "
+                   "lower footprint Tm minus 5 C. A real Ta comes from a gradient, not from this number.",
+                   "Primer-primer structures are out of scope here: hairpins, self-dimers and cross-dimers are "
+                   "native.primerqc's job, and a clean result from this tool says nothing about them.",
+                   "Degenerate primers are not expanded. An ambiguous base matches only the same IUPAC code in the "
+                   "template (native.restriction's conservative reading), so a degenerate primer usually reports no "
+                   "site instead of a cloud of sites.",
+                   "Amplicons are cross-checked at runtime against pydna's Anneal/pcr with the same footprint "
+                   "limit when pydna is installed, and against frozen pydna output in the test suite "
+                   "(references/golden/native/pcr_pydna.json)."],
+    "native.assembly": ["Gibson/HiFi overlaps must match base for base. A real assembly tolerates a mismatch in a "
+                        "long arm, so a junction that would work at the bench can be refused here; a junction is "
+                        "never invented.",
+                        "There is no reaction model for either method. No efficiency, molar ratio, incubation, "
+                        "fragment-count penalty or transformation yield: 'possible' means the sequences fit.",
+                        "Golden Gate overhang fidelity is checked structurally only - identical, palindromic and "
+                        "one-base-apart overhangs are flagged. The published T4 ligase fidelity matrices (Potapov "
+                        "et al. 2018) are not bundled and are not used, so an overhang set that passes these checks "
+                        "can still be a poor set in practice.",
+                        "Secondary structure of the overlaps and overhangs is not modelled, and methylation "
+                        "(Dam/Dcm) blocking a Type IIS site is not modelled: a site blocked in a real host is still "
+                        "cut here.",
+                        "All input fragments share one topology setting, and at most 12 fragments are planned per "
+                        "job. Partial digests and mixed linear/circular input sets are not planned; the number of "
+                        "alternative assemblies is reported rather than hidden, and the list is capped at 20.",
+                        "Products are cross-checked at runtime against pydna's gibson_assembly and "
+                        "golden_gate_assembly when pydna is installed; Type IIS cut positions come from "
+                        "native.restriction (Biopython-validated)."],
 }
 
 

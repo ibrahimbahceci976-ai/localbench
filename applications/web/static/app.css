@@ -1014,3 +1014,33 @@ a.btn{text-decoration:none}
 .sg-q-lo{color:var(--err,#9a2a1c)}
 .sg-q-na{color:var(--muted,#5b6670)}
 @media (forced-colors:active){.sg-qplot,.sg-profile,.sg-chrom,.sg-file,.sg-aln{border-color:CanvasText}}
+
+/* In-silico PCR and assembly panel (assembly.js).
+   The fragment order is a plain inline flow, not a drawing: every number in it (name, orientation,
+   length) is the engine's, so there is nothing here that a second rendering could disagree with. */
+.as-steps{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+.as-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px}
+.as-head h3{margin:0;font-size:1rem}
+.as-head p{margin:2px 0 0;font-size:.82rem}
+.as-badges{display:flex;flex-wrap:wrap;gap:6px}
+.as-sec{margin-top:14px}
+.as-sec h4{margin:8px 0 6px;font-size:.9rem}
+.as-sec summary{cursor:pointer;font-weight:600;font-size:.9rem}
+.as-pcard{margin-top:14px;padding:12px;border-radius:10px;border:1px solid var(--line,#d4dcde)}
+.as-pcard.as-intended{border-color:var(--ok,#1f7a4c);border-width:2px}
+.as-phead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+.as-phead h4{margin:0;font-size:.98rem}
+.as-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0 0}
+.as-kpis>div{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:8px;background:var(--bg2,rgba(0,0,0,.03))}
+.as-kpis strong{font-size:.98rem;font-family:var(--mono,monospace)}
+.as-kpis span.muted{font-size:.74rem}
+.as-order{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0}
+.as-part{padding:6px 9px;border-radius:8px;border:1px solid var(--line,#d4dcde);background:var(--bg2,rgba(0,0,0,.03));font-size:.84rem}
+.as-arrow{color:var(--muted,#5b6670);font-weight:700}
+.as-adv{margin:10px 0 0;padding-left:18px;font-size:.84rem}
+.as-adv li{margin:2px 0}
+.as-chk{display:flex;align-items:center;gap:8px;font-size:.84rem}
+.as-risk-bad{color:var(--err,#9a2a1c);font-weight:600}
+.as-risk-warn{color:var(--warn,#9a5b00)}
+.as-risk-info{color:inherit}
+@media (forced-colors:active){.as-pcard,.as-part{border-color:CanvasText}}

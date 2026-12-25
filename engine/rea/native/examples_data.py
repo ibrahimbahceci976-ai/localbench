@@ -442,6 +442,100 @@ def plasmid_fasta() -> str:
     return f">{PLASMID_NAME} sentetik örnek ({PLASMID_LENGTH} bp, dairesel)\n{lines}\n"
 
 
+# --- in-silico PCR (native.pcr) -------------------------------------------------------------------------
+# The template is the cloning vector above, so the PCR demo, the ligation demo and the Gibson demo all talk
+# about the same synthetic molecule. The plain pair sits inside the clean body; the tailed pair adds an
+# EcoRI and a HindIII site in the 5' tails, which is the textbook "amplify, then cut and ligate" route.
+PCR_TEMPLATE_NAME = VECTOR_NAME
+# The window was picked by scanning the clean body downstream of the MCS (so the tails below add the only
+# EcoRI/HindIII sites) for the pair of 20-mers whose Tm difference is smallest: both footprints are 58.7 C.
+PCR_FWD_START = 1459        # 1-based
+PCR_REV_END = 1771          # 1-based, inclusive; the untailed amplicon is 313 bp
+PCR_FOOTPRINT = 20
+PCR_FWD_TAIL = "AAGAATTC"   # EcoRI, with a 2 nt clamp so the enzyme can cut near the end
+PCR_REV_TAIL = "AAAAGCTT"   # HindIII
+
+
+def _pcr_footprints() -> tuple:
+    from . import restriction as rx
+    t = cloning_vector_sequence()
+    fwd = t[PCR_FWD_START - 1: PCR_FWD_START - 1 + PCR_FOOTPRINT]
+    rev = rx.revcomp(t[PCR_REV_END - PCR_FOOTPRINT: PCR_REV_END])
+    return fwd, rev
+
+
+def pcr_template_fasta() -> str:
+    """The synthetic cloning vector as a PCR template (yapay veri; circular)."""
+    return cloning_vector_fasta()
+
+
+def pcr_primers_fasta() -> str:
+    """Two 20 nt primers that amplify a 313 bp window of the synthetic vector (yapay veri)."""
+    fwd, rev = _pcr_footprints()
+    return f">ornek_pcr_fwd\n{fwd}\n>ornek_pcr_rev\n{rev}\n"
+
+
+def pcr_tailed_primers_fasta() -> str:
+    """The same pair with EcoRI / HindIII 5' tails: the amplicon is 329 bp and carries both sites (yapay veri)."""
+    fwd, rev = _pcr_footprints()
+    return f">ornek_pcr_fwd_EcoRI\n{PCR_FWD_TAIL}{fwd}\n>ornek_pcr_rev_HindIII\n{PCR_REV_TAIL}{rev}\n"
+
+
+# --- multi-fragment assembly (native.assembly) ----------------------------------------------------------
+# Gibson: three fragments whose ends are shared 25 bp arms, so the circle is unique. The arms are generated
+# with the same clean-body rule as the cloning example, so no example enzyme cuts them and no arm repeats.
+GIBSON_ARM_NT = 25
+GIBSON_BODIES = ((300, 20261230), (260, 20261231), (220, 20261232))
+GIBSON_ARM_SEEDS = (20261240, 20261241, 20261242)
+
+# Golden Gate: BsaI parts in the MoClo convention. Each input is linear and carries the site at both ends
+# pointing inwards, so the digest leaves exactly one part per input (GGTCTC-N-NNNN: the 4 nt after the
+# spacer is the overhang). Overhangs CGCT -> GGAG -> AATG -> CGCT close one circle and only one.
+GG_ENZYME = "BsaI"
+GG_OVERHANGS = ("CGCT", "GGAG", "AATG")     # backbone->insert1, insert1->insert2, insert2->backbone
+GG_BODIES = ((1200, 20261250), (420, 20261251), (360, 20261252))
+GG_PAD = "ACGTACGTAC"                        # a clamp so BsaI has flanking DNA to bind at each end
+GG_NAMES = ("ornek_gg_omurga", "ornek_gg_parca1", "ornek_gg_parca2")
+
+
+@functools.lru_cache(maxsize=1)
+def gibson_fragments() -> tuple:
+    """Three linear fragments sharing 25 bp terminal homology arms (yapay veri)."""
+    arms = [_clean_body(GIBSON_ARM_NT, s) for s in GIBSON_ARM_SEEDS]
+    bodies = [_clean_body(n, s) for n, s in GIBSON_BODIES]
+    out = []
+    for i in range(3):
+        out.append((f"ornek_gibson_f{i + 1}", arms[i - 1] + bodies[i] + arms[i]))
+    return tuple(out)
+
+
+def gibson_fragments_fasta() -> str:
+    lines = []
+    for name, seq in gibson_fragments():
+        body = "\n".join(seq[i: i + 70] for i in range(0, len(seq), 70))
+        lines.append(f">{name} sentetik ({len(seq)} bp, 25 bp homoloji kollu)\n{body}\n")
+    return "".join(lines)
+
+
+@functools.lru_cache(maxsize=1)
+def goldengate_fragments() -> tuple:
+    """Backbone + two parts, each linear with inward BsaI sites (yapay veri)."""
+    bodies = [_clean_body(n, s) for n, s in GG_BODIES]
+    out = []
+    for i in range(3):
+        left, right = GG_OVERHANGS[i], GG_OVERHANGS[(i + 1) % 3]
+        out.append((GG_NAMES[i], GG_PAD + "GGTCTCA" + left + bodies[i] + right + "TGAGACC" + GG_PAD))
+    return tuple(out)
+
+
+def goldengate_fragments_fasta() -> str:
+    lines = []
+    for name, seq in goldengate_fragments():
+        body = "\n".join(seq[i: i + 70] for i in range(0, len(seq), 70))
+        lines.append(f">{name} sentetik ({len(seq)} bp, iki ucu BsaI)\n{body}\n")
+    return "".join(lines)
+
+
 def write_examples(dst: pathlib.Path) -> list:
     dst.mkdir(parents=True, exist_ok=True)
     written = []

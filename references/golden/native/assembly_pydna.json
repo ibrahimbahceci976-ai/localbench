@@ -1,0 +1,345 @@
+{
+  "schema": "rea-lab.assembly-golden",
+  "schema_version": 1,
+  "oracle": {
+    "name": "pydna",
+    "version": "5.5.7",
+    "call": "pydna.assembly2.gibson_assembly / golden_gate_assembly (Biopython restriction objects for the enzyme)",
+    "licence": "BSD-3-Clause"
+  },
+  "tolerances": {
+    "product_sequence": "exact up to rotation and strand for circular products",
+    "product_count": "exact",
+    "risks": "not compared: this engine's reading, frozen only"
+  },
+  "note": "Every fragment here is synthetic. The comparison pins which orders are possible and what the product is - not efficiency, not ligase fidelity (the published T4 matrices are not bundled) and not transformation.",
+  "generated_by": "tools/make_assembly_golden.py",
+  "summary": {
+    "cases": 6,
+    "disagreements": [],
+    "engine_version": "1.0.0"
+  },
+  "cases": [
+    {
+      "name": "gibson_example_circular",
+      "note": "the example the UI loads: three fragments, 25 bp arms, one 855 bp circle",
+      "fragments": ">ornek_gibson_f1 sentetik (350 bp, 25 bp homoloji kollu)\nCTGCGATGTTTCGTTCCACACAATGCGTTTGCCAGCTTGATTAACGTCTTTGGACACGTCAAGGTACATC\nCAGGGCTCCATTATTTTACCATGTGAGCGCCCAAAGCCTACGGTAAGCGCTAAGGGGCGCGAGTAAGGTT\nTCAGGATCGCGACGTCAGATAAATTTTGGTTGGATTGGGCGAACGGCCTCCCAGACGTTAACAGTAACCA\nGAGTAAGGCCTATGTTTGTCTCTTTACTATCTTTGAGCAGATTGACTTAGTCTTCTGTTATAACAGATAT\nGACAATATCTAAGACTAAGATAGCCACGTCGTTCGATGTTAGTCATGCGGCATAAAGTAAGCGGACGGTG\n>ornek_gibson_f2 sentetik (310 bp, 25 bp homoloji kollu)\nTGCGGCATAAAGTAAGCGGACGGTGAAGCCCTGTGCGTTGTATACGCGTCAATAAGCGGCTATGAGAACC\nCTGTTGAGAAGAATCGAACGCCCCGCGTCTGCCTGTGCGACTCCTAAGATATGGGCCAAGGCGTCCATGT\nAAGTGGCCCGTTGGTGGAGATTCACTGGAGCCAGCGACGATTTTCGATCCCATACACGTACCCCCTGGGA\nGCACACGTCATTGCCGCGCGGTAAAAGCCGACCTGGTCCAACACGCTAGTGAATGGATGGGTCTGGCAGG\nGGACCGAATACGAATTGTGGGTCCACTTTA\n>ornek_gibson_f3 sentetik (270 bp, 25 bp homoloji kollu)\nGAATACGAATTGTGGGTCCACTTTATGAGTAAAGGAGGCTGGGACTGTGTCGAAAAGCAGTCCGCCGTGG\nCGGAATAAACGATTTACTAGGTAGGCTGCATCCGACTACCGCCTCATTGCCGATCACAGAGCGATGCAGG\nCTATGATGCGATGTTTAGAAGGGCAGCCTCTATAAAGAGTATTCAGTCAACGGGCAACTATATCGTATGT\nGGGTCGGACTTGAAGCAGAACCCACCAAGAGGAGGCTGCGATGTTTCGTTCCACACAATG\n",
+      "params": {
+        "method": "gibson",
+        "product_topology": "circular",
+        "min_overlap": 15,
+        "fragments_circular": false,
+        "allow_flip": true
+      },
+      "engine": {
+        "n_fragments": 3,
+        "n_assemblies": 1,
+        "unique": true,
+        "clean": true,
+        "lengths": [
+          855
+        ],
+        "canonical_sha256": [
+          "f16f813b42b9bfa41505e24591af23697a882ee12c413d3b22545065d68f319e"
+        ],
+        "order": [
+          "ornek_gibson_f1 sentetik (350 bp, 25 bp homoloji kollu)(+)",
+          "ornek_gibson_f2 sentetik (310 bp, 25 bp homoloji kollu)(+)",
+          "ornek_gibson_f3 sentetik (270 bp, 25 bp homoloji kollu)(+)"
+        ],
+        "junctions": [
+          {
+            "upstream": "F1",
+            "downstream": "F2",
+            "overlap_seq": "TGCGGCATAAAGTAAGCGGACGGTG",
+            "overhang_seq": null
+          },
+          {
+            "upstream": "F2",
+            "downstream": "F3",
+            "overlap_seq": "GAATACGAATTGTGGGTCCACTTTA",
+            "overhang_seq": null
+          },
+          {
+            "upstream": "F3",
+            "downstream": "F1",
+            "overlap_seq": "CTGCGATGTTTCGTTCCACACAATG",
+            "overhang_seq": null
+          }
+        ],
+        "remaining_sites": null,
+        "risks": [],
+        "advisory_count": 0
+      },
+      "oracle": {
+        "pydna_version": "5.5.7",
+        "n_products": 1,
+        "lengths": [
+          855
+        ],
+        "canonical_sha256": [
+          "f16f813b42b9bfa41505e24591af23697a882ee12c413d3b22545065d68f319e"
+        ]
+      },
+      "agreement": {
+        "products_equal": true,
+        "compared": "assembly count, lengths and rotation-independent hashes"
+      }
+    },
+    {
+      "name": "gibson_two_fragments_linear",
+      "note": "two fragments sharing one 25 bp arm: a single linear product, no circle",
+      "fragments": ">f1\nCCTGCCGCGACCTGAAGAGTGACCTCCCACGCTACTTAGGAGAACATGTCATCACTCCAGGGATTTACCT\nCCACCATAAGACGGCAGCCTACCCCCTAATTACAGAGAGTATGGAATAACCGATCTGTCTGGCGGAGATG\nGACGCGGAGTTGGCACCGGGTTGTTAGGAGTGCCTCGCAAATCGTACAGTACCGGGAATAGTGCCAACAC\nCCATAAGAGCGCCTAGTTTATCATGTCCCTTCAGCACACATAGGTTCGCTGTTAT\n>f2\nTCAGCACACATAGGTTCGCTGTTATATGATATGGAACGACTATCTGGGCCGTCAAAGGGCTACGATCAGC\nAGGAGCTTTGTCAAACTTGAATAGTCCTAGATATGGGCCGAACTCAAGTTTTGATGTAGAATTGACATCT\nATGACTAATCAGAGATTTATTCCTCGTACACCTACGACCTGACACTGCCGAACGGGCAATGGGTGACGTG\nAGGATCGGCCGTTCC\n",
+      "params": {
+        "method": "gibson",
+        "product_topology": "linear",
+        "min_overlap": 15,
+        "fragments_circular": false,
+        "allow_flip": false
+      },
+      "engine": {
+        "n_fragments": 2,
+        "n_assemblies": 1,
+        "unique": true,
+        "clean": true,
+        "lengths": [
+          465
+        ],
+        "canonical_sha256": [
+          "95b813ce23abfa302e0a26fce54eacf62472886242d18e0a46400904b245557c"
+        ],
+        "order": [
+          "f1(+)",
+          "f2(+)"
+        ],
+        "junctions": [
+          {
+            "upstream": "F1",
+            "downstream": "F2",
+            "overlap_seq": "TCAGCACACATAGGTTCGCTGTTAT",
+            "overhang_seq": null
+          }
+        ],
+        "remaining_sites": null,
+        "risks": [],
+        "advisory_count": 0
+      },
+      "oracle": {
+        "pydna_version": "5.5.7",
+        "n_products": 1,
+        "lengths": [
+          465
+        ],
+        "canonical_sha256": [
+          "95b813ce23abfa302e0a26fce54eacf62472886242d18e0a46400904b245557c"
+        ]
+      },
+      "agreement": {
+        "products_equal": true,
+        "compared": "assembly count, lengths and rotation-independent hashes"
+      }
+    },
+    {
+      "name": "gibson_arm_below_minimum",
+      "note": "a 10 bp shared end with min_overlap 15: no assembly is reported rather than a guess",
+      "fragments": ">f1\nCCTGCCGCGACCTGAAGAGTGACCTCCCACGCTACTTAGGAGAACATGTCATCACTCCAGGGATTTACCT\nCCACCATAAGACGGCAGCCTACCCCCTAATTACAGAGAGTATGGAATAACCGATCTGTCTGGCGGAGATG\nGACGCGGAGTTGGCACCGGGTTGTTAGGAGTGCCTCGCAAATCGTACAGTACCGGGAATAGTGCCAACAC\nCCATAAGAGCGCCTAGTTTATCATGTCCCTGTTATTGCAT\n>f2\nGTTATTGCATATGATATGGAACGACTATCTGGGCCGTCAAAGGGCTACGATCAGCAGGAGCTTTGTCAAA\nCTTGAATAGTCCTAGATATGGGCCGAACTCAAGTTTTGATGTAGAATTGACATCTATGACTAATCAGAGA\nTTTATTCCTCGTACACCTACGACCTGACACTGCCGAACGGGCAATGGGTGACGTGAGGATCGGCCGTTCC\n",
+      "params": {
+        "method": "gibson",
+        "product_topology": "linear",
+        "min_overlap": 15,
+        "fragments_circular": false,
+        "allow_flip": false
+      },
+      "engine": {
+        "n_fragments": 2,
+        "n_assemblies": 0,
+        "unique": false,
+        "clean": false,
+        "lengths": [],
+        "canonical_sha256": [],
+        "order": [],
+        "junctions": [],
+        "remaining_sites": null,
+        "risks": [],
+        "advisory_count": 3
+      },
+      "oracle": {
+        "pydna_version": "5.5.7",
+        "n_products": 0,
+        "lengths": [],
+        "canonical_sha256": []
+      },
+      "agreement": {
+        "products_equal": true,
+        "compared": "assembly count, lengths and rotation-independent hashes"
+      }
+    },
+    {
+      "name": "gibson_three_distinct_arms",
+      "note": "three synthetic fragments, 20 bp distinct arms, one circle",
+      "fragments": ">f1\nCGGCCTAGCCGAGATGAAGTCCCGCGATTTCTCCGGCAATTTCATCCAAGGTAGGGGGATGAGATTTGAA\nATAGACTGTGCGGACTCCTTTTGTGAGCATACGGTGCACATAAGGTCAGGACCACAATAAAATACGATCA\nGTCGTTAGACGAAGCTGAGCAACAAACTCCTTCCACGAATTTTGAAAGTTCTCTATGGCCTTGCAACAGC\nTCCCGGCCGCCGGACTTCGAAATACGTGATTTGAGACTGCATGGGTGGGCAGTTCGAGGTTATCCAGTCC\nTGCCCCCTTCACGAATAGTT\n>f2\nTGCCCCCTTCACGAATAGTTATAATCCATTATATACTTATTTGTCGAGACTTTATGTTAACTGGTTGTCC\nCACGCATGTATTGTGATCCTTTCTTAGGACGGGCATGTAGTGCAAAAGTGTAAGGACGAGCCAAATTCCT\nACGGTAATCCGCGACGACGAATATTGTCTTGGACTGCTGGTGCCAATCCTAGATAACACTGCTGAAGGAC\nACGCCGATCTACGGTGAGGCCGGCAAAAATCTGCAATTCTACTTTCGTGTGAATTAGAGCTAGGCGGCTT\n>f3\nGAATTAGAGCTAGGCGGCTTTCTGCATCGGATACCCCGATACGTGTGGAACAGTTGACACACGAATCTGG\nGATCGTACTGGCGTGGCAGTATTTACGGTTATCAAAATGATCGGGCAAACGTTAAACGCTGTCTTTGGGT\nGTGGTAAAGCTAAGGCTGTTAGACGAGACTCATCGTATAGTGATTACATTACTGAGCCAAGTATTATAGG\nCCTAAGAGTACGGCCTAGCCGAGATGAAGT\n",
+      "params": {
+        "method": "gibson",
+        "product_topology": "circular",
+        "min_overlap": 15,
+        "fragments_circular": false,
+        "allow_flip": true
+      },
+      "engine": {
+        "n_fragments": 3,
+        "n_assemblies": 1,
+        "unique": true,
+        "clean": true,
+        "lengths": [
+          760
+        ],
+        "canonical_sha256": [
+          "66bc1a07a0e1225880cf72844cf371d48ee5a20687c790aad4b9f88877f02e6c"
+        ],
+        "order": [
+          "f1(+)",
+          "f2(+)",
+          "f3(+)"
+        ],
+        "junctions": [
+          {
+            "upstream": "F1",
+            "downstream": "F2",
+            "overlap_seq": "TGCCCCCTTCACGAATAGTT",
+            "overhang_seq": null
+          },
+          {
+            "upstream": "F2",
+            "downstream": "F3",
+            "overlap_seq": "GAATTAGAGCTAGGCGGCTT",
+            "overhang_seq": null
+          },
+          {
+            "upstream": "F3",
+            "downstream": "F1",
+            "overlap_seq": "CGGCCTAGCCGAGATGAAGT",
+            "overhang_seq": null
+          }
+        ],
+        "remaining_sites": null,
+        "risks": [],
+        "advisory_count": 0
+      },
+      "oracle": {
+        "pydna_version": "5.5.7",
+        "n_products": 1,
+        "lengths": [
+          760
+        ],
+        "canonical_sha256": [
+          "66bc1a07a0e1225880cf72844cf371d48ee5a20687c790aad4b9f88877f02e6c"
+        ]
+      },
+      "agreement": {
+        "products_equal": true,
+        "compared": "assembly count, lengths and rotation-independent hashes"
+      }
+    },
+    {
+      "name": "goldengate_example_circular",
+      "note": "the example the UI loads: backbone + two parts, BsaI at both ends, 1992 bp circle",
+      "fragments": ">ornek_gg_omurga sentetik (1242 bp, iki ucu BsaI)\nACGTACGTACGGTCTCACGCTCTTAGCTCCCTGTGACAATAAATACGCTGTTCACCTGCGCAGAATCCGT\nGGTCAGCACGTTGGAGGGCAGGTATTTGAATCCACAGGCGGAGTTCATGTTCCTCATTCACATGGGAAGT\nACGAACTTAACGTGTTATGTGTTGAGAGCCCCAGCTGCCGACGGTGCCCTCAAGGTGGTTGGTCATCATC\nTATACTGGAGTATGGCCTACAGTGAGATGACCACTCCGTTAGGGCATTGAGCACTGCGCGCAAGAAGGCA\nGCCTGAGTTACGATAAGATAAACGTGTTAACATCCCGGCGCGCGAGCGCGCCTAAGGTCTGCCTATAATA\nCGCATGGCCCAGAAACTGCGATTCTCAGATTCTACCACGGCTGGTTTTAGTGCTCACGGATTGAAGGTAG\nCGGTCATTTACATCCTGTGTGCAATGGCCCTTCCTCCTACTTTGCCTAACCGCATCACGTGGTCACCGAA\nAGAGTTCTATGCGGAAGCGCTCGATCCGCAAAGTACTTCTGGCCTAATTTCTGTGGATGCAACTTCTCTA\nGTCTTTCCTTAGCCTTATAGTGCGGAATAGATACTGCATCAACGTGCTGCCGCTATGTTTTCGTGCCGGG\nCCGAGGCTTGTACCCCGTCAGAAGCCATATACTCGGCTATCACACCTCCACACTGCATTCCCCGGCTGAG\nCCCAGCCGCGTGCGTCGCGGGAGGACACGAAATCGCGAGTCTCACCACTGAGGGTCATTAGTGGGAAACG\nGCTGGAGAGTAACTAGACATGTTGGTCTACTCGTCACTCGACTCCTCCTCACGCGTGTAGGGCATGTATT\nAATAACAGGCAGGTGCTGCTTGGGATCTATAGGCAGCTTGATTTCTAGCGGGCCAGTGCTCCTTTCAACC\nACCCGTAGCACCGCCGCCTCTCTGTGCCCCTTCACGCAACTTAGTCATGCCTGATAAGGAGGTTGGACTT\nAGGTGGCTACCATTGGTACATCATAGCTTCCCCGCCGCGAGGGAACATGTGGTGAAAGGACTACGATCTA\nCCAAAGGATGGACTATATGGACTCGGCCAATGTCGGAAAGCTCACGTAGAAGAAGCGGTGGCTACCTGCT\nAGGACCGTCGTCGGGGAGCTAGGTAAGGTTCATTCTGCACTTGCCAGTACTGTAACGGTGTTATTACACA\nTTTTGCCTACGTAAGACCAAGCCGACTTGTGGGAGTGAGACCACGTACGTAC\n>ornek_gg_parca1 sentetik (462 bp, iki ucu BsaI)\nACGTACGTACGGTCTCAGGAGACGGACCGACGCGAGCGTTAACAATTAAGGCCAACTGGGGGAACTCAGA\nGTTGATACACCCACTTTAACGTATTATGATCTGTACTTCAAAAACTCTATGAAGTCTACCTCATGCATAT\nTTCCAGAGCACTCACTTGTACGGCGCTCATTAGCCGTAATTCCACCCAACCTTCGAACAGTCCGATCCCT\nACACCGGCGCCTGGAGAACGCTCACATAAAGTACCGGACCGCCTTCGGTATACAGAACGCGACGGTTAAC\nTAATCGGATCGTTGTGATTTCATTTAGGTAGCGCTGTCCTTTCCGCGTTTGGAAGGCGAACGGTCTGCGC\nGAACTATCTCCAGCAACTTCGGGCAACGGGCCAACGATGTATTTGACTATGGCTCCCCCCGTTATAGCTA\nGAACGTTAATGACTGCATATTAATGTGAGACCACGTACGTAC\n>ornek_gg_parca2 sentetik (402 bp, iki ucu BsaI)\nACGTACGTACGGTCTCAAATGTTAAGAGAACCCGCTAAGGAATCTCAGCGCTGTGCTTACTCTTTAATGC\nTATATAACTCTACCTTAGATGTAGGGTGCGTCTGTGACCGGATCACTGGAGTACCTTAACAGCACACGGA\nTCTCAGCGCCGTGCTAGGAAAGCACACAGCGTAACCATACGCAGACCTTTGTGACACCCGACTTCGCGTC\nAGAGCCGAAAGGAGTTTGGGGAGTGGCCGAGCACGAGGGAACCACGCGAACTGTCGAATTTAGTAGCCGG\nCATTTAGCTGTATCCCTTGGTTCATGCGCCTCACCTTAGTCAGCTAAAAATGGAATCATAGTAGCGGTCG\nGTAGTTACCAGGTCCTTTCACCCGAATGAAACGCTTGAGACCACGTACGTAC\n",
+      "params": {
+        "method": "goldengate",
+        "enzyme": "BsaI",
+        "product_topology": "circular",
+        "fragments_circular": false,
+        "allow_flip": true
+      },
+      "engine": {
+        "n_fragments": 3,
+        "n_assemblies": 1,
+        "unique": true,
+        "clean": true,
+        "lengths": [
+          1992
+        ],
+        "canonical_sha256": [
+          "bed9fec29919d26a17b94e10ccba97ba8d59967401b3df0edfdac212ae9b47d3"
+        ],
+        "order": [
+          "ornek_gg_omurga sentetik (1242 bp, iki ucu BsaI)(+)",
+          "ornek_gg_parca1 sentetik (462 bp, iki ucu BsaI)(+)",
+          "ornek_gg_parca2 sentetik (402 bp, iki ucu BsaI)(+)"
+        ],
+        "junctions": [
+          {
+            "upstream": "F1",
+            "downstream": "F2",
+            "overlap_seq": null,
+            "overhang_seq": "GGAG"
+          },
+          {
+            "upstream": "F2",
+            "downstream": "F3",
+            "overlap_seq": null,
+            "overhang_seq": "AATG"
+          },
+          {
+            "upstream": "F3",
+            "downstream": "F1",
+            "overlap_seq": null,
+            "overhang_seq": "CGCT"
+          }
+        ],
+        "remaining_sites": 0,
+        "risks": [],
+        "advisory_count": 0
+      },
+      "oracle": {
+        "pydna_version": "5.5.7",
+        "n_products": 1,
+        "lengths": [
+          1992
+        ],
+        "canonical_sha256": [
+          "bed9fec29919d26a17b94e10ccba97ba8d59967401b3df0edfdac212ae9b47d3"
+        ]
+      },
+      "agreement": {
+        "products_equal": true,
+        "compared": "assembly count, lengths and rotation-independent hashes"
+      }
+    },
+    {
+      "name": "goldengate_enzyme_does_not_cut",
+      "note": "the recognition sites are broken by one base: BsaI finds nothing and no part is usable",
+      "fragments": ">ornek_gg_omurga\nACGTACGTACGGTCTGACGCTCTTAGCTCCCTGTGACAATAAATACGCTGTTCACCTGCGCAGAATCCGT\nGGTCAGCACGTTGGAGGGCAGGTATTTGAATCCACAGGCGGAGTTCATGTTCCTCATTCACATGGGAAGT\nACGAACTTAACGTGTTATGTGTTGAGAGCCCCAGCTGCCGACGGTGCCCTCAAGGTGGTTGGTCATCATC\nTATACTGGAGTATGGCCTACAGTGAGATGACCACTCCGTTAGGGCATTGAGCACTGCGCGCAAGAAGGCA\nGCCTGAGTTACGATAAGATAAACGTGTTAACATCCCGGCGCGCGAGCGCGCCTAAGGTCTGCCTATAATA\nCGCATGGCCCAGAAACTGCGATTCTCAGATTCTACCACGGCTGGTTTTAGTGCTCACGGATTGAAGGTAG\nCGGTCATTTACATCCTGTGTGCAATGGCCCTTCCTCCTACTTTGCCTAACCGCATCACGTGGTCACCGAA\nAGAGTTCTATGCGGAAGCGCTCGATCCGCAAAGTACTTCTGGCCTAATTTCTGTGGATGCAACTTCTCTA\nGTCTTTCCTTAGCCTTATAGTGCGGAATAGATACTGCATCAACGTGCTGCCGCTATGTTTTCGTGCCGGG\nCCGAGGCTTGTACCCCGTCAGAAGCCATATACTCGGCTATCACACCTCCACACTGCATTCCCCGGCTGAG\nCCCAGCCGCGTGCGTCGCGGGAGGACACGAAATCGCGAGTCTCACCACTGAGGGTCATTAGTGGGAAACG\nGCTGGAGAGTAACTAGACATGTTGGTCTACTCGTCACTCGACTCCTCCTCACGCGTGTAGGGCATGTATT\nAATAACAGGCAGGTGCTGCTTGGGATCTATAGGCAGCTTGATTTCTAGCGGGCCAGTGCTCCTTTCAACC\nACCCGTAGCACCGCCGCCTCTCTGTGCCCCTTCACGCAACTTAGTCATGCCTGATAAGGAGGTTGGACTT\nAGGTGGCTACCATTGGTACATCATAGCTTCCCCGCCGCGAGGGAACATGTGGTGAAAGGACTACGATCTA\nCCAAAGGATGGACTATATGGACTCGGCCAATGTCGGAAAGCTCACGTAGAAGAAGCGGTGGCTACCTGCT\nAGGACCGTCGTCGGGGAGCTAGGTAAGGTTCATTCTGCACTTGCCAGTACTGTAACGGTGTTATTACACA\nTTTTGCCTACGTAAGACCAAGCCGACTTGTGGGAGTCAGACCACGTACGTAC\n>ornek_gg_parca1\nACGTACGTACGGTCTGAGGAGACGGACCGACGCGAGCGTTAACAATTAAGGCCAACTGGGGGAACTCAGA\nGTTGATACACCCACTTTAACGTATTATGATCTGTACTTCAAAAACTCTATGAAGTCTACCTCATGCATAT\nTTCCAGAGCACTCACTTGTACGGCGCTCATTAGCCGTAATTCCACCCAACCTTCGAACAGTCCGATCCCT\nACACCGGCGCCTGGAGAACGCTCACATAAAGTACCGGACCGCCTTCGGTATACAGAACGCGACGGTTAAC\nTAATCGGATCGTTGTGATTTCATTTAGGTAGCGCTGTCCTTTCCGCGTTTGGAAGGCGAACGGTCTGCGC\nGAACTATCTCCAGCAACTTCGGGCAACGGGCCAACGATGTATTTGACTATGGCTCCCCCCGTTATAGCTA\nGAACGTTAATGACTGCATATTAATGTCAGACCACGTACGTAC\n>ornek_gg_parca2\nACGTACGTACGGTCTGAAATGTTAAGAGAACCCGCTAAGGAATCTCAGCGCTGTGCTTACTCTTTAATGC\nTATATAACTCTACCTTAGATGTAGGGTGCGTCTGTGACCGGATCACTGGAGTACCTTAACAGCACACGGA\nTCTCAGCGCCGTGCTAGGAAAGCACACAGCGTAACCATACGCAGACCTTTGTGACACCCGACTTCGCGTC\nAGAGCCGAAAGGAGTTTGGGGAGTGGCCGAGCACGAGGGAACCACGCGAACTGTCGAATTTAGTAGCCGG\nCATTTAGCTGTATCCCTTGGTTCATGCGCCTCACCTTAGTCAGCTAAAAATGGAATCATAGTAGCGGTCG\nGTAGTTACCAGGTCCTTTCACCCGAATGAAACGCTTCAGACCACGTACGTAC\n",
+      "params": {
+        "method": "goldengate",
+        "enzyme": "BsaI",
+        "product_topology": "circular",
+        "fragments_circular": false,
+        "allow_flip": true
+      },
+      "engine": {
+        "n_fragments": 3,
+        "n_assemblies": 0,
+        "unique": false,
+        "clean": false,
+        "lengths": [],
+        "canonical_sha256": [],
+        "order": [],
+        "junctions": [],
+        "remaining_sites": null,
+        "risks": [],
+        "advisory_count": 4
+      },
+      "oracle": {
+        "pydna_version": "5.5.7",
+        "n_products": 0,
+        "lengths": [],
+        "canonical_sha256": []
+      },
+      "agreement": {
+        "products_equal": true,
+        "compared": "assembly count, lengths and rotation-independent hashes"
+      }
+    }
+  ]
+}

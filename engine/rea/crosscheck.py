@@ -456,6 +456,130 @@ def ligation(result: dict, params: dict, inputs_text: dict) -> list:
     return out
 
 
+PCR_CHECK_CAP = 8
+ASSEMBLY_CHECK_CAP = 8
+
+
+def _same_molecule(a: str, b: str, circular: bool) -> bool:
+    if circular:
+        return _same_circle(a, b)
+    from .native import restriction as rx
+    return a == b or a == rx.revcomp(b)
+
+
+def pcr(result: dict, inputs_text: dict) -> list:
+    """Re-amplify with pydna's Anneal/pcr on the same template and primers and compare the amplicons.
+
+    pydna's ``limit`` is the same idea as this tool's ``min_anneal``: the shortest exact 3' footprint it will
+    accept. Products are compared as sequences, not just lengths, because a tail is copied into the product
+    and a wrong coordinate would still give the right length."""
+    try:
+        import pydna
+        from pydna.amplify import Anneal
+        from pydna.dseqrecord import Dseqrecord
+        from pydna.primer import Primer
+    except ImportError as e:
+        return [_not_run("amplicon_sequences", f"pydna not installed ({e})")]
+    from .native import pcr as native_pcr
+    prods = [p for p in (result.get("products") or []) if p.get("sequence")][:PCR_CHECK_CAP]
+    circular = bool((result.get("template") or {}).get("circular"))
+    limit = int((result.get("conditions") or {}).get("min_anneal") or native_pcr.DEFAULT_MIN_ANNEAL)
+    try:
+        _, tseq, _ = native_pcr.parse_template(inputs_text.get("template", ""))
+        primers = native_pcr.parse_primers(inputs_text.get("primers", ""))
+    except Exception as e:                                      # noqa: BLE001 - never break evidence on bad input
+        return [_not_run("amplicon_sequences", f"input could not be parsed: {e}")]
+    try:
+        ann = Anneal([Primer(p["sequence"], id=p["id"]) for p in primers],
+                     Dseqrecord(tseq, circular=circular), limit=limit)
+        ref_seqs = [str(a.seq).upper() for a in ann.products]
+    except Exception as e:                                      # noqa: BLE001 - pydna refuses some inputs
+        return [_not_run("amplicon_sequences", f"pydna refused the amplification: {e}")]
+    ref = f"pydna {pydna.__version__} Anneal/pcr (limit={limit}, circular={circular})"
+    if not prods:
+        if result.get("n_products"):
+            return [_not_run("amplicon_sequences", "product sequences were not written into the result (too long)")]
+        return [{"name": "amplicon_sequences", "subject": "no product predicted", "executed": True,
+                 "agree": not ref_seqs, "reference": ref, "reference_value": len(ref_seqs),
+                 "engine_value": 0, "tolerance": "exact sequence",
+                 "note": "both engines predict no amplicon" if not ref_seqs else
+                         "pydna predicts an amplicon this engine does not"}]
+    out, matched = [], set()
+    for p in prods:
+        hit = next((i for i, r in enumerate(ref_seqs)
+                    if i not in matched and _same_molecule(r, p["sequence"], False)), None)
+        if hit is not None:
+            matched.add(hit)
+        out.append({"name": "amplicon_sequences",
+                    "subject": f"{p['id']} ({p['length']} bp, {p['forward_primer']} x {p['reverse_primer']})",
+                    "executed": True, "agree": hit is not None, "reference": ref,
+                    "reference_value": (len(ref_seqs[hit]) if hit is not None else None),
+                    "engine_value": p["length"], "tolerance": "exact sequence (5' tails included)",
+                    "pydna_products": len(ref_seqs),
+                    "note": (f"pydna reports {len(ref_seqs)} amplicon(s), this engine {len(prods)}"
+                             if len(ref_seqs) != len(prods) else None)})
+    return out
+
+
+def assembly(result: dict, inputs_text: dict) -> list:
+    """Re-assemble with pydna's gibson_assembly / golden_gate_assembly and compare the products."""
+    try:
+        import pydna
+        from pydna.assembly2 import gibson_assembly, golden_gate_assembly
+        from pydna.dseqrecord import Dseqrecord
+    except ImportError as e:
+        return [_not_run("assembly_sequences", f"pydna not installed ({e})")]
+    from .native import assembly as native_asm
+    method = result.get("method")
+    circular = result.get("topology") == "circular"
+    cond = result.get("conditions") or {}
+    try:
+        frags = native_asm.parse_fragments(inputs_text.get("fragments", ""))
+    except Exception as e:                                      # noqa: BLE001 - never break evidence on bad input
+        return [_not_run("assembly_sequences", f"input could not be parsed: {e}")]
+    recs = [Dseqrecord(f["sequence"], circular=bool(cond.get("fragments_circular"))) for f in frags]
+    try:
+        if method == "gibson":
+            limit = int(cond.get("min_overlap") or 15)
+            ref_recs = gibson_assembly(recs, limit=limit, circular_only=circular)
+            ref = f"pydna {pydna.__version__} gibson_assembly (limit={limit}, circular_only={circular})"
+        else:
+            from Bio.Restriction import RestrictionBatch
+            batch = list(RestrictionBatch([cond.get("enzyme") or "BsaI"]))
+            ref_recs = golden_gate_assembly(recs, batch, allow_blunt=False, circular_only=circular)
+            ref = (f"pydna {pydna.__version__} golden_gate_assembly ({cond.get('enzyme')}, allow_blunt=False, "
+                   f"circular_only={circular})")
+    except Exception as e:                                      # noqa: BLE001 - pydna refuses some inputs
+        return [_not_run("assembly_sequences", f"pydna refused the assembly: {e}")]
+    ref_seqs = [str(r.seq).upper() for r in ref_recs]
+    asms = [a for a in (result.get("assemblies") or []) if a.get("sequence")][:ASSEMBLY_CHECK_CAP]
+    if not asms:
+        if result.get("n_assemblies"):
+            return [_not_run("assembly_sequences", "product sequences were not written into the result (too long)")]
+        return [{"name": "assembly_sequences", "subject": "no assembly planned", "executed": True,
+                 "agree": not ref_seqs, "reference": ref, "reference_value": len(ref_seqs), "engine_value": 0,
+                 "tolerance": "exact sequence",
+                 "note": "both engines find no product" if not ref_seqs else
+                         "pydna finds a product this engine does not"}]
+    out, matched = [], set()
+    for i, a in enumerate(asms, 1):
+        hit = next((k for k, r in enumerate(ref_seqs)
+                    if k not in matched and _same_molecule(r, a["sequence"], circular)), None)
+        if hit is not None:
+            matched.add(hit)
+        order = "+".join(f"{o['name']}({o['orientation']})" for o in a["order"])
+        out.append({"name": "assembly_sequences", "subject": f"A{i} ({a['length']} bp {a['topology']}, {order})",
+                    "executed": True, "agree": hit is not None, "reference": ref,
+                    "reference_value": (len(ref_seqs[hit]) if hit is not None else None),
+                    "engine_value": a["length"],
+                    "tolerance": ("exact circular sequence (rotation and strand free)" if circular
+                                  else "exact sequence (strand free)"),
+                    "pydna_products": len(ref_seqs),
+                    "note": (f"pydna reports {len(ref_seqs)} assembly/assemblies, this engine {len(asms)}"
+                             if len(ref_seqs) != len(asms) else None)})
+    return out
+
+
 def codon(result: dict, inputs_text: dict) -> list:
     """Cross-check native.codon translation preservation and GC% against Biopython using raw job inputs."""
     try:
@@ -654,6 +778,10 @@ def for_job(job: dict, payload: dict, inputs_text: dict) -> list:
         return codon(payload.get("results") or {}, inputs_text)
     if job["tool"] == "native.sanger":
         return sanger(payload.get("results") or {}, inputs_text)
+    if job["tool"] == "native.pcr":
+        return pcr(payload.get("results") or {}, inputs_text)
+    if job["tool"] == "native.assembly":
+        return assembly(payload.get("results") or {}, inputs_text)
     tool = job["tool"].split(".", 1)[1]
     if tool == "pepstats":
         return pepstats(payload.get("results"), inputs_text.get("sequence", ""))

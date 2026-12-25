@@ -1,0 +1,471 @@
+{
+  "schema": "rea-lab.pcr-golden",
+  "schema_version": 1,
+  "oracle": {
+    "name": "pydna",
+    "version": "5.5.7",
+    "call": "pydna.amplify.Anneal(primers, Dseqrecord(template, circular), limit).products",
+    "licence": "BSD-3-Clause"
+  },
+  "tolerances": {
+    "amplicon_sequence": "exact",
+    "amplicon_count": "exact",
+    "footprint_tm_c": "not compared: pydna uses a different Tm model"
+  },
+  "note": "Every template and primer here is synthetic. The comparison pins the footprint rule, the site pairing, the tail handling and the circular origin behaviour - not reaction success and not the annealing temperature.",
+  "generated_by": "tools/make_pcr_golden.py",
+  "summary": {
+    "cases": 8,
+    "disagreements": [],
+    "engine_version": "1.0.0"
+  },
+  "cases": [
+    {
+      "name": "linear_exact_pair",
+      "note": "linear 600 bp template, two untailed 20-mers, one 320 bp product",
+      "template": ">sentetik_duz\nTACTGCTTGTGGTAACTGAATGAAAATACAGCGTCCAAGTGGAGATAATCCCCAGGCTCTAGTCTATCGT\nAAGAGTAAACATTGTCGCTAGTAGTCCTCTACGCTTCGCAGTGGCGATGACAAGCTGAGAGGAACAATTT\nGGCCGTATTGGTGCCTCTGCACATACAAGATTAGCCAACTTTCTCATAACGAGTGGTGGGCCGCCTTGTA\nGGCTCGTCCCTACTAAATTGAGTGCTAGGCGACCAGTGTACTCAAACCTGGCATGTCCTAAGGGACAGGG\nACTTTTCTTGACAAAGTATGCCCTACGGAACTAAGCGTCCTACTTATACACGACCGCTGAGAGTACGGGA\nAATGCATTAGAGGTCCGTCAACACGTTCCAATCGAATACAAGCGAGTATCACTGCTCAAGGCAACGTGGG\nAGTCAACCGGACACTCCTTGAGACTGAAGACCTGAAATTATCCTAGCCGAATAAAGCTATACGTCGCCCA\nTGTAAAATTTCAACGACCGGAGATATGAGGCGGGACCTAGTAGCTCTGCTTTAGTTCCCGAGCGAATGGA\nAGAGACTTGATCCCGACACTCAAGTAAATGTCAATGATTC\n",
+      "primers": ">ileri\nACGCTTCGCAGTGGCGATGA\n>geri\nCCCACGTTGCCTTGAGCAGT\n",
+      "params": {
+        "template_circular": false,
+        "min_anneal": 15,
+        "max_product": 10000
+      },
+      "engine": {
+        "n_sites": 2,
+        "n_products": 1,
+        "n_designed_products": 1,
+        "intended": "P1",
+        "clean": true,
+        "lengths": [
+          320
+        ],
+        "sequence_sha256": [
+          "30a30c4656aa2488acddc909b234fe028c45d87b6c384ac9f415578d4e505381"
+        ],
+        "footprints": [
+          [
+            20,
+            20
+          ]
+        ],
+        "tails": [
+          [
+            0,
+            0
+          ]
+        ],
+        "wraps_origin": [
+          false
+        ],
+        "footprint_tm_c": [
+          [
+            59.4,
+            57.5
+          ]
+        ],
+        "advisory_count": 0
+      },
+      "oracle": {
+        "pydna_version": "5.5.7",
+        "n_products": 1,
+        "lengths": [
+          320
+        ],
+        "sequence_sha256": [
+          "30a30c4656aa2488acddc909b234fe028c45d87b6c384ac9f415578d4e505381"
+        ]
+      },
+      "agreement": {
+        "products_equal": true,
+        "compared": "amplicon count, lengths and sequence hashes"
+      }
+    },
+    {
+      "name": "example_plain",
+      "note": "the plain example the UI loads: circular 2400 bp vector, matched 20-mers, 313 bp",
+      "template": ">sentetik-ornek-vektor sentetik örnek (2400 bp, dairesel, tek EcoRI + tek HindIII)\nTCTTTGACAATCGTTGTGGCATACACCCACCGGAGCACCAATGAGTCCTCGGTTTTCAATAAGCGGGTTC\nCTCATCGGCTGTTGACAAGTCGTAATTTGATTTTAGCAATGTGCCAGGCAAGTTTGGAGCATTTAAGGGG\nGCATGGTTCACAGGTCCTAGTTTGACCGTTTTCGTTGACACACAAGCGAAGGAGGTAGCTGTTGGGTCAG\nTCGCCGACCTGTTCCTCCCTCCTGCTCACATTACGCGTGGCCTATATTGCTACGAGTCCGGAACTTCCTC\nTACATGTTCACATTAGGCGGACGACTTTAGTTCATGACATGGCGCATAAGGTTTGCTTAAGTAAGCTCTG\nGTCAACTCTGGTATAGTACGTAGTAGGTACTACTTAATTCGATGTAAGGTCGCTTTGACATAACCCGTTT\nTCTTCGTCACGGGTCAGTCGTTTTAACGCGACTTTTGACGGGCAGACCTGGGTTAAGGTGTCCCATGTCT\nGTTTTAAGATACTAAATCCCAGAGGACGCAATCATGTCGTCATCCTACTCGAAGATAACCAGGATACAGA\nAAGAGATGGGGATTACTTTTTGTCGCGTGGGCTGAGTGCTGCATTACTCCTCATTGCAGAAATAAGTGCG\nAAGACTTCATGTTACAATCCAGGGGTTGGGGGGGTAGTTCAAAAATCGTTTCCGCTGTGCTGTTTGATGT\nTTGGGTATCCCCCCTCGCAAATTGTTTTTATGGTGAGTTCGAAGGAAGGCGCACATGATTCCGCCTCGGA\nGGCAAAGCGTTTCGCTAAGGCCACACACAGACATCCGTGCTGCGGGCTCGTGTCGTAAGATGACTTTACA\nCCCTGATTGTCGTTGCTCCTCTTGAACCTCGTTTATAGGCTTACACCTTTATAAGCGAAGCCTCGCTTTG\nAAGACCCATATTAGATAGGTAGCAGGAGTAGATCAACGGCAAGGTTGATAGTGTGTTGACGAAGCCAACT\nCGAATCCTATGACGGTTCACATGATCCTGTATGCCCATAGTTCGCTCGTTCGATCAACCTGAGTATCTAA\nTGCCTGACATGTGACCGTTCGGTGGTGGCCCTGCCCTGGCAGAATACCTCTTCCTACTGCTCATAGTAAC\nCCCGCGCTGACCCTTATCGACTGCTTAGCAGCCCCCGAGACACCCTGTAGAGTTTATAGGTGGCCCTATG\nTACAGCCTATGAATTCGTGCCGGGTAGCCCAGCCGCAACCGGTGAATTGTTCAGACTCGCTTACAGTGAT\nAGCTACAAGCTTATTCCACCGTAAAATCCTCCCTGACAAAATTTAAAAGCATAGCCAGTCGAGTAGCCGG\nACTACTACCATGTCCTGCGTGCAGATGTCTAGCGGTGTCGATCCACAGGTCACTGAGGTTGTGAAGAACT\nAGAACCCATCCGAGCGTATGGTGTGGATTGCATAGGTCCTCAGCGCTTCAAAAGCTGGCAGGCGTGTTGC\nCTTTGGGGAAGCCTTCACAAAACCAACTGGGCTGTTTTTTGACTGGCATGGCGACGCCAGCACGACGCGG\nACAGATTTGAACGGTAAACTTTTTGCTTAGATAGAATAGCTCCACGAATGGAAGTATGAATATCCATCTG\nTATACGTGAACCTCGATGAGGTGAGACTCTGGGGGCGAGCAGCGCGAGGTGGTCTATTGTATGTTTGAGA\nTCCGCAGTACGTGAATGGATGCGGGCATTCAATCCGGGAATCACGAGTAGAATACATGAGTGGAAGGTCG\nAGGGCTACAACGTGGGGACGTCCCGTTAGTTAACCCCCTCAAGCTGACTCCATAGAACTTCTTAAACTAC\nTAATTGTCCTGCTCTTTCTTTTGAGTACGGAATCTTGCCTTCGTTCAGCTTACGTTGTACGTTGCGCCCA\nGCGGTCACGGCAGAATTATGCCCAGGAAGGCGCAATACGCGTGTGGACTGTTATTCAGTCATATTCTTAG\nCATTAAGGGGGGGGCTCGTCATGCATCTCGCTCCGCGCCGGACATGCTATCGAATAACCCTACATGCCCC\nATACTGCGTAACGGACCACGTTTTCATACGCCTTTGTATTCCCCCCTAATAAGAGTAACTCGATCGACTG\nAGACTTTTGGCAAATGCGCTCCTTTGGGCTCTGTCCATGATGCTGCACCTATAGTGAGAAGCCACCGTTC\nTGACCGGGAAAAACTCCCTATGCTCGTTATTAATACTGAGAAGATCGCGTACACGTATAATAACATCCAA\nTATATAAAGGAATTTATAGATGTACCCACACAAGGTTGAGTCCGTTACAATGCTACTAACGGAGTGAGTC\nCCGCAGTTGTTGTAAGTGAGGTCCAGCGGCGAAGTAACCTATAAACATCGCTTCACCCCTTGAACGCCTG\nGCGTTCGAACACGTTGCTTA\n",
+      "primers": ">ornek_pcr_fwd\nCAGGCGTGTTGCCTTTGGGG\n>ornek_pcr_rev\nACGTCCCCACGTTGTAGCCC\n",
+      "params": {
+        "template_circular": true,
+        "min_anneal": 15,
+        "max_product": 10000
+      },
+      "engine": {
+        "n_sites": 2,
+        "n_products": 1,
+        "n_designed_products": 1,
+        "intended": "P1",
+        "clean": true,
+        "lengths": [
+          313
+        ],
+        "sequence_sha256": [
+          "31aa9c591d18f4833d84478a55f8011c615af9ab0796f507336b54f1406dd2d2"
+        ],
+        "footprints": [
+          [
+            20,
+            20
+          ]
+        ],
+        "tails": [
+          [
+            0,
+            0
+          ]
+        ],
+        "wraps_origin": [
+          false
+        ],
+        "footprint_tm_c": [
+          [
+            58.7,
+            58.7
+          ]
+        ],
+        "advisory_count": 0
+      },
+      "oracle": {
+        "pydna_version": "5.5.7",
+        "n_products": 1,
+        "lengths": [
+          313
+        ],
+        "sequence_sha256": [
+          "31aa9c591d18f4833d84478a55f8011c615af9ab0796f507336b54f1406dd2d2"
+        ]
+      },
+      "agreement": {
+        "products_equal": true,
+        "compared": "amplicon count, lengths and sequence hashes"
+      }
+    },
+    {
+      "name": "example_tailed",
+      "note": "the tailed example: same footprints plus EcoRI / HindIII 5' tails, 329 bp",
+      "template": ">sentetik-ornek-vektor sentetik örnek (2400 bp, dairesel, tek EcoRI + tek HindIII)\nTCTTTGACAATCGTTGTGGCATACACCCACCGGAGCACCAATGAGTCCTCGGTTTTCAATAAGCGGGTTC\nCTCATCGGCTGTTGACAAGTCGTAATTTGATTTTAGCAATGTGCCAGGCAAGTTTGGAGCATTTAAGGGG\nGCATGGTTCACAGGTCCTAGTTTGACCGTTTTCGTTGACACACAAGCGAAGGAGGTAGCTGTTGGGTCAG\nTCGCCGACCTGTTCCTCCCTCCTGCTCACATTACGCGTGGCCTATATTGCTACGAGTCCGGAACTTCCTC\nTACATGTTCACATTAGGCGGACGACTTTAGTTCATGACATGGCGCATAAGGTTTGCTTAAGTAAGCTCTG\nGTCAACTCTGGTATAGTACGTAGTAGGTACTACTTAATTCGATGTAAGGTCGCTTTGACATAACCCGTTT\nTCTTCGTCACGGGTCAGTCGTTTTAACGCGACTTTTGACGGGCAGACCTGGGTTAAGGTGTCCCATGTCT\nGTTTTAAGATACTAAATCCCAGAGGACGCAATCATGTCGTCATCCTACTCGAAGATAACCAGGATACAGA\nAAGAGATGGGGATTACTTTTTGTCGCGTGGGCTGAGTGCTGCATTACTCCTCATTGCAGAAATAAGTGCG\nAAGACTTCATGTTACAATCCAGGGGTTGGGGGGGTAGTTCAAAAATCGTTTCCGCTGTGCTGTTTGATGT\nTTGGGTATCCCCCCTCGCAAATTGTTTTTATGGTGAGTTCGAAGGAAGGCGCACATGATTCCGCCTCGGA\nGGCAAAGCGTTTCGCTAAGGCCACACACAGACATCCGTGCTGCGGGCTCGTGTCGTAAGATGACTTTACA\nCCCTGATTGTCGTTGCTCCTCTTGAACCTCGTTTATAGGCTTACACCTTTATAAGCGAAGCCTCGCTTTG\nAAGACCCATATTAGATAGGTAGCAGGAGTAGATCAACGGCAAGGTTGATAGTGTGTTGACGAAGCCAACT\nCGAATCCTATGACGGTTCACATGATCCTGTATGCCCATAGTTCGCTCGTTCGATCAACCTGAGTATCTAA\nTGCCTGACATGTGACCGTTCGGTGGTGGCCCTGCCCTGGCAGAATACCTCTTCCTACTGCTCATAGTAAC\nCCCGCGCTGACCCTTATCGACTGCTTAGCAGCCCCCGAGACACCCTGTAGAGTTTATAGGTGGCCCTATG\nTACAGCCTATGAATTCGTGCCGGGTAGCCCAGCCGCAACCGGTGAATTGTTCAGACTCGCTTACAGTGAT\nAGCTACAAGCTTATTCCACCGTAAAATCCTCCCTGACAAAATTTAAAAGCATAGCCAGTCGAGTAGCCGG\nACTACTACCATGTCCTGCGTGCAGATGTCTAGCGGTGTCGATCCACAGGTCACTGAGGTTGTGAAGAACT\nAGAACCCATCCGAGCGTATGGTGTGGATTGCATAGGTCCTCAGCGCTTCAAAAGCTGGCAGGCGTGTTGC\nCTTTGGGGAAGCCTTCACAAAACCAACTGGGCTGTTTTTTGACTGGCATGGCGACGCCAGCACGACGCGG\nACAGATTTGAACGGTAAACTTTTTGCTTAGATAGAATAGCTCCACGAATGGAAGTATGAATATCCATCTG\nTATACGTGAACCTCGATGAGGTGAGACTCTGGGGGCGAGCAGCGCGAGGTGGTCTATTGTATGTTTGAGA\nTCCGCAGTACGTGAATGGATGCGGGCATTCAATCCGGGAATCACGAGTAGAATACATGAGTGGAAGGTCG\nAGGGCTACAACGTGGGGACGTCCCGTTAGTTAACCCCCTCAAGCTGACTCCATAGAACTTCTTAAACTAC\nTAATTGTCCTGCTCTTTCTTTTGAGTACGGAATCTTGCCTTCGTTCAGCTTACGTTGTACGTTGCGCCCA\nGCGGTCACGGCAGAATTATGCCCAGGAAGGCGCAATACGCGTGTGGACTGTTATTCAGTCATATTCTTAG\nCATTAAGGGGGGGGCTCGTCATGCATCTCGCTCCGCGCCGGACATGCTATCGAATAACCCTACATGCCCC\nATACTGCGTAACGGACCACGTTTTCATACGCCTTTGTATTCCCCCCTAATAAGAGTAACTCGATCGACTG\nAGACTTTTGGCAAATGCGCTCCTTTGGGCTCTGTCCATGATGCTGCACCTATAGTGAGAAGCCACCGTTC\nTGACCGGGAAAAACTCCCTATGCTCGTTATTAATACTGAGAAGATCGCGTACACGTATAATAACATCCAA\nTATATAAAGGAATTTATAGATGTACCCACACAAGGTTGAGTCCGTTACAATGCTACTAACGGAGTGAGTC\nCCGCAGTTGTTGTAAGTGAGGTCCAGCGGCGAAGTAACCTATAAACATCGCTTCACCCCTTGAACGCCTG\nGCGTTCGAACACGTTGCTTA\n",
+      "primers": ">ornek_pcr_fwd_EcoRI\nAAGAATTCCAGGCGTGTTGCCTTTGGGG\n>ornek_pcr_rev_HindIII\nAAAAGCTTACGTCCCCACGTTGTAGCCC\n",
+      "params": {
+        "template_circular": true,
+        "min_anneal": 15,
+        "max_product": 10000
+      },
+      "engine": {
+        "n_sites": 2,
+        "n_products": 1,
+        "n_designed_products": 1,
+        "intended": "P1",
+        "clean": true,
+        "lengths": [
+          329
+        ],
+        "sequence_sha256": [
+          "1eb6b37a0c07685ab857af84412c9841c3578244fdb79a00cc586c668bd398fb"
+        ],
+        "footprints": [
+          [
+            20,
+            20
+          ]
+        ],
+        "tails": [
+          [
+            8,
+            8
+          ]
+        ],
+        "wraps_origin": [
+          false
+        ],
+        "footprint_tm_c": [
+          [
+            58.7,
+            58.7
+          ]
+        ],
+        "advisory_count": 2
+      },
+      "oracle": {
+        "pydna_version": "5.5.7",
+        "n_products": 1,
+        "lengths": [
+          329
+        ],
+        "sequence_sha256": [
+          "1eb6b37a0c07685ab857af84412c9841c3578244fdb79a00cc586c668bd398fb"
+        ]
+      },
+      "agreement": {
+        "products_equal": true,
+        "compared": "amplicon count, lengths and sequence hashes"
+      }
+    },
+    {
+      "name": "circular_across_origin",
+      "note": "circular 800 bp template; the only pair that faces itself runs across the origin (210 bp)",
+      "template": ">sentetik_halka\nGGACAAAACGCCGGGACCAATACAGCCCCTAGCCCCCGGCCCAAAGTAAGGCTAGGCGCCTTGCTCCAAT\nAACATAAATTGAGATGACCGGGCACGCCGTTACTCTCGGCTATGAGTCGATGAGGAGATCAACGCTTATC\nGCATCGTCCACCCCAAATTAAAGCACGTTATGGCCTACCATCGAAAAGCCTATTCGGACTAAGAGGCTTC\nGAACTCATCGCCCAGAGCGAACAAGGTTGGCCAATCGTGCCCCGTCTAATCATCATGCCGCCCAGTAGAT\nTTATCGCCATCAAGCGTAAAGGCATTTACCCCATTCCGCCACATGCCTGCACCCATCCGCACGATTTACG\nTATTAGTAGCAAGTCACGTTTGCATCTAGTTACCATGTGTCACGCGGTCGGTAGCATCTTTTCCGAGAGC\nTTTGTGGAACGTAGTTCGCTAAGGAGCAGTATACGAACGCCGCTACGGGAATAGTTATAATACAATCTTA\nAGCCAATTTAGCCATACAAACTTTTGGTCTAAGAGGACGGATCTGAGTACTTGTTGCACTCAGACAATCA\nCCGAGGGTACTCAGTACAATCGCCGTCCTGCCCGTAACTATAAGGCCGGAGCATCTCCCTTCCCTCATAG\nGCGAGGCAATTTTAAACTTTACCCCCTAATTCCAGCTGATAAAAGACTATTAAGTATGTCGCCAGCAGTA\nACCGGATAAACCTTGCTCCCCAACCACTGCACCGCCCCAGCGGCTCCATCTGTCGTCCGCCGCGGCAAGG\nCTTCTTAGCTCGGCGTGATACTACTGCTGA\n",
+      "primers": ">ileri\nACCGGATAAACCTTGCTCCC\n>geri\nGCCGAGAGTAACGGCGTGCC\n",
+      "params": {
+        "template_circular": true,
+        "min_anneal": 15,
+        "max_product": 10000
+      },
+      "engine": {
+        "n_sites": 2,
+        "n_products": 1,
+        "n_designed_products": 1,
+        "intended": "P1",
+        "clean": true,
+        "lengths": [
+          210
+        ],
+        "sequence_sha256": [
+          "8da9a411265b66d9ad43dd79989cc697fd8600beab205d0a368fd1433f9241e2"
+        ],
+        "footprints": [
+          [
+            20,
+            20
+          ]
+        ],
+        "tails": [
+          [
+            0,
+            0
+          ]
+        ],
+        "wraps_origin": [
+          true
+        ],
+        "footprint_tm_c": [
+          [
+            53.9,
+            60.5
+          ]
+        ],
+        "advisory_count": 2
+      },
+      "oracle": {
+        "pydna_version": "5.5.7",
+        "n_products": 1,
+        "lengths": [
+          210
+        ],
+        "sequence_sha256": [
+          "8da9a411265b66d9ad43dd79989cc697fd8600beab205d0a368fd1433f9241e2"
+        ]
+      },
+      "agreement": {
+        "products_equal": true,
+        "compared": "amplicon count, lengths and sequence hashes"
+      }
+    },
+    {
+      "name": "same_pair_read_as_linear",
+      "note": "same template and pair with 'circular' off: the sites exist but do not face each other",
+      "template": ">sentetik_halka\nGGACAAAACGCCGGGACCAATACAGCCCCTAGCCCCCGGCCCAAAGTAAGGCTAGGCGCCTTGCTCCAAT\nAACATAAATTGAGATGACCGGGCACGCCGTTACTCTCGGCTATGAGTCGATGAGGAGATCAACGCTTATC\nGCATCGTCCACCCCAAATTAAAGCACGTTATGGCCTACCATCGAAAAGCCTATTCGGACTAAGAGGCTTC\nGAACTCATCGCCCAGAGCGAACAAGGTTGGCCAATCGTGCCCCGTCTAATCATCATGCCGCCCAGTAGAT\nTTATCGCCATCAAGCGTAAAGGCATTTACCCCATTCCGCCACATGCCTGCACCCATCCGCACGATTTACG\nTATTAGTAGCAAGTCACGTTTGCATCTAGTTACCATGTGTCACGCGGTCGGTAGCATCTTTTCCGAGAGC\nTTTGTGGAACGTAGTTCGCTAAGGAGCAGTATACGAACGCCGCTACGGGAATAGTTATAATACAATCTTA\nAGCCAATTTAGCCATACAAACTTTTGGTCTAAGAGGACGGATCTGAGTACTTGTTGCACTCAGACAATCA\nCCGAGGGTACTCAGTACAATCGCCGTCCTGCCCGTAACTATAAGGCCGGAGCATCTCCCTTCCCTCATAG\nGCGAGGCAATTTTAAACTTTACCCCCTAATTCCAGCTGATAAAAGACTATTAAGTATGTCGCCAGCAGTA\nACCGGATAAACCTTGCTCCCCAACCACTGCACCGCCCCAGCGGCTCCATCTGTCGTCCGCCGCGGCAAGG\nCTTCTTAGCTCGGCGTGATACTACTGCTGA\n",
+      "primers": ">ileri\nACCGGATAAACCTTGCTCCC\n>geri\nGCCGAGAGTAACGGCGTGCC\n",
+      "params": {
+        "template_circular": false,
+        "min_anneal": 15,
+        "max_product": 10000
+      },
+      "engine": {
+        "n_sites": 2,
+        "n_products": 0,
+        "n_designed_products": 0,
+        "intended": null,
+        "clean": false,
+        "lengths": [],
+        "sequence_sha256": [],
+        "footprints": [],
+        "tails": [],
+        "wraps_origin": [],
+        "footprint_tm_c": [],
+        "advisory_count": 1
+      },
+      "oracle": {
+        "pydna_version": "5.5.7",
+        "n_products": 0,
+        "lengths": [],
+        "sequence_sha256": []
+      },
+      "agreement": {
+        "products_equal": true,
+        "compared": "amplicon count, lengths and sequence hashes"
+      }
+    },
+    {
+      "name": "forward_primer_binds_twice",
+      "note": "a repeated 25 bp block gives the forward primer two sites: two amplicons, not one",
+      "template": ">sentetik_tekrar\nCAGTGAGGAGACTATATAAATCGAAGTGCGGGAACCGTCGTTTGCGGACTTCATTCGGAGGAGAAGTTCT\nCCTTAAACGCACCTAGCAACGCCGTTATTGGTACGTGGGTACACTTGGGACACCGCGCACACTAGGGCAA\nCATGTAGATTAAACTCTGCTATAATCCGCAGCCCCAAGAGGTTAAACATGAACTCGCTAATTGTTATAAG\nTCTGGTCGAGACTGTAAGAGTAGCTCTATAATATCCCAAGCGGATTAGCACATAGTTCGTGCAGCGTCTA\nTCCTGCAACACGAAGGGCAGTGACGAAGTGGTTCTATCGCATTACGGGTGTCGCGACAGGCTGCTCTGAC\nTTGTTATAAGTCTGGTCGAGACTGTGTATATTGCAACCTGATGAGTGGAATTTTGTACCCAGCTGCCCCT\nGAGTTTCGTAAAGGTTCTGAGGGGCCAATGTGTGTCGATTGGGTTAGCTGCGATTGGCAAACTACTTCGA\nCTAGACGCACAATACGTTCTTGAAAATAGATGTGG\n",
+      "primers": ">ileri\nATAAGTCTGGTCGAGACTGT\n>geri\nTTGCCAATCGCAGCTAACCC\n",
+      "params": {
+        "template_circular": false,
+        "min_anneal": 15,
+        "max_product": 10000
+      },
+      "engine": {
+        "n_sites": 3,
+        "n_products": 2,
+        "n_designed_products": 2,
+        "intended": null,
+        "clean": false,
+        "lengths": [
+          125,
+          275
+        ],
+        "sequence_sha256": [
+          "13c55da1458275d88857fca5fad4b09aa6341426c6fe2b58bdc2d2ae4312e85b",
+          "e047c0e25ff11d5cb73ef3e40ba1294d1bf6f9f47aa5375902b7cc9acb20ee36"
+        ],
+        "footprints": [
+          [
+            20,
+            20
+          ],
+          [
+            20,
+            20
+          ]
+        ],
+        "tails": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "wraps_origin": [
+          false,
+          false
+        ],
+        "footprint_tm_c": [
+          [
+            49.5,
+            55.5
+          ],
+          [
+            49.5,
+            55.5
+          ]
+        ],
+        "advisory_count": 5
+      },
+      "oracle": {
+        "pydna_version": "5.5.7",
+        "n_products": 2,
+        "lengths": [
+          125,
+          275
+        ],
+        "sequence_sha256": [
+          "13c55da1458275d88857fca5fad4b09aa6341426c6fe2b58bdc2d2ae4312e85b",
+          "e047c0e25ff11d5cb73ef3e40ba1294d1bf6f9f47aa5375902b7cc9acb20ee36"
+        ]
+      },
+      "agreement": {
+        "products_equal": true,
+        "compared": "amplicon count, lengths and sequence hashes"
+      }
+    },
+    {
+      "name": "three_prime_mismatch_removes_the_site",
+      "note": "the forward primer differs in its last 3' base only: neither side reports a product",
+      "template": ">sentetik_uyumsuz\nAGCCATTTTGTACCCTCTTAAGTTGTGTCGAGTGGCTCCTGCTACGCAGAACGTAAGCAAAGGTAACTTT\nCCGTGAACCTGGAGATTAGTCTGCCCACTGCGTTAAGCTACTGCGTCAGTTTCCGGCGCCATCTGACGCT\nCTTCGGAGCCTGGCGGTGTTAGTTGCTCTAGCAAGGTAATGCACTAGGCGCAGTAGCCTGGCGCATACAT\nATCTAGGAATGGGTCCCATCTTTTAAGCTCAATGTCAATTTTTGGAGAGCATTGAGACTATATAACGCGG\nTTGTACTTCCGCAGTTCCCTATATGGGTATGCTTAACATGCATCCTACAGCATCCCCGGATCTCGGACAT\nCGAAACTATTATCTGACGGCTTATACTTACGCCACCCAACCTCCACGCGA\n",
+      "primers": ">ileri_3p_uyumsuz\nGGAGATTAGTCTGCCCACTA\n>geri\nCATGTTAAGCATACCCATAT\n",
+      "params": {
+        "template_circular": false,
+        "min_anneal": 15,
+        "max_product": 10000
+      },
+      "engine": {
+        "n_sites": 1,
+        "n_products": 0,
+        "n_designed_products": 0,
+        "intended": null,
+        "clean": false,
+        "lengths": [],
+        "sequence_sha256": [],
+        "footprints": [],
+        "tails": [],
+        "wraps_origin": [],
+        "footprint_tm_c": [],
+        "advisory_count": 1
+      },
+      "oracle": {
+        "pydna_version": "5.5.7",
+        "n_products": 0,
+        "lengths": [],
+        "sequence_sha256": []
+      },
+      "agreement": {
+        "products_equal": true,
+        "compared": "amplicon count, lengths and sequence hashes"
+      }
+    },
+    {
+      "name": "forward_site_straddles_the_origin",
+      "note": "circular 500 bp template; the forward footprint spans the origin, so the amplicon is 230 bp",
+      "template": ">sentetik_koken\nTATTGGCCTGTACTGTGGTAAAATAAATCCGTTCGATGCAAAGCGGAAAACGTGCAGAAGTTCTCCAGAT\nGGCTTAAGACATTCCAAAACCGTTAGTTAGACGCCATCTGGATACAAGTTCCGCTTCTCCCCTCTTATGG\nCGGTCCTCTAGCCCGTGCAGACCGGCGACACATAGATCAAGTGGTATATTGATTTGATGTAAGAGGGGCA\nCCAAGATGATAGGATCTCGTGGACCTCGTTTCGCGCTCCAGATACGTTTGTGGCGGACACATCGTACACT\nGCTTGATCGGGTAACTCCCCGTAACTTCCATGTCATTTTGGGGCATCACTATACATCACCAGTGCAATTC\nAGCATTTGGGAAAAGTTCTTGACTCTTGCACGGAGCAGCACACACCAAACGAGTACTCAACCCAAGCGCC\nGGAGTGTCGATACATGTATCCCCGGTATAGATTCCATTCGGACGCTCTTCCACACGATATGGCGACATGT\nACATATATGG\n",
+      "primers": ">ileri_koken\nACATATATGGTATTGGCCTG\n>geri\nATCATCTTGGTGCCCCTCTT\n",
+      "params": {
+        "template_circular": true,
+        "min_anneal": 15,
+        "max_product": 10000
+      },
+      "engine": {
+        "n_sites": 2,
+        "n_products": 1,
+        "n_designed_products": 1,
+        "intended": "P1",
+        "clean": true,
+        "lengths": [
+          230
+        ],
+        "sequence_sha256": [
+          "db2788db9433e7764d10cf52d011247ba4a6a96924bef798c3547d8771447f51"
+        ],
+        "footprints": [
+          [
+            20,
+            20
+          ]
+        ],
+        "tails": [
+          [
+            0,
+            0
+          ]
+        ],
+        "wraps_origin": [
+          true
+        ],
+        "footprint_tm_c": [
+          [
+            46.3,
+            52.7
+          ]
+        ],
+        "advisory_count": 2
+      },
+      "oracle": {
+        "pydna_version": "5.5.7",
+        "n_products": 1,
+        "lengths": [
+          230
+        ],
+        "sequence_sha256": [
+          "db2788db9433e7764d10cf52d011247ba4a6a96924bef798c3547d8771447f51"
+        ]
+      },
+      "agreement": {
+        "products_equal": true,
+        "compared": "amplicon count, lengths and sequence hashes"
+      }
+    }
+  ]
+}

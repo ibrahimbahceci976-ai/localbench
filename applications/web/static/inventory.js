@@ -194,6 +194,31 @@ async function invOpenIn(source, id, target) {
       toast(`${rec.name} Sanger panelinde referans olarak ayarlandı.`);
       return;
     }
+    if (target === "pcr" || target === "assembly") {
+      if (typeof ASX === "object" && ASX && ASX.busy) {
+        toast("Koşu sürerken yeni dizi aktarılamaz.");
+        return;
+      }
+      if (typeof AS !== "object" || !AS) { toast("PCR / Kurgu paneli yüklü değil."); return; }
+      const n = (rec.sequence || "").length;
+      if (target === "pcr") {
+        if (n < 1 || n > 1000000) { toast(`${rec.name} ${n} nt; PCR kalıbı en çok 1000000 bp olabilir.`); return; }
+        if (typeof asLoadTemplate === "function") asLoadTemplate(fasta);
+        else { AS.step = "pcr"; AS.template = fasta; }
+        if (rec.circular) AS.template_circular = true;
+        toast(`${rec.name} PCR kalıbı olarak ayarlandı.`);
+      } else {
+        if (n < 20 || n > 500000) { toast(`${rec.name} ${n} nt; kurgu parçası 20–500000 bp olmalı.`); return; }
+        // appended rather than replaced: an assembly needs at least two fragments
+        if (typeof asAppendFragment === "function") asAppendFragment(fasta);
+        else { AS.step = "assembly"; AS.fragments = (AS.fragments || "") + fasta; }
+        if (rec.circular) AS.fragments_circular = true;
+        toast(`${rec.name} kurgu parçalarına eklendi.`);
+      }
+      if (typeof asSave === "function") asSave();
+      if (typeof nav === "function") nav("assembly");
+      return;
+    }
     if (target === "calc") {
       if (typeof LC_STATE === "object" && LC_STATE) {
         LC_STATE.tab = "ngpmol";
@@ -345,6 +370,8 @@ function invRenderSavedCard(x) {
       ${isDna ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|calc">Hesaplar (ng↔pmol)</button>` : ""}
       ${(x.kind === "primer" || (x.kind === "dna" && Number(x.length) <= 100)) ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|primerqc">Primer QC</button>` : ""}
       ${((x.kind === "dna" || x.kind === "plasmid") && Number(x.length) >= 20 && Number(x.length) <= 60000) ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|sanger">Sanger referansı</button>` : ""}
+      ${((x.kind === "dna" || x.kind === "plasmid") && Number(x.length) <= 1000000) ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|pcr">PCR kalıbı</button>` : ""}
+      ${((x.kind === "dna" || x.kind === "plasmid") && Number(x.length) >= 20 && Number(x.length) <= 500000) ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|assembly">Kurgu parçası</button>` : ""}
       <span class="grow"></span>
       <button type="button" class="btn ghost sm inv-del" data-invdel="${invEsc(x.id)}" data-invname="${invEsc(x.name)}" ${INVX.busy ? "disabled" : ""}>Sil</button>
     </div>

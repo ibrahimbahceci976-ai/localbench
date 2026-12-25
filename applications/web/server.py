@@ -78,7 +78,8 @@ STATIC = {"/static/app.css": ("app.css", "text/css"), "/static/app.js": ("app.js
           "/static/codon.js": ("codon.js", "text/javascript"),
           "/static/primerqc.js": ("primerqc.js", "text/javascript"),
           "/static/mutagenesis.js": ("mutagenesis.js", "text/javascript"),
-          "/static/sanger.js": ("sanger.js", "text/javascript")}
+          "/static/sanger.js": ("sanger.js", "text/javascript"),
+          "/static/assembly.js": ("assembly.js", "text/javascript")}
 # Content-Security-Policy for the HTML pages. Everything (script, style, font, fetch/XHR, image) may only come from this
 # server: even a vendored library that tries to reach Google Fonts, NCBI or a CORS proxy (SeqViz bundles such code)
 # is stopped by the browser. 'unsafe-eval' is required by Mol* (WebAssembly / new Function); the classic page keeps
@@ -182,7 +183,31 @@ def native_examples() -> dict:
                     "label": "Aynı sentetik iz, referanssız: yalnız kalite ve kırpma raporu (yapay veri)",
                     "inputs": {"trace": examples_data.sanger_demo_trace_base64()},
                     "params": {"orientation": "auto", "trim_cutoff": 0.05, "trim_min_len": 20,
-                               "min_variant_qv": 20, "secondary_peak_ratio": 0.25}}}}
+                               "min_variant_qv": 20, "secondary_peak_ratio": 0.25}}},
+            "native.pcr": {
+                "plain": {
+                    "label": "Sentetik vektör (2400 bp, dairesel) + eşleşmiş 20 nt çift: 313 bp ürün (yapay veri)",
+                    "inputs": {"template": examples_data.pcr_template_fasta(),
+                               "primers": examples_data.pcr_primers_fasta()},
+                    "params": {"template_circular": True, "min_anneal": 15, "max_product": 10000,
+                               "na_mm": 50.0, "dnac1_nm": 25.0, "dnac2_nm": 25.0}},
+                "tailed": {
+                    "label": "Aynı çift, 5' kuyruklu: ürüne EcoRI + HindIII ekler, 329 bp (yapay veri)",
+                    "inputs": {"template": examples_data.pcr_template_fasta(),
+                               "primers": examples_data.pcr_tailed_primers_fasta()},
+                    "params": {"template_circular": True, "min_anneal": 15, "max_product": 10000,
+                               "na_mm": 50.0, "dnac1_nm": 25.0, "dnac2_nm": 25.0}}},
+            "native.assembly": {
+                "gibson": {
+                    "label": "Üç sentetik parça, 25 bp homoloji kollu: 855 bp dairesel Gibson ürünü (yapay veri)",
+                    "inputs": {"fragments": examples_data.gibson_fragments_fasta()},
+                    "params": {"method": "gibson", "product_topology": "circular", "min_overlap": 15,
+                               "fragments_circular": False, "allow_flip": True, "na_mm": 50.0}},
+                "goldengate": {
+                    "label": "Omurga + iki parça, iki ucu BsaI: 1992 bp Golden Gate halkası (yapay veri)",
+                    "inputs": {"fragments": examples_data.goldengate_fragments_fasta()},
+                    "params": {"method": "goldengate", "enzyme": "BsaI", "product_topology": "circular",
+                               "fragments_circular": False, "allow_flip": True, "na_mm": 50.0}}}}
 
 
 def native_codon_hosts() -> dict:
