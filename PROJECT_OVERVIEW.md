@@ -1,7 +1,8 @@
 # REA-Lab — Proje Genel Bakışı
 
-_Bitirme projesi · son güncelleme 2026-11-29 · bu belge Türkçe özet belgesidir; ayrıntılı teknik kayıtlar
-`FINAL_REPORT.md`, `PROJECT_STATUS.md` ve `reports/` altındadır._
+_Bitirme projesi · son güncelleme 2026-12-25 · bu belge Türkçe özet belgesidir; ayrıntılı teknik kayıtlar
+`FINAL_REPORT.md`, `PROJECT_STATUS.md` ve `reports/` altındadır. Depodan ölçülen güncel sayılar:
+`reports/poster/dogruluk-tablosu.md`._
 
 ## 1. Amaç
 
@@ -26,7 +27,9 @@ Projenin hedefleri:
 | 3. Araç çerçevesi | ACD (EMBOSS parametre tanımı) ayrıştırıcısı, araç kaydı, iş yöneticisi, çıktı ayrıştırıcıları, belirleyici dışa aktarım | `engine/rea/` |
 | 4. Doğrulama | 23 altın referans vakası, Galaxy tools-iuc test değerleriyle çapraz kontrol, kaynak tüketimi ölçümü | `reports/EMBOSS_VALIDATION.md`, `reports/BENCHMARK.md` |
 | 5. Arayüz | "Living Laboratory" arayüzü (Rehberli/Uzman mod, odak düzenleyici, araştırma kanvası), ardından görsel iyileştirme | `UI_DESIGN_REPORT.md`, `UI_REFINEMENT_REPORT.md` |
-| 6. Teknik denetim (bu sürüm) | Uç durum girdileri sistematik olarak denendi; 6 bilimsel tutarsızlık düzeltildi; özel demo için dağıtım hazırlığı | `VALIDATION_REPORT.md` §5, `tests/test_input_audit.py` |
+| 6. Teknik denetim | Uç durum girdileri sistematik olarak denendi; 6 bilimsel tutarsızlık düzeltildi; özel demo için dağıtım hazırlığı | `VALIDATION_REPORT.md` §5, `tests/test_input_audit.py` |
+| 7. Moleküler araçlar (Aralık 2026) | EMBOSS'tan bağımsız 15 kendi aracımız yazıldı (`engine/rea/native`): plazmit haritası, restriksiyon, ligasyon, ORF, primer tasarımı, primer QC, mutagenez, kodon optimizasyonu, PCR/Gibson/Golden Gate, Sanger izi, çoklu hizalama, korunum, yapı süperpozisyonu, yerel BLAST, accession kayıt masası | `engine/rea/native/`, `tests/test_native_*.py` |
+| 8. Kanıt zinciri ve dağıtım (bu sürüm) | Her iş için kanıt kartı (`cross-checked` / `reference-only`), her araç için bağımsız açık kaynak referans, kurulum gerektirmeyen taşınabilir paket ve depodan ölçülen poster paketi | `engine/rea/evidence.py`, `engine/rea/crosscheck.py`, `reports/poster/` |
 
 Bağımsız (EMBOSS'tan bağımsız) uygulamalar için hazırlanan araştırma isteği **gönderilmedi**: ücretli API
 harcaması onaylanmadı, harcama 0,00 $.
@@ -35,18 +38,24 @@ harcaması onaylanmadı, harcama 0,00 $.
 
 ```
 Tarayıcı (applications/web/static)          Python sunucu (applications/web/server.py, yalnızca stdlib)
-  index.html + app.js + app.css  ──HTTP/JSON──▶  /api/jobs  /api/tools  /api/jobs/<id>/export/<fmt>
+  index.html + app.js + app.css  ──HTTP/JSON──▶  /api/jobs  /api/tools  /api/jobs/<id>/evidence
+  18 panel (plasmid.js, primer.js, …)            /api/jobs/<id>/export/<fmt>
   seqtools.js  (DNA dönüşümleri, tarayıcıda)            │
                                                         ▼
                                       engine/rea  (uygulama motoru)
                                        ├─ registry/acd.py      ACD → ToolSpec (parametre, sınır, varsayılan)
                                        ├─ seqio.py             FASTA ayrıştırma, alfabe ve tür denetimi
                                        ├─ jobs.py              doğrulama, kaynak sınırları, iş kuyruğu
+                                       ├─ native/              kendi 15 aracımız (ortak sözleşme: base.py)
+                                       ├─ crosscheck.py        bağımsız motorla her işte karşılaştırma
+                                       ├─ evidence.py          kanıt kartı (cross-checked / reference-only)
                                        ├─ backends/emboss.py   EMBOSS komut satırı, yalıtılmış ortam
                                        └─ parsers.py           EMBOSS metin çıktısı → yapılandırılmış veri
                                                         │
-                                                        ▼
-                                  EMBOSS 6.6.0 programları (pepstats, iep, pepinfo, needle, water)
+                                     ┌──────────────────┴──────────────────┐
+                                     ▼                                     ▼
+            EMBOSS 6.6.0 programları                   Bağımsız referanslar (yalnız yerel kurulum):
+            (pepstats, iep, pepinfo, needle, water)    Biopython, pydna, primer3, BLAST+, PyMOL, Jalview
 ```
 
 Tasarım kararları:
@@ -71,8 +80,14 @@ Tasarım kararları:
 | Protein / DNA | Global hizalama (Needleman-Wunsch) | EMBOSS needle | Doğrulandı (5 vaka) |
 | Protein / DNA | Yerel hizalama (Smith-Waterman) | EMBOSS water | Doğrulandı (4 vaka) |
 | DNA / RNA | Tür tanıma, ters tümleyen, çeviri (standart kod), bileşim | REA-Lab `seqtools.js` (kendi kodumuz) | EMBOSS revseq/transeq ile 131/131 vaka; 8 bilinçli fark belgeli |
-| DNA | Primer tasarımı (Tm, öz-tamamlayıcılık, çift seçimi) | SequenceLab (ayrı uygulama) | Primer3 2.6.1 ile birebir (hairpin/dimer Python modeli hariç) |
-| Genel | Girdi denetimi, uyarılar, belirleyici CSV/JSON/HTML/ZIP dışa aktarım, sürüm geçmişi, kanvas | REA-Lab | Testli (65 otomatik test) |
+| DNA | Restriksiyon haritası ve sanal jel | REA-Lab `native.restriction` | `Bio.Restriction` (Biopython 1.85) ile 468 dondurulmuş vaka |
+| DNA | Kesim-ligasyon klonlama, Gibson, Golden Gate, in-silico PCR | REA-Lab `native.ligation`, `native.assembly`, `native.pcr` | pydna 5.5.7 ile her koşuda karşılaştırılıyor |
+| DNA | Primer tasarımı, primer kalite denetimi (saç tokası, dimer, qPCR), bölgeye yönelik mutagenez | REA-Lab `native.primer`, `native.primerqc`, `native.mutagenesis` | Biopython `MeltingTemp.Tm_NN` ile 0,05 °C içinde; primer3 2.4.0 altın kümesi |
+| DNA | ORF bulma, kodon optimizasyonu ve CAI | REA-Lab `native.orf`, `native.codon` | Biopython `translate`; Sharp & Li (1987) CAI; DNA Chisel |
+| DNA | Sanger izi (`.ab1`) okuma, kalite kırpma, referansla karşılaştırma | REA-Lab `native.sanger` | Biopython `SeqIO` `abi` ile iki gerçek cihaz izinde birebir |
+| DNA / protein | Çoklu dizi hizalaması, korunum skoru, yerel BLAST, accession kayıt denetimi | REA-Lab `native.msa`, `native.conservation`, `native.blast`, `native.accession` | `PairwiseAligner`, Jalview 2.11.5.3, BLAST+, Biopython `SeqIO` |
+| Protein yapısı | Süperpozisyon, RMSD, döndürme matrisi | REA-Lab `native.superpose` | PyMOL open-source 3.1.0 ile 115 vaka |
+| Genel | Girdi denetimi, uyarılar, kanıt kartı, belirleyici CSV/JSON/HTML/ZIP dışa aktarım, sürüm geçmişi, kanvas, envanter, protokol kütüphanesi, laboratuvar hesapları | REA-Lab | Testli (1340 otomatik test) |
 
 ## 5. Özgün katkı — neyi biz geliştirdik, neyi entegre ettik
 
@@ -101,6 +116,19 @@ Bu ayrım bilinçli olarak açık tutulmuştur.
    bağımsız uygulamalar için hazır karşılaştırma aracı (`validation/compare_impl.py`).
 7. **Arayüz:** Rehberli/Uzman modlar, canlı önizlemeli düzenleme, araştırma kanvası.
 8. **SequenceLab hata analizi ve düzeltmeleri:** 15 kod hatası, 7 test hatası, Primer3 parite testleri.
+9. **Kendi 15 moleküler aracımız** (`engine/rea/native`): restriksiyon kesimi, ligasyon ürünü, ORF, primer
+   tasarımı ve kalite denetimi, mutagenez, kodon optimizasyonu, PCR/Gibson/Golden Gate kurgusu, Sanger izi
+   okuma, aşamalı çoklu hizalama, korunum skoru, yapı süperpozisyonu, yerel BLAST arayüzü ve accession kayıt
+   masası. Her biri ortak bir araç sözleşmesine (`native/base.py`) uyar: parametre doğrulama, kaynak tahmini,
+   yöntem cümlesi, kaynakça, sınırlar ve zorunlu doğrulama kaydı.
+10. **Kanıt kartı ve çapraz denetim** (`evidence.py`, `crosscheck.py`): her iş sonucunun yanında, bağımsız
+    motorun o iş için çalışıp çalışmadığını ve uyuşup uyuşmadığını söyleyen makine okunur bir kart. Çalışmadıysa
+    kart bunu `executed: false` olarak yazar; sonucu uyumlu göstermez.
+11. **Doğrulama altyapısının ölçülebilirliği:** 843 dondurulmuş beklenti, 1340 test ve poster paketinin
+    tamamı depodan ölçülerek üretilir (`tools/make_poster_pack.py`); elle yazılmış tek bir sayı yoktur.
+12. **Kurulum gerektirmeyen taşınabilir paket** (`tools/build_full_portable.py`): gömülü Python, bütün
+    bilimsel kütüphaneler ve kendi kendini sınayan bileşen kontrolü; üretim sırasında kişisel veri ve lisansı
+    belirsiz veri tabanı denetimi yapılır ve bulgu varsa paket üretilmez.
 
 **Özgün katkı olarak iddia edilmeyenler:** yeni bir bilimsel algoritma, yeni bir biyolojik bulgu veya
 EMBOSS'tan daha doğru bir hesap. Katkı, **güvenilir entegrasyon, doğrulama ve kullanılabilirlik**
@@ -108,9 +136,19 @@ katmanındadır.
 
 ## 6. Sınırlılıklar
 
-* **Bağımsız uygulama yok:** Beş protein aracı için EMBOSS'tan bağımsız bir uygulama yazılmadı. Tüm
-  protein sonuçları EMBOSS'a aittir.
+* **Protein araçlarında bağımsız uygulama yok:** Beş EMBOSS protein aracı (`pepstats`, `iep`, `pepinfo`,
+  `needle`, `water`) için ayrı bir uygulama yazılmadı; o sonuçlar EMBOSS'a aittir. DNA tarafındaki 15 araç
+  kendi kodumuzdur ve bağımsız açık kaynak motorlara karşı ölçülür.
 * **Araç kapsamı dar:** EMBOSS'un 41 protein uygulamasından 5'i entegre edildi.
+* **Her işte çapraz denetim 13/15:** Restriksiyon haritası ve korunum araçlarında bağımsız motor her iş için
+  yeniden çalışmaz; karşılaştırma yalnız dondurulmuş beklenti dosyasında durur ve o işlerin kanıt kartı
+  `reference-only` der.
+* **Ticari yazılımlarla karşılaştırma yok:** SnapGene ve Geneious ile doğruluk karşılaştırması bilinçli olarak
+  kurulmadı; karşılaştırmalar yalnız açık kaynak araçlarla yapılır.
+* **pLannotate dağıtılmıyor:** Plazmit otomatik etiketleme kuruldu ve 10/10 birebir doğrulandı, ama GPL-3
+  dağıtım yükümlülükleri ve veri tabanı lisansı belirsizliği nedeniyle pakete konmadı (`library/adr/ADR-005`).
+* **Accession araçları ağa çıkmaz:** Kayıt indirmez; biçim denetimi, indirme planı ve indirilmiş kaydın
+  denetimini yapar (`library/adr/ADR-004`).
 * **ACD ifadeleri kısmen değerlendiriliyor.** Bilinen eksik: iep `-report` anahtarı; diğerleri spec
   dosyalarında `unsupported` olarak listeli. pepinfo pencere sınırı bu sürümde motor tarafından uygulanıyor.
 * **EMBOSS sürüm farkları:** EMBOSS 5.0 ile 6.6.0 arasında pI farkı (belgeli pKa değişikliği) ve
@@ -125,9 +163,11 @@ katmanındadır.
 ## 7. Nasıl çalıştırılır
 
 * Bu makinede: `REA-Lab.bat`, ardından http://127.0.0.1:8770 adresi.
-* Başka bir Windows bilgisayarda: `exports/REA-Lab_portable.zip` (kurulum gerekmez: Python 3.11.9 zip içinde gömülü gelir).
+* Başka bir Windows bilgisayarda: `exports/REA-Lab_tasinabilir_tam.zip` (kurulum gerekmez: Python 3.11 ve
+  bütün bilimsel kütüphaneler paketin içindedir). Paketi açtıktan sonra `REA-Lab.bat`; bileşen kontrolü için
+  `python\python.exe -s tools\portable_check.py`.
 * Özel web demosu: `deployment/DEPLOYMENT.md`.
-* Testler: `.venv/Scripts/python.exe -m pytest` (65 test).
+* Testler: `.venv/Scripts/python.exe -m pytest` (1340 test, ~4 dakika).
 
 İlgili belgeler: `SCIENTIFIC_GUIDE.md` (araçların bilimsel temeli), `VALIDATION_REPORT.md` (doğrulama),
 `examples/README.md` (hocanın deneyebileceği veri setleri).

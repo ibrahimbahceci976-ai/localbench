@@ -190,6 +190,20 @@ def test_readme_repeats_the_measured_totals(pack):
     assert "elle düzenlenmez" in text
 
 
+def test_readme_headline_numbers_are_the_measured_ones(pack):
+    """The front page of a public repository is where a stale number does the most damage.
+
+    README carried "65 test" and a five-tool feature list for weeks after the engine had fifteen tools.
+    The numbers it prints now are the ones tools/make_poster_pack.py measured, and this test keeps them tied.
+    """
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    t = pack["totals"]
+    for number in (t["tools"], t["golden_records"], t["suite"], t["emboss_cases"]):
+        assert f"**{number}**" in text, f"README.md ölçülen sayıyı taşımıyor: {number}"
+    assert f"**{t['live_crosscheck']} / {t['tools']}**" in text
+    assert f"{t['golden_files']} dosyada" in text
+
+
 def test_printable_page_loads_nothing_from_the_network():
     path = POSTER / "poster.html"
     if not path.is_file():
