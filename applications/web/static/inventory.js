@@ -179,6 +179,21 @@ async function invOpenIn(source, id, target) {
       toast(`${rec.name} Mutagenez paneline aktarıldı.`);
       return;
     }
+    if (target === "sanger") {
+      if (typeof SGX === "object" && SGX && SGX.busy) {
+        toast("İz okuması sürerken yeni referans aktarılamaz.");
+        return;
+      }
+      const n = (rec.sequence || "").length;
+      if (n < 20 || n > 60000) {
+        toast(`${rec.name} ${n} nt; Sanger referansı 20–60000 nt olmalı.`);
+        return;
+      }
+      if (typeof SGX === "object" && SGX) { SGX.reference = fasta; SGX.refName = "envanter: " + rec.name; SGX.res = null; SGX.job = null; SGX.key = ""; }
+      if (typeof nav === "function") nav("sanger");
+      toast(`${rec.name} Sanger panelinde referans olarak ayarlandı.`);
+      return;
+    }
     if (target === "calc") {
       if (typeof LC_STATE === "object" && LC_STATE) {
         LC_STATE.tab = "ngpmol";
@@ -329,6 +344,7 @@ function invRenderSavedCard(x) {
         ${Number(x.length) >= 30 ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|mutagenesis">Mutagenez</button>` : ""}` : ""}
       ${isDna ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|calc">Hesaplar (ng↔pmol)</button>` : ""}
       ${(x.kind === "primer" || (x.kind === "dna" && Number(x.length) <= 100)) ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|primerqc">Primer QC</button>` : ""}
+      ${((x.kind === "dna" || x.kind === "plasmid") && Number(x.length) >= 20 && Number(x.length) <= 60000) ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|sanger">Sanger referansı</button>` : ""}
       <span class="grow"></span>
       <button type="button" class="btn ghost sm inv-del" data-invdel="${invEsc(x.id)}" data-invname="${invEsc(x.name)}" ${INVX.busy ? "disabled" : ""}>Sil</button>
     </div>

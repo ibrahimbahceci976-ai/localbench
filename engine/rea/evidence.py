@@ -227,6 +227,32 @@ NATIVE_LIMITATIONS = {
                            "(DNA_NN3, saltcorr=5) and the protein consequence against Bio.Seq.translate (NCBI "
                            "Table 1) when Biopython is installed; the mutant sequence is re-derived by an "
                            "independent inverse edit inside the engine on every run."],
+    "native.sanger": ["Bases are not re-called. The instrument's own calls (PBAS2) and per-base qualities (PCON2) "
+                      "are read as given and never recomputed from the chromatogram, so a mis-called base stays "
+                      "mis-called here. Phred values are the instrument's; this tool does not calibrate them.",
+                      "The secondary-peak ratio is a flag, not an allele call. It is the second-tallest channel "
+                      "divided by the tallest at the called base's own peak position, with no deconvolution of dye "
+                      "spectra, no mobility correction and no mixture model, so it is raised both by a genuine "
+                      "heterozygote or mixed colony and by ordinary pull-up and bleed-through. A flagged position "
+                      "needs confirmation from the opposite strand; the tool never reports a genotype.",
+                      "Quality trimming is the textbook Mott maximum-scoring-segment rule, with the final base of "
+                      "the segment kept. Biopython's 'abi-trim' drops that base, so its read is exactly one base "
+                      "shorter; the cross-check measures that difference rather than hiding it. No vendor trimming "
+                      "(KB basecaller, trace score, contiguous read length) is reproduced.",
+                      "Comparison with the reference is one pairwise affine-gap alignment of one read, not an "
+                      "assembly. Forward and reverse reads are not combined into a consensus, no contig is built, "
+                      "and in a homopolymer or short repeat the alignment has several equally scoring placements: "
+                      "the reported one is chosen by a fixed tie-break rule and the number of ties is reported. "
+                      "An insertion or deletion inside such a run may therefore be placed a base or two away from "
+                      "where a human would put it, while its length and score are correct.",
+                      "A difference is a difference between this read and the sequence given as reference. It is "
+                      "not evidence of a mutation in the clone: the reference itself may be wrong, the trace may "
+                      "cover a PCR error, and a single read at Q20 still means roughly one wrong base in a hundred. "
+                      "Confirm with a second read, from the other strand.",
+                      "Base calls, qualities, the trim window and the alignment score are cross-checked at runtime "
+                      "against Biopython 1.85 (Bio.SeqIO 'abi' and 'abi-trim', Bio.Align.PairwiseAligner with the "
+                      "same gap model) when Biopython is installed; the ABIF reader itself is validated against it "
+                      "on two real instrument files in the test suite."],
 }
 
 

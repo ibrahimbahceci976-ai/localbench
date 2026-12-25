@@ -496,6 +496,145 @@ def codon(result: dict, inputs_text: dict) -> list:
     ]
 
 
+def sanger(result: dict, inputs_text: dict) -> list:
+    """Re-read the .ab1 with Biopython and re-derive the read, the quality window and the alignment score.
+
+    Four quantities, each produced twice by fully separate code:
+
+    * **base calls and quality window** — ``Bio.SeqIO`` ``abi`` parses the same file, and the engine's trim
+      offsets are applied to *its* calls; the result must be the engine's read (reverse complemented with
+      ``Bio.Seq`` when the engine turned the read around), and the mean of its qualities must be the
+      engine's ``trim.mean_qv``.
+    * **trim window** — ``abi-trim`` is Biopython's own Mott implementation. It is expected to return exactly
+      the engine's window minus its final base (its cumulative-score argmax is dropped, see
+      ``Bio/SeqIO/AbiIO.py``), so the check is "Biopython's trimmed read is a prefix of ours, one base
+      shorter". A difference anywhere else is a real disagreement.
+    * **alignment score** — ``Bio.Align.PairwiseAligner`` with the same match/mismatch and affine gap model
+      and free query end gaps (the glocal case).
+
+    Nothing here re-calls bases: both sides read the instrument's calls. That is the honest limit of the
+    comparison and it is stated in the tool's limitations, not hidden.
+    """
+    ver = _bio()
+    if not ver:
+        return [_not_run("base_calls", "Biopython not installed")]
+    import base64
+    import binascii
+    import io
+    try:
+        from Bio import SeqIO
+        from Bio.Align import PairwiseAligner
+        from Bio.Seq import Seq
+    except ImportError as e:                                    # pragma: no cover - Biopython always ships these
+        return [_not_run("base_calls", f"Biopython SeqIO/Align unavailable: {e}")]
+
+    raw = (inputs_text.get("trace") or "").strip()
+    if "," in raw[:120] and raw[:5] == "data:":
+        raw = raw.split(",", 1)[1]
+    try:
+        data = base64.b64decode("".join(raw.split()), validate=True)
+    except (binascii.Error, ValueError) as e:
+        return [_not_run("base_calls", f"trace input is not base64 text: {e}")]
+    if data[:4] != b"ABIF":
+        return [_not_run("base_calls", "trace input is not an ABIF file")]
+    try:
+        rec = SeqIO.read(io.BytesIO(data), "abi")
+        trimmed = SeqIO.read(io.BytesIO(data), "abi-trim")
+    except Exception as e:                                      # noqa: BLE001 - never break evidence on bad input
+        return [_not_run("base_calls", f"Biopython refused the trace: {e}")]
+
+    calls = str(rec.seq).upper()
+    quals = list(rec.letter_annotations.get("phred_quality") or [])
+    trim = result.get("trim") or {}
+    read = result.get("read") or {}
+    start, end = int(trim.get("start") or 0), int(trim.get("end") or 0)
+    window = calls[max(0, start - 1):end] if end > start - 1 >= 0 else ""
+    eng_read = str(read.get("sequence") or "").upper()
+    ref_read = str(Seq(window).reverse_complement()).upper() if read.get("reverse_complemented") else window
+    qwin = quals[max(0, start - 1):end]
+    ref_mean = round(sum(qwin) / len(qwin), 2) if qwin else None
+    bio_trim = str(trimmed.seq).upper()
+    subj = str(read.get("name") or "okuma")
+    # abi-trim keeps our window minus its last base, but only when both sides use the same rule: Biopython's
+    # implementation hard-codes cutoff 0.05 and a 20 nt minimum, so another setting makes the two windows
+    # different by definition and the check is reported as not run rather than as a disagreement.
+    same_rule = abs(float(trim.get("cutoff", 0.05)) - 0.05) < 1e-12 and int(trim.get("min_length_nt", 20)) == 20
+    trim_agrees = bio_trim == window[:-1]
+
+    if not window:
+        # the quality trim left nothing: both sides agree there is no read, but there is no sequence to
+        # compare, so the two sequence checks are reported as not run instead of as a false disagreement
+        no_window = "quality trim left no window, so there is no read to compare"
+        return [_not_run("base_calls", no_window), _not_run("quality_window_mean_qv", no_window),
+                {"name": "trim_window", "subject": f"{subj} Mott cutoff {trim.get('cutoff')}", "executed": True,
+                 "agree": bio_trim == "", "reference": f"Biopython {ver} Bio.SeqIO 'abi-trim'",
+                 "reference_value": len(bio_trim), "engine_value": 0,
+                 "tolerance": "both sides must reject the whole read"},
+                _not_run("alignment_score", no_window)]
+    out = [
+        {"name": "base_calls", "subject": f"{subj} ({len(calls)} çağrı)", "executed": True,
+         "agree": bool(eng_read) and eng_read == ref_read,
+         "reference": f"Biopython {ver} Bio.SeqIO 'abi' calls, cut to the engine's trim window"
+                      + (" and reverse complemented (Bio.Seq)" if read.get("reverse_complemented") else ""),
+         "reference_value": len(ref_read), "engine_value": len(eng_read),
+         "tolerance": "exact sequence identity"},
+        {"name": "quality_window_mean_qv", "subject": subj, "executed": True,
+         "agree": (ref_mean is not None and trim.get("mean_qv") is not None
+                   and abs(float(trim["mean_qv"]) - ref_mean) <= 0.01),
+         "reference": f"Biopython {ver} phred_quality over the same window",
+         "reference_value": ref_mean, "engine_value": trim.get("mean_qv"),
+         "tolerance": "0.01 Q"},
+        {"name": "trim_window", "subject": f"{subj} Mott cutoff {trim.get('cutoff')}", "executed": True,
+         "agree": trim_agrees,
+         "reference": f"Biopython {ver} Bio.SeqIO 'abi-trim' (expected: our window minus its last base)",
+         "reference_value": len(bio_trim), "engine_value": len(window),
+         "tolerance": "prefix identity, length difference exactly 1 base"}
+        if same_rule else
+        _not_run("trim_window", f"Biopython 'abi-trim' is fixed at cutoff 0.05 and 20 nt; this run used "
+                                f"cutoff {trim.get('cutoff')} and {trim.get('min_length_nt')} nt"),
+    ]
+
+    aln = result.get("alignment")
+    reference_seq = ""
+    ref_raw = (inputs_text.get("reference") or "").strip()
+    if ref_raw:
+        lines = [ln.strip() for ln in ref_raw.replace("\r\n", "\n").replace("\r", "\n").split("\n")]
+        first = True
+        for ln in lines:
+            if ln.startswith(">"):
+                if not first:
+                    break
+                first = False
+                continue
+            first = False
+            reference_seq += "".join(ln.split())
+        reference_seq = reference_seq.upper()
+    if not aln or not reference_seq or not eng_read:
+        out.append(_not_run("alignment_score", "no reference sequence was given, so nothing was aligned"))
+        return out
+    cond = result.get("conditions") or {}
+    a = PairwiseAligner()
+    a.mode = "global"
+    a.match_score = float(cond.get("match", 5))
+    a.mismatch_score = float(cond.get("mismatch", -4))
+    a.open_gap_score = float(cond.get("gap_open", -10))
+    a.extend_gap_score = float(cond.get("gap_extend", -1))
+    a.query_end_gap_score = 0.0                 # glocal: the short read is anchored, the reference ends are free
+    try:
+        ref_score = float(a.score(reference_seq, eng_read))
+    except Exception as e:                                      # noqa: BLE001
+        out.append(_not_run("alignment_score", f"Biopython refused the pair: {e}"))
+        return out
+    out.append({"name": "alignment_score", "subject": f"{subj} vs {(result.get('reference') or {}).get('name')}",
+                "executed": True,
+                "agree": abs(ref_score - float(aln.get("score", 0))) <= 1e-9,
+                "reference": f"Biopython {ver} Bio.Align.PairwiseAligner, same affine gap model, "
+                             "free query end gaps",
+                "reference_value": ref_score, "engine_value": aln.get("score"),
+                "tolerance": "exact (integer scores)"})
+    return out
+
+
 def for_job(job: dict, payload: dict, inputs_text: dict) -> list:
     if job.get("status") != "done":
         return []
@@ -513,6 +652,8 @@ def for_job(job: dict, payload: dict, inputs_text: dict) -> list:
         return ligation(payload.get("results") or {}, job.get("params", {}), inputs_text)
     if job["tool"] == "native.codon":
         return codon(payload.get("results") or {}, inputs_text)
+    if job["tool"] == "native.sanger":
+        return sanger(payload.get("results") or {}, inputs_text)
     tool = job["tool"].split(".", 1)[1]
     if tool == "pepstats":
         return pepstats(payload.get("results"), inputs_text.get("sequence", ""))

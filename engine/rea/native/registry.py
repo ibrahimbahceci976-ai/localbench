@@ -5,12 +5,13 @@ Everything else (catalogue, job engine, exports, evidence, HTTP API) discovers i
 """
 from __future__ import annotations
 
-from . import codon, conservation, ligation, mutagenesis, orf, primer, primerqc, restriction, superpose
+from . import (codon, conservation, ligation, mutagenesis, orf, primer, primerqc, restriction, sanger,
+               superpose)
 from .base import NativeTool
 
 _TOOLS: dict[str, NativeTool] = {t.spec.id: t for t in (superpose.TOOL, conservation.TOOL, restriction.TOOL,
                                                         orf.TOOL, primer.TOOL, primerqc.TOOL, ligation.TOOL,
-                                                        codon.TOOL, mutagenesis.TOOL)}
+                                                        codon.TOOL, mutagenesis.TOOL, sanger.TOOL)}
 
 
 def ids() -> list[str]:
@@ -33,7 +34,8 @@ def describe(tool_id: str) -> dict:
     t = get(tool_id)
     d = t.spec.to_dict()
     d.update(method=t.method, references=list(t.references), validation=dict(t.validation),
-             interface={"inputs": [p.name for p in t.spec.params if p.type in ("structure", "alignment", "sequence")],
+             interface={"inputs": [p.name for p in t.spec.params
+                                   if p.type in ("structure", "alignment", "sequence", "trace")],
                         "result_schema": "rea-lab.native-result 1.x (result.json)",
                         "errors": "ToolError {code, message, field}; code in invalid_input, invalid_parameter, "
                                   "numerical, resource, unavailable, internal"})

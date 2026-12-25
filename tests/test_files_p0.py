@@ -153,6 +153,67 @@ def test_snapgene_read_and_field_report():
     assert "malformed" in F.read_file("bad.dna", snapgene_bytes()[:40])["errors"][0]
 
 
+# ---------------------------------------------------------------- Sanger trace (.ab1) — read-only preview
+def test_ab1_is_sniffed_and_previewed_as_the_instrument_wrote_it():
+    from rea import abif
+    from rea.native import examples_data
+    data = examples_data.sanger_demo_trace()
+    assert F.sniff("ornek.ab1", data) == "abif"          # magic wins over the NUL bytes that follow it
+    r = F.read_file("ornek.ab1", data)
+    assert r["format"] == "abif" and r["errors"] == []
+    rec = r["records"][0]
+    # the preview must not re-call, trim or orient anything: the bases are the file's own PBAS channel
+    assert rec["sequence"] == abif.read_trace(data)["sequence"] and rec["circular"] is False
+    assert rec["annotations"]["molecule_type"] == "DNA" and rec["annotations"]["abif_version"] == 101
+    # and it has to say so, otherwise an untrimmed read looks like a finished result
+    assert any("raw base calls" in w and "Sanger panel" in w for w in r["warnings"])
+    fr = abif.field_report(data, abif.read_trace(data))
+    # the accounting is the reader's own, not prose written next to it (read_file adds its read-only line)
+    assert set(fr["preserved"]) <= set(r["fields"]["preserved"])
+    assert r["fields"]["unsupported"] == fr["unsupported"] and r["fields"]["lost"] == fr["lost"]
+    assert any("read-only" in x for x in r["fields"]["preserved"])
+
+
+def test_a_broken_ab1_is_reported_not_guessed():
+    from rea.native import examples_data
+    data = examples_data.sanger_demo_trace()
+    r = F.read_file("kesik.ab1", data[:120])
+    assert r["format"] == "abif" and r["records"] == []
+    assert any("could not be read" in e for e in r["errors"])
+    assert any("not a readable ABIF trace" in x for x in r["fields"]["unsupported"])
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not available")
+def test_the_ab1_preview_messages_are_translated_in_the_ui(tmp_path):
+    """The preview warning and error are written in English in formats.py; the file list shows trMsg() output,
+    so an untranslated message would reach the user in English. The real table and the real strings are used,
+    not copies of them: a reworded warning in either file must fail here."""
+    from rea.native import examples_data
+    data = examples_data.sanger_demo_trace()
+    src = (STATIC / "app.js").read_text(encoding="utf-8")
+    table = src[src.index("const MSG_TR"):src.index("function trMsg")]
+    warn = [w for w in F.read_file("o.ab1", data)["warnings"] if "Sanger" in w][0]
+    err = F.read_file("k.ab1", data[:120])["errors"][0]
+    js = tmp_path / "tr.js"
+    js.write_text(table + """
+function trMsg(s) {
+  s = String(s ?? "");
+  for (const [re, f] of MSG_TR) { const m = s.match(re); if (m) return f(...m); }
+  return s;
+}
+const msgs = JSON.parse(process.argv[2]);   // argv[0] node, argv[1] this file
+console.log(JSON.stringify(msgs.map(trMsg)));
+""", encoding="utf-8")
+    # node writes UTF-8; without encoding= Python would decode it with the Windows code page and the Turkish
+    # letters would come back mangled, i.e. the test would fail on an output that is actually correct
+    out = subprocess.run([shutil.which("node"), str(js), json.dumps([warn, err])],
+                         capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    tr = json.loads(out)
+    assert tr[0] != warn and "Sanger panelini" in tr[0]          # the warning is Turkish, not passed through
+    assert tr[1] != err and tr[1].startswith("ABIF (.ab1) dosyası okunamadı:")
+    assert err.split(": ", 1)[1] in tr[1]                        # the reader's own reason is kept verbatim
+
+
 # ---------------------------------------------------------------- browser parser parity
 @pytest.mark.skipif(shutil.which("node") is None, reason="node not available")
 def test_browser_parser_line_endings_and_turkish_letters():

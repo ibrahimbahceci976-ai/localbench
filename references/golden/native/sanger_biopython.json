@@ -1,0 +1,741 @@
+{
+ "schema": "rea-lab.sanger-golden",
+ "schema_version": "1.0.0",
+ "oracle": "Biopython 1.85: Bio.SeqIO 'abi' (base calls and Phred values), Bio.SeqIO 'abi-trim' (Mott trim) and Bio.Align.PairwiseAligner (same affine gap model, free query end gaps)",
+ "tolerances": {
+  "base_calls": "exact",
+  "qualities": "exact",
+  "alignment_score": "exact (integers)",
+  "window_mean_qv": "0.01 Q",
+  "abi_trim": "Biopython returns our window minus its last base (difference exactly 1)"
+ },
+ "note": "Real instrument files are inputs only and are not copied into this file; see tests/data/abi/SOURCE.txt for their provenance. The synthetic cases are reproducible without them. Neither side re-calls bases: the instrument's calls and qualities are read as given, which is the stated limit of this comparison.",
+ "generated_by": "tools/make_sanger_golden.py",
+ "summary": {
+  "cases": 9,
+  "with_reference": 6,
+  "variants_total": 6,
+  "disagreements": [],
+  "unverified_invariants": []
+ },
+ "cases": [
+  {
+   "name": "demo_reference",
+   "note": "the trace and reference the UI ships as its example: 462 synthetic calls, one planted substitution inside the trimmed window, decayed ends the Mott trim must remove",
+   "trace_sha256": "fbb2783f51aae1632feb55bf7fe1ab3b0f59674bf5bdf8e3732a3b72881f8d26",
+   "trace_bytes": 49680,
+   "params": {
+    "orientation": "auto",
+    "trim_cutoff": 0.05,
+    "trim_min_len": 20,
+    "min_variant_qv": 20,
+    "secondary_peak_ratio": 0.25
+   },
+   "reference_fasta": ">ornek_sanger_referans sentetik referans bolgesi (520 nt, yapay veri)\nTAGCGCAGGATTTACCCGTGTCTACTCGTGCATAAGGCAGGCGTGGCCAGAGTGCTGCCATGACTGGTAT\nCCAACGACTAAGGGGTCACTTGGTCTTCTGACTCGGCAAATGTATACCCAATTCGTGGAAATTAGTCAAG\nTTAACCAGTTTCGCATCTACCATTCGCTTATTGCCTGACGTCGATATGGGGTATTTATCACGTTAGGTTG\nAAGCTAAATGCTTGCGACGGCCGTCCTCGAAGGGATCTGACGTCAACTAAAAGTACCTTGCATTCATTAA\nCGACGAACTACCACGTAACTACCTTTGTTAAGCGCTTCTGAAAGGCAACTTATTTTCGCACGGTGTCGTC\nCGGCACGAGCGCCAGCGGTAGGCCCTCTTTTGAGGGCTGTGATGGTCGAGCCAAGTGGATGCAGGGAAGA\nGCTTTGCACCGCTATGGTACAACAGAACTTTCATAGGACAAGTCATGCCCATGAATTGCTTAACTTCATA\nGATCATTATCCGGATAGCTGCAGCTGGCAC\n",
+   "oracle": {
+    "biopython_calls_sha256": "8cceda5969cb600b028036f7660f4d04cacf83ec5c511f45a7608fc0c0bd5ea7",
+    "biopython_calls_nt": 462,
+    "biopython_quality_sum": 20148,
+    "biopython_quality_nt": 462,
+    "biopython_abi_trim_nt": 409,
+    "biopython_abi_trim_sha256": "25c52009778110a0e75a7f8975d6c7a787f2ee5406db4dac4005a61626fc9471",
+    "biopython_window_mean_qv": 48.23,
+    "biopython_alignment_score": 2041.0
+   },
+   "engine": {
+    "calls_sha256": "8cceda5969cb600b028036f7660f4d04cacf83ec5c511f45a7608fc0c0bd5ea7",
+    "calls_nt": 462,
+    "quality_sum": 20148,
+    "points": 5642,
+    "trim_start": 23,
+    "trim_end": 432,
+    "trim_nt": 410,
+    "trim_mean_qv": 48.23,
+    "read_sha256": "f4f5fe7e7df423e993a9f04630274374c82ea1e8931c21b52fd607898df836c9",
+    "read_nt": 410,
+    "orientation": "forward",
+    "reverse_complemented": false,
+    "mean_qv": 43.61,
+    "q20_percent": 87.66,
+    "mixed_bases": [
+     [
+      266,
+      "C",
+      0.415
+     ]
+    ],
+    "file_warnings": [],
+    "verification": {
+     "quality_length_matches_calls": true,
+     "trim_window_inside_read": true,
+     "trimmed_read_is_a_slice_of_the_calls": true,
+     "read_is_forward_or_its_reverse_complement": true,
+     "peaks_match_calls": true,
+     "alignment_columns_equal_length": true,
+     "alignment_rebuilds_the_read": true,
+     "alignment_rebuilds_the_reference_window": true,
+     "cigar_covers_every_column": true
+    },
+    "alignment_score": 2041,
+    "identity_percent": 99.76,
+    "cigar": "410M",
+    "ties": 1,
+    "columns": 410,
+    "matches": 409,
+    "mismatches": 1,
+    "gaps": 0,
+    "reference_start": 61,
+    "reference_end": 470,
+    "variants": [
+     [
+      "c.241A>T",
+      "substitution",
+      52,
+      true
+     ]
+    ]
+   },
+   "agreement": {
+    "calls_equal": true,
+    "qualities_equal": true,
+    "read_equals_biopython_window": true,
+    "abi_trim_is_our_window_minus_last_base": true,
+    "abi_trim_length_difference": 1,
+    "alignment_score_equal": true
+   }
+  },
+  {
+   "name": "demo_no_reference",
+   "note": "the same synthetic trace with no reference: quality and trim report only, no difference search",
+   "trace_sha256": "fbb2783f51aae1632feb55bf7fe1ab3b0f59674bf5bdf8e3732a3b72881f8d26",
+   "trace_bytes": 49680,
+   "params": {
+    "orientation": "auto",
+    "trim_cutoff": 0.05,
+    "trim_min_len": 20,
+    "min_variant_qv": 20,
+    "secondary_peak_ratio": 0.25
+   },
+   "reference_fasta": null,
+   "oracle": {
+    "biopython_calls_sha256": "8cceda5969cb600b028036f7660f4d04cacf83ec5c511f45a7608fc0c0bd5ea7",
+    "biopython_calls_nt": 462,
+    "biopython_quality_sum": 20148,
+    "biopython_quality_nt": 462,
+    "biopython_abi_trim_nt": 409,
+    "biopython_abi_trim_sha256": "25c52009778110a0e75a7f8975d6c7a787f2ee5406db4dac4005a61626fc9471",
+    "biopython_window_mean_qv": 48.23
+   },
+   "engine": {
+    "calls_sha256": "8cceda5969cb600b028036f7660f4d04cacf83ec5c511f45a7608fc0c0bd5ea7",
+    "calls_nt": 462,
+    "quality_sum": 20148,
+    "points": 5642,
+    "trim_start": 23,
+    "trim_end": 432,
+    "trim_nt": 410,
+    "trim_mean_qv": 48.23,
+    "read_sha256": "f4f5fe7e7df423e993a9f04630274374c82ea1e8931c21b52fd607898df836c9",
+    "read_nt": 410,
+    "orientation": "forward",
+    "reverse_complemented": false,
+    "mean_qv": 43.61,
+    "q20_percent": 87.66,
+    "mixed_bases": [
+     [
+      266,
+      "C",
+      0.415
+     ]
+    ],
+    "file_warnings": [],
+    "verification": {
+     "quality_length_matches_calls": true,
+     "trim_window_inside_read": true,
+     "trimmed_read_is_a_slice_of_the_calls": true,
+     "read_is_forward_or_its_reverse_complement": true,
+     "peaks_match_calls": true
+    },
+    "alignment_score": null,
+    "variants": []
+   },
+   "agreement": {
+    "calls_equal": true,
+    "qualities_equal": true,
+    "read_equals_biopython_window": true,
+    "abi_trim_is_our_window_minus_last_base": true,
+    "abi_trim_length_difference": 1
+   }
+  },
+  {
+   "name": "demo_strict_trim",
+   "note": "the same trace at a stricter Mott cutoff (0.01): a shorter, cleaner window",
+   "trace_sha256": "fbb2783f51aae1632feb55bf7fe1ab3b0f59674bf5bdf8e3732a3b72881f8d26",
+   "trace_bytes": 49680,
+   "params": {
+    "orientation": "auto",
+    "trim_cutoff": 0.01,
+    "trim_min_len": 20,
+    "min_variant_qv": 20,
+    "secondary_peak_ratio": 0.25
+   },
+   "reference_fasta": ">ornek_sanger_referans sentetik referans bolgesi (520 nt, yapay veri)\nTAGCGCAGGATTTACCCGTGTCTACTCGTGCATAAGGCAGGCGTGGCCAGAGTGCTGCCATGACTGGTAT\nCCAACGACTAAGGGGTCACTTGGTCTTCTGACTCGGCAAATGTATACCCAATTCGTGGAAATTAGTCAAG\nTTAACCAGTTTCGCATCTACCATTCGCTTATTGCCTGACGTCGATATGGGGTATTTATCACGTTAGGTTG\nAAGCTAAATGCTTGCGACGGCCGTCCTCGAAGGGATCTGACGTCAACTAAAAGTACCTTGCATTCATTAA\nCGACGAACTACCACGTAACTACCTTTGTTAAGCGCTTCTGAAAGGCAACTTATTTTCGCACGGTGTCGTC\nCGGCACGAGCGCCAGCGGTAGGCCCTCTTTTGAGGGCTGTGATGGTCGAGCCAAGTGGATGCAGGGAAGA\nGCTTTGCACCGCTATGGTACAACAGAACTTTCATAGGACAAGTCATGCCCATGAATTGCTTAACTTCATA\nGATCATTATCCGGATAGCTGCAGCTGGCAC\n",
+   "oracle": {
+    "biopython_calls_sha256": "8cceda5969cb600b028036f7660f4d04cacf83ec5c511f45a7608fc0c0bd5ea7",
+    "biopython_calls_nt": 462,
+    "biopython_quality_sum": 20148,
+    "biopython_quality_nt": 462,
+    "biopython_abi_trim_nt": 409,
+    "biopython_abi_trim_sha256": "25c52009778110a0e75a7f8975d6c7a787f2ee5406db4dac4005a61626fc9471",
+    "biopython_window_mean_qv": 48.75,
+    "biopython_alignment_score": 2006.0
+   },
+   "engine": {
+    "calls_sha256": "8cceda5969cb600b028036f7660f4d04cacf83ec5c511f45a7608fc0c0bd5ea7",
+    "calls_nt": 462,
+    "quality_sum": 20148,
+    "points": 5642,
+    "trim_start": 24,
+    "trim_end": 426,
+    "trim_nt": 403,
+    "trim_mean_qv": 48.75,
+    "read_sha256": "106f3d44110407485247b45b96d6fe8a949a9d2469f56b2d63a9f42034a9c17e",
+    "read_nt": 403,
+    "orientation": "forward",
+    "reverse_complemented": false,
+    "mean_qv": 43.61,
+    "q20_percent": 87.66,
+    "mixed_bases": [
+     [
+      265,
+      "C",
+      0.415
+     ]
+    ],
+    "file_warnings": [],
+    "verification": {
+     "quality_length_matches_calls": true,
+     "trim_window_inside_read": true,
+     "trimmed_read_is_a_slice_of_the_calls": true,
+     "read_is_forward_or_its_reverse_complement": true,
+     "peaks_match_calls": true,
+     "alignment_columns_equal_length": true,
+     "alignment_rebuilds_the_read": true,
+     "alignment_rebuilds_the_reference_window": true,
+     "cigar_covers_every_column": true
+    },
+    "alignment_score": 2006,
+    "identity_percent": 99.75,
+    "cigar": "403M",
+    "ties": 1,
+    "columns": 403,
+    "matches": 402,
+    "mismatches": 1,
+    "gaps": 0,
+    "reference_start": 62,
+    "reference_end": 464,
+    "variants": [
+     [
+      "c.241A>T",
+      "substitution",
+      52,
+      true
+     ]
+    ]
+   },
+   "agreement": {
+    "calls_equal": true,
+    "qualities_equal": true,
+    "read_equals_biopython_window": true,
+    "abi_trim_is_our_window_minus_last_base": null,
+    "abi_trim_length_difference": null,
+    "alignment_score_equal": true
+   }
+  },
+  {
+   "name": "real_3730_substitution",
+   "note": "real ABI 3730xl trace against a synthetic reference built from its own window with one base swapped: exactly one high-quality substitution must be reported",
+   "trace_sha256": "e4663e4db40232576ccdda5b878dddb01ef80a3d1b032941ba053146ce53f77b",
+   "trace_bytes": 299987,
+   "params": {
+    "orientation": "auto",
+    "trim_cutoff": 0.05,
+    "trim_min_len": 20,
+    "min_variant_qv": 20,
+    "secondary_peak_ratio": 0.25
+   },
+   "reference_fasta": ">ref_snv\nACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTTTTTGGCAAGAATTGAGCTCTATGGCCACAACCATGGTGAGCAAGGGCGAGGAGGATAACATGGCCATCATCAAGGAGTTCATGCGCTTCAAGGTGCACATGGAGGGCTCCGTGAACGGCCACGAGTTCGAGATCGAGGGCGAGGGCGAGGGCCGCCCCTACGAGGGCACCCAGACCGCCAAGCTGAAGGTGACCAAGGGTGGCCCCCTGCCCTTCGCCTGGGACATCCTGTCCCCTCAGTTCATGTACGGCTCCAAGGCGTACGTGAAGCACCCCGCCGACATCCCCGACTACTTGAAGCTGTCCTTCCCCGAGGGCTTCAAGTGGGAGCGCGTGATGAACTTCGAGGACGGCGGCGTGGTGACCGTGACCCAGGACTCCTCCCTGCAGGACGGCGAGTTCATCTACAAGGTGAAGCTGCGCGGCACCAACTTCCCCTCCGACGGCCCCGTAATGCAGAAGAAGACCATGGGCTGGGAGGCCTCCTCCGAGCGGATGTACCCCGAGGACGGCGCCCTGAAGGGCGAGATCAAGCAGAGGCTGAAGCTGAAGGACGGCGGCCACTACGACGCTGAGGTCAAGACCACCTACAAGGCCAAGAAGCCCGTGCAGCTGCCCGGCGCCTACAACGTCAACATCAAGTTGGACATCACCTCCCACAACGAGGACTACACCATCGTGGAACAGTACGAACGCGCCGAGGGCCGCCACTCCACCGGCGGCATGGACGAGCTGTACAAGGGCGGCAGCGGCATGGTGAGCAAGGGCGAGGAGCTGTTCACCGGGGTGGTGCCCATCCTGGTCGAGCTGGACGGCGACGTAAACGGCCACAAGTTCAGCGTGTCCGGCGAGGGCGAGGGCGATGCCACCTACGGCAAGCTGACCCTGAAGTTCATCTGCACCACCGGCAAGCTGCCCGTGCCCTGGCCCACCCTCGTGACCACCCTGACCTACGGCGTGCAGTGCTTCAGCCGCTACCCCGACCACATGAAGCAGCACGACTTCTTCAAGTCCGCCATGCCCGAAGGCTACGTCCAGGAGCGCACCATCTTCTTCAAGGACGACGGCAACTACAATTGACCTTGACCTTGACCTTGACCTTGACCTTGACCTTGACCTTGACCTTGACCTTGACC\n",
+   "oracle": {
+    "biopython_calls_sha256": "3f98c056926867d606ae7c4e76a8781c86474e47c0fd36fe407ab36467bf0a19",
+    "biopython_calls_nt": 1165,
+    "biopython_quality_sum": 52233,
+    "biopython_quality_nt": 1165,
+    "biopython_abi_trim_nt": 1075,
+    "biopython_abi_trim_sha256": "f06163cf3ea372b4886c377d358a8ca08f157f5177e3de0d2e41aa4623e9f1c5",
+    "biopython_window_mean_qv": 47.69,
+    "biopython_alignment_score": 5371.0
+   },
+   "engine": {
+    "calls_sha256": "3f98c056926867d606ae7c4e76a8781c86474e47c0fd36fe407ab36467bf0a19",
+    "calls_nt": 1165,
+    "quality_sum": 52233,
+    "points": 16302,
+    "trim_start": 15,
+    "trim_end": 1090,
+    "trim_nt": 1076,
+    "trim_mean_qv": 47.69,
+    "read_sha256": "e8fded58ac49a2fa757eeb78c65ebd34135af3ec05cd88491d650343cf1004de",
+    "read_nt": 1076,
+    "orientation": "forward",
+    "reverse_complemented": false,
+    "mean_qv": 44.84,
+    "q20_percent": 93.48,
+    "mixed_bases": [
+     [
+      1041,
+      "G",
+      0.479
+     ],
+     [
+      1045,
+      "A",
+      0.261
+     ]
+    ],
+    "file_warnings": [],
+    "verification": {
+     "quality_length_matches_calls": true,
+     "trim_window_inside_read": true,
+     "trimmed_read_is_a_slice_of_the_calls": true,
+     "read_is_forward_or_its_reverse_complement": true,
+     "peaks_match_calls": true,
+     "alignment_columns_equal_length": true,
+     "alignment_rebuilds_the_read": true,
+     "alignment_rebuilds_the_reference_window": true,
+     "cigar_covers_every_column": true
+    },
+    "alignment_score": 5371,
+    "identity_percent": 99.91,
+    "cigar": "1076M",
+    "ties": 1,
+    "columns": 1076,
+    "matches": 1075,
+    "mismatches": 1,
+    "gaps": 0,
+    "reference_start": 61,
+    "reference_end": 1136,
+    "variants": [
+     [
+      "c.321G>C",
+      "substitution",
+      55,
+      true
+     ]
+    ]
+   },
+   "agreement": {
+    "calls_equal": true,
+    "qualities_equal": true,
+    "read_equals_biopython_window": true,
+    "abi_trim_is_our_window_minus_last_base": true,
+    "abi_trim_length_difference": 1,
+    "alignment_score_equal": true
+   }
+  },
+  {
+   "name": "real_3730_reverse",
+   "note": "the same reference, reverse complemented: the tool must detect the orientation and turn the read around, reporting the same single difference",
+   "trace_sha256": "e4663e4db40232576ccdda5b878dddb01ef80a3d1b032941ba053146ce53f77b",
+   "trace_bytes": 299987,
+   "params": {
+    "orientation": "auto",
+    "trim_cutoff": 0.05,
+    "trim_min_len": 20,
+    "min_variant_qv": 20,
+    "secondary_peak_ratio": 0.25
+   },
+   "reference_fasta": ">ref_snv_rc\nGGTCAAGGTCAAGGTCAAGGTCAAGGTCAAGGTCAAGGTCAAGGTCAAGGTCAAGGTCAATTGTAGTTGCCGTCGTCCTTGAAGAAGATGGTGCGCTCCTGGACGTAGCCTTCGGGCATGGCGGACTTGAAGAAGTCGTGCTGCTTCATGTGGTCGGGGTAGCGGCTGAAGCACTGCACGCCGTAGGTCAGGGTGGTCACGAGGGTGGGCCAGGGCACGGGCAGCTTGCCGGTGGTGCAGATGAACTTCAGGGTCAGCTTGCCGTAGGTGGCATCGCCCTCGCCCTCGCCGGACACGCTGAACTTGTGGCCGTTTACGTCGCCGTCCAGCTCGACCAGGATGGGCACCACCCCGGTGAACAGCTCCTCGCCCTTGCTCACCATGCCGCTGCCGCCCTTGTACAGCTCGTCCATGCCGCCGGTGGAGTGGCGGCCCTCGGCGCGTTCGTACTGTTCCACGATGGTGTAGTCCTCGTTGTGGGAGGTGATGTCCAACTTGATGTTGACGTTGTAGGCGCCGGGCAGCTGCACGGGCTTCTTGGCCTTGTAGGTGGTCTTGACCTCAGCGTCGTAGTGGCCGCCGTCCTTCAGCTTCAGCCTCTGCTTGATCTCGCCCTTCAGGGCGCCGTCCTCGGGGTACATCCGCTCGGAGGAGGCCTCCCAGCCCATGGTCTTCTTCTGCATTACGGGGCCGTCGGAGGGGAAGTTGGTGCCGCGCAGCTTCACCTTGTAGATGAACTCGCCGTCCTGCAGGGAGGAGTCCTGGGTCACGGTCACCACGCCGCCGTCCTCGAAGTTCATCACGCGCTCCCACTTGAAGCCCTCGGGGAAGGACAGCTTCAAGTAGTCGGGGATGTCGGCGGGGTGCTTCACGTACGCCTTGGAGCCGTACATGAACTGAGGGGACAGGATGTCCCAGGCGAAGGGCAGGGGGCCACCCTTGGTCACCTTCAGCTTGGCGGTCTGGGTGCCCTCGTAGGGGCGGCCCTCGCCCTCGCCCTCGATCTCGAACTCGTGGCCGTTCACGGAGCCCTCCATGTGCACCTTGAAGCGCATGAACTCCTTGATGATGGCCATGTTATCCTCCTCGCCCTTGCTCACCATGGTTGTGGCCATAGAGCTCAATTCTTGCCAAAAACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGT\n",
+   "oracle": {
+    "biopython_calls_sha256": "3f98c056926867d606ae7c4e76a8781c86474e47c0fd36fe407ab36467bf0a19",
+    "biopython_calls_nt": 1165,
+    "biopython_quality_sum": 52233,
+    "biopython_quality_nt": 1165,
+    "biopython_abi_trim_nt": 1075,
+    "biopython_abi_trim_sha256": "f06163cf3ea372b4886c377d358a8ca08f157f5177e3de0d2e41aa4623e9f1c5",
+    "biopython_window_mean_qv": 47.69,
+    "biopython_alignment_score": 5371.0
+   },
+   "engine": {
+    "calls_sha256": "3f98c056926867d606ae7c4e76a8781c86474e47c0fd36fe407ab36467bf0a19",
+    "calls_nt": 1165,
+    "quality_sum": 52233,
+    "points": 16302,
+    "trim_start": 15,
+    "trim_end": 1090,
+    "trim_nt": 1076,
+    "trim_mean_qv": 47.69,
+    "read_sha256": "05aae977a0fadee83906c71761cad72f6610c2257ab8a6de62e7009a439d5728",
+    "read_nt": 1076,
+    "orientation": "reverse",
+    "reverse_complemented": true,
+    "mean_qv": 44.84,
+    "q20_percent": 93.48,
+    "mixed_bases": [
+     [
+      32,
+      "T",
+      0.261
+     ],
+     [
+      36,
+      "C",
+      0.479
+     ]
+    ],
+    "file_warnings": [],
+    "verification": {
+     "quality_length_matches_calls": true,
+     "trim_window_inside_read": true,
+     "trimmed_read_is_a_slice_of_the_calls": true,
+     "read_is_forward_or_its_reverse_complement": true,
+     "peaks_match_calls": true,
+     "alignment_columns_equal_length": true,
+     "alignment_rebuilds_the_read": true,
+     "alignment_rebuilds_the_reference_window": true,
+     "cigar_covers_every_column": true
+    },
+    "alignment_score": 5371,
+    "identity_percent": 99.91,
+    "cigar": "1076M",
+    "ties": 1,
+    "columns": 1076,
+    "matches": 1075,
+    "mismatches": 1,
+    "gaps": 0,
+    "reference_start": 61,
+    "reference_end": 1136,
+    "variants": [
+     [
+      "c.876C>G",
+      "substitution",
+      55,
+      true
+     ]
+    ]
+   },
+   "agreement": {
+    "calls_equal": true,
+    "qualities_equal": true,
+    "read_equals_biopython_window": true,
+    "abi_trim_is_our_window_minus_last_base": true,
+    "abi_trim_length_difference": 1,
+    "alignment_score_equal": true
+   }
+  },
+  {
+   "name": "real_3730_insertion_in_read",
+   "note": "reference is missing three bases the read has: one 3 nt insertion",
+   "trace_sha256": "e4663e4db40232576ccdda5b878dddb01ef80a3d1b032941ba053146ce53f77b",
+   "trace_bytes": 299987,
+   "params": {
+    "orientation": "auto",
+    "trim_cutoff": 0.05,
+    "trim_min_len": 20,
+    "min_variant_qv": 20,
+    "secondary_peak_ratio": 0.25
+   },
+   "reference_fasta": ">ref_del3\nACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTTTTTGGCAAGAATTGAGCTCTATGGCCACAACCATGGTGAGCAAGGGCGAGGAGGATAACATGGCCATCATCAAGGAGTTCATGCGCTTCAAGGTGCACATGGAGGGCTCCGTGAACGGCCACGAGTTCGAGATCGAGGGCGAGGGCGAGGGCCGCCCCTACGAGGGCACCCAGACCGCCAAGCTGAAGGTGACCAAGGGTGGCCCCCTGCCCTTCGCCTGGGACATCCTGTCCCCTCAGTTCATGTACGGCTCCAAGGCCTACGTGAAGCACCCCGCCGACATCCCCGACTACTTGAAGTCCTTCCCCGAGGGCTTCAAGTGGGAGCGCGTGATGAACTTCGAGGACGGCGGCGTGGTGACCGTGACCCAGGACTCCTCCCTGCAGGACGGCGAGTTCATCTACAAGGTGAAGCTGCGCGGCACCAACTTCCCCTCCGACGGCCCCGTAATGCAGAAGAAGACCATGGGCTGGGAGGCCTCCTCCGAGCGGATGTACCCCGAGGACGGCGCCCTGAAGGGCGAGATCAAGCAGAGGCTGAAGCTGAAGGACGGCGGCCACTACGACGCTGAGGTCAAGACCACCTACAAGGCCAAGAAGCCCGTGCAGCTGCCCGGCGCCTACAACGTCAACATCAAGTTGGACATCACCTCCCACAACGAGGACTACACCATCGTGGAACAGTACGAACGCGCCGAGGGCCGCCACTCCACCGGCGGCATGGACGAGCTGTACAAGGGCGGCAGCGGCATGGTGAGCAAGGGCGAGGAGCTGTTCACCGGGGTGGTGCCCATCCTGGTCGAGCTGGACGGCGACGTAAACGGCCACAAGTTCAGCGTGTCCGGCGAGGGCGAGGGCGATGCCACCTACGGCAAGCTGACCCTGAAGTTCATCTGCACCACCGGCAAGCTGCCCGTGCCCTGGCCCACCCTCGTGACCACCCTGACCTACGGCGTGCAGTGCTTCAGCCGCTACCCCGACCACATGAAGCAGCACGACTTCTTCAAGTCCGCCATGCCCGAAGGCTACGTCCAGGAGCGCACCATCTTCTTCAAGGACGACGGCAACTACAATTGACCTTGACCTTGACCTTGACCTTGACCTTGACCTTGACCTTGACCTTGACCTTGACC\n",
+   "oracle": {
+    "biopython_calls_sha256": "3f98c056926867d606ae7c4e76a8781c86474e47c0fd36fe407ab36467bf0a19",
+    "biopython_calls_nt": 1165,
+    "biopython_quality_sum": 52233,
+    "biopython_quality_nt": 1165,
+    "biopython_abi_trim_nt": 1075,
+    "biopython_abi_trim_sha256": "f06163cf3ea372b4886c377d358a8ca08f157f5177e3de0d2e41aa4623e9f1c5",
+    "biopython_window_mean_qv": 47.69,
+    "biopython_alignment_score": 5353.0
+   },
+   "engine": {
+    "calls_sha256": "3f98c056926867d606ae7c4e76a8781c86474e47c0fd36fe407ab36467bf0a19",
+    "calls_nt": 1165,
+    "quality_sum": 52233,
+    "points": 16302,
+    "trim_start": 15,
+    "trim_end": 1090,
+    "trim_nt": 1076,
+    "trim_mean_qv": 47.69,
+    "read_sha256": "e8fded58ac49a2fa757eeb78c65ebd34135af3ec05cd88491d650343cf1004de",
+    "read_nt": 1076,
+    "orientation": "forward",
+    "reverse_complemented": false,
+    "mean_qv": 44.84,
+    "q20_percent": 93.48,
+    "mixed_bases": [
+     [
+      1041,
+      "G",
+      0.479
+     ],
+     [
+      1045,
+      "A",
+      0.261
+     ]
+    ],
+    "file_warnings": [],
+    "verification": {
+     "quality_length_matches_calls": true,
+     "trim_window_inside_read": true,
+     "trimmed_read_is_a_slice_of_the_calls": true,
+     "read_is_forward_or_its_reverse_complement": true,
+     "peaks_match_calls": true,
+     "alignment_columns_equal_length": true,
+     "alignment_rebuilds_the_read": true,
+     "alignment_rebuilds_the_reference_window": true,
+     "cigar_covers_every_column": true
+    },
+    "alignment_score": 5353,
+    "identity_percent": 99.72,
+    "cigar": "299M3I774M",
+    "ties": 1,
+    "columns": 1076,
+    "matches": 1073,
+    "mismatches": 0,
+    "gaps": 3,
+    "reference_start": 61,
+    "reference_end": 1133,
+    "variants": [
+     [
+      "c.359_360insGCT",
+      "insertion",
+      55,
+      true
+     ]
+    ]
+   },
+   "agreement": {
+    "calls_equal": true,
+    "qualities_equal": true,
+    "read_equals_biopython_window": true,
+    "abi_trim_is_our_window_minus_last_base": true,
+    "abi_trim_length_difference": 1,
+    "alignment_score_equal": true
+   }
+  },
+  {
+   "name": "real_3730_deletion_in_read",
+   "note": "reference carries four bases the read does not: one 4 nt deletion",
+   "trace_sha256": "e4663e4db40232576ccdda5b878dddb01ef80a3d1b032941ba053146ce53f77b",
+   "trace_bytes": 299987,
+   "params": {
+    "orientation": "auto",
+    "trim_cutoff": 0.05,
+    "trim_min_len": 20,
+    "min_variant_qv": 20,
+    "secondary_peak_ratio": 0.25
+   },
+   "reference_fasta": ">ref_ins4\nACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTACGTTTTTGGCAAGAATTGAGCTCTATGGCCACAACCATGGTGAGCAAGGGCGAGGAGGATAACATGGCCATCATCAAGGAGTTCATGCGCTTCAAGGTGCACATGGAGGGCTCCGTGAACGGCCACGAGTTCGAGATCGAGGGCGAGGGCGAGGGCCGCCCCTACGAGGGCACCCAGACCGCCAAGCTGAAGGTGACCAAGGGTGGCCCCCTGCCCTTCGCCTGGGACATCCTGTCCCCTCAGTTCATGTACGGCTCCAAGGCCTACGTGAAGCACCCCGCCGACATCCCCGACTACTTGAAGGGGGCTGTCCTTCCCCGAGGGCTTCAAGTGGGAGCGCGTGATGAACTTCGAGGACGGCGGCGTGGTGACCGTGACCCAGGACTCCTCCCTGCAGGACGGCGAGTTCATCTACAAGGTGAAGCTGCGCGGCACCAACTTCCCCTCCGACGGCCCCGTAATGCAGAAGAAGACCATGGGCTGGGAGGCCTCCTCCGAGCGGATGTACCCCGAGGACGGCGCCCTGAAGGGCGAGATCAAGCAGAGGCTGAAGCTGAAGGACGGCGGCCACTACGACGCTGAGGTCAAGACCACCTACAAGGCCAAGAAGCCCGTGCAGCTGCCCGGCGCCTACAACGTCAACATCAAGTTGGACATCACCTCCCACAACGAGGACTACACCATCGTGGAACAGTACGAACGCGCCGAGGGCCGCCACTCCACCGGCGGCATGGACGAGCTGTACAAGGGCGGCAGCGGCATGGTGAGCAAGGGCGAGGAGCTGTTCACCGGGGTGGTGCCCATCCTGGTCGAGCTGGACGGCGACGTAAACGGCCACAAGTTCAGCGTGTCCGGCGAGGGCGAGGGCGATGCCACCTACGGCAAGCTGACCCTGAAGTTCATCTGCACCACCGGCAAGCTGCCCGTGCCCTGGCCCACCCTCGTGACCACCCTGACCTACGGCGTGCAGTGCTTCAGCCGCTACCCCGACCACATGAAGCAGCACGACTTCTTCAAGTCCGCCATGCCCGAAGGCTACGTCCAGGAGCGCACCATCTTCTTCAAGGACGACGGCAACTACAATTGACCTTGACCTTGACCTTGACCTTGACCTTGACCTTGACCTTGACCTTGACCTTGACC\n",
+   "oracle": {
+    "biopython_calls_sha256": "3f98c056926867d606ae7c4e76a8781c86474e47c0fd36fe407ab36467bf0a19",
+    "biopython_calls_nt": 1165,
+    "biopython_quality_sum": 52233,
+    "biopython_quality_nt": 1165,
+    "biopython_abi_trim_nt": 1075,
+    "biopython_abi_trim_sha256": "f06163cf3ea372b4886c377d358a8ca08f157f5177e3de0d2e41aa4623e9f1c5",
+    "biopython_window_mean_qv": 47.69,
+    "biopython_alignment_score": 5367.0
+   },
+   "engine": {
+    "calls_sha256": "3f98c056926867d606ae7c4e76a8781c86474e47c0fd36fe407ab36467bf0a19",
+    "calls_nt": 1165,
+    "quality_sum": 52233,
+    "points": 16302,
+    "trim_start": 15,
+    "trim_end": 1090,
+    "trim_nt": 1076,
+    "trim_mean_qv": 47.69,
+    "read_sha256": "e8fded58ac49a2fa757eeb78c65ebd34135af3ec05cd88491d650343cf1004de",
+    "read_nt": 1076,
+    "orientation": "forward",
+    "reverse_complemented": false,
+    "mean_qv": 44.84,
+    "q20_percent": 93.48,
+    "mixed_bases": [
+     [
+      1041,
+      "G",
+      0.479
+     ],
+     [
+      1045,
+      "A",
+      0.261
+     ]
+    ],
+    "file_warnings": [],
+    "verification": {
+     "quality_length_matches_calls": true,
+     "trim_window_inside_read": true,
+     "trimmed_read_is_a_slice_of_the_calls": true,
+     "read_is_forward_or_its_reverse_complement": true,
+     "peaks_match_calls": true,
+     "alignment_columns_equal_length": true,
+     "alignment_rebuilds_the_read": true,
+     "alignment_rebuilds_the_reference_window": true,
+     "cigar_covers_every_column": true
+    },
+    "alignment_score": 5367,
+    "identity_percent": 99.63,
+    "cigar": "299M4D777M",
+    "ties": 1,
+    "columns": 1080,
+    "matches": 1076,
+    "mismatches": 0,
+    "gaps": 4,
+    "reference_start": 61,
+    "reference_end": 1140,
+    "variants": [
+     [
+      "c.360_363delGGGG",
+      "deletion",
+      55,
+      true
+     ]
+    ]
+   },
+   "agreement": {
+    "calls_equal": true,
+    "qualities_equal": true,
+    "read_equals_biopython_window": true,
+    "abi_trim_is_our_window_minus_last_base": true,
+    "abi_trim_length_difference": 1,
+    "alignment_score_equal": true
+   }
+  },
+  {
+   "name": "real_3730_no_reference",
+   "note": "the real trace with no reference: the quality report alone",
+   "trace_sha256": "e4663e4db40232576ccdda5b878dddb01ef80a3d1b032941ba053146ce53f77b",
+   "trace_bytes": 299987,
+   "params": {
+    "orientation": "auto",
+    "trim_cutoff": 0.05,
+    "trim_min_len": 20,
+    "min_variant_qv": 20,
+    "secondary_peak_ratio": 0.25
+   },
+   "reference_fasta": null,
+   "oracle": {
+    "biopython_calls_sha256": "3f98c056926867d606ae7c4e76a8781c86474e47c0fd36fe407ab36467bf0a19",
+    "biopython_calls_nt": 1165,
+    "biopython_quality_sum": 52233,
+    "biopython_quality_nt": 1165,
+    "biopython_abi_trim_nt": 1075,
+    "biopython_abi_trim_sha256": "f06163cf3ea372b4886c377d358a8ca08f157f5177e3de0d2e41aa4623e9f1c5",
+    "biopython_window_mean_qv": 47.69
+   },
+   "engine": {
+    "calls_sha256": "3f98c056926867d606ae7c4e76a8781c86474e47c0fd36fe407ab36467bf0a19",
+    "calls_nt": 1165,
+    "quality_sum": 52233,
+    "points": 16302,
+    "trim_start": 15,
+    "trim_end": 1090,
+    "trim_nt": 1076,
+    "trim_mean_qv": 47.69,
+    "read_sha256": "e8fded58ac49a2fa757eeb78c65ebd34135af3ec05cd88491d650343cf1004de",
+    "read_nt": 1076,
+    "orientation": "forward",
+    "reverse_complemented": false,
+    "mean_qv": 44.84,
+    "q20_percent": 93.48,
+    "mixed_bases": [
+     [
+      1041,
+      "G",
+      0.479
+     ],
+     [
+      1045,
+      "A",
+      0.261
+     ]
+    ],
+    "file_warnings": [],
+    "verification": {
+     "quality_length_matches_calls": true,
+     "trim_window_inside_read": true,
+     "trimmed_read_is_a_slice_of_the_calls": true,
+     "read_is_forward_or_its_reverse_complement": true,
+     "peaks_match_calls": true
+    },
+    "alignment_score": null,
+    "variants": []
+   },
+   "agreement": {
+    "calls_equal": true,
+    "qualities_equal": true,
+    "read_equals_biopython_window": true,
+    "abi_trim_is_our_window_minus_last_base": true,
+    "abi_trim_length_difference": 1
+   }
+  },
+  {
+   "name": "real_310_unusable",
+   "note": "real ABI 310 trace whose qualities are all zero: both sides must reject the whole read, and the tool must say the run has to be repeated, not return an empty answer",
+   "trace_sha256": "0a395d39520d24a89af4c77dd55fd7fb632e732a6da807ceb6ead0c2465cb887",
+   "trace_bytes": 222099,
+   "params": {
+    "orientation": "auto",
+    "trim_cutoff": 0.05,
+    "trim_min_len": 20,
+    "min_variant_qv": 20,
+    "secondary_peak_ratio": 0.25
+   },
+   "reference_fasta": null,
+   "oracle": {
+    "biopython_calls_sha256": "b2c371a96b2d919c1603506223fc9ec42311d2895445a3bbf18f3790a713f9ca",
+    "biopython_calls_nt": 868,
+    "biopython_quality_sum": 0,
+    "biopython_quality_nt": 868,
+    "biopython_abi_trim_nt": 0,
+    "biopython_abi_trim_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "biopython_window_mean_qv": null
+   },
+   "engine": {
+    "calls_sha256": "b2c371a96b2d919c1603506223fc9ec42311d2895445a3bbf18f3790a713f9ca",
+    "calls_nt": 868,
+    "quality_sum": 0,
+    "points": 9826,
+    "trim_start": 0,
+    "trim_end": 0,
+    "trim_nt": 0,
+    "trim_mean_qv": null,
+    "read_sha256": null,
+    "read_nt": 0,
+    "orientation": "forward",
+    "reverse_complemented": false,
+    "mean_qv": 0.0,
+    "q20_percent": 0.0,
+    "mixed_bases": [],
+    "file_warnings": [],
+    "verification": {
+     "quality_length_matches_calls": true,
+     "trim_window_inside_read": true,
+     "trimmed_read_is_a_slice_of_the_calls": true,
+     "read_is_forward_or_its_reverse_complement": true,
+     "peaks_match_calls": true
+    },
+    "alignment_score": null,
+    "variants": []
+   },
+   "agreement": {
+    "calls_equal": true,
+    "qualities_equal": true,
+    "read_equals_biopython_window": true,
+    "abi_trim_is_our_window_minus_last_base": true,
+    "abi_trim_length_difference": null
+   }
+  }
+ ]
+}

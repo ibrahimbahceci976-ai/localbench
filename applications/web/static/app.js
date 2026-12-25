@@ -101,6 +101,8 @@ const MSG_TR = [
   [/^([\d,]+) dynamic-programming cells$/, (m, k) => `Büyük iş: ${k} dinamik programlama hücresi; biraz sürebilir.`],
   [/^timeout after (\d+) s$/, (m, k) => `${k} saniyede tamamlanamadı (zaman aşımı).`],
   [/^unknown parameter\(s\): (.+)$/, (m, k) => `Bilinmeyen parametre: ${k}`],
+  [/^Sanger trace: these are the instrument's raw base calls.*$/, () => "Sanger iz dosyası: burada görünen baz çağrıları cihazın yazdığı haliyle; kalite kırpması yapılmadı, beklenen diziyle karşılaştırılmadı. Kalite raporu, kırpılmış okuma ve farklar için Sanger panelini kullanın."],
+  [/^ABIF \(\.ab1\) file could not be read: (.+)$/, (m, e) => `ABIF (.ab1) dosyası okunamadı: ${e}`],
 ];
 function trMsg(s) {
   s = String(s ?? "");
@@ -239,6 +241,7 @@ function render() {
   if (S.view === "codon" && typeof renderCodon === "function") { sh.innerHTML = `<div class="view" id="codon"></div>`; hideCtx(); renderCodon(); return; }
   if (S.view === "primerqc" && typeof renderPrimerqc === "function") { sh.innerHTML = `<div class="view" id="primerqc"></div>`; hideCtx(); renderPrimerqc(); return; }
   if (S.view === "mutagenesis" && typeof renderMutagenesis === "function") { sh.innerHTML = `<div class="view" id="mutagenesis"></div>`; hideCtx(); renderMutagenesis(); return; }
+  if (S.view === "sanger" && typeof renderSanger === "function") { sh.innerHTML = `<div class="view" id="sanger"></div>`; hideCtx(); renderSanger(); return; }
   if (S.view === "launcher" || !doc()) { S.view = "launcher"; sh.innerHTML = `<div class="view" id="launch">${launcher()}</div>`; bindLauncher(); hideCtx(); return; }
   sh.innerHTML = `<div class="split ${S.canvas.open ? "" : "no-canvas"} ${S.pane === "cv" ? "show-canvas" : ""}" id="split"
       style="--wb:${S.canvas.ratio}fr;--cv:${1 - S.canvas.ratio}fr">
@@ -274,6 +277,7 @@ function renderRail() {
       ${typeof renderCodon === "function" ? `<button data-nav="codon" ${S.view === "codon" ? 'aria-current="page"' : ""}>Kodon</button>` : ""}
       ${typeof renderPrimerqc === "function" ? `<button data-nav="primerqc" ${S.view === "primerqc" ? 'aria-current="page"' : ""}>Primer QC</button>` : ""}
       ${typeof renderMutagenesis === "function" ? `<button data-nav="mutagenesis" ${S.view === "mutagenesis" ? 'aria-current="page"' : ""}>Mutagenez</button>` : ""}
+      ${typeof renderSanger === "function" ? `<button data-nav="sanger" ${S.view === "sanger" ? 'aria-current="page"' : ""}>Sanger</button>` : ""}
     </nav>
     ${opts ? `<select class="doc-switch hide-s" id="doc-switch" aria-label="Etkin belge">${opts}</select>` : ""}
     <span class="grow"></span>
@@ -325,6 +329,7 @@ function nav(where) {
   else if (where === "codon") { exitFocus(true); S.view = "codon"; }
   else if (where === "primerqc") { exitFocus(true); S.view = "primerqc"; }
   else if (where === "mutagenesis") { exitFocus(true); S.view = "mutagenesis"; }
+  else if (where === "sanger") { exitFocus(true); S.view = "sanger"; }
   else if (where === "canvas") {
     const from = S.view;
     S.view = "workbench";
@@ -1530,6 +1535,7 @@ function commands() {
     ...(typeof codonCommands === "function" ? codonCommands() : []),
     ...(typeof primerqcCommands === "function" ? primerqcCommands() : []),
     ...(typeof mutagenesisCommands === "function" ? mutagenesisCommands() : []),
+    ...(typeof sangerCommands === "function" ? sangerCommands() : []),
   ];
 }
 function openPalette() {

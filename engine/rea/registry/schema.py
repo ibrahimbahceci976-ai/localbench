@@ -8,9 +8,11 @@ from __future__ import annotations
 import dataclasses as dc
 from typing import Any, Optional
 
+# structure/alignment/trace: inputs of native tools (text, not parameters). "trace" carries an instrument
+# file (Sanger .ab1) as base64 text, because a job's inputs are stored and hashed as text.
 PARAM_TYPES = ("sequence", "file", "boolean", "integer", "float", "choice", "string", "output", "graph",
-               "structure", "alignment")       # structure/alignment: inputs of native tools (text, not parameters)
-INPUT_TYPES = ("sequence", "structure", "alignment")
+               "structure", "alignment", "trace")
+INPUT_TYPES = ("sequence", "structure", "alignment", "trace")
 LEVELS = ("parameter", "standard", "additional", "advanced")  # ACD prompting levels; Guided shows the first two
 
 

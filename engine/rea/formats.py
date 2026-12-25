@@ -72,6 +72,8 @@ def sniff(name: str, data: bytes) -> str:
     head = data[:4096]
     if head[:1] == b"\x09" and head[5:13] == b"SnapGene":
         return "snapgene"
+    if head[:4] == b"ABIF":
+        return "abif"
     if b"\x00" in head:
         return "binary"
     text = head.decode("latin-1").lstrip("﻿\xef\xbb\xbf \t\r\n")
@@ -348,6 +350,43 @@ def snapgene_packets(data: bytes) -> list[tuple[int, int]]:
     return out
 
 
+def read_abif_preview(data: bytes, warnings: list, errors: list, report: dict) -> list:
+    """A Sanger trace as one record: the base calls exactly as the instrument wrote them.
+
+    Opening an .ab1 here gives the raw read, not an analysed one: no quality trimming, no orientation and no
+    comparison with an expected sequence happen in a file preview. Those need the parameters the Sanger panel
+    asks for, so the preview says where to go instead of quietly showing an untrimmed read as if it were the
+    result. The file itself is only read, never written.
+    """
+    from . import abif
+    try:
+        trace = abif.read_trace(data)
+    except abif.AbifError as e:
+        errors.append(f"ABIF (.ab1) file could not be read: {e}")
+        report["unsupported"].append("whole file (not a readable ABIF trace)")
+        return []
+    warnings.extend(trace["warnings"])
+    warnings.append("Sanger trace: these are the instrument's raw base calls, with no quality trimming and no "
+                    "comparison with an expected sequence. Use the Sanger panel (native.sanger) for the "
+                    "quality report, the trimmed read and the differences.")
+    q = [int(x) for x in trace["qualities"]]
+    desc = (f"Sanger iz dosyası ({trace['model'] or 'cihaz bilinmiyor'}), {len(trace['sequence'])} baz çağrısı, "
+            f"{trace['points']} ölçüm noktası" + (f", ortalama Q{sum(q) / len(q):.1f}" if q else ""))
+    rec = {"name": trace["sample"] or "sanger_okuma", "description": desc,
+           "header": trace["sample"] or "sanger_okuma",
+           "sequence": clean_sequence(trace["sequence"]), "circular": False, "features": [],
+           "annotations": {"molecule_type": "DNA", "abif_version": trace["version"],
+                           "instrument": trace["instrument"], "run_start": trace["run_start"],
+                           "calls_tag": trace["channel_used"], "quality_tag": trace["quality_tag"],
+                           "mean_quality": round(sum(q) / len(q), 2) if q else None}}
+    fr = abif.field_report(data, trace)
+    report["preserved"] += fr["preserved"]
+    report["unsupported"] += fr["unsupported"]
+    report["unknown"] += fr["unknown"]
+    report["lost"] += fr["lost"]
+    return [rec]
+
+
 def read_snapgene(data: bytes, warnings: list, errors: list, report: dict) -> list:
     packets = snapgene_packets(data)
     present = sorted({t for t, _ in packets})
@@ -401,7 +440,9 @@ def read_file(name: str, data: bytes, fmt: Optional[str] = None) -> dict:
         if fmt == "binary":
             errors.append("binary file (contains NUL bytes) that is not a recognised SnapGene file")
             return result
-        if fmt == "snapgene":
+        if fmt == "abif":
+            result["records"] = read_abif_preview(data, warnings, errors, report)
+        elif fmt == "snapgene":
             result["records"] = read_snapgene(data, warnings, errors, report)
         elif fmt in ("pdb", "mmcif"):
             from . import structure

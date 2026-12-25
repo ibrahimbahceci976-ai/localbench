@@ -11,10 +11,12 @@ it is not a refined structure. Regenerate with ``python -m rea.native.examples_d
 """
 from __future__ import annotations
 
+import base64
 import functools
 import math
 import pathlib
 import random
+import struct
 import sys
 
 SEQ = "AEELLKKAEELLKRAEELLKKAEELAKRLG"   # 30 residues
@@ -278,6 +280,155 @@ def mutagenesis_demo_fasta() -> str:
     lines = "\n".join(_MUTAGENESIS_DEMO_SEQ[i: i + 70] for i in range(0, len(_MUTAGENESIS_DEMO_SEQ), 70))
     return (f">{MUTAGENESIS_DEMO_NAME} sentetik CDS (yapay veri; kodon {MUTAGENESIS_DEMO_CODON} = AAG)\n"
             f"{lines}\n")
+
+
+# --- synthetic Sanger trace (native.sanger) -------------------------------------------------------------
+# A real instrument file cannot ship as an example: the two .ab1 files in tests/data/abi come from the
+# Biopython test suite (they stay there, for the oracle), and a 222 kB vendor file does not belong in an
+# example payload anyway. So the demo trace is *written* here: a valid ABIF v1.01 file whose base calls,
+# qualities, peak positions and four colour channels are generated from a seeded RNG. It is deterministic,
+# it is not real data, and rea.abif reads it with the same code path as a vendor file (yapay veri).
+SANGER_DEMO_NAME = "ornek_sanger_okuma"
+SANGER_REFERENCE_NAME = "ornek_sanger_referans"
+SANGER_DEMO_SEED = 20261225
+SANGER_REFERENCE_LENGTH = 520        # nt of synthetic "plasmid region" the read is compared against
+SANGER_READ_START = 60               # 0-based offset of the read inside that reference
+SANGER_READ_LENGTH = 410             # good bases copied from the reference
+SANGER_LEADER_NT = 22                # noisy 5' lead-in the quality trim must remove
+SANGER_TAIL_NT = 30                  # decayed 3' tail the quality trim must remove
+SANGER_VARIANT_OFFSET = 180          # 0-based position inside the copied window that carries the change
+SANGER_MIXED_OFFSET = 265            # 0-based position that gets a 40 % secondary peak (no call change)
+SANGER_PEAK_SPACING = 12             # data points between two called bases
+SANGER_PEAK_WIDTH = 3.1              # Gaussian sigma of one peak, in data points
+
+
+def _abif_items(sequence: str, qualities: list, peaks: list, channels: dict, order: str) -> list:
+    """The directory items of the demo file: (name, number, element type, element size, count, payload)."""
+    def shorts(vals):
+        return struct.pack(f">{len(vals)}h", *vals)
+
+    def pstring(s):
+        b = s.encode("latin-1")[:255]
+        return bytes([len(b)]) + b
+
+    items = [("PBAS", 1, 2, 1, len(sequence), sequence.encode("latin-1")),
+             ("PBAS", 2, 2, 1, len(sequence), sequence.encode("latin-1")),
+             ("PCON", 1, 2, 1, len(qualities), bytes(qualities)),
+             ("PCON", 2, 2, 1, len(qualities), bytes(qualities)),
+             ("PLOC", 1, 4, 2, len(peaks), shorts(peaks)),
+             ("PLOC", 2, 4, 2, len(peaks), shorts(peaks)),
+             ("FWO_", 1, 2, 1, 4, order.encode("ascii"))]
+    for i, base in enumerate(order):                     # DATA9-12: the analysed channels, in FWO_1 order
+        items.append(("DATA", 9 + i, 4, 2, len(channels[base]), shorts(channels[base])))
+    items += [("SMPL", 1, 18, 1, 0, pstring(SANGER_DEMO_NAME)),
+              ("MODL", 1, 2, 1, 4, b"SYNT"),
+              ("MCHN", 1, 18, 1, 0, pstring("REA-Lab ornek ureteci")),
+              ("DySN", 1, 18, 1, 0, pstring("Sentetik (yapay veri)")),
+              ("CMNT", 1, 18, 1, 0, pstring("sentetik iz: gercek cihaz verisi degildir")),
+              ("SVER", 1, 18, 1, 0, pstring("rea.native.examples_data")),
+              ("LANE", 1, 4, 2, 1, struct.pack(">h", 1)),
+              ("TUBE", 1, 18, 1, 0, pstring("A01")),
+              ("RUND", 1, 10, 4, 1, struct.pack(">hBB", 2026, 12, 25)),
+              ("RUNT", 1, 11, 4, 1, struct.pack(">4B", 9, 30, 0, 0))]
+    # a pString's element count includes its own length byte, so it is filled in from the payload
+    return [(n, num, t, es, (len(p) if t == 18 else c), p) for (n, num, t, es, c, p) in items]
+
+
+def _abif_bytes(items: list) -> bytes:
+    """Pack directory items into an ABIF v1.01 file (128-byte header, payloads, then the directory)."""
+    header = 128
+    body, entries = bytearray(), []
+    for name, number, etype, esize, count, payload in items:
+        if len(payload) <= 4:                            # four bytes or fewer live in the dataoffset field
+            off = int.from_bytes(payload.ljust(4, b"\x00"), "big")
+        else:
+            off = header + len(body)
+            body += payload
+            if len(body) % 2:
+                body += b"\x00"                          # keep the next payload 2-byte aligned
+        entries.append((name, number, etype, esize, count, len(payload), off))
+    out = bytearray(b"ABIF" + struct.pack(">H", 101))
+    out += struct.pack(">4sIHHIIIi", b"tdir", 1, 1023, 28, len(entries), 28 * len(entries),
+                       header + len(body), 0)
+    out += b"\x00" * (header - len(out))
+    out += body
+    for name, number, etype, esize, count, size, off in entries:
+        out += struct.pack(">4sIHHIIIi", name.encode("ascii"), number, etype, esize, count, size, off, 0)
+    return bytes(out)
+
+
+@functools.lru_cache(maxsize=1)
+def sanger_reference_sequence() -> str:
+    """Synthetic 520 nt reference region the demo read is aligned to (yapay veri)."""
+    rng = random.Random(SANGER_DEMO_SEED)
+    return "".join(rng.choice("ACGT") for _ in range(SANGER_REFERENCE_LENGTH))
+
+
+def sanger_reference_fasta() -> str:
+    seq = sanger_reference_sequence()
+    lines = "\n".join(seq[i: i + 70] for i in range(0, len(seq), 70))
+    return (f">{SANGER_REFERENCE_NAME} sentetik referans bolgesi "
+            f"({SANGER_REFERENCE_LENGTH} nt, yapay veri)\n{lines}\n")
+
+
+@functools.lru_cache(maxsize=1)
+def sanger_demo_trace() -> bytes:
+    """A deterministic, synthetic ABIF (.ab1) file: 462 calls, one planted substitution, decayed ends.
+
+    The read covers reference bases 61-470 (1-based). Base ``SANGER_VARIANT_OFFSET`` inside that window is
+    swapped for another base, so a reference comparison reports exactly one high-quality substitution;
+    ``SANGER_MIXED_OFFSET`` keeps its call but gets a 40 % secondary peak, so the panel has something to show
+    in the mixed-base list. The 5' lead-in and the 3' tail are random bases at low quality, which is what the
+    Mott trim is there to remove (yapay veri).
+    """
+    rng = random.Random(SANGER_DEMO_SEED + 1)
+    ref = sanger_reference_sequence()
+    window = list(ref[SANGER_READ_START: SANGER_READ_START + SANGER_READ_LENGTH])
+    window[SANGER_VARIANT_OFFSET] = {"A": "T", "T": "A", "C": "G", "G": "C"}[window[SANGER_VARIANT_OFFSET]]
+
+    leader = [rng.choice("ACGT") for _ in range(SANGER_LEADER_NT)]
+    tail = [rng.choice("ACGTN") for _ in range(SANGER_TAIL_NT)]
+    sequence = "".join(leader + window + tail)
+
+    qualities = []
+    for i in range(len(sequence)):
+        if i < SANGER_LEADER_NT:                                     # lead-in: unusable
+            q = 4 + rng.randrange(0, 9)
+        elif i < SANGER_LEADER_NT + 12:                              # quality climbs over ~12 bases
+            q = 14 + 3 * (i - SANGER_LEADER_NT) + rng.randrange(0, 4)
+        elif i < SANGER_LEADER_NT + SANGER_READ_LENGTH - 60:         # plateau
+            q = 48 + rng.randrange(0, 8)
+        elif i < SANGER_LEADER_NT + SANGER_READ_LENGTH:              # the usual slow 3' decay
+            left = SANGER_LEADER_NT + SANGER_READ_LENGTH - i
+            q = max(18, 16 + left // 2 + rng.randrange(0, 5))
+        else:                                                        # tail: below the trim threshold
+            q = 2 + rng.randrange(0, 9)
+        qualities.append(max(0, min(62, q)))
+
+    peaks = [50 + SANGER_PEAK_SPACING * i for i in range(len(sequence))]
+    points = peaks[-1] + 60
+    order = "GATC"
+    channels = {b: [40 + rng.randrange(0, 25) for _ in range(points)] for b in order}   # baseline noise
+    half = int(4 * SANGER_PEAK_WIDTH) + 1
+    for i, (base, q, centre) in enumerate(zip(sequence, qualities, peaks)):
+        height = 320 + 26 * min(q, 55) + rng.randrange(0, 90)        # tall where the call is confident
+        calls = [(base, height)] if base in order else [(b, height // 4) for b in order]
+        if i == SANGER_LEADER_NT + SANGER_MIXED_OFFSET:              # planted secondary peak, call unchanged
+            other = order[(order.index(base) + 2) % 4] if base in order else "A"
+            calls = [(base, height), (other, int(height * 0.40))]
+        for b, h in calls:
+            for d in range(-half, half + 1):
+                p = centre + d
+                if 0 <= p < points:
+                    channels[b][p] += int(h * math.exp(-0.5 * (d / SANGER_PEAK_WIDTH) ** 2))
+    for b in order:
+        channels[b] = [min(32000, v) for v in channels[b]]           # int16, as the instrument writes it
+    return _abif_bytes(_abif_items(sequence, qualities, peaks, channels, order))
+
+
+def sanger_demo_trace_base64() -> str:
+    """The demo trace as the ``data:`` text the panel posts (a job's inputs are stored as text)."""
+    return "data:chemical/seq-na-abi;base64," + base64.b64encode(sanger_demo_trace()).decode("ascii")
 
 
 def orf_demo_fasta() -> str:

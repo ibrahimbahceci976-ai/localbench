@@ -31,7 +31,7 @@ def jm(tmp_path):
 def test_registry_and_catalogue():
     assert registry.ids() == ["native.codon", "native.conservation", "native.ligation", "native.mutagenesis",
                               "native.orf", "native.primer", "native.primerqc", "native.restriction",
-                              "native.superpose"]
+                              "native.sanger", "native.superpose"]
     c = Catalog()
     assert [s.id for s in c.all()] == ["emboss.pepstats", "emboss.iep", "emboss.pepinfo", "emboss.needle",
                                        "emboss.water"]           # EMBOSS list (current UI) unchanged
@@ -176,12 +176,12 @@ def test_http_native_tools_examples_and_resources(base):
     tools = _get(base, "/api/tools/native")
     assert [t["id"] for t in tools] == ["native.codon", "native.conservation", "native.ligation",
                                         "native.mutagenesis", "native.orf", "native.primer", "native.primerqc",
-                                        "native.restriction", "native.superpose"]
+                                        "native.restriction", "native.sanger", "native.superpose"]
     assert all({"params", "method", "references", "validation", "interface"} <= set(t) for t in tools)
     ex = _get(base, "/api/native/examples")
     assert set(ex) == {"native.superpose", "native.conservation", "native.restriction", "native.orf",
                        "native.primer", "native.primerqc", "native.ligation", "native.codon",
-                       "native.mutagenesis"}
+                       "native.mutagenesis", "native.sanger"}
     enz = _get(base, "/api/native/enzymes")
     assert len(enz["enzymes"]) == 78 and enz["max_per_digest"] == 20
     eco = next(e for e in enz["enzymes"] if e["name"] == "EcoRI")

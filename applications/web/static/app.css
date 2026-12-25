@@ -980,3 +980,37 @@ a.btn{text-decoration:none}
 .mg-eff-warn{color:var(--warn,#9a5b00)}
 .mg-eff-bad{color:var(--err,#9a2a1c)}
 @media (forced-colors:active){.mg-pcard,.mg-dia{border-color:CanvasText}}
+
+/* Sanger trace panel (sanger.js).
+   Plots are plain SVG built from the engine's own numbers: peak heights, per-base Phred values and the
+   per-point dye curves around a difference. No canvas, no chart library, no second rendering of the data. */
+.sg-file{margin:6px 0 10px;padding:8px 10px;border-radius:8px;border:1px solid var(--line,#d4dcde);background:var(--bg2,rgba(0,0,0,.03));font-size:.84rem;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sg-file.err{border-color:var(--err,#9a2a1c);border-width:2px}
+.sg-qplot,.sg-profile{display:block;width:100%;height:auto;margin:6px 0;border-radius:8px;border:1px solid var(--line,#d4dcde);background:var(--bg,#fff)}
+.sg-chrom{display:block;width:100%;height:auto;margin:6px 0;border-radius:8px;border:1px solid var(--line,#d4dcde);background:var(--bg,#fff)}
+.sg-qline{fill:none;stroke:var(--accent,#1f6feb);stroke-width:1.2}
+.sg-qband{fill:var(--ok,#1f7a4c);opacity:.12}
+.sg-q20{stroke:var(--warn,#9a5b00);stroke-width:1;stroke-dasharray:4 3;opacity:.8}
+.sg-q30{stroke:var(--ok,#1f7a4c);stroke-width:1;stroke-dasharray:4 3;opacity:.8}
+.sg-axl{font-size:10px;fill:var(--muted,#5b6670);font-family:var(--mono,monospace)}
+.sg-vmark{stroke:var(--err,#9a2a1c);stroke-width:1.4;opacity:.75}
+.sg-mmark{stroke:var(--warn,#9a5b00);stroke-width:1.4;stroke-dasharray:3 3;opacity:.8}
+.sg-bchar{font-size:11px;font-family:var(--mono,monospace)}
+.sg-bhit{font-weight:700;font-size:13px}
+.sg-leg-v{color:var(--err,#9a2a1c);font-weight:600}
+.sg-leg-m{color:var(--warn,#9a5b00);font-weight:600}
+.sg-read{width:100%;font-size:.78rem;line-height:1.45;word-break:break-all}
+.sg-aln{margin:4px 0;padding:8px;border-radius:6px;background:var(--bg,#fff);border:1px solid var(--line,#d4dcde);font-size:.76rem;line-height:1.35;overflow-x:auto;white-space:pre}
+.sg-alnbox summary,.sg-meta summary{cursor:pointer;font-weight:600;font-size:.9rem}
+.sg-meta{margin-top:12px}
+.sg-ctx{font-size:.72rem;line-height:1.3;word-break:break-all}
+.sg-weak{opacity:.85;background:var(--bg2,rgba(0,0,0,.03))}
+.sg-verify{margin:8px 0 0;padding-left:18px;font-size:.82rem}
+.sg-verify li{margin:2px 0}
+.sg-vok{color:var(--ok,#1f7a4c)}
+.sg-vbad{color:var(--err,#9a2a1c);font-weight:600}
+.sg-q-hi{color:var(--ok,#1f7a4c)}
+.sg-q-mid{color:var(--warn,#9a5b00)}
+.sg-q-lo{color:var(--err,#9a2a1c)}
+.sg-q-na{color:var(--muted,#5b6670)}
+@media (forced-colors:active){.sg-qplot,.sg-profile,.sg-chrom,.sg-file,.sg-aln{border-color:CanvasText}}
