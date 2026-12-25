@@ -603,6 +603,73 @@ def msa_dna_fasta() -> str:
     return _msa_fasta(msa_dna_family(), "nt")
 
 
+# ---------------------------------------------------------------------- local BLAST search examples
+# A small synthetic "library" plus queries with known answers, so a BLAST run can be judged without any
+# reference database: one query is an exact slice of a library member, one is the reverse complement of a
+# slice (the hit must come out on the minus strand), one is a 22 nt primer-length piece (only the
+# blastn-short task can seed it) and one is unrelated noise (no hit is the right answer).
+BLAST_SEED = 20261280
+BLAST_LIB_LENGTHS = (("ornek_blast_omurga", 1800), ("ornek_blast_kaset", 900), ("ornek_blast_ilgisiz", 600))
+BLAST_EXACT = (0, 400, 700)          # (library index, start, end) of the plus-strand query
+BLAST_RCOMP = (1, 120, 420)          # the minus-strand query
+BLAST_SHORT = (1, 500, 522)          # the primer-length query
+BLAST_NOISE_NT = 300
+
+
+def _blast_rcomp(seq: str) -> str:
+    return seq.translate(str.maketrans("ACGT", "TGCA"))[::-1]
+
+
+@functools.lru_cache(maxsize=1)
+def blast_library() -> tuple:
+    """Three unrelated synthetic nucleotide sequences: the database a search is run against."""
+    out = []
+    for i, (name, length) in enumerate(BLAST_LIB_LENGTHS):
+        rnd = random.Random(BLAST_SEED + i)
+        out.append((name, "".join(rnd.choice("ACGT") for _ in range(length))))
+    return tuple(out)
+
+
+@functools.lru_cache(maxsize=1)
+def blast_queries() -> tuple:
+    """Four queries with a known expected answer against :func:`blast_library`."""
+    lib = blast_library()
+    i, a, b = BLAST_EXACT
+    exact = lib[i][1][a:b]
+    j, c, d = BLAST_RCOMP
+    rcomp = _blast_rcomp(lib[j][1][c:d])
+    k, e, f = BLAST_SHORT
+    short = lib[k][1][e:f]
+    rnd = random.Random(BLAST_SEED + 99)
+    noise = "".join(rnd.choice("ACGT") for _ in range(BLAST_NOISE_NT))
+    return (
+        ("ornek_sorgu_tam", exact),              # exact slice of the backbone, plus strand
+        ("ornek_sorgu_ters", rcomp),             # reverse complement of a cassette slice, minus strand
+        ("ornek_sorgu_kisa", short),             # 22 nt: needs the blastn-short task
+        ("ornek_sorgu_ilgisiz", noise),          # unrelated: the honest answer is "no hit"
+    )
+
+
+def blast_subject_fasta() -> str:
+    return _msa_fasta(blast_library(), "nt")
+
+
+def blast_query_fasta() -> str:
+    return _msa_fasta(blast_queries(), "nt")
+
+
+def blast_protein_subject_fasta() -> str:
+    """The MSA protein family doubles as a small protein library (one ancestor, four descendants)."""
+    return _msa_fasta(msa_protein_family(), "aa")
+
+
+def blast_protein_query_fasta() -> str:
+    """A 70-residue slice of the most mutated descendant: a real but imperfect protein match."""
+    fam = msa_protein_family()
+    seq = fam[-1][1][20:90]
+    return _msa_fasta((("ornek_sorgu_protein", seq),), "aa")
+
+
 def write_examples(dst: pathlib.Path) -> list:
     dst.mkdir(parents=True, exist_ok=True)
     written = []
@@ -627,6 +694,12 @@ def write_examples(dst: pathlib.Path) -> list:
     written.append(p)
     p = dst / "msa_dna_family_synthetic.fasta"
     p.write_text(msa_dna_fasta(), encoding="utf-8", newline="\n")
+    written.append(p)
+    p = dst / "blast_library_synthetic.fasta"
+    p.write_text(blast_subject_fasta(), encoding="utf-8", newline="\n")
+    written.append(p)
+    p = dst / "blast_queries_synthetic.fasta"
+    p.write_text(blast_query_fasta(), encoding="utf-8", newline="\n")
     written.append(p)
     return written
 

@@ -312,6 +312,35 @@ NATIVE_LIMITATIONS = {
                    "its gaps are removed (exact, needs no oracle), and the pairwise dynamic-programming kernel "
                    "is scored against Bio.Align.PairwiseAligner with the same matrix and gap model on up to "
                    "10 leaf pairs. The progressive result itself has no oracle in this package."],
+    "native.blast": ["BLAST is a heuristic search, not an exhaustive one. It extends alignments only from "
+                     "exact word seeds, so a real but weak similarity that never produces a seed is simply "
+                     "not reported. An empty result is NOT evidence that no similarity exists; it is evidence "
+                     "that none was found under this task and word size.",
+                     "The E-value depends on the size of the database searched. The database here is built "
+                     "for the single run from the subject sequences you supply, so these E-values cannot be "
+                     "compared with values computed against NCBI nr/nt, and they get larger as you add "
+                     "subjects. Bit scores are comparable between runs, E-values are not.",
+                     "NCBI BLAST+ is public domain but is NOT shipped with REA-Lab: the tool reports "
+                     "'unavailable' when blastn/blastp and makeblastdb are missing, and the exact version "
+                     "found on this machine is recorded with every result. A different BLAST+ version can "
+                     "produce different hits.",
+                     "No network mode is permitted. -remote, -entrez_query and the *_url list options are "
+                     "rejected before the process starts, usage reporting is disabled "
+                     "(BLAST_USAGE_REPORT=false), and the temporary database is deleted after the run. "
+                     "Nothing is sent to NCBI and no sequence leaves this machine.",
+                     # the numbers mirror rea.native.blast MAX_QUERIES / MAX_SUBJECTS / MAX_QUERY_LENGTH /
+                     # MAX_SUBJECT_LENGTH / TIMEOUT_S; tests/test_native_blast.py asserts they stay in step
+                     # (evidence.py stays standard-library only and must not import the native package)
+                     "Scope is capped on purpose: 50 queries of 50,000 residues each, 200 subjects of "
+                     "1,000,000 residues each and a 300 second limit for the whole search. Only blastn and "
+                     "blastp are offered; blastx, tblastn, tblastx, psiblast and taxonomy-aware searches are "
+                     "not wired up, and no masking database is used.",
+                     "Every reported HSP is verified at runtime: its aligned strings are re-counted "
+                     "(identity, length, mismatches) and compared with the numbers BLAST printed, and the "
+                     "gap-free strings must equal the input residues at the reported coordinates, with the "
+                     "reverse complement taken for a minus-strand hit. A hit that fails this is flagged "
+                     "'recount_disagreement'. The verification covers what BLAST reported, never what it "
+                     "may have missed."],
 }
 
 

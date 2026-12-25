@@ -856,6 +856,108 @@ def msa(result: dict, params: dict, inputs_text: dict) -> list:
     return out
 
 
+#: How many HSPs are re-derived with Biopython; the rest are covered by the engine's own recount.
+BLAST_HIT_CAP = 40
+
+
+def blast(result: dict, params: dict, inputs_text: dict) -> list:
+    """Re-derive each reported HSP from the input sequences, independently of the engine.
+
+    BLAST+ is the reference implementation of its own search, so there is no second program to ask "did
+    you find the right hits?" - a heuristic search has no ground truth here. What *can* be checked is every
+    number BLAST prints about a hit it reported, and that is what this does, with Biopython instead of the
+    engine's own helpers:
+
+    1. ``hit_letters``: the aligned strings, gaps removed, must be exactly the input residues at the
+       reported coordinates - with ``Bio.Seq.reverse_complement`` for a minus-strand hit, not the engine's
+       own complement table. A coordinate or strand slip shows up here.
+    2. ``hit_identity``: identity, alignment length and mismatches recounted column by column with
+       ``collections.Counter`` over the aligned pair, against the percentages BLAST printed.
+
+    Neither check can bless a *missing* hit: a seed-based search may report nothing for a real similarity,
+    which is a limitation of the method, not a defect this cross-check could detect."""
+    from .native import blast as native_blast
+    hits = result.get("hits") or []
+    if not hits:
+        return [_not_run("hit_letters", "the search reported no hit above the thresholds: nothing to verify")]
+    try:
+        query = {r["label"]: r["sequence"]
+                 for r in native_blast.parse_fasta(inputs_text.get("query", ""), "query",
+                                                   native_blast.MAX_QUERIES, native_blast.MAX_QUERY_LENGTH,
+                                                   native_blast.MAX_QUERY_TOTAL)}
+        subject = {r["label"]: r["sequence"]
+                   for r in native_blast.parse_fasta(inputs_text.get("subject", ""), "subject",
+                                                     native_blast.MAX_SUBJECTS,
+                                                     native_blast.MAX_SUBJECT_LENGTH,
+                                                     native_blast.MAX_SUBJECT_TOTAL)}
+    except Exception as e:                                      # noqa: BLE001
+        return [_not_run("hit_letters", f"input could not be re-parsed: {e}")]
+    ver = _bio()
+    if not ver:
+        return [_not_run("hit_letters", "Biopython not installed")]
+    try:
+        from Bio.Seq import Seq
+    except ImportError as e:
+        return [_not_run("hit_letters", f"Biopython Seq unavailable: {e}")]
+    import collections
+
+    out: list = []
+    checked = hits[:BLAST_HIT_CAP]
+    bad_letters: list[str] = []
+    for h in checked:
+        q_seq, s_seq = query.get(h["query"]), subject.get(h["subject"])
+        if q_seq is None or s_seq is None:
+            bad_letters.append(f"{h['id']} (record not in the input)")
+            continue
+        q_bare = str(h["query_aligned"]).replace("-", "")
+        s_bare = str(h["subject_aligned"]).replace("-", "")
+        want_q = q_seq[h["q_start"] - 1:h["q_end"]]
+        lo, hi = sorted((h["s_start"], h["s_end"]))
+        want_s = s_seq[lo - 1:hi]
+        if h["strand"] == "minus":
+            want_s = str(Seq(want_s).reverse_complement())
+        if q_bare != want_q:
+            bad_letters.append(f"{h['id']} (query {h['q_start']}-{h['q_end']})")
+        elif s_bare != want_s:
+            bad_letters.append(f"{h['id']} (subject {h['s_start']}-{h['s_end']} {h['strand']})")
+    ref = (f"Biopython {ver} Bio.Seq.reverse_complement + the input residues at the reported coordinates"
+           if any(h["strand"] == "minus" for h in checked)
+           else f"the input residues at the reported coordinates (Biopython {ver} available)")
+    out.append({"name": "hit_letters",
+                "subject": f"{len(checked)} of {len(hits)} HSPs" if len(checked) < len(hits)
+                           else f"{len(checked)} HSPs",
+                "executed": True, "agree": not bad_letters, "reference": ref,
+                "reference_value": len(checked), "engine_value": len(checked) - len(bad_letters),
+                "tolerance": "exact (residue by residue)",
+                **({"detail": "; ".join(bad_letters[:5])} if bad_letters else {})})
+
+    disagreed: list[str] = []
+    for h in checked:
+        pair = list(zip(str(h["query_aligned"]), str(h["subject_aligned"])))
+        if len(pair) != len(str(h["query_aligned"])) or not pair:
+            disagreed.append(f"{h['id']} (aligned strings of unequal length)")
+            continue
+        counts = collections.Counter("gap" if "-" in (a, b) else ("match" if a == b else "mismatch")
+                                     for a, b in pair)
+        ident = round(counts["match"] * 100.0 / len(pair), 3)
+        if abs(float(h["identity"]) - ident) > 0.1:
+            disagreed.append(f"{h['id']} (identity {h['identity']} vs {ident})")
+        elif int(h["length"]) != len(pair):
+            disagreed.append(f"{h['id']} (length {h['length']} vs {len(pair)})")
+        elif int(h["mismatches"]) != counts["mismatch"]:
+            disagreed.append(f"{h['id']} (mismatches {h['mismatches']} vs {counts['mismatch']})")
+    out.append({"name": "hit_identity",
+                "subject": f"{len(checked)} of {len(hits)} HSPs" if len(checked) < len(hits)
+                           else f"{len(checked)} HSPs",
+                "executed": True, "agree": not disagreed,
+                "reference": "identity, alignment length and mismatches recounted from BLAST's own aligned "
+                             "strings with collections.Counter",
+                "reference_value": len(checked), "engine_value": len(checked) - len(disagreed),
+                "tolerance": "identity 0.1 percentage points, counts exact",
+                **({"detail": "; ".join(disagreed[:5])} if disagreed else {})})
+    return out
+
+
 def for_job(job: dict, payload: dict, inputs_text: dict) -> list:
     if job.get("status") != "done":
         return []
@@ -881,6 +983,8 @@ def for_job(job: dict, payload: dict, inputs_text: dict) -> list:
         return assembly(payload.get("results") or {}, inputs_text)
     if job["tool"] == "native.msa":
         return msa(payload.get("results") or {}, job.get("params", {}), inputs_text)
+    if job["tool"] == "native.blast":
+        return blast(payload.get("results") or {}, job.get("params", {}), inputs_text)
     tool = job["tool"].split(".", 1)[1]
     if tool == "pepstats":
         return pepstats(payload.get("results"), inputs_text.get("sequence", ""))

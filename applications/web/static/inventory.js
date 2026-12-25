@@ -234,6 +234,22 @@ async function invOpenIn(source, id, target) {
       toast(`${rec.name} hizalama listesine eklendi.`);
       return;
     }
+    if (target === "blast") {
+      if (typeof BLX === "object" && BLX && BLX.busy) {
+        toast("Arama sürerken yeni dizi aktarılamaz.");
+        return;
+      }
+      if (typeof BL !== "object" || !BL) { toast("BLAST paneli yüklü değil."); return; }
+      const n = (rec.sequence || "").length;
+      if (n < 10) { toast(`${rec.name} ${n} kalıntı; BLAST hedefi en az 10 olmalı.`); return; }
+      if (n > 1000000) { toast(`${rec.name} ${n} kalıntı; BLAST hedef sınırı 1.000.000.`); return; }
+      // appended to the database side: the inventory holds what you search *in*, not what you search for
+      if (typeof blLoadSequence === "function") blLoadSequence(fasta, "subject", true);
+      else BL.subject = (BL.subject || "") + fasta;
+      if (typeof nav === "function") nav("blast");
+      toast(`${rec.name} BLAST hedef listesine eklendi.`);
+      return;
+    }
     if (target === "calc") {
       if (typeof LC_STATE === "object" && LC_STATE) {
         LC_STATE.tab = "ngpmol";
@@ -388,6 +404,7 @@ function invRenderSavedCard(x) {
       ${((x.kind === "dna" || x.kind === "plasmid") && Number(x.length) <= 1000000) ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|pcr">PCR kalıbı</button>` : ""}
       ${((x.kind === "dna" || x.kind === "plasmid") && Number(x.length) >= 20 && Number(x.length) <= 500000) ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|assembly">Kurgu parçası</button>` : ""}
       ${(Number(x.length) >= 10 && Number(x.length) <= 2000) ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|msa">Hizalamaya ekle</button>` : ""}
+      ${(Number(x.length) >= 10 && Number(x.length) <= 1000000) ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|blast">BLAST hedefine ekle</button>` : ""}
       <span class="grow"></span>
       <button type="button" class="btn ghost sm inv-del" data-invdel="${invEsc(x.id)}" data-invname="${invEsc(x.name)}" ${INVX.busy ? "disabled" : ""}>Sil</button>
     </div>

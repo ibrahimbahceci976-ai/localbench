@@ -80,7 +80,8 @@ STATIC = {"/static/app.css": ("app.css", "text/css"), "/static/app.js": ("app.js
           "/static/mutagenesis.js": ("mutagenesis.js", "text/javascript"),
           "/static/sanger.js": ("sanger.js", "text/javascript"),
           "/static/assembly.js": ("assembly.js", "text/javascript"),
-          "/static/msa.js": ("msa.js", "text/javascript")}
+          "/static/msa.js": ("msa.js", "text/javascript"),
+          "/static/blast.js": ("blast.js", "text/javascript")}
 # Content-Security-Policy for the HTML pages. Everything (script, style, font, fetch/XHR, image) may only come from this
 # server: even a vendored library that tries to reach Google Fonts, NCBI or a CORS proxy (SeqViz bundles such code)
 # is stopped by the browser. 'unsafe-eval' is required by Mol* (WebAssembly / new Function); the classic page keeps
@@ -221,7 +222,24 @@ def native_examples() -> dict:
                              "(yapay veri)",
                     "inputs": {"sequences": examples_data.msa_dna_fasta()},
                     "params": {"seq_type": "dna", "match": 5, "mismatch": -4, "gap_open": -10,
-                               "gap_extend": -1, "distance": "alignment"}}}}
+                               "gap_extend": -1, "distance": "alignment"}}},
+            "native.blast": {
+                "nucleotide": {
+                    "label": "Sentetik kitaplık (3 dizi) + 4 sorgu: tam eşleşme, ters tümleyen, 22 nt kısa "
+                             "primer ve isabetsiz dizi (yapay veri)",
+                    "inputs": {"query": examples_data.blast_query_fasta(),
+                               "subject": examples_data.blast_subject_fasta()},
+                    "params": {"program": "auto", "task": "auto", "evalue": 1e-5, "max_targets": 50,
+                               "min_identity": 0.0, "min_coverage": 0.0, "word_size": 0, "strand": "both",
+                               "filter_low_complexity": True}},
+                "protein": {
+                    "label": "Sentetik protein ailesi (5 dizi) + en uzak üyeden 70 aa'lık dilim: blastp "
+                             "(yapay veri)",
+                    "inputs": {"query": examples_data.blast_protein_query_fasta(),
+                               "subject": examples_data.blast_protein_subject_fasta()},
+                    "params": {"program": "blastp", "task": "auto", "evalue": 1e-5, "max_targets": 50,
+                               "min_identity": 0.0, "min_coverage": 0.0, "word_size": 0, "strand": "both",
+                               "filter_low_complexity": True}}}}
 
 
 def native_codon_hosts() -> dict:
@@ -231,6 +249,30 @@ def native_codon_hosts() -> dict:
     return {"available": avail, "unavailable_reason": reason,
             "hosts": cd.available_hosts(), "methods": list(cd.METHODS),
             "max_enzymes": cd.MAX_ENZYMES, "min_cds_nt": cd.MIN_CDS_NT, "max_cds_nt": cd.MAX_CDS_NT}
+
+
+def native_blast_status() -> dict:
+    """Whether NCBI BLAST+ is installed here, with the limits of native.blast for the panel to show.
+
+    BLAST+ is public domain but is not shipped with REA-Lab, so the panel has to be able to say 'not
+    installed, here is where to put it' before the user types a sequence. No path outside the install
+    prefix is published and no version string is invented: an absent program simply reports null.
+    """
+    from rea.backends import blast as bk
+    from rea.native import blast as bl
+    st = bk.status()
+    return {"available": st["available"], "version": st["version"],
+            # names only: which programs were found, not where they live on this disk
+            "programs": sorted(p for p, path in st["programs"].items() if path),
+            "searched": st["searched"], "usage_report": st["usage_report"], "network": st["network"],
+            "hint": "NCBI BLAST+ kamu malıdır ama REA-Lab ile dağıtılmaz. Kurun ve REA_BLAST_PREFIX "
+                    "değişkenini ayarlayın ya da ikili dosyaları references/ncbi-blast/bin altına koyun.",
+            "limits": {"max_queries": bl.MAX_QUERIES, "max_subjects": bl.MAX_SUBJECTS,
+                       "max_query_length": bl.MAX_QUERY_LENGTH, "max_subject_length": bl.MAX_SUBJECT_LENGTH,
+                       "max_query_total": bl.MAX_QUERY_TOTAL, "max_subject_total": bl.MAX_SUBJECT_TOTAL,
+                       "timeout_s": bl.TIMEOUT_S, "short_query": bl.SHORT_QUERY},
+            "tasks": list(bl.TASKS), "programs_offered": list(bl.PROGRAMS), "strands": list(bl.STRANDS),
+            "word_limits": {k: list(v) for k, v in bl.WORD_LIMITS.items()}}
 
 
 def native_enzymes() -> dict:
@@ -537,6 +579,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, native_enzymes())
             if path == "/api/native/codon/hosts":
                 return self._send(200, native_codon_hosts())
+            if path == "/api/native/blast/status":
+                return self._send(200, native_blast_status())
             if path == "/api/resources":
                 return self._send(200, JOBS.gate.status())
             if path == "/api/examples":

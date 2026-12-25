@@ -23,6 +23,9 @@ references/emboss-6.6.0/
 references/emboss-build/
 references/emboss-xcheck/
 vendor/*.zip
+# NCBI BLAST+ kamu malıdır ama REA-Lab ile dağıtılmaz: native.blast'ın baktığı yerel kurulum yolu
+# (alternatifi REA_BLAST_PREFIX ortam değişkeni). İkili dosyalar depoya girmez.
+references/ncbi-blast/
 
 # Çalışma zamanı çıktıları
 # Araştırma durum veri tabanı: her çalıştırmada değişen yerel kayıt (iş geçmişi, olaylar, API sayaçları).
