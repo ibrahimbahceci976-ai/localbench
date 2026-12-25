@@ -1044,3 +1044,27 @@ a.btn{text-decoration:none}
 .as-risk-warn{color:var(--warn,#9a5b00)}
 .as-risk-info{color:inherit}
 @media (forced-colors:active){.as-pcard,.as-part{border-color:CanvasText}}
+
+/* Multiple sequence alignment panel (msa.js).
+   The alignment itself is a <pre> block of the engine's own rows: no residue is recoloured by score and no
+   column is reordered here, so the blocks can be read against the downloaded alignment.txt character for
+   character. Only the identity matrix is tinted, by the percentage the engine reported. */
+.ms-alnbar{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px}
+.ms-alnbar h4{margin:8px 0 6px;font-size:.9rem}
+.ms-alnbar .muted{font-size:.76rem}
+.ms-marks{display:flex;align-items:center;gap:6px;font-size:.82rem}
+.ms-blocks{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.ms-block{border:1px solid var(--line,#d4dcde);border-radius:8px;padding:6px 8px;background:var(--bg2,rgba(0,0,0,.02))}
+.ms-blockh{font-size:.74rem;margin-bottom:2px}
+.ms-aln{margin:0;overflow-x:auto;white-space:pre;font-size:.8rem;line-height:1.35}
+.ms-nwk{margin:8px 0 0;padding:8px;border-radius:8px;background:var(--bg2,rgba(0,0,0,.03));overflow-x:auto;white-space:pre-wrap;word-break:break-all;font-size:.78rem}
+.ms-steps{margin:8px 0 0;padding-left:20px;font-size:.84rem}
+.ms-steps li{margin:3px 0}
+.ms-idtbl td{text-align:right}
+.ms-idtbl th[scope="row"]{text-align:left;font-weight:600}
+.ms-self{background:var(--bg2,rgba(0,0,0,.05));color:var(--muted,#5b6670)}
+.ms-hi{background:rgba(31,122,76,.14)}
+.ms-mid{background:rgba(154,91,0,.12)}
+.ms-low{background:rgba(154,42,28,.12)}
+.ms-cnt{margin:4px 0 0;font-size:.78rem}
+@media (forced-colors:active){.ms-block{border-color:CanvasText}.ms-hi,.ms-mid,.ms-low,.ms-self{background:Canvas;color:CanvasText}}

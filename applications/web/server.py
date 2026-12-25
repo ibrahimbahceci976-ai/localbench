@@ -79,7 +79,8 @@ STATIC = {"/static/app.css": ("app.css", "text/css"), "/static/app.js": ("app.js
           "/static/primerqc.js": ("primerqc.js", "text/javascript"),
           "/static/mutagenesis.js": ("mutagenesis.js", "text/javascript"),
           "/static/sanger.js": ("sanger.js", "text/javascript"),
-          "/static/assembly.js": ("assembly.js", "text/javascript")}
+          "/static/assembly.js": ("assembly.js", "text/javascript"),
+          "/static/msa.js": ("msa.js", "text/javascript")}
 # Content-Security-Policy for the HTML pages. Everything (script, style, font, fetch/XHR, image) may only come from this
 # server: even a vendored library that tries to reach Google Fonts, NCBI or a CORS proxy (SeqViz bundles such code)
 # is stopped by the browser. 'unsafe-eval' is required by Mol* (WebAssembly / new Function); the classic page keeps
@@ -207,7 +208,20 @@ def native_examples() -> dict:
                     "label": "Omurga + iki parça, iki ucu BsaI: 1992 bp Golden Gate halkası (yapay veri)",
                     "inputs": {"fragments": examples_data.goldengate_fragments_fasta()},
                     "params": {"method": "goldengate", "enzyme": "BsaI", "product_topology": "circular",
-                               "fragments_circular": False, "allow_flip": True, "na_mm": 50.0}}}}
+                               "fragments_circular": False, "allow_flip": True, "na_mm": 50.0}}},
+            "native.msa": {
+                "protein": {
+                    "label": "Sentetik protein ailesi: bir atadan türetilmiş 5 dizi (~150 aa), BLOSUM62 "
+                             "(yapay veri)",
+                    "inputs": {"sequences": examples_data.msa_protein_fasta()},
+                    "params": {"seq_type": "auto", "matrix": "BLOSUM62", "gap_open": -11, "gap_extend": -1,
+                               "distance": "kmer"}},
+                "dna": {
+                    "label": "Sentetik nükleotid ailesi: 4 dizi (~240 nt), ikili hizalama mesafeleriyle ağaç "
+                             "(yapay veri)",
+                    "inputs": {"sequences": examples_data.msa_dna_fasta()},
+                    "params": {"seq_type": "dna", "match": 5, "mismatch": -4, "gap_open": -10,
+                               "gap_extend": -1, "distance": "alignment"}}}}
 
 
 def native_codon_hosts() -> dict:

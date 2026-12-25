@@ -1,0 +1,961 @@
+{
+  "schema": "rea-lab.msa-golden",
+  "schema_version": 1,
+  "oracle": {
+    "name": "Biopython",
+    "version": "1.85",
+    "call": "Bio.Align.PairwiseAligner (global, same matrix, open=gap_open, extend=gap_extend)",
+    "licence": "Biopython License Agreement (BSD-3-Clause compatible)"
+  },
+  "tolerances": {
+    "pairwise_score": "exact (integer scores)",
+    "two_sequence_alignment": "the engine's rows must re-score to Biopython's optimum",
+    "guide_tree_and_sum_of_pairs": "not compared: frozen engine output"
+  },
+  "note": "Every sequence here is synthetic. The oracle pins the pairwise kernel; the progressive alignment itself has no second implementation in this package and is not claimed optimal. MAFFT / MUSCLE / Clustal Omega / T-Coffee are not bundled and are not called.",
+  "matrix_source": "NCBI substitution matrices (public domain), as distributed in the Biopython package",
+  "generated_by": "tools/make_msa_golden.py",
+  "summary": {
+    "cases": 10,
+    "disagreements": [],
+    "engine_version": "1.0.0"
+  },
+  "cases": [
+    {
+      "name": "protein_family_example",
+      "note": "the example the UI loads: five synthetic descendants of one ancestor, BLOSUM62",
+      "sequences": ">ornek_msa_p1_ata sentetik (150 aa)\nMIMREWVYAVFARAVGAKHGKQFAKCITQYRFMIFAKYQKGSSLNCWLPSNHLNTELINP\nETYEQFHSIGCTLYKLSVTFQDPTCDVSDSGGIRFRSVSEHGLLWCLFQETIVACMACTS\nWEHEAIGQMYKDRKHFLVAISWECCPTWEY\n>ornek_msa_p2 sentetik (152 aa)\nMIMREWVYAVFARAVGAKHGKAQFAKCITQYRFMIFAKYQKGSSLNCWLPSNHLNTELIN\nPETYEQFHSIGCTLYKLSVTFQDPHCDVSDSGGIRFRSVSEHGELACLFQEWIVACNMAC\nTSWEHEAIGQMYKDFKHFLVAISWECCPTWEY\n>ornek_msa_p3 sentetik (149 aa)\nMIMRESYAVFARAVGAKHGQFAKCITQYRFMIFAKYQKGSSLNCWLPSNHLNTELINPET\nYQFHDSIGCTYYKLSVTFADYPTCDVSDSGGIRFRSVSEHGLLWCLFQETIVACMACTSW\nEHENIGQMYKDRKHFWVAISWECCPTWEY\n>ornek_msa_p4 sentetik (150 aa)\nMPMAEWVYAVFAERAKGAKHGKQYAKCITQYRFLIFAKYQKGLSSRNCWLPSNHLNTELI\nNPCTYEQGHNIGCTLLKSVTFYDPCDVCDSGGIRFRCGSEHGLLTCLFQETIVACMACKS\nWEHMIGQMYKDRHHFLVLAISWECCPTWKY\n>ornek_msa_p5_uzak sentetik (156 aa)\nMIMREWRYGSARIHGPDYGAHFGKHCIHQYRNFMFAKYQNGSSSLKCNLQSNCLNTILIN\nPETNEDTHSIGCTMLDYKLSCYTFDPTCCVSWSGGQRQRRSVTEHGLLPWVLFQEKIVAN\nMACTSWSHEAIAQMYKLDRKHFLVAISWECCPNWEY\n",
+      "params": {
+        "seq_type": "auto",
+        "matrix": "BLOSUM62",
+        "gap_open": -11,
+        "gap_extend": -1,
+        "distance": "kmer"
+      },
+      "engine": {
+        "seq_type": "protein",
+        "matrix": "BLOSUM62",
+        "n_sequences": 5,
+        "n_columns": 162,
+        "aligned": [
+          "MIMREWVYAVFA-RAVGAKHGK-QFAK-CITQYRFMIFAKYQKG-SSLNCWLPSNHLNTELINPETYEQFHSIGCTL--YKLSVTFQD-PTCDVSDSGGIR-FRSVSEHGLL-WCLFQETIVAC-MACTSWEHEAIGQMYK-DRKHFLV-AISWECCPTWEY",
+          "MIMREWVYAVFA-RAVGAKHGKAQFAK-CITQYRFMIFAKYQKG-SSLNCWLPSNHLNTELINPETYEQFHSIGCTL--YKLSVTFQD-PHCDVSDSGGIR-FRSVSEHGEL-ACLFQEWIVACNMACTSWEHEAIGQMYK-DFKHFLV-AISWECCPTWEY",
+          "MIMRE-SYAVFA-RAVGAKHG--QFAK-CITQYRFMIFAKYQKG-SSLNCWLPSNHLNTELINPETYQFHDSIGCTY--YKLSVTFADYPTCDVSDSGGIR-FRSVSEHGLL-WCLFQETIVAC-MACTSWEHENIGQMYK-DRKHFWV-AISWECCPTWEY",
+          "MPMAEWVYAVFAERAKGAKHGK-QYAK-CITQYRFLIFAKYQKGLSSRNCWLPSNHLNTELINPCTYEQGHNIGCTL--LK-SVTF--YDPCDVCDSGGIR-FRCGSEHGLL-TCLFQETIVAC-MACKSWEH-MIGQMYK-DRHHFLVLAISWECCPTWKY",
+          "MIMREWRYG--SARIHGPDYG-AHFGKHCIHQYRNFMFAKYQNGSSSLKCNLQSNCLNTILINPETNEDTHSIGCTMLDYKLSCYTFD-PTCCVSWSGGQRQRRSVTEHGLLPWVLFQEKIVA-NMACTSWSHEAIAQMYKLDRKHFLV-AISWECCPNWEY"
+        ],
+        "labels": [
+          "ornek_msa_p1_ata",
+          "ornek_msa_p2",
+          "ornek_msa_p3",
+          "ornek_msa_p4",
+          "ornek_msa_p5_uzak"
+        ],
+        "symbols": "* * *  *.  : *  *  :*  .:.* ** *** .:*****.* ** .* * ** *** **** * :   :****    * *        * *  *** *  *  :*** *   **** ***  *** **.*  *.**** *  ** * ********.*:*",
+        "consensus": "MIMREWVYAVFA-RAVGAKHGK-QFAK-CITQYRFMIFAKYQKG-SSLNCWLPSNHLNTELINPETYEQfHSIGCTL--YKLSVTFqD-PTCDVSDSGGIR-FRSVSEHGLL-WCLFQETIVAC-MACTSWEHEAIGQMYK-DRKHFLV-AISWECCPTWEY",
+        "fully_conserved_columns": 82,
+        "gap_free_columns": 141,
+        "identity_matrix": [
+          [
+            100.0,
+            96.67,
+            93.92,
+            86.3,
+            73.97
+          ],
+          [
+            96.67,
+            100.0,
+            90.54,
+            84.25,
+            71.62
+          ],
+          [
+            93.92,
+            90.54,
+            100.0,
+            82.07,
+            71.03
+          ],
+          [
+            86.3,
+            84.25,
+            82.07,
+            100.0,
+            61.11
+          ],
+          [
+            73.97,
+            71.62,
+            71.03,
+            61.11,
+            100.0
+          ]
+        ],
+        "mean_identity": 81.15,
+        "min_identity": 61.11,
+        "sum_of_pairs": 5526,
+        "guide_tree_newick": "(S5:0.350794,(S4:0.231392,(S3:0.107143,(S1:0.060811,S2:0.060811):0.046332):0.124249):0.119402);",
+        "merges": [
+          [
+            "S1",
+            "S2",
+            0.121622
+          ],
+          [
+            "S3",
+            "N1",
+            0.214285
+          ],
+          [
+            "S4",
+            "N2",
+            0.462784
+          ],
+          [
+            "S5",
+            "N3",
+            0.701588
+          ]
+        ],
+        "risks": [],
+        "advisory_count": 2
+      },
+      "oracle": {
+        "biopython_version": "1.85",
+        "pairwise": [
+          {
+            "pair": "ornek_msa_p1_ata vs ornek_msa_p2",
+            "biopython_score": 774,
+            "engine_score": 774,
+            "agree": true
+          },
+          {
+            "pair": "ornek_msa_p1_ata vs ornek_msa_p3",
+            "biopython_score": 734,
+            "engine_score": 734,
+            "agree": true
+          },
+          {
+            "pair": "ornek_msa_p1_ata vs ornek_msa_p4",
+            "biopython_score": 642,
+            "engine_score": 642,
+            "agree": true
+          },
+          {
+            "pair": "ornek_msa_p1_ata vs ornek_msa_p5_uzak",
+            "biopython_score": 483,
+            "engine_score": 483,
+            "agree": true
+          },
+          {
+            "pair": "ornek_msa_p2 vs ornek_msa_p3",
+            "biopython_score": 679,
+            "engine_score": 679,
+            "agree": true
+          },
+          {
+            "pair": "ornek_msa_p2 vs ornek_msa_p4",
+            "biopython_score": 600,
+            "engine_score": 600,
+            "agree": true
+          },
+          {
+            "pair": "ornek_msa_p2 vs ornek_msa_p5_uzak",
+            "biopython_score": 439,
+            "engine_score": 439,
+            "agree": true
+          },
+          {
+            "pair": "ornek_msa_p3 vs ornek_msa_p4",
+            "biopython_score": 559,
+            "engine_score": 559,
+            "agree": true
+          },
+          {
+            "pair": "ornek_msa_p3 vs ornek_msa_p5_uzak",
+            "biopython_score": 419,
+            "engine_score": 419,
+            "agree": true
+          },
+          {
+            "pair": "ornek_msa_p4 vs ornek_msa_p5_uzak",
+            "biopython_score": 357,
+            "engine_score": 357,
+            "agree": true
+          }
+        ],
+        "pairs_not_compared": []
+      },
+      "agreement": {
+        "pairwise_kernel_equal": true,
+        "sequences_preserved": true,
+        "progressive_result": "frozen engine output; no second progressive aligner is bundled"
+      }
+    },
+    {
+      "name": "dna_family_example",
+      "note": "the example the UI loads: four synthetic nucleotide descendants, alignment distances",
+      "sequences": ">ornek_msa_d1_ata sentetik (240 nt)\nGAATTTGCAAAGAGACAATACCGGCCGTTGCAGGTGAAGATGTACCCGAGTTAGAGCAAA\nTGCGCTAACGTCGCGAATGCCGACCGTAGTAACGTTCAACCTTATGCGTTAAGGCTAATG\nCTAGGGTCCGCTTCACCCCAGCGTGGGAGTCTGAAGCAGCACGCACAGCCATAACACCAC\nTAGCTCTGTTGCTTCTCTGGTTTAGGTGGTGGCGGAGCACCCTGCTGGTCGATGCACGCT\n>ornek_msa_d2 sentetik (243 nt)\nGAATGTGCAACGAGACAATACCGGCCGTTGCAGGTGAAGATGTACCCGAGTTAGAGCAAA\nTGCTGCTAACGTCGCGAATGCCGACCGTAGTAACGTTCAACCTTATGCGTTAAGGCTAAT\nGCTAAGGGTCCGCTTCACCCCAGCGCGGGAGTCTGAAGCAGCACGCACAGCCATAACTAC\nCACTAGCTCTGTTGCTTCTCTGGTTTAGGTGGTTGCGGAGCACCCTGCTGGTCGATGCAC\nGCT\n>ornek_msa_d3 sentetik (240 nt)\nGAATTTGCAAAGAGACGATACCGGCCGTTGCAGGTGAAGATGTACCCGAGTTAGAGCAAA\nTTCCCTAACGTCGCGAATGCCGACCGTAGTAAACGTTCAACCTTATGCGTTAAGCCTAAT\nGCTAGGTTCACGCTTCACCCCAGCGCGGGAGTCTAAGCAGCACGCACAGCCATAACACCA\nCTAGCATGTTGCTTCTCTGGTTTAAGTGGTGGCGGAGCACCCTACTGCTCGATGCACGCT\n>ornek_msa_d4 sentetik (237 nt)\nAATTTGCAAAGGACAATACCGGCGGGTTGCAGGGAATATGTACCGGTTAGAGCAAATGCG\nCTAACGTCGGGAATGCCGGACGTAGCAGCGTTCAACCTTATGCGTTAAGGCTAATCTAGG\nGTCCGCTCCCACCCCAGCTTGGGAGACTGGTGCAGCAAGCACCGGCATAACCCCACTAGA\nTCTGTTGCTTCTCTGGTTAAGCTGGTGGCGGAGCACCCTGCTGGTGCGATGCACGCT\n",
+      "params": {
+        "seq_type": "dna",
+        "match": 5,
+        "mismatch": -4,
+        "gap_open": -10,
+        "gap_extend": -1,
+        "distance": "alignment"
+      },
+      "engine": {
+        "seq_type": "dna",
+        "matrix": null,
+        "n_sequences": 4,
+        "n_columns": 248,
+        "aligned": [
+          "GAATTTGCAAAGAGACAATACCGGC-CGTTGCAGGTGAAGATGTACCCGAGTTAGAGCAAATGC-GCTAACGTCGCGAATGCCGACCGTAGT-AACGTTCAACCTTATGCGTTAAGGCTAATGCT-AGGGTC-CGCT-TCACCCCAGCGTGGGAGTCTGAAGCAGCACGCACAGCCATAAC-ACCACTAGCTCTGTTGCTTCTCTGGTTTAGGTGGTGGCGGAGCACCCTGCTGGT-CGATGCACGCT",
+          "GAATGTGCAACGAGACAATACCGGC-CGTTGCAGGTGAAGATGTACCCGAGTTAGAGCAAATGCTGCTAACGTCGCGAATGCCGACCGTAGT-AACGTTCAACCTTATGCGTTAAGGCTAATGCTAAGGGTC-CGCT-TCACCCCAGCGCGGGAGTCTGAAGCAGCACGCACAGCCATAACTACCACTAGCTCTGTTGCTTCTCTGGTTTAGGTGGTTGCGGAGCACCCTGCTGGT-CGATGCACGCT",
+          "GAATTTGCAAAGAGACGATACCGGC-CGTTGCAGGTGAAGATGTACCCGAGTTAGAGCAAATTC-CCTAACGTCGCGAATGCCGACCGTAGTAAACGTTCAACCTTATGCGTTAAGCCTAATGCT-AGGTTCACGCT-TCACCCCAGCGCGGGAGTCT-AAGCAGCACGCACAGCCATAAC-ACCACTAGC-ATGTTGCTTCTCTGGTTTAAGTGGTGGCGGAGCACCCTACTGCT-CGATGCACGCT",
+          "-AATTTGCAAAG-GACAATACCGGCGGGTTGCAGG-GAATATGTACC--GGTTAGAGCAAATGC-GCTAACGTCGGGAATGCCGGACGTAG-CAGCGTTCAACCTTATGCGTTAAGGCTAAT-CT-AGGGTC-CGCTCCCACCCCAGCTTGGGAGACTGGTGCAGCAAGCACCGGCATAAC-CCCACTAGATCTGTTGCTTCTCTGGTTAAGCTGGTGGCGGAGCACCCTGCTGGTGCGATGCACGCT"
+        ],
+        "labels": [
+          "ornek_msa_d1_ata",
+          "ornek_msa_d2",
+          "ornek_msa_d3",
+          "ornek_msa_d4"
+        ],
+        "symbols": " *** ***** * *** ********  ******** *** *******   ************ *  ********* ********  *****  * ********************* ***** ** *** ** ****  *********  ***** **   ****** **** * ******  *******   **************** *  **** ************ *** * ***********",
+        "consensus": "GAATTTGCAAAGAGACAATACCGGC-CGTTGCAGGTGAAGATGTACCCGAGTTAGAGCAAATGC-GCTAACGTCGCGAATGCCGACCGTAGT-AACGTTCAACCTTATGCGTTAAGGCTAATGCT-AGGGTC-CGCT-TCACCCCAGCGCGGGAGTCTGAAGCAGCACGCACAGCCATAAC-ACCACTAGCTCTGTTGCTTCTCTGGTTTAGGTGGTGGCGGAGCACCCTGCTGGT-CGATGCACGCT",
+        "fully_conserved_columns": 199,
+        "gap_free_columns": 231,
+        "identity_matrix": [
+          [
+            100.0,
+            98.33,
+            95.8,
+            91.85
+          ],
+          [
+            98.33,
+            100.0,
+            94.96,
+            90.13
+          ],
+          [
+            95.8,
+            94.96,
+            100.0,
+            87.07
+          ],
+          [
+            91.85,
+            90.13,
+            87.07,
+            100.0
+          ]
+        ],
+        "mean_identity": 93.02,
+        "min_identity": 87.07,
+        "sum_of_pairs": 5713,
+        "guide_tree_newick": "(S4:0.049467,(S3:0.0231,(S1:0.00835,S2:0.00835):0.01475):0.026367);",
+        "merges": [
+          [
+            "S1",
+            "S2",
+            0.0167
+          ],
+          [
+            "S3",
+            "N1",
+            0.0462
+          ],
+          [
+            "S4",
+            "N2",
+            0.098933
+          ]
+        ],
+        "risks": [],
+        "advisory_count": 1
+      },
+      "oracle": {
+        "biopython_version": "1.85",
+        "pairwise": [
+          {
+            "pair": "ornek_msa_d1_ata vs ornek_msa_d2",
+            "biopython_score": 1134,
+            "engine_score": 1134,
+            "agree": true
+          },
+          {
+            "pair": "ornek_msa_d1_ata vs ornek_msa_d3",
+            "biopython_score": 1060,
+            "engine_score": 1060,
+            "agree": true
+          },
+          {
+            "pair": "ornek_msa_d1_ata vs ornek_msa_d4",
+            "biopython_score": 909,
+            "engine_score": 909,
+            "agree": true
+          },
+          {
+            "pair": "ornek_msa_d2 vs ornek_msa_d3",
+            "biopython_score": 1012,
+            "engine_score": 1012,
+            "agree": true
+          },
+          {
+            "pair": "ornek_msa_d2 vs ornek_msa_d4",
+            "biopython_score": 843,
+            "engine_score": 843,
+            "agree": true
+          },
+          {
+            "pair": "ornek_msa_d3 vs ornek_msa_d4",
+            "biopython_score": 773,
+            "engine_score": 773,
+            "agree": true
+          }
+        ],
+        "pairs_not_compared": []
+      },
+      "agreement": {
+        "pairwise_kernel_equal": true,
+        "sequences_preserved": true,
+        "progressive_result": "frozen engine output; no second progressive aligner is bundled"
+      }
+    },
+    {
+      "name": "protein_pair_blosum62",
+      "note": "two sequences only: the engine's own rows are re-scored and must hit the optimum",
+      "sequences": ">ornek_msa_p1_ata\nMIMREWVYAVFARAVGAKHGKQFAKCITQYRFMIFAKYQKGSSLNCWLPSNHLNTELINP\nETYEQFHSIGCTLYKLSVTFQDPTCDVSDSGGIRFRSVSEHGLLWCLFQETIVACMACTS\nWEHEAIGQMYKDRKHFLVAISWECCPTWEY\n>ornek_msa_p2\nMIMREWVYAVFARAVGAKHGKAQFAKCITQYRFMIFAKYQKGSSLNCWLPSNHLNTELIN\nPETYEQFHSIGCTLYKLSVTFQDPHCDVSDSGGIRFRSVSEHGELACLFQEWIVACNMAC\nTSWEHEAIGQMYKDFKHFLVAISWECCPTWEY\n",
+      "params": {
+        "seq_type": "protein",
+        "matrix": "BLOSUM62",
+        "gap_open": -11,
+        "gap_extend": -1,
+        "distance": "kmer"
+      },
+      "engine": {
+        "seq_type": "protein",
+        "matrix": "BLOSUM62",
+        "n_sequences": 2,
+        "n_columns": 152,
+        "aligned": [
+          "MIMREWVYAVFARAVGAKHGK-QFAKCITQYRFMIFAKYQKGSSLNCWLPSNHLNTELINPETYEQFHSIGCTLYKLSVTFQDPTCDVSDSGGIRFRSVSEHGLLWCLFQETIVAC-MACTSWEHEAIGQMYKDRKHFLVAISWECCPTWEY",
+          "MIMREWVYAVFARAVGAKHGKAQFAKCITQYRFMIFAKYQKGSSLNCWLPSNHLNTELINPETYEQFHSIGCTLYKLSVTFQDPHCDVSDSGGIRFRSVSEHGELACLFQEWIVACNMACTSWEHEAIGQMYKDFKHFLVAISWECCPTWEY"
+        ],
+        "labels": [
+          "ornek_msa_p1_ata",
+          "ornek_msa_p2"
+        ],
+        "symbols": "********************* ************************************************************** ****************** * ***** **** ***************** *****************",
+        "consensus": "MIMREWVYAVFARAVGAKHGK-QFAKCITQYRFMIFAKYQKGSSLNCWLPSNHLNTELINPETYEQFHSIGCTLYKLSVTFQDPHCDVSDSGGIRFRSVSEHGELACLFQETIVAC-MACTSWEHEAIGQMYKDFKHFLVAISWECCPTWEY",
+        "fully_conserved_columns": 145,
+        "gap_free_columns": 150,
+        "identity_matrix": [
+          [
+            100.0,
+            96.67
+          ],
+          [
+            96.67,
+            100.0
+          ]
+        ],
+        "mean_identity": 96.67,
+        "min_identity": 96.67,
+        "sum_of_pairs": 774,
+        "guide_tree_newick": "(S1:0.060811,S2:0.060811);",
+        "merges": [
+          [
+            "S1",
+            "S2",
+            0.121622
+          ]
+        ],
+        "risks": [],
+        "advisory_count": 2
+      },
+      "oracle": {
+        "biopython_version": "1.85",
+        "pairwise": [
+          {
+            "pair": "ornek_msa_p1_ata vs ornek_msa_p2",
+            "biopython_score": 774,
+            "engine_score": 774,
+            "agree": true
+          }
+        ],
+        "pairs_not_compared": [],
+        "engine_alignment_score": 774,
+        "optimum": 774,
+        "engine_alignment_is_optimal": true
+      },
+      "agreement": {
+        "pairwise_kernel_equal": true,
+        "sequences_preserved": true,
+        "progressive_result": "frozen engine output; no second progressive aligner is bundled"
+      }
+    },
+    {
+      "name": "dna_pair_default",
+      "note": "two nucleotide sequences, default nucleotide scoring",
+      "sequences": ">ornek_msa_d1_ata\nGAATTTGCAAAGAGACAATACCGGCCGTTGCAGGTGAAGATGTACCCGAGTTAGAGCAAA\nTGCGCTAACGTCGCGAATGCCGACCGTAGTAACGTTCAACCTTATGCGTTAAGGCTAATG\nCTAGGGTCCGCTTCACCCCAGCGTGGGAGTCTGAAGCAGCACGCACAGCCATAACACCAC\nTAGCTCTGTTGCTTCTCTGGTTTAGGTGGTGGCGGAGCACCCTGCTGGTCGATGCACGCT\n>ornek_msa_d2\nGAATGTGCAACGAGACAATACCGGCCGTTGCAGGTGAAGATGTACCCGAGTTAGAGCAAA\nTGCTGCTAACGTCGCGAATGCCGACCGTAGTAACGTTCAACCTTATGCGTTAAGGCTAAT\nGCTAAGGGTCCGCTTCACCCCAGCGCGGGAGTCTGAAGCAGCACGCACAGCCATAACTAC\nCACTAGCTCTGTTGCTTCTCTGGTTTAGGTGGTTGCGGAGCACCCTGCTGGTCGATGCAC\nGCT\n",
+      "params": {
+        "seq_type": "dna",
+        "match": 5,
+        "mismatch": -4,
+        "gap_open": -10,
+        "gap_extend": -1,
+        "distance": "kmer"
+      },
+      "engine": {
+        "seq_type": "dna",
+        "matrix": null,
+        "n_sequences": 2,
+        "n_columns": 243,
+        "aligned": [
+          "GAATTTGCAAAGAGACAATACCGGCCGTTGCAGGTGAAGATGTACCCGAGTTAGAGCAAATGC-GCTAACGTCGCGAATGCCGACCGTAGTAACGTTCAACCTTATGCGTTAAGGCTAATGCT-AGGGTCCGCTTCACCCCAGCGTGGGAGTCTGAAGCAGCACGCACAGCCATAAC-ACCACTAGCTCTGTTGCTTCTCTGGTTTAGGTGGTGGCGGAGCACCCTGCTGGTCGATGCACGCT",
+          "GAATGTGCAACGAGACAATACCGGCCGTTGCAGGTGAAGATGTACCCGAGTTAGAGCAAATGCTGCTAACGTCGCGAATGCCGACCGTAGTAACGTTCAACCTTATGCGTTAAGGCTAATGCTAAGGGTCCGCTTCACCCCAGCGCGGGAGTCTGAAGCAGCACGCACAGCCATAACTACCACTAGCTCTGTTGCTTCTCTGGTTTAGGTGGTTGCGGAGCACCCTGCTGGTCGATGCACGCT"
+        ],
+        "labels": [
+          "ornek_msa_d1_ata",
+          "ornek_msa_d2"
+        ],
+        "symbols": "**** ***** **************************************************** *********************************************************** ********************* ******************************* *********************************** *****************************",
+        "consensus": "GAATGTGCAAAGAGACAATACCGGCCGTTGCAGGTGAAGATGTACCCGAGTTAGAGCAAATGC-GCTAACGTCGCGAATGCCGACCGTAGTAACGTTCAACCTTATGCGTTAAGGCTAATGCT-AGGGTCCGCTTCACCCCAGCGCGGGAGTCTGAAGCAGCACGCACAGCCATAAC-ACCACTAGCTCTGTTGCTTCTCTGGTTTAGGTGGTGGCGGAGCACCCTGCTGGTCGATGCACGCT",
+        "fully_conserved_columns": 236,
+        "gap_free_columns": 240,
+        "identity_matrix": [
+          [
+            100.0,
+            98.33
+          ],
+          [
+            98.33,
+            100.0
+          ]
+        ],
+        "mean_identity": 98.33,
+        "min_identity": 98.33,
+        "sum_of_pairs": 1134,
+        "guide_tree_newick": "(S1:0.044304,S2:0.044304);",
+        "merges": [
+          [
+            "S1",
+            "S2",
+            0.088608
+          ]
+        ],
+        "risks": [],
+        "advisory_count": 2
+      },
+      "oracle": {
+        "biopython_version": "1.85",
+        "pairwise": [
+          {
+            "pair": "ornek_msa_d1_ata vs ornek_msa_d2",
+            "biopython_score": 1134,
+            "engine_score": 1134,
+            "agree": true
+          }
+        ],
+        "pairs_not_compared": [],
+        "engine_alignment_score": 1134,
+        "optimum": 1134,
+        "engine_alignment_is_optimal": true
+      },
+      "agreement": {
+        "pairwise_kernel_equal": true,
+        "sequences_preserved": true,
+        "progressive_result": "frozen engine output; no second progressive aligner is bundled"
+      }
+    },
+    {
+      "name": "protein_pair_blosum45",
+      "note": "the same distant pair scored with BLOSUM45: pins the bundled matrix tables",
+      "sequences": ">ornek_msa_p1_ata\nMIMREWVYAVFARAVGAKHGKQFAKCITQYRFMIFAKYQKGSSLNCWLPSNHLNTELINP\nETYEQFHSIGCTLYKLSVTFQDPTCDVSDSGGIRFRSVSEHGLLWCLFQETIVACMACTS\nWEHEAIGQMYKDRKHFLVAISWECCPTWEY\n>ornek_msa_p5_uzak\nMIMREWRYGSARIHGPDYGAHFGKHCIHQYRNFMFAKYQNGSSSLKCNLQSNCLNTILIN\nPETNEDTHSIGCTMLDYKLSCYTFDPTCCVSWSGGQRQRRSVTEHGLLPWVLFQEKIVAN\nMACTSWSHEAIAQMYKLDRKHFLVAISWECCPNWEY\n",
+      "params": {
+        "seq_type": "protein",
+        "matrix": "BLOSUM45",
+        "gap_open": -13,
+        "gap_extend": -2,
+        "distance": "kmer"
+      },
+      "engine": {
+        "seq_type": "protein",
+        "matrix": "BLOSUM45",
+        "n_sequences": 2,
+        "n_columns": 157,
+        "aligned": [
+          "MIMREWVYAVFARAVGAKHGKQFAK-CITQYRFMIFAKYQKG-SSLNCWLPSNHLNTELINPETYEQFHSIGCTL--YKLSVTFQDPTCDVSDSGGIR-FRSVSEHGLL-WCLFQETIVACMACTSWEHEAIGQMYK-DRKHFLVAISWECCPTWEY",
+          "MIMREWRYGS-ARIHGPDYGAHFGKHCIHQYRNFMFAKYQNGSSSLKCNLQSNCLNTILINPETNEDTHSIGCTMLDYKLSCYTFDPTCCVSWSGGQRQRRSVTEHGLLPWVLFQEKIVANMACTSWSHEAIAQMYKLDRKHFLVAISWECCPNWEY"
+        ],
+        "labels": [
+          "ornek_msa_p1_ata",
+          "ornek_msa_p5_uzak"
+        ],
+        "symbols": "****** *.  **  * .:* :*.* ** *** .:*****.* ***.* * ** *** ****** *. ******:  ****    **** ** *** *  ***:***** * **** *** ******.****.**** ***************.***",
+        "consensus": "MIMREWRYAS-ARAHGADHGAHFAK-CIHQYRFFIFAKYQKG-SSLKCNLPSNCLNTELINPETNEDFHSIGCTL--YKLSCTFFDPTCCVSDSGGIR-FRSVSEHGLL-WCLFQEKIVACMACTSWEHEAIAQMYK-DRKHFLVAISWECCPNWEY",
+        "fully_conserved_columns": 109,
+        "gap_free_columns": 149,
+        "identity_matrix": [
+          [
+            100.0,
+            73.15
+          ],
+          [
+            73.15,
+            100.0
+          ]
+        ],
+        "mean_identity": 73.15,
+        "min_identity": 73.15,
+        "sum_of_pairs": 612,
+        "guide_tree_newick": "(S1:0.317568,S2:0.317568);",
+        "merges": [
+          [
+            "S1",
+            "S2",
+            0.635135
+          ]
+        ],
+        "risks": [],
+        "advisory_count": 2
+      },
+      "oracle": {
+        "biopython_version": "1.85",
+        "pairwise": [
+          {
+            "pair": "ornek_msa_p1_ata vs ornek_msa_p5_uzak",
+            "biopython_score": 612,
+            "engine_score": 612,
+            "agree": true
+          }
+        ],
+        "pairs_not_compared": [],
+        "engine_alignment_score": 612,
+        "optimum": 612,
+        "engine_alignment_is_optimal": true
+      },
+      "agreement": {
+        "pairwise_kernel_equal": true,
+        "sequences_preserved": true,
+        "progressive_result": "frozen engine output; no second progressive aligner is bundled"
+      }
+    },
+    {
+      "name": "protein_pair_blosum80",
+      "note": "the same distant pair scored with BLOSUM80: pins the bundled matrix tables",
+      "sequences": ">ornek_msa_p1_ata\nMIMREWVYAVFARAVGAKHGKQFAKCITQYRFMIFAKYQKGSSLNCWLPSNHLNTELINP\nETYEQFHSIGCTLYKLSVTFQDPTCDVSDSGGIRFRSVSEHGLLWCLFQETIVACMACTS\nWEHEAIGQMYKDRKHFLVAISWECCPTWEY\n>ornek_msa_p5_uzak\nMIMREWRYGSARIHGPDYGAHFGKHCIHQYRNFMFAKYQNGSSSLKCNLQSNCLNTILIN\nPETNEDTHSIGCTMLDYKLSCYTFDPTCCVSWSGGQRQRRSVTEHGLLPWVLFQEKIVAN\nMACTSWSHEAIAQMYKLDRKHFLVAISWECCPNWEY\n",
+      "params": {
+        "seq_type": "protein",
+        "matrix": "BLOSUM80",
+        "gap_open": -13,
+        "gap_extend": -2,
+        "distance": "kmer"
+      },
+      "engine": {
+        "seq_type": "protein",
+        "matrix": "BLOSUM80",
+        "n_sequences": 2,
+        "n_columns": 158,
+        "aligned": [
+          "MIMREWVYAVFARAVGAKHGKQFAK-CITQYRFMIFAKYQKG-SSLNCWLPSNHLNTELINPETYEQFHSIGCTL--YKLSV-TFQDPTCDVSDSGGIR-FRSVSEHGLL-WCLFQETIVACMACTSWEHEAIGQMYK-DRKHFLVAISWECCPTWEY",
+          "MIMREWRYGS-ARIHGPDYGAHFGKHCIHQYRNFMFAKYQNGSSSLKCNLQSNCLNTILINPETNEDTHSIGCTMLDYKLSCYTF-DPTCCVSWSGGQRQRRSVTEHGLLPWVLFQEKIVANMACTSWSHEAIAQMYKLDRKHFLVAISWECCPNWEY"
+        ],
+        "labels": [
+          "ornek_msa_p1_ata",
+          "ornek_msa_p5_uzak"
+        ],
+        "symbols": "****** *.  **  *  :* :*.* ** *** .:*****.* ***.* * ** *** ****** *  ******:  ****  ** **** ** *** *  ***:***** * **** *** ****** ****.**** ***************.***",
+        "consensus": "MIMREWRYAS-ARAHGADHGAHFAK-CIHQYRFFIFAKYQKG-SSLKCNLPSNCLNTELINPETNEDFHSIGCTL--YKLSC-TF-DPTCCVSDSGGIR-FRSVSEHGLL-WCLFQEKIVACMACTSWEHEAIAQMYK-DRKHFLVAISWECCPNWEY",
+        "fully_conserved_columns": 111,
+        "gap_free_columns": 148,
+        "identity_matrix": [
+          [
+            100.0,
+            75.0
+          ],
+          [
+            75.0,
+            100.0
+          ]
+        ],
+        "mean_identity": 75.0,
+        "min_identity": 75.0,
+        "sum_of_pairs": 798,
+        "guide_tree_newick": "(S1:0.317568,S2:0.317568);",
+        "merges": [
+          [
+            "S1",
+            "S2",
+            0.635135
+          ]
+        ],
+        "risks": [],
+        "advisory_count": 2
+      },
+      "oracle": {
+        "biopython_version": "1.85",
+        "pairwise": [
+          {
+            "pair": "ornek_msa_p1_ata vs ornek_msa_p5_uzak",
+            "biopython_score": 798,
+            "engine_score": 798,
+            "agree": true
+          }
+        ],
+        "pairs_not_compared": [],
+        "engine_alignment_score": 798,
+        "optimum": 798,
+        "engine_alignment_is_optimal": true
+      },
+      "agreement": {
+        "pairwise_kernel_equal": true,
+        "sequences_preserved": true,
+        "progressive_result": "frozen engine output; no second progressive aligner is bundled"
+      }
+    },
+    {
+      "name": "protein_pair_internal_deletion",
+      "note": "a 30-residue internal deletion: one opened gap, 29 extensions",
+      "sequences": ">ata\nMIMREWVYAVFARAVGAKHGKQFAKCITQYRFMIFAKYQKGSSLNCWLPSNHLNTELINP\nETYEQFHSIGCTLYKLSVTFQDPTCDVSDSGGIRFRSVSEHGLLWCLFQETIVACMACTS\nWEHEAIGQMYKDRKHFLVAISWECCPTWEY\n>delesyon\nMIMREWVYAVFARAVGAKHGKQFAKCITQYRFMIFAKYQKCTLYKLSVTFQDPTCDVSDS\nGGIRFRSVSEHGLLWCLFQETIVACMACTSWEHEAIGQMYKDRKHFLVAISWECCPTWEY\n",
+      "params": {
+        "seq_type": "protein",
+        "matrix": "BLOSUM62",
+        "gap_open": -11,
+        "gap_extend": -1,
+        "distance": "kmer"
+      },
+      "engine": {
+        "seq_type": "protein",
+        "matrix": "BLOSUM62",
+        "n_sequences": 2,
+        "n_columns": 150,
+        "aligned": [
+          "MIMREWVYAVFARAVGAKHGKQFAKCITQYRFMIFAKYQKGSSLNCWLPSNHLNTELINPETYEQFHSIGCTLYKLSVTFQDPTCDVSDSGGIRFRSVSEHGLLWCLFQETIVACMACTSWEHEAIGQMYKDRKHFLVAISWECCPTWEY",
+          "MIMREWVYAVFARAVGAKHGKQFAKCITQYRFMIFAKYQK------------------------------CTLYKLSVTFQDPTCDVSDSGGIRFRSVSEHGLLWCLFQETIVACMACTSWEHEAIGQMYKDRKHFLVAISWECCPTWEY"
+        ],
+        "labels": [
+          "ata",
+          "delesyon"
+        ],
+        "symbols": "****************************************                              ********************************************************************************",
+        "consensus": "MIMREWVYAVFARAVGAKHGKQFAKCITQYRFMIFAKYQK------------------------------CTLYKLSVTFQDPTCDVSDSGGIRFRSVSEHGLLWCLFQETIVACMACTSWEHEAIGQMYKDRKHFLVAISWECCPTWEY",
+        "fully_conserved_columns": 120,
+        "gap_free_columns": 120,
+        "identity_matrix": [
+          [
+            100.0,
+            100.0
+          ],
+          [
+            100.0,
+            100.0
+          ]
+        ],
+        "mean_identity": 100.0,
+        "min_identity": 100.0,
+        "sum_of_pairs": 630,
+        "guide_tree_newick": "(S1:0.008474,S2:0.008474);",
+        "merges": [
+          [
+            "S1",
+            "S2",
+            0.016949
+          ]
+        ],
+        "risks": [],
+        "advisory_count": 2
+      },
+      "oracle": {
+        "biopython_version": "1.85",
+        "pairwise": [
+          {
+            "pair": "ata vs delesyon",
+            "biopython_score": 630,
+            "engine_score": 630,
+            "agree": true
+          }
+        ],
+        "pairs_not_compared": [],
+        "engine_alignment_score": 630,
+        "optimum": 630,
+        "engine_alignment_is_optimal": true
+      },
+      "agreement": {
+        "pairwise_kernel_equal": true,
+        "sequences_preserved": true,
+        "progressive_result": "frozen engine output; no second progressive aligner is bundled"
+      }
+    },
+    {
+      "name": "dna_identical_triple",
+      "note": "three identical sequences: the alignment must stay gap-free and 100 % identical",
+      "sequences": ">a\nGAATTTGCAAAGAGACAATACCGGCCGTTGCAGGTGAAGATGTACCCGAGTTAGAGCAAA\nTGCGCTAACGTCGCGAATGCCGACCGTAGTAACGTTCAACCTTATGCGTTAAGGCTAATG\nCTAGGGTCCGCTTCACCCCAGCGTGGGAGTCTGAAGCAGCACGCACAGCCATAACACCAC\nTAGCTCTGTTGCTTCTCTGGTTTAGGTGGTGGCGGAGCACCCTGCTGGTCGATGCACGCT\n>b\nGAATTTGCAAAGAGACAATACCGGCCGTTGCAGGTGAAGATGTACCCGAGTTAGAGCAAA\nTGCGCTAACGTCGCGAATGCCGACCGTAGTAACGTTCAACCTTATGCGTTAAGGCTAATG\nCTAGGGTCCGCTTCACCCCAGCGTGGGAGTCTGAAGCAGCACGCACAGCCATAACACCAC\nTAGCTCTGTTGCTTCTCTGGTTTAGGTGGTGGCGGAGCACCCTGCTGGTCGATGCACGCT\n>c\nGAATTTGCAAAGAGACAATACCGGCCGTTGCAGGTGAAGATGTACCCGAGTTAGAGCAAA\nTGCGCTAACGTCGCGAATGCCGACCGTAGTAACGTTCAACCTTATGCGTTAAGGCTAATG\nCTAGGGTCCGCTTCACCCCAGCGTGGGAGTCTGAAGCAGCACGCACAGCCATAACACCAC\nTAGCTCTGTTGCTTCTCTGGTTTAGGTGGTGGCGGAGCACCCTGCTGGTCGATGCACGCT\n",
+      "params": {
+        "seq_type": "dna",
+        "match": 5,
+        "mismatch": -4,
+        "gap_open": -10,
+        "gap_extend": -1,
+        "distance": "kmer"
+      },
+      "engine": {
+        "seq_type": "dna",
+        "matrix": null,
+        "n_sequences": 3,
+        "n_columns": 240,
+        "aligned": [
+          "GAATTTGCAAAGAGACAATACCGGCCGTTGCAGGTGAAGATGTACCCGAGTTAGAGCAAATGCGCTAACGTCGCGAATGCCGACCGTAGTAACGTTCAACCTTATGCGTTAAGGCTAATGCTAGGGTCCGCTTCACCCCAGCGTGGGAGTCTGAAGCAGCACGCACAGCCATAACACCACTAGCTCTGTTGCTTCTCTGGTTTAGGTGGTGGCGGAGCACCCTGCTGGTCGATGCACGCT",
+          "GAATTTGCAAAGAGACAATACCGGCCGTTGCAGGTGAAGATGTACCCGAGTTAGAGCAAATGCGCTAACGTCGCGAATGCCGACCGTAGTAACGTTCAACCTTATGCGTTAAGGCTAATGCTAGGGTCCGCTTCACCCCAGCGTGGGAGTCTGAAGCAGCACGCACAGCCATAACACCACTAGCTCTGTTGCTTCTCTGGTTTAGGTGGTGGCGGAGCACCCTGCTGGTCGATGCACGCT",
+          "GAATTTGCAAAGAGACAATACCGGCCGTTGCAGGTGAAGATGTACCCGAGTTAGAGCAAATGCGCTAACGTCGCGAATGCCGACCGTAGTAACGTTCAACCTTATGCGTTAAGGCTAATGCTAGGGTCCGCTTCACCCCAGCGTGGGAGTCTGAAGCAGCACGCACAGCCATAACACCACTAGCTCTGTTGCTTCTCTGGTTTAGGTGGTGGCGGAGCACCCTGCTGGTCGATGCACGCT"
+        ],
+        "labels": [
+          "a",
+          "b",
+          "c"
+        ],
+        "symbols": "************************************************************************************************************************************************************************************************************************************************",
+        "consensus": "GAATTTGCAAAGAGACAATACCGGCCGTTGCAGGTGAAGATGTACCCGAGTTAGAGCAAATGCGCTAACGTCGCGAATGCCGACCGTAGTAACGTTCAACCTTATGCGTTAAGGCTAATGCTAGGGTCCGCTTCACCCCAGCGTGGGAGTCTGAAGCAGCACGCACAGCCATAACACCACTAGCTCTGTTGCTTCTCTGGTTTAGGTGGTGGCGGAGCACCCTGCTGGTCGATGCACGCT",
+        "fully_conserved_columns": 240,
+        "gap_free_columns": 240,
+        "identity_matrix": [
+          [
+            100.0,
+            100.0,
+            100.0
+          ],
+          [
+            100.0,
+            100.0,
+            100.0
+          ],
+          [
+            100.0,
+            100.0,
+            100.0
+          ]
+        ],
+        "mean_identity": 100.0,
+        "min_identity": 100.0,
+        "sum_of_pairs": 3600,
+        "guide_tree_newick": "(S3:0.0,(S1:0.0,S2:0.0):0.0);",
+        "merges": [
+          [
+            "S1",
+            "S2",
+            0.0
+          ],
+          [
+            "S3",
+            "N1",
+            0.0
+          ]
+        ],
+        "risks": [],
+        "advisory_count": 2
+      },
+      "oracle": {
+        "biopython_version": "1.85",
+        "pairwise": [
+          {
+            "pair": "a vs b",
+            "biopython_score": 1200,
+            "engine_score": 1200,
+            "agree": true
+          },
+          {
+            "pair": "a vs c",
+            "biopython_score": 1200,
+            "engine_score": 1200,
+            "agree": true
+          },
+          {
+            "pair": "b vs c",
+            "biopython_score": 1200,
+            "engine_score": 1200,
+            "agree": true
+          }
+        ],
+        "pairs_not_compared": []
+      },
+      "agreement": {
+        "pairwise_kernel_equal": true,
+        "sequences_preserved": true,
+        "progressive_result": "frozen engine output; no second progressive aligner is bundled"
+      }
+    },
+    {
+      "name": "protein_length_spread",
+      "note": "a half-length fragment among full-length relatives: terminal gaps are charged",
+      "sequences": ">ornek_msa_p1_ata\nMIMREWVYAVFARAVGAKHGKQFAKCITQYRFMIFAKYQKGSSLNCWLPSNHLNTELINP\nETYEQFHSIGCTLYKLSVTFQDPTCDVSDSGGIRFRSVSEHGLLWCLFQETIVACMACTS\nWEHEAIGQMYKDRKHFLVAISWECCPTWEY\n>ornek_msa_p2\nMIMREWVYAVFARAVGAKHGKAQFAKCITQYRFMIFAKYQKGSSLNCWLPSNHLNTELIN\nPETYEQFHSIGCTLYKLSVTFQDPHCDVSDSGGIRFRSVSEHGELACLFQEWIVACNMAC\nTSWEHEAIGQMYKDFKHFLVAISWECCPTWEY\n>ornek_msa_p3_yarim\nMIMRESYAVFARAVGAKHGQFAKCITQYRFMIFAKYQKGSSLNCWLPSNHLNTELINPET\nYQFHDSIGCTYYKLS\n",
+      "params": {
+        "seq_type": "protein",
+        "matrix": "BLOSUM62",
+        "gap_open": -11,
+        "gap_extend": -1,
+        "distance": "kmer"
+      },
+      "engine": {
+        "seq_type": "protein",
+        "matrix": "BLOSUM62",
+        "n_sequences": 3,
+        "n_columns": 152,
+        "aligned": [
+          "MIMREWVYAVFARAVGAKHGK-QFAKCITQYRFMIFAKYQKGSSLNCWLPSNHLNTELINPETYEQFHSIGCTLYKLSVTFQDPTCDVSDSGGIRFRSVSEHGLLWCLFQETIVAC-MACTSWEHEAIGQMYKDRKHFLVAISWECCPTWEY",
+          "MIMREWVYAVFARAVGAKHGKAQFAKCITQYRFMIFAKYQKGSSLNCWLPSNHLNTELINPETYEQFHSIGCTLYKLSVTFQDPHCDVSDSGGIRFRSVSEHGELACLFQEWIVACNMACTSWEHEAIGQMYKDFKHFLVAISWECCPTWEY",
+          "MIMRE-SYAVFARAVGAKHG--QFAKCITQYRFMIFAKYQKGSSLNCWLPSNHLNTELINPETYQFHDSIGCTYYKLS--------------------------------------------------------------------------"
+        ],
+        "labels": [
+          "ornek_msa_p1_ata",
+          "ornek_msa_p2",
+          "ornek_msa_p3_yarim"
+        ],
+        "symbols": "*****  *************  ******************************************:   ***** ****                                                                          ",
+        "consensus": "MIMREWVYAVFARAVGAKHGK-QFAKCITQYRFMIFAKYQKGSSLNCWLPSNHLNTELINPETYEQFHSIGCTLYKLSVTFQDP-CDVSDSGGIRFRSVSEHG-L-CLFQE-IVAC-MACTSWEHEAIGQMYKD-KHFLVAISWECCPTWEY",
+        "fully_conserved_columns": 69,
+        "gap_free_columns": 75,
+        "identity_matrix": [
+          [
+            100.0,
+            96.67,
+            92.0
+          ],
+          [
+            96.67,
+            100.0,
+            92.0
+          ],
+          [
+            92.0,
+            92.0,
+            100.0
+          ]
+        ],
+        "mean_identity": 93.56,
+        "min_identity": 92.0,
+        "sum_of_pairs": 1284,
+        "guide_tree_newick": "(S3:0.089041,(S1:0.060811,S2:0.060811):0.02823);",
+        "merges": [
+          [
+            "S1",
+            "S2",
+            0.121622
+          ],
+          [
+            "S3",
+            "N1",
+            0.178082
+          ]
+        ],
+        "risks": [
+          [
+            "length_spread",
+            "low"
+          ]
+        ],
+        "advisory_count": 3
+      },
+      "oracle": {
+        "biopython_version": "1.85",
+        "pairwise": [
+          {
+            "pair": "ornek_msa_p1_ata vs ornek_msa_p2",
+            "biopython_score": 774,
+            "engine_score": 774,
+            "agree": true
+          },
+          {
+            "pair": "ornek_msa_p1_ata vs ornek_msa_p3_yarim",
+            "biopython_score": 261,
+            "engine_score": 261,
+            "agree": true
+          },
+          {
+            "pair": "ornek_msa_p2 vs ornek_msa_p3_yarim",
+            "biopython_score": 259,
+            "engine_score": 259,
+            "agree": true
+          }
+        ],
+        "pairs_not_compared": []
+      },
+      "agreement": {
+        "pairwise_kernel_equal": true,
+        "sequences_preserved": true,
+        "progressive_result": "frozen engine output; no second progressive aligner is bundled"
+      }
+    },
+    {
+      "name": "dna_with_ambiguous_bases",
+      "note": "five N bases: scored 0 against everything, so no match and no mismatch is claimed",
+      "sequences": ">ornek_msa_d1_ata\nGAATTTGCAAAGAGACAATACCGGCCGTTGCAGGTGAAGATGTACCCGAGTTAGAGCAAA\nTGCGCTAACGTCGCGAATGCCGACCGTAGTAACGTTCAACCTTATGCGTTAAGGCTAATG\nCTAGGGTCCGCTTCACCCCAGCGTGGGAGTCTGAAGCAGCACGCACAGCCATAACACCAC\nTAGCTCTGTTGCTTCTCTGGTTTAGGTGGTGGCGGAGCACCCTGCTGGTCGATGCACGCT\n>ornek_msa_d2_N\nGAATGTGCAACGAGACAATACCGGCCGTTGNNNNNGAAGATGTACCCGAGTTAGAGCAAA\nTGCTGCTAACGTCGCGAATGCCGACCGTAGTAACGTTCAACCTTATGCGTTAAGGCTAAT\nGCTAAGGGTCCGCTTCACCCCAGCGCGGGAGTCTGAAGCAGCACGCACAGCCATAACTAC\nCACTAGCTCTGTTGCTTCTCTGGTTTAGGTGGTTGCGGAGCACCCTGCTGGTCGATGCAC\nGCT\n",
+      "params": {
+        "seq_type": "dna",
+        "match": 5,
+        "mismatch": -4,
+        "gap_open": -10,
+        "gap_extend": -1,
+        "distance": "kmer"
+      },
+      "engine": {
+        "seq_type": "dna",
+        "matrix": null,
+        "n_sequences": 2,
+        "n_columns": 243,
+        "aligned": [
+          "GAATTTGCAAAGAGACAATACCGGCCGTTGCAGGTGAAGATGTACCCGAGTTAGAGCAAATGC-GCTAACGTCGCGAATGCCGACCGTAGTAACGTTCAACCTTATGCGTTAAGGCTAATGCT-AGGGTCCGCTTCACCCCAGCGTGGGAGTCTGAAGCAGCACGCACAGCCATAAC-ACCACTAGCTCTGTTGCTTCTCTGGTTTAGGTGGTGGCGGAGCACCCTGCTGGTCGATGCACGCT",
+          "GAATGTGCAACGAGACAATACCGGCCGTTGNNNNNGAAGATGTACCCGAGTTAGAGCAAATGCTGCTAACGTCGCGAATGCCGACCGTAGTAACGTTCAACCTTATGCGTTAAGGCTAATGCTAAGGGTCCGCTTCACCCCAGCGCGGGAGTCTGAAGCAGCACGCACAGCCATAACTACCACTAGCTCTGTTGCTTCTCTGGTTTAGGTGGTTGCGGAGCACCCTGCTGGTCGATGCACGCT"
+        ],
+        "labels": [
+          "ornek_msa_d1_ata",
+          "ornek_msa_d2_N"
+        ],
+        "symbols": "**** ***** *******************.....**************************** *********************************************************** ********************* ******************************* *********************************** *****************************",
+        "consensus": "GAATGTGCAAAGAGACAATACCGGCCGTTGCAGGNGAAGATGTACCCGAGTTAGAGCAAATGC-GCTAACGTCGCGAATGCCGACCGTAGTAACGTTCAACCTTATGCGTTAAGGCTAATGCT-AGGGTCCGCTTCACCCCAGCGCGGGAGTCTGAAGCAGCACGCACAGCCATAAC-ACCACTAGCTCTGTTGCTTCTCTGGTTTAGGTGGTGGCGGAGCACCCTGCTGGTCGATGCACGCT",
+        "fully_conserved_columns": 231,
+        "gap_free_columns": 240,
+        "identity_matrix": [
+          [
+            100.0,
+            96.25
+          ],
+          [
+            96.25,
+            100.0
+          ]
+        ],
+        "mean_identity": 96.25,
+        "min_identity": 96.25,
+        "sum_of_pairs": 1109,
+        "guide_tree_newick": "(S1:0.061181,S2:0.061181);",
+        "merges": [
+          [
+            "S1",
+            "S2",
+            0.122363
+          ]
+        ],
+        "risks": [],
+        "advisory_count": 2
+      },
+      "oracle": {
+        "biopython_version": "1.85",
+        "pairwise": [],
+        "pairs_not_compared": [
+          {
+            "pair": "ornek_msa_d1_ata vs ornek_msa_d2_N",
+            "why": "letters scored by a rule with no Biopython equivalent"
+          }
+        ]
+      },
+      "agreement": {
+        "pairwise_kernel_equal": true,
+        "sequences_preserved": true,
+        "progressive_result": "frozen engine output; no second progressive aligner is bundled"
+      }
+    }
+  ]
+}

@@ -243,6 +243,7 @@ function render() {
   if (S.view === "mutagenesis" && typeof renderMutagenesis === "function") { sh.innerHTML = `<div class="view" id="mutagenesis"></div>`; hideCtx(); renderMutagenesis(); return; }
   if (S.view === "sanger" && typeof renderSanger === "function") { sh.innerHTML = `<div class="view" id="sanger"></div>`; hideCtx(); renderSanger(); return; }
   if (S.view === "assembly" && typeof renderAssembly === "function") { sh.innerHTML = `<div class="view" id="assembly"></div>`; hideCtx(); renderAssembly(); return; }
+  if (S.view === "msa" && typeof renderMsa === "function") { sh.innerHTML = `<div class="view" id="msa"></div>`; hideCtx(); renderMsa(); return; }
   if (S.view === "launcher" || !doc()) { S.view = "launcher"; sh.innerHTML = `<div class="view" id="launch">${launcher()}</div>`; bindLauncher(); hideCtx(); return; }
   sh.innerHTML = `<div class="split ${S.canvas.open ? "" : "no-canvas"} ${S.pane === "cv" ? "show-canvas" : ""}" id="split"
       style="--wb:${S.canvas.ratio}fr;--cv:${1 - S.canvas.ratio}fr">
@@ -280,6 +281,7 @@ function renderRail() {
       ${typeof renderMutagenesis === "function" ? `<button data-nav="mutagenesis" ${S.view === "mutagenesis" ? 'aria-current="page"' : ""}>Mutagenez</button>` : ""}
       ${typeof renderSanger === "function" ? `<button data-nav="sanger" ${S.view === "sanger" ? 'aria-current="page"' : ""}>Sanger</button>` : ""}
       ${typeof renderAssembly === "function" ? `<button data-nav="assembly" ${S.view === "assembly" ? 'aria-current="page"' : ""}>PCR / Kurgu</button>` : ""}
+      ${typeof renderMsa === "function" ? `<button data-nav="msa" ${S.view === "msa" ? 'aria-current="page"' : ""}>Hizalama</button>` : ""}
     </nav>
     ${opts ? `<select class="doc-switch hide-s" id="doc-switch" aria-label="Etkin belge">${opts}</select>` : ""}
     <span class="grow"></span>
@@ -333,6 +335,7 @@ function nav(where) {
   else if (where === "mutagenesis") { exitFocus(true); S.view = "mutagenesis"; }
   else if (where === "sanger") { exitFocus(true); S.view = "sanger"; }
   else if (where === "assembly") { exitFocus(true); S.view = "assembly"; }
+  else if (where === "msa") { exitFocus(true); S.view = "msa"; }
   else if (where === "canvas") {
     const from = S.view;
     S.view = "workbench";
@@ -1540,6 +1543,7 @@ function commands() {
     ...(typeof mutagenesisCommands === "function" ? mutagenesisCommands() : []),
     ...(typeof sangerCommands === "function" ? sangerCommands() : []),
     ...(typeof assemblyCommands === "function" ? assemblyCommands() : []),
+    ...(typeof msaCommands === "function" ? msaCommands() : []),
   ];
 }
 function openPalette() {

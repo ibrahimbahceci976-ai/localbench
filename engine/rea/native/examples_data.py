@@ -536,6 +536,73 @@ def goldengate_fragments_fasta() -> str:
     return "".join(lines)
 
 
+# --- multiple sequence alignment (native.msa) -----------------------------------------------------------
+# Two example sets, both generated from one ancestor by a fixed mutation process, so the guide tree has a
+# known right answer: the closest pair must come out first and the most mutated sequence must join last.
+# Rates are per residue and split 70 % substitution / 15 % deletion / 15 % insertion.
+MSA_PROTEIN_ANCESTOR_AA = 150
+MSA_PROTEIN_SEED = 20261260
+MSA_PROTEIN_RATES = ((0.00, 1), (0.04, 2), (0.09, 3), (0.18, 4), (0.32, 5))     # (rate, seed) per sequence
+MSA_PROTEIN_NAMES = ("ornek_msa_p1_ata", "ornek_msa_p2", "ornek_msa_p3", "ornek_msa_p4", "ornek_msa_p5_uzak")
+MSA_DNA_ANCESTOR_NT = 240
+MSA_DNA_SEED = 20261270
+MSA_DNA_RATES = ((0.00, 11), (0.03, 12), (0.07, 13), (0.14, 14))
+MSA_DNA_NAMES = ("ornek_msa_d1_ata", "ornek_msa_d2", "ornek_msa_d3", "ornek_msa_d4")
+_MSA_AA = "ACDEFGHIKLMNPQRSTVWY"
+
+
+def _msa_mutate(seq: str, rate: float, seed: int, alphabet: str) -> str:
+    """One pass of substitutions, deletions and insertions at ``rate`` per residue (deterministic)."""
+    rnd = random.Random(seed)
+    out = []
+    for c in seq:
+        v = rnd.random()
+        if v < rate * 0.70:
+            out.append(rnd.choice(alphabet))            # substitution
+        elif v < rate * 0.85:
+            continue                                    # deletion
+        elif v < rate:
+            out.append(c)
+            out.append(rnd.choice(alphabet))            # insertion after the residue
+        else:
+            out.append(c)
+    return "".join(out)
+
+
+@functools.lru_cache(maxsize=1)
+def msa_protein_family() -> tuple:
+    """Five synthetic protein sequences: one ancestor and four increasingly mutated descendants."""
+    rnd = random.Random(MSA_PROTEIN_SEED)
+    ancestor = "M" + "".join(rnd.choice(_MSA_AA) for _ in range(MSA_PROTEIN_ANCESTOR_AA - 1))
+    return tuple((MSA_PROTEIN_NAMES[i], _msa_mutate(ancestor, rate, seed, _MSA_AA))
+                 for i, (rate, seed) in enumerate(MSA_PROTEIN_RATES))
+
+
+@functools.lru_cache(maxsize=1)
+def msa_dna_family() -> tuple:
+    """Four synthetic nucleotide sequences from one ancestor (same process, nucleotide alphabet)."""
+    rnd = random.Random(MSA_DNA_SEED)
+    ancestor = "".join(rnd.choice("ACGT") for _ in range(MSA_DNA_ANCESTOR_NT))
+    return tuple((MSA_DNA_NAMES[i], _msa_mutate(ancestor, rate, seed, "ACGT"))
+                 for i, (rate, seed) in enumerate(MSA_DNA_RATES))
+
+
+def _msa_fasta(records: tuple, unit: str) -> str:
+    lines = []
+    for name, seq in records:
+        body = "\n".join(seq[i: i + 60] for i in range(0, len(seq), 60))
+        lines.append(f">{name} sentetik ({len(seq)} {unit})\n{body}\n")
+    return "".join(lines)
+
+
+def msa_protein_fasta() -> str:
+    return _msa_fasta(msa_protein_family(), "aa")
+
+
+def msa_dna_fasta() -> str:
+    return _msa_fasta(msa_dna_family(), "nt")
+
+
 def write_examples(dst: pathlib.Path) -> list:
     dst.mkdir(parents=True, exist_ok=True)
     written = []
@@ -554,6 +621,12 @@ def write_examples(dst: pathlib.Path) -> list:
     written.append(p)
     p = dst / "cloning_vector_synthetic.fasta"
     p.write_text(cloning_vector_fasta(), encoding="utf-8", newline="\n")
+    written.append(p)
+    p = dst / "msa_protein_family_synthetic.fasta"
+    p.write_text(msa_protein_fasta(), encoding="utf-8", newline="\n")
+    written.append(p)
+    p = dst / "msa_dna_family_synthetic.fasta"
+    p.write_text(msa_dna_fasta(), encoding="utf-8", newline="\n")
     written.append(p)
     return written
 

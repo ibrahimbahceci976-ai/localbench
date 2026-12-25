@@ -1,5 +1,6 @@
 """Native tools through the shared infrastructure: registry, catalogue, job engine, resource gate, exports,
 evidence, HTTP API. EMBOSS behaviour must stay unchanged."""
+import inspect
 import json
 import threading
 import time
@@ -11,7 +12,7 @@ import pytest
 from rea import evidence
 from rea.jobs import JobManager
 from rea.native import examples_data, registry
-from rea.native.base import RESULT_SCHEMA, ToolError
+from rea.native.base import RESULT_SCHEMA, NativeTool, ToolError
 from rea.registry.catalog import Catalog
 from rea.registry.schema import INPUT_TYPES
 from rea.scheduler import ResourceExhausted, ResourceGate
@@ -30,7 +31,7 @@ def jm(tmp_path):
 # ---------------------------------------------------------------- registry / catalogue
 def test_registry_and_catalogue():
     assert registry.ids() == ["native.assembly", "native.codon", "native.conservation", "native.ligation",
-                              "native.mutagenesis", "native.orf", "native.pcr", "native.primer",
+                              "native.msa", "native.mutagenesis", "native.orf", "native.pcr", "native.primer",
                               "native.primerqc", "native.restriction", "native.sanger", "native.superpose"]
     c = Catalog()
     assert [s.id for s in c.all()] == ["emboss.pepstats", "emboss.iep", "emboss.pepinfo", "emboss.needle",
@@ -54,6 +55,12 @@ def test_every_native_tool_follows_the_contract():
             assert p.label, f"{tid}.{p.name} needs a label for the UI"
             if p.type == "choice":
                 assert p.default in [c[0] for c in p.choices]
+        # The job runner calls these by position; a drifted signature would leave every job of that tool
+        # queued for ever (the worker thread dies on a TypeError nobody sees).
+        for name in ("prepare", "run", "evidence_results", "table", "estimate_mem_mb"):
+            got = list(inspect.signature(getattr(t, name)).parameters)
+            want = [p for p in inspect.signature(getattr(NativeTool, name)).parameters if p != "self"]
+            assert got == want, f"{tid}.{name}({', '.join(got)}) must take ({', '.join(want)})"
 
 
 # ---------------------------------------------------------------- job engine
@@ -175,14 +182,14 @@ def _get(base, path, raw=False):
 def test_http_native_tools_examples_and_resources(base):
     tools = _get(base, "/api/tools/native")
     assert [t["id"] for t in tools] == ["native.assembly", "native.codon", "native.conservation",
-                                        "native.ligation", "native.mutagenesis", "native.orf", "native.pcr",
-                                        "native.primer", "native.primerqc", "native.restriction",
+                                        "native.ligation", "native.msa", "native.mutagenesis", "native.orf",
+                                        "native.pcr", "native.primer", "native.primerqc", "native.restriction",
                                         "native.sanger", "native.superpose"]
     assert all({"params", "method", "references", "validation", "interface"} <= set(t) for t in tools)
     ex = _get(base, "/api/native/examples")
     assert set(ex) == {"native.superpose", "native.conservation", "native.restriction", "native.orf",
                        "native.primer", "native.primerqc", "native.ligation", "native.codon",
-                       "native.mutagenesis", "native.sanger", "native.pcr", "native.assembly"}
+                       "native.mutagenesis", "native.sanger", "native.pcr", "native.assembly", "native.msa"}
     enz = _get(base, "/api/native/enzymes")
     assert len(enz["enzymes"]) == 78 and enz["max_per_digest"] == 20
     eco = next(e for e in enz["enzymes"] if e["name"] == "EcoRI")

@@ -219,6 +219,21 @@ async function invOpenIn(source, id, target) {
       if (typeof nav === "function") nav("assembly");
       return;
     }
+    if (target === "msa") {
+      if (typeof MSX === "object" && MSX && MSX.busy) {
+        toast("Hizalama sürerken yeni dizi aktarılamaz.");
+        return;
+      }
+      if (typeof MS !== "object" || !MS) { toast("Hizalama paneli yüklü değil."); return; }
+      const n = (rec.sequence || "").length;
+      if (n < 10 || n > 2000) { toast(`${rec.name} ${n} kalıntı; hizalama girdisi 10–2000 olmalı.`); return; }
+      // appended rather than replaced: an alignment needs at least two sequences
+      if (typeof msLoadSequence === "function") msLoadSequence(fasta, true);
+      else MS.sequences = (MS.sequences || "") + fasta;
+      if (typeof nav === "function") nav("msa");
+      toast(`${rec.name} hizalama listesine eklendi.`);
+      return;
+    }
     if (target === "calc") {
       if (typeof LC_STATE === "object" && LC_STATE) {
         LC_STATE.tab = "ngpmol";
@@ -372,6 +387,7 @@ function invRenderSavedCard(x) {
       ${((x.kind === "dna" || x.kind === "plasmid") && Number(x.length) >= 20 && Number(x.length) <= 60000) ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|sanger">Sanger referansı</button>` : ""}
       ${((x.kind === "dna" || x.kind === "plasmid") && Number(x.length) <= 1000000) ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|pcr">PCR kalıbı</button>` : ""}
       ${((x.kind === "dna" || x.kind === "plasmid") && Number(x.length) >= 20 && Number(x.length) <= 500000) ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|assembly">Kurgu parçası</button>` : ""}
+      ${(Number(x.length) >= 10 && Number(x.length) <= 2000) ? `<button type="button" class="btn ghost sm" data-invopen="item|${invEsc(x.id)}|msa">Hizalamaya ekle</button>` : ""}
       <span class="grow"></span>
       <button type="button" class="btn ghost sm inv-del" data-invdel="${invEsc(x.id)}" data-invname="${invEsc(x.name)}" ${INVX.busy ? "disabled" : ""}>Sil</button>
     </div>

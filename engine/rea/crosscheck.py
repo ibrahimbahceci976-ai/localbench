@@ -759,6 +759,103 @@ def sanger(result: dict, inputs_text: dict) -> list:
     return out
 
 
+MSA_PAIR_CAP = 10           # leaf pairs scored by the oracle; keeps the evidence record small on 50 sequences
+
+
+def msa(result: dict, params: dict, inputs_text: dict) -> list:
+    """Two independent checks on a progressive alignment.
+
+    1. ``sequences_preserved``: every aligned row, with its gaps removed, is the input sequence again. This
+       needs no second implementation - it is the one property an alignment may never break.
+    2. ``pairwise_score``: the engine's own optimal pairwise score for up to ``MSA_PAIR_CAP`` leaf pairs,
+       against ``Bio.Align.PairwiseAligner`` with the same matrix and the same affine gap model. This checks
+       the dynamic-programming kernel the progressive stage is built on.
+
+    The progressive alignment itself is NOT cross-checked: no second progressive aligner is bundled, and a
+    progressive result is not claimed to be optimal."""
+    from .native import msa as native_msa
+    out: list = []
+    rows = result.get("sequences") or []
+    try:
+        recs = native_msa.parse_fasta(inputs_text.get("sequences", ""))
+    except Exception as e:                                      # noqa: BLE001
+        return [_not_run("sequences_preserved", f"input could not be re-parsed: {e}")]
+    if len(recs) != len(rows):
+        return [_not_run("sequences_preserved", "input record count does not match the result")]
+    try:
+        cfg = native_msa.parse_conditions(params, recs)
+        sub, letters = native_msa.substitution(cfg)
+    except Exception as e:                                      # noqa: BLE001
+        return [_not_run("sequences_preserved", f"conditions could not be rebuilt: {e}")]
+    bare = []
+    for rec, row in zip(recs, rows):
+        want = native_msa.canonical(rec["sequence"], letters, cfg["seq_type"])
+        got = str(row.get("aligned", "")).replace(native_msa.GAP, "")
+        bare.append(got)
+        if got != want:
+            out.append({"name": "sequences_preserved", "subject": row.get("label"), "executed": True,
+                        "agree": False, "reference": "the input sequence itself (exact)",
+                        "reference_value": len(want), "engine_value": len(got), "tolerance": "exact"})
+    if not out:
+        total = sum(len(s) for s in bare)
+        out.append({"name": "sequences_preserved", "subject": f"{len(recs)} sequences", "executed": True,
+                    "agree": True, "reference": "the input sequences themselves (exact)",
+                    "reference_value": total, "engine_value": total,
+                    "tolerance": "exact (residue by residue)"})
+    ver = _bio()
+    if not ver:
+        out.append(_not_run("pairwise_score", "Biopython not installed"))
+        return out
+    try:
+        from Bio.Align import PairwiseAligner, substitution_matrices
+    except ImportError as e:
+        out.append(_not_run("pairwise_score", f"Biopython aligner unavailable: {e}"))
+        return out
+    a = PairwiseAligner()
+    a.mode = "global"
+    a.open_gap_score = float(cfg["gap_open"])
+    a.extend_gap_score = float(cfg["gap_extend"])
+    if cfg["seq_type"] == "protein":
+        try:
+            bio_matrix = substitution_matrices.load(cfg["matrix"])
+        except Exception as e:                                  # noqa: BLE001
+            out.append(_not_run("pairwise_score", f"Biopython has no matrix {cfg['matrix']}: {e}"))
+            return out
+        a.substitution_matrix = bio_matrix
+        model = cfg["matrix"]
+        allowed = set("".join(bio_matrix.alphabet))
+    else:
+        # Our nucleotide table scores every ambiguous base 0 against everything (itself included) and reads
+        # T as U; match_score/mismatch_score cannot express that, so such pairs are not claimed here.
+        a.match_score = float(cfg["match"])
+        a.mismatch_score = float(cfg["mismatch"])
+        model = f"match +{cfg['match']} / mismatch {cfg['mismatch']}"
+        allowed = set("ACGT")
+    pairs = [(i, j) for i in range(len(recs)) for j in range(i + 1, len(recs))][:MSA_PAIR_CAP]
+    if not pairs:
+        out.append(_not_run("pairwise_score", "fewer than two sequences"))
+        return out
+    for i, j in pairs:
+        sa, sb = bare[i], bare[j]
+        subj = f"{rows[i].get('label')} vs {rows[j].get('label')}"
+        if set(sa + sb) - allowed:
+            out.append(_not_run("pairwise_score", f"{subj}: letters outside {''.join(sorted(allowed))} are "
+                                                  "scored by a rule with no Biopython equivalent"))
+            continue
+        try:
+            ref = float(a.score(sa, sb))
+        except Exception as e:                                  # noqa: BLE001
+            out.append(_not_run("pairwise_score", f"{subj}: Biopython refused the pair: {e}"))
+            continue
+        eng = native_msa.pairwise_score(sa, sb, cfg, sub)
+        out.append({"name": "pairwise_score", "subject": subj, "executed": True,
+                    "agree": abs(ref - eng) <= 1e-9,
+                    "reference": f"Biopython {ver} Bio.Align.PairwiseAligner (global, {model}, "
+                                 f"open {cfg['gap_open']}, extend {cfg['gap_extend']})",
+                    "reference_value": ref, "engine_value": eng, "tolerance": "exact (integer scores)"})
+    return out
+
+
 def for_job(job: dict, payload: dict, inputs_text: dict) -> list:
     if job.get("status") != "done":
         return []
@@ -782,6 +879,8 @@ def for_job(job: dict, payload: dict, inputs_text: dict) -> list:
         return pcr(payload.get("results") or {}, inputs_text)
     if job["tool"] == "native.assembly":
         return assembly(payload.get("results") or {}, inputs_text)
+    if job["tool"] == "native.msa":
+        return msa(payload.get("results") or {}, job.get("params", {}), inputs_text)
     tool = job["tool"].split(".", 1)[1]
     if tool == "pepstats":
         return pepstats(payload.get("results"), inputs_text.get("sequence", ""))

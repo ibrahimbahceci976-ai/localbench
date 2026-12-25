@@ -289,6 +289,29 @@ NATIVE_LIMITATIONS = {
                         "Products are cross-checked at runtime against pydna's gibson_assembly and "
                         "golden_gate_assembly when pydna is installed; Type IIS cut positions come from "
                         "native.restriction (Biopython-validated)."],
+    "native.msa": ["The alignment is progressive (guide tree, then profile-profile merges). It is a good "
+                   "alignment, not a provably optimal one: no iterative refinement, no consistency "
+                   "(T-Coffee/ProbCons) and no HMM stage is implemented, so an early merge is never revised.",
+                   "Gap penalties are charged per column of the growing alignment, not per sequence in it, and "
+                   "no position-specific or sequence-weighted gap model (Clustal-style) is used. Closely "
+                   "related sequences therefore pull the result more than they would in Clustal Omega or MAFFT.",
+                   "MAFFT, MUSCLE, Clustal Omega and T-Coffee are not bundled and are not called. The "
+                   "alignment is not compared with any of them at runtime, and BAliBASE/Prefab-style benchmark "
+                   "scores are not claimed.",
+                   "The guide tree is UPGMA on k-tuple (default) or pairwise-alignment distances. It is a "
+                   "merge order, NOT a phylogeny: no substitution model, no bootstrap, no branch-support "
+                   "value. Do not read tree.nwk as an evolutionary tree.",
+                   # the numbers mirror rea.native.msa MIN_SEQUENCES / MAX_SEQUENCES / MAX_LENGTH / MAX_CELLS;
+                   # tests/test_native_msa.py asserts they stay in step (evidence.py stays standard-library
+                   # only and must not import the native package)
+                   "Scope is capped on purpose: 2-50 sequences, 2,000 residues each, 4,000,000 "
+                   "dynamic-programming cells per merge and 60,000,000 per job. Ambiguous nucleotides score 0 "
+                   "against everything (themselves included) and protein letters outside the matrix are scored "
+                   "as 'X'.",
+                   "Cross-checked at runtime on two points: every input sequence must come back unchanged once "
+                   "its gaps are removed (exact, needs no oracle), and the pairwise dynamic-programming kernel "
+                   "is scored against Bio.Align.PairwiseAligner with the same matrix and gap model on up to "
+                   "10 leaf pairs. The progressive result itself has no oracle in this package."],
 }
 
 
