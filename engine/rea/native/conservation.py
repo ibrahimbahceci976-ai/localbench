@@ -144,7 +144,8 @@ class ConservationTool(NativeTool):
                   "Taylor WR (1986) The classification of amino acid conservation. J. Theor. Biol. 119:205-218.",
                   "Jalview 2.11.5.3 (GPLv3): behaviour reference, executed as oracle; no code included."]
     validation = {"oracle": "Jalview 2.11.5.3 jalview.analysis.Conservation executed",
-                  "golden": "references/golden/native/conservation_jalview.json"}
+                  "golden": "references/golden/native/conservation_jalview.json",
+                  "test": "tests/test_native_conservation.py"}
     spec = ToolSpec(
         id="native.conservation", name="conservation", version="1.0.0", suite="REA-Lab native",
         purpose="Score physico-chemical conservation of each column of a protein alignment (AMAS)",

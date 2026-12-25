@@ -1,0 +1,479 @@
+{
+  "chain": {
+    "card_checks": [
+      {
+        "agree": true,
+        "executed": true,
+        "name": "protein_translation",
+        "reference": "Biopython 1.85 Seq.translate(table=1)"
+      }
+    ],
+    "card_keys": [
+      "evidence_id",
+      "input",
+      "limitations",
+      "parameters",
+      "provenance",
+      "results",
+      "schema",
+      "schema_version",
+      "tool",
+      "unknowns",
+      "verification",
+      "warnings"
+    ],
+    "card_status": "cross-checked",
+    "input": ">poster\nATGGCTAGCAAAGGTGAAGAACTGTTTACCGGTGTTGTTCCGATTCTGGTTGAACTGGATGGTGATGTTAACTAA\n",
+    "job": {
+      "mode": "guided",
+      "params": {
+        "genetic_code": "1",
+        "min_aa": 20
+      },
+      "tool": "native.orf"
+    },
+    "stages": [
+      {
+        "n": 1,
+        "name": "Girdi normalize edilir",
+        "shows": "1 girdi metni, 0 uyarı",
+        "where": "NativeTool.prepare()"
+      },
+      {
+        "n": 2,
+        "name": "Hesap yapılır",
+        "shows": "1 satırlık sonuç tablosu (orf, frame, start, end...)",
+        "where": "NativeTool.run()"
+      },
+      {
+        "n": 3,
+        "name": "Zarf yazılır",
+        "shows": "yöntem, referanslar, parametreler, sınırlar",
+        "where": "NativeTool.envelope()"
+      },
+      {
+        "n": 4,
+        "name": "Bağımsız motorla karşılaştırılır",
+        "shows": "protein_translation: uyumlu",
+        "where": "crosscheck.for_job()"
+      },
+      {
+        "n": 5,
+        "name": "Kanıt kartı imzalanır",
+        "shows": "rea-lab.evidence v1.0.0, durum: cross-checked, 0 sınır",
+        "where": "evidence.from_job()"
+      }
+    ]
+  },
+  "emboss": [
+    {
+      "case_names": [
+        "lysozyme_default",
+        "lysozyme_ss4_step005",
+        "modified",
+        "multi",
+        "ubiquitin_step01"
+      ],
+      "cases": 5,
+      "manifests": 5,
+      "tool": "iep"
+    },
+    {
+      "case_names": [
+        "blosum45",
+        "lysozymes_default",
+        "lysozymes_go5_ge1",
+        "one_vs_many",
+        "random_endweight"
+      ],
+      "cases": 5,
+      "manifests": 5,
+      "tool": "needle"
+    },
+    {
+      "case_names": [
+        "lysozyme_default",
+        "lysozyme_nogeneral",
+        "ubiquitin_hw19"
+      ],
+      "cases": 3,
+      "manifests": 3,
+      "tool": "pepinfo"
+    },
+    {
+      "case_names": [
+        "dipeptide",
+        "lysozyme_chicken_mono",
+        "lysozyme_default",
+        "multi_notermini",
+        "odd_residues",
+        "ubiquitin_default"
+      ],
+      "cases": 6,
+      "manifests": 6,
+      "tool": "pepstats"
+    },
+    {
+      "case_names": [
+        "lysozymes_default",
+        "one_vs_many",
+        "pam250",
+        "random_go20"
+      ],
+      "cases": 4,
+      "manifests": 4,
+      "tool": "water"
+    }
+  ],
+  "generated": "25.12.2026",
+  "material": [
+    {
+      "bytes": 31233,
+      "caption": "Başlangıç ekranı (Rehberli görünüm)",
+      "exists": true,
+      "path": "reports/ui/01_launcher.jpg"
+    },
+    {
+      "bytes": 49350,
+      "caption": "Hizalama sonucu ve kanıt kartı",
+      "exists": true,
+      "path": "reports/ui/06_alignment_result.jpg"
+    },
+    {
+      "bytes": 52282,
+      "caption": "Çalışma tezgâhı: dizi tuvali ve sonuç bölmesi",
+      "exists": true,
+      "path": "reports/ui/08_workbench_canvas_split.jpg"
+    },
+    {
+      "bytes": 47936,
+      "caption": "Uzman görünümü",
+      "exists": true,
+      "path": "reports/ui/09_expert_mode.jpg"
+    },
+    {
+      "bytes": 45662,
+      "caption": "Dar ekran yerleşimi",
+      "exists": true,
+      "path": "reports/ui/10_mobile.jpg"
+    },
+    {
+      "bytes": 35845,
+      "caption": "EMBOSS pepstats çıktısı resmî ikiliye karşı",
+      "exists": true,
+      "path": "reports/danisman/img/2_pepstats.jpg"
+    },
+    {
+      "bytes": 38468,
+      "caption": "Yapı süperpozisyonu (PyMOL'a karşı RMSD)",
+      "exists": true,
+      "path": "reports/danisman/img/3_superpoz.jpg"
+    },
+    {
+      "bytes": 40754,
+      "caption": "Korunum skoru (Jalview'a karşı)",
+      "exists": true,
+      "path": "reports/danisman/img/4_korunum.jpg"
+    },
+    {
+      "bytes": 60516,
+      "caption": "Plazmit haritası görüntüleyicisi",
+      "exists": true,
+      "path": "reports/danisman/img/5_seqviz.jpg"
+    },
+    {
+      "bytes": 87845,
+      "caption": "Kanıt kartının iki durumu: cross-checked ve reference-only",
+      "exists": true,
+      "path": "reports/danisman/img/kanit_karti_iki_durum.jpg"
+    },
+    {
+      "bytes": 183964,
+      "caption": "Uyumlu karşılaştırma kartı",
+      "exists": true,
+      "path": "reports/danisman/img/kanit_karti_uyumlu.png"
+    }
+  ],
+  "native": [
+    {
+      "crosscheck": true,
+      "does": "Kimlik biçimi + indirilmiş kaydın denetimi",
+      "golden": "references/golden/native/accession_records.json",
+      "golden_bytes": 9541,
+      "golden_record_key": "classification+record_sets",
+      "golden_records": 28,
+      "golden_sha256": "becb945a56c7",
+      "id": "native.accession",
+      "label": "Accession kayıt masası",
+      "limitations": 7,
+      "oracle": "record fields (accession, version, description, organism, length, sequence) equal to Biopython 1.85 Bio.SeqIO on the same bytes ('genbank', 'swiss', 'fasta'); CRC64 equal to Bio.SeqUtils.CheckSum.crc64 and to the checksum the UniProt file prints for itself",
+      "references": 7,
+      "test": "tests/test_native_accession.py",
+      "test_bytes": 19332,
+      "test_sha256": "ee9a51fa240f",
+      "tests": 34
+    },
+    {
+      "crosscheck": true,
+      "does": "Kurgulanan yapının dizisi ve bağlantı noktaları",
+      "golden": "references/golden/native/assembly_pydna.json",
+      "golden_bytes": 17554,
+      "golden_record_key": "cases",
+      "golden_records": 6,
+      "golden_sha256": "6f1e3ef4fe51",
+      "id": "native.assembly",
+      "label": "Gibson / Golden Gate",
+      "limitations": 6,
+      "oracle": "pydna Assembly (Gibson) and restriction_ligation_assembly (Golden Gate), at runtime when installed",
+      "references": 5,
+      "test": "tests/test_native_assembly.py",
+      "test_bytes": 24390,
+      "test_sha256": "055d8dc39763",
+      "tests": 39
+    },
+    {
+      "crosscheck": true,
+      "does": "Dizi arama, her hizalama yeniden sayılır",
+      "golden": "references/golden/native/blast_recount.json",
+      "golden_bytes": 54647,
+      "golden_record_key": "cases",
+      "golden_records": 8,
+      "golden_sha256": "f38b4bca732b",
+      "id": "native.blast",
+      "label": "Yerel BLAST",
+      "limitations": 6,
+      "oracle": "BLAST+ itself is the reference implementation; every HSP it reports is re-counted here from its own alignment strings and checked against the input residues at the reported coordinates (exact letter equality, reverse complement for minus-strand hits), with Biopython 1.85 as the independent reverse-complement and slicing reference in the tests",
+      "references": 6,
+      "test": "tests/test_native_blast.py",
+      "test_bytes": 32454,
+      "test_sha256": "6e4f1d1dea32",
+      "tests": 65
+    },
+    {
+      "crosscheck": true,
+      "does": "CAI, GC, nadir kodon ve kesim bölgesi taraması",
+      "golden": "tests/test_codon.py",
+      "golden_bytes": 14305,
+      "golden_sha256": "53f858a349fd",
+      "id": "native.codon",
+      "label": "Kodon kullanımı",
+      "limitations": 4,
+      "oracle": "Independent NCBI Table 1 translation check + Sharp & Li (1987) CAI + restriction.ENZYMES scan",
+      "references": 3,
+      "test": "tests/test_codon.py",
+      "test_bytes": 14305,
+      "test_sha256": "53f858a349fd",
+      "tests": 35
+    },
+    {
+      "crosscheck": false,
+      "does": "Hizalama sütunlarının korunum skoru",
+      "golden": "references/golden/native/conservation_jalview.json",
+      "golden_bytes": 49516,
+      "golden_record_key": "cases",
+      "golden_records": 104,
+      "golden_sha256": "352e27302920",
+      "id": "native.conservation",
+      "label": "Korunum",
+      "limitations": 2,
+      "oracle": "Jalview 2.11.5.3 jalview.analysis.Conservation executed",
+      "references": 3,
+      "test": "tests/test_native_conservation.py",
+      "test_bytes": 3773,
+      "test_sha256": "f5583c147dc8",
+      "tests": 115
+    },
+    {
+      "crosscheck": true,
+      "does": "Kesilmiş uçların birleşmesi ve ürün dizisi",
+      "golden": "references/golden/native/restriction_biopython.json",
+      "golden_bytes": 142497,
+      "golden_record_key": "cases",
+      "golden_records": 468,
+      "golden_sha256": "05bf95526f2c",
+      "id": "native.ligation",
+      "label": "Ligasyon",
+      "limitations": 4,
+      "oracle": "pydna 5.5.7 restriction_ligation_assembly (runtime, when installed) and Bio.Restriction (Biopython 1.85) at release time",
+      "references": 3,
+      "test": "tests/test_native_ligation.py",
+      "test_bytes": 22090,
+      "test_sha256": "5a4707ccd26c",
+      "tests": 42
+    },
+    {
+      "crosscheck": true,
+      "does": "Aşamalı hizalama ve kimlik matrisi",
+      "golden": "references/golden/native/msa_biopython.json",
+      "golden_bytes": 39544,
+      "golden_record_key": "cases",
+      "golden_records": 10,
+      "golden_sha256": "f66236fa90e0",
+      "id": "native.msa",
+      "label": "Çoklu dizi hizalaması",
+      "limitations": 6,
+      "oracle": "Bio.Align.PairwiseAligner (global, affine) on every leaf pair; the progressive result itself has no oracle in this package",
+      "references": 8,
+      "test": "tests/test_native_msa.py",
+      "test_bytes": 22501,
+      "test_sha256": "eb2819faca4c",
+      "tests": 36
+    },
+    {
+      "crosscheck": true,
+      "does": "Mutant dizi ve primer çifti",
+      "golden": "references/golden/native/mutagenesis_biopython.json",
+      "golden_bytes": 38105,
+      "golden_record_key": "cases",
+      "golden_records": 14,
+      "golden_sha256": "35216b8c16f8",
+      "id": "native.mutagenesis",
+      "label": "Bölgeye yönelik mutagenez",
+      "limitations": 6,
+      "oracle": "annealed-arm Tm against Biopython 1.85 MeltingTemp.Tm_NN (<0.05 degC) and the reported amino acids against Bio.Seq.translate; the mutant sequence is verified by applying the inverse edit and requiring the template back byte-for-byte",
+      "references": 7,
+      "test": "tests/test_native_mutagenesis.py",
+      "test_bytes": 36195,
+      "test_sha256": "71d77459c40d",
+      "tests": 32
+    },
+    {
+      "crosscheck": true,
+      "does": "ORF bulma ve çeviri",
+      "golden": "references/golden/native/orf_biopython.json",
+      "golden_bytes": 873,
+      "golden_record_key": "cases",
+      "golden_records": 1,
+      "golden_sha256": "f2f3e6f4d445",
+      "id": "native.orf",
+      "label": "Açık okuma çerçeveleri",
+      "limitations": 3,
+      "oracle": "Biopython 1.85 Seq.translate on every reported ORF (tests/test_native_orf.py and the runtime cross-check)",
+      "references": 3,
+      "test": "tests/test_native_orf.py",
+      "test_bytes": 10609,
+      "test_sha256": "3fc680d9169a",
+      "tests": 15
+    },
+    {
+      "crosscheck": true,
+      "does": "Ürün dizisi, uzunluk ve bağlanma yerleri",
+      "golden": "references/golden/native/pcr_pydna.json",
+      "golden_bytes": 21142,
+      "golden_record_key": "cases",
+      "golden_records": 8,
+      "golden_sha256": "0a7a3ef17c54",
+      "id": "native.pcr",
+      "label": "In-silico PCR",
+      "limitations": 6,
+      "oracle": "pydna Anneal/pcr (runtime when installed; tests/test_native_pcr.py at release time)",
+      "references": 3,
+      "test": "tests/test_native_pcr.py",
+      "test_bytes": 20161,
+      "test_sha256": "bdb6af6e7360",
+      "tests": 37
+    },
+    {
+      "crosscheck": true,
+      "does": "Tm, GC, 3' kararlılık ve çift uyumu",
+      "golden": "references/golden/native/primer_biopython.json",
+      "golden_bytes": 11550,
+      "golden_record_key": "cases",
+      "golden_records": 36,
+      "golden_sha256": "62da798c2601",
+      "id": "native.primer",
+      "label": "Primer tasarımı",
+      "limitations": 4,
+      "oracle": "Biopython 1.85 MeltingTemp.Tm_NN (DNA_NN3, saltcorr=5, Na=50, dnac1=dnac2=25) within 0.05 °C; primer3-py 2.4.0 calc_tm test-only under the same conditions",
+      "references": 4,
+      "test": "tests/test_native_primer.py",
+      "test_bytes": 12735,
+      "test_sha256": "03fc12366032",
+      "tests": 15
+    },
+    {
+      "crosscheck": true,
+      "does": "Saç tokası, dimer, qPCR uygunluğu",
+      "golden": "references/golden/native/primerqc_primer3.json",
+      "golden_bytes": 18128,
+      "golden_record_key": "cases",
+      "golden_records": 36,
+      "golden_sha256": "5e5643fea45e",
+      "id": "native.primerqc",
+      "label": "Primer kalite denetimi",
+      "limitations": 5,
+      "oracle": "helix dH/dS recovered from Biopython 1.85 MeltingTemp.Tm_NN at two strand concentrations, agreement better than 1e-6; loop term and structure search have no second implementation",
+      "references": 5,
+      "test": "tests/test_native_primerqc.py",
+      "test_bytes": 23832,
+      "test_sha256": "a7d7b8fd0bc3",
+      "tests": 25
+    },
+    {
+      "crosscheck": false,
+      "does": "Kesim yerleri ve sanal jel",
+      "golden": "references/golden/native/restriction_biopython.json",
+      "golden_bytes": 142497,
+      "golden_record_key": "cases",
+      "golden_records": 468,
+      "golden_sha256": "05bf95526f2c",
+      "id": "native.restriction",
+      "label": "Restriksiyon haritası",
+      "limitations": 3,
+      "oracle": "Bio.Restriction (Biopython 1.85) executed on random and designed sequences",
+      "references": 3,
+      "test": "tests/test_native_restriction.py",
+      "test_bytes": 12363,
+      "test_sha256": "6e0283a7411c",
+      "tests": 23
+    },
+    {
+      "crosscheck": true,
+      "does": "Baz okuma, kalite ve referansa hizalama",
+      "golden": "references/golden/native/sanger_biopython.json",
+      "golden_bytes": 27941,
+      "golden_record_key": "cases",
+      "golden_records": 9,
+      "golden_sha256": "c0d7d809967b",
+      "id": "native.sanger",
+      "label": "Sanger izi (.ab1)",
+      "limitations": 6,
+      "oracle": "base calls and per-base qualities equal to Biopython 1.85 Bio.SeqIO 'abi' on two real instrument traces; alignment score equal to Bio.Align.PairwiseAligner with the same gap model; trim start equal to Biopython 'abi-trim' with one extra 3' base kept (abi-trim drops its own argmax base)",
+      "references": 7,
+      "test": "tests/test_native_sanger.py",
+      "test_bytes": 18082,
+      "test_sha256": "24f9be14dd1a",
+      "tests": 32
+    },
+    {
+      "crosscheck": true,
+      "does": "RMSD ve döndürme matrisi",
+      "golden": "references/golden/native/superpose_pymol.json",
+      "golden_bytes": 2189470,
+      "golden_record_key": "coordinate_cases+structure_cases",
+      "golden_records": 115,
+      "golden_sha256": "b42b1700d0e1",
+      "id": "native.superpose",
+      "label": "Yapı süperpozisyonu",
+      "limitations": 3,
+      "oracle": "PyMOL open-source 3.1.0 _cmd.pyd executed headless",
+      "references": 3,
+      "test": "tests/test_native_superpose.py",
+      "test_bytes": 9355,
+      "test_sha256": "f62e44626b41",
+      "tests": 145
+    }
+  ],
+  "schema": "rea-lab.poster-pack",
+  "schema_version": "1",
+  "totals": {
+    "emboss_cases": 23,
+    "emboss_tools": 5,
+    "golden_files": 14,
+    "golden_records": 843,
+    "live_crosscheck": 13,
+    "suite": 1340,
+    "tests": 690,
+    "tools": 15
+  }
+}

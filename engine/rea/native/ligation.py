@@ -344,7 +344,11 @@ class LigationTool(NativeTool):
     ]
     validation = {"oracle": "pydna 5.5.7 restriction_ligation_assembly (runtime, when installed) and "
                             "Bio.Restriction (Biopython 1.85) at release time",
-                  "golden": "references/golden/native/restriction_biopython.json (cut positions)",
+                  # The golden file is shared with native.restriction: a ligation product is only as right as the
+                  # cut that produced it, so the frozen cut positions are the frozen expectation here too. The
+                  # field must stay a bare path -- tools/make_poster_pack.py opens and hashes it.
+                  "golden": "references/golden/native/restriction_biopython.json",
+                  "golden_covers": "cut positions",
                   "test": "tests/test_native_ligation.py"}
     spec = ToolSpec(
         id="native.ligation", name="ligation", version="1.0.0", suite="REA-Lab native",

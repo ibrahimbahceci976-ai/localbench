@@ -286,7 +286,8 @@ class SuperposeTool(NativeTool):
                   "PyMOL open-source 3.1.0 (Schrodinger; BSD-style licence): behaviour reference for the "
                   "outlier-rejection loop of fit/align; no code included."]
     validation = {"oracle": "PyMOL open-source 3.1.0 _cmd.pyd executed headless",
-                  "golden": "references/golden/native/superpose_pymol.json"}
+                  "golden": "references/golden/native/superpose_pymol.json",
+                  "test": "tests/test_native_superpose.py"}
 
     spec = ToolSpec(
         id="native.superpose", name="superpose", version="1.0.0", suite="REA-Lab native",

@@ -493,7 +493,9 @@ class CodonTool(NativeTool):
     ]
     validation = {
         "oracle": "Independent NCBI Table 1 translation check + Sharp & Li (1987) CAI + restriction.ENZYMES scan",
+        # No frozen JSON: the oracle is cheap to recompute, so the expectations live in the test itself.
         "golden": "tests/test_codon.py",
+        "test": "tests/test_codon.py",
     }
 
     def prepare(self, params: dict, inputs: dict) -> tuple[dict, list]:

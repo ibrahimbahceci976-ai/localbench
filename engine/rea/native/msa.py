@@ -616,7 +616,8 @@ class MsaTool(NativeTool):
     ]
     validation = {"oracle": "Bio.Align.PairwiseAligner (global, affine) on every leaf pair; the progressive "
                             "result itself has no oracle in this package",
-                  "golden": "references/golden/native/msa_biopython.json"}
+                  "golden": "references/golden/native/msa_biopython.json",
+                  "test": "tests/test_native_msa.py"}
     spec = ToolSpec(
         id="native.msa", name="msa", version="1.0.0", suite="REA-Lab native",
         purpose="Align 2-%d sequences with a progressive aligner (guide tree + profile alignment)" % MAX_SEQUENCES,

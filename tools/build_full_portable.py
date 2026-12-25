@@ -386,9 +386,21 @@ def copy_python(base: pathlib.Path, dst: pathlib.Path, site: pathlib.Path) -> No
     shutil.copytree(site, dst / "Lib" / "site-packages", ignore=SITE_SKIP)
 
 
+def _force_remove(func, path, _exc) -> None:
+    """Retry a removal after clearing the read-only bit.
+
+    Some files copied into the package come from EMBOSS golden outputs and archive extractions that carry the
+    read-only attribute; on Windows os.unlink then fails with WinError 5 and rebuilding the package stops before it
+    starts. Clearing the bit and retrying is the documented shutil.rmtree recovery, and it only ever touches files
+    under exports/REA-Lab, which this build is about to recreate anyway.
+    """
+    os.chmod(path, 0o700)
+    func(path)
+
+
 def main() -> int:
     if PKG.exists():
-        shutil.rmtree(PKG)
+        shutil.rmtree(PKG, onerror=_force_remove)
     PKG.mkdir(parents=True)
     oc_base = subprocess.run([str(SRC / ".venv-oc" / "Scripts" / "python.exe"), "-I", "-c",
                               "import sys; print(sys.base_prefix)"], capture_output=True, text=True,
