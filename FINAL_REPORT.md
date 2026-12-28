@@ -1,19 +1,19 @@
-# REA-Lab — Final Report (session 2026-11-18)
+# LocalBench — Final Report (session 2026-11-18)
 
 ## 1. What was completed
 
 | # | Deliverable | Status | Where |
 |---|---|---|---|
-| 1 | Working local application (Guided + Expert, one API) | **Done** | `applications/web`, `REA-Lab.bat` |
+| 1 | Working local application (Guided + Expert, one API) | **Done** | `applications/web`, `LocalBench.bat` |
 | 2 | EMBOSS reference environment | **Done** — EMBOSS 6.6.0 from the official tarball, built in project-local MSYS2, 1 documented platform patch | `references/emboss-6.6.0`, `tools/build_emboss.sh`, `references/emboss-patches` |
 | 3 | Five integrated protein tools | **Reference backend: done (5/5). Independent implementations: not started (blocked on spend approval)** | `reports/EMBOSS_VALIDATION.md` |
 | 4 | Source-preserving research library | Done (sources pinned + sha256, write-once golden/baselines, findings, failed approaches) | `sources/LOCK.json`, `library/`, `research/state.db` |
-| 5 | Abliteration API integration ready for approved use | Done (client, budget gates, dry-run requests for 5 tools); **no call sent** | `engine/rea/research`, `research/emboss.*/calls` |
-| 6 | Resume / checkpoints | Done (per-tool 10-stage pipeline in DB + atomic JSON, `PROJECT_STATUS.md`, state backups) | `engine/rea/checkpoint.py`, `checkpoints/`, `tools/backup.py` |
+| 5 | Abliteration API integration ready for approved use | Done (client, budget gates, dry-run requests for 5 tools); **no call sent** | `engine/localbench/research`, `research/emboss.*/calls` |
+| 6 | Resume / checkpoints | Done (per-tool 10-stage pipeline in DB + atomic JSON, `PROJECT_STATUS.md`, state backups) | `engine/localbench/checkpoint.py`, `checkpoints/`, `tools/backup.py` |
 | 7 | Guided and Expert interface | Done; switching modes keeps inputs/params | `applications/web/static/index.html` |
 | 8 | Validation and benchmark reports | Done | `reports/EMBOSS_VALIDATION.md`, `reports/BENCHMARK.md`, `reports/galaxy_crosscheck.json` |
-| 9 | Galaxy architecture investigation + XML importer prototype | Done | `library/ARCHITECTURE.md`, `engine/rea/registry/galaxy.py` |
-| 10 | Reusable tool integration framework | Done (ToolSpec, ACD parser, Galaxy importer, catalog, backend, parsers, harness) | `engine/rea/registry`, `validation/compare_impl.py` |
+| 9 | Galaxy architecture investigation + XML importer prototype | Done | `library/ARCHITECTURE.md`, `engine/localbench/registry/galaxy.py` |
+| 10 | Reusable tool integration framework | Done (ToolSpec, ACD parser, Galaxy importer, catalog, backend, parsers, harness) | `engine/localbench/registry`, `validation/compare_impl.py` |
 | 11 | Installation and launch instructions | Done | `README.md` |
 | 12 | Project status and limitations | Done | `PROJECT_STATUS.md`, this file |
 
@@ -39,7 +39,7 @@ SequenceLab registered read-only (baseline verified unchanged) — `baselines/se
 |---|---|---|
 | pepstats | verified (6 golden cases; ubiquitin MW = ExPASy 8564.84) | not started |
 | iep | verified (5 cases) — `-report` toggle semantics not modelled | not started |
-| pepinfo | verified (3 cases) — `hwindow` max = sequence length not enforced by REA-Lab | not started |
+| pepinfo | verified (3 cases) — `hwindow` max = sequence length not enforced by LocalBench | not started |
 | needle | verified (5 cases; score matches Galaxy test) | not started |
 | water | verified (4 cases; score matches Galaxy test) | not started |
 
@@ -52,7 +52,7 @@ reference binaries.
   for all five tools: blocked. Requires (a) `ABLITERATION_API_KEY`, (b) your approval of the initial spend.
   Dry-run requests are prepared (9.2k–13.5k prompt tokens each, `max_tokens` 16k).
 * WSL/Linux EMBOSS: WSL is not installed; installing it is a system change (not done). MSYS2 used instead.
-* SequenceLab is registered but not yet exposed in the REA-Lab UI (planned; project left untouched).
+* SequenceLab is registered but not yet exposed in the LocalBench UI (planned; project left untouched).
 * Galaxy importer is a prototype: Cheetah templates not executed; `<conditional>`/`<repeat>` flattened.
 
 ## 5. Scientific limitations
@@ -92,15 +92,15 @@ conservative per-tool enforcement (worst case × 1.25, failed calls counted).
 ## 9. Exact commands to resume
 
 ```bash
-cd D:/Claude/claude-code/bitirme/REA-Lab
+cd D:/Claude/claude-code/bitirme/LocalBench
 ```
 
 ```bash
-PYTHONPATH=engine .venv/Scripts/python.exe -m rea.cli status
+PYTHONPATH=engine .venv/Scripts/python.exe -m localbench.cli status
 ```
 
 ```bash
-PYTHONPATH=engine .venv/Scripts/python.exe -m rea.cli resume
+PYTHONPATH=engine .venv/Scripts/python.exe -m localbench.cli resume
 ```
 
 ```bash
@@ -114,12 +114,12 @@ PYTHONPATH=engine .venv/Scripts/python.exe -m rea.cli resume
 After you approve spending (example for pepstats):
 
 ```bash
-PYTHONPATH=engine .venv/Scripts/python.exe -m rea.cli research approve pepstats --by "<your name>"
+PYTHONPATH=engine .venv/Scripts/python.exe -m localbench.cli research approve pepstats --by "<your name>"
 ```
 
 ```bash
-PYTHONPATH=engine .venv/Scripts/python.exe -m rea.cli research send pepstats research/emboss.pepstats/calls/001.request.json
+PYTHONPATH=engine .venv/Scripts/python.exe -m localbench.cli research send pepstats research/emboss.pepstats/calls/001.request.json
 ```
 (requires `ABLITERATION_API_KEY` in the environment and `"paid_calls_enabled": true` in `config/abliteration.json`.
 First fetch prices — read-only, not an inference call — and re-run `research prepare <tool>` to get the cost
-estimate: `PYTHONPATH=engine .venv/Scripts/python.exe -m rea.cli research prices`.)
+estimate: `PYTHONPATH=engine .venv/Scripts/python.exe -m localbench.cli research prices`.)

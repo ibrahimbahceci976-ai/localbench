@@ -20,11 +20,11 @@ import json
 
 import pytest
 
-from rea import crosscheck, evidence
-from rea.fsutil import ROOT
-from rea.native import assembly, examples_data
-from rea.native import restriction as rx
-from rea.native.base import ToolError
+from localbench import crosscheck, evidence
+from localbench.fsutil import ROOT
+from localbench.native import assembly, examples_data
+from localbench.native import restriction as rx
+from localbench.native.base import ToolError
 
 GOLDEN = ROOT / "references" / "golden" / "native" / "assembly_pydna.json"
 GIBSON = {"method": "gibson", "product_topology": "circular", "min_overlap": 15,
@@ -366,7 +366,7 @@ def test_the_golden_gate_result_carries_the_enzyme_specific_keys_and_the_fidelit
 
 def test_the_spec_declares_the_golden_and_the_honest_status():
     spec = assembly.TOOL.spec
-    assert spec.id == "native.assembly" and spec.backend == "python:rea.native.assembly"
+    assert spec.id == "native.assembly" and spec.backend == "python:localbench.native.assembly"
     assert {p.name for p in spec.params} == {"fragments", "method", "product_topology", "min_overlap",
                                              "enzyme", "fragments_circular", "allow_flip", "na_mm"}
     assert (ROOT / assembly.TOOL.validation["golden"]).exists()
@@ -389,7 +389,7 @@ def test_the_frozen_pydna_golden_still_describes_this_engine():
     """Replays every golden case through the engine and compares it with the recorded engine *and* pydna
     answer, including the rotation-independent product hash."""
     doc = json.loads(GOLDEN.read_text(encoding="utf-8"))
-    assert doc["schema"] == "rea-lab.assembly-golden" and doc["schema_version"] == 1
+    assert doc["schema"] == "localbench.assembly-golden" and doc["schema_version"] == 1
     assert doc["oracle"]["name"] == "pydna" and doc["summary"]["disagreements"] == []
     assert doc["summary"]["cases"] == len(doc["cases"]) >= 6
     assert doc["summary"]["engine_version"] == assembly.TOOL.spec.version

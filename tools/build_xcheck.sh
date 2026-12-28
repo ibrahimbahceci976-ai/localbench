@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build EMBOSS transeq + revseq ONLY as cross-check references for the UI's client-side DNA transforms
-# (reverse complement, translation). They are not registered as REA-Lab tools.
+# (reverse complement, translation). They are not registered as LocalBench tools.
 # Run with: powershell -File tools\msys.ps1 "bash tools/build_xcheck.sh"
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

@@ -1,4 +1,4 @@
-/* REA Lab — restriction digest + virtual gel panel (lives inside the map view).
+/* LocalBench — restriction digest + virtual gel panel (lives inside the map view).
 
    Who computes what:
      - Every cut position, fragment and band comes from the engine (native.restriction), through the normal
@@ -8,7 +8,7 @@
      - The cut sites drawn on the plasmid map are the engine's hits, handed to SeqViz as ordinary
        annotations. The viewer still gets enzymes: [], so its own site search stays off.
 
-   Coordinate conventions, taken from engine/rea/native/restriction.py:
+   Coordinate conventions, taken from engine/localbench/native/restriction.py:
      - hit.start / hit.end are 1-based inclusive over the recognition site; on a circular molecule
        hit.end may run past the sequence length (the site crosses the origin).
      - hit.cut_top is 0-based "between bases"; result.cuts reports it 1-based, i.e. the cut lies before
@@ -21,7 +21,7 @@
    Pure helpers (dgParseEnzymes, dgCutAnnotations, dgEnzymeColor, dgGelGeometry, dgGelSvg, dgFragmentRows,
    dgSummary) are tested in node: tests/test_digest_panel.py. */
 
-const DG_KEY = "rea-lab-digest-v1";
+const DG_KEY = "localbench-digest-v1";
 const DG = Object.assign({ enzymes: "EcoRI,HindIII,BamHI", ladder: "1kb", minVisible: 20, open: true, map: true },
   (() => { try { return JSON.parse(localStorage.getItem(DG_KEY)) || {}; } catch (e) { return {}; } })());
 // not persisted
@@ -216,9 +216,11 @@ async function dgRun(d) {
       throw Object.assign(new Error(trMsg((j.error_detail || {}).message || j.error || "iş tamamlanamadı")),
         { field: (j.error_detail || {}).field || null });
     }
-    DGX.res = j.results; DGX.job = j.id; DGX.key = dgDocKey(d); DGX.err = null;
+    DGX.res = j.results;
+    DGX.ev = j.evidence || null;
+    DGX.evErr = j.evidence_error || null; DGX.job = j.id; DGX.key = dgDocKey(d); DGX.err = null;
   } catch (e) {
-    DGX.res = null; DGX.job = null; DGX.key = "";
+    DGX.res = null; DGX.ev = null; DGX.evErr = null; DGX.job = null; DGX.key = "";
     DGX.err = { message: e.message, field: e.field || null };
   } finally {
     DGX.busy = false; PMX.drawn = "";
@@ -283,6 +285,7 @@ function renderDigest(d) {
     <p class="dg-sum">${esc(dgSummary(res))}</p>
     ${(res.warnings || []).length ? `<div class="warns" role="status">
       <ul>${res.warnings.map(w => `<li>${esc(trMsg(w))}</li>`).join("")}</ul></div>` : ""}
+    ${verifStrip(DGX.job, DGX.ev, DGX.evErr)}
     <div class="dg-wrap">
       <figure class="dg-gel">${dgGelSvg(res)}
         <figcaption class="muted">${esc(res.gel.model)}${(res.gel.range_bp || []).length
@@ -310,7 +313,6 @@ function renderDigest(d) {
     <div class="row dg-exp">
       <button class="btn ghost sm" id="dg-svg">Jel SVG indir</button>
       ${DGX.job ? `<a class="btn ghost sm" href="/api/jobs/${esc(DGX.job)}/export/csv" download>Parçalar (CSV)</a>
-        <a class="btn ghost sm" href="/api/jobs/${esc(DGX.job)}/evidence" download>Kanıt kaydı</a>
         <span class="muted mono">iş ${esc(DGX.job)}</span>` : ""}
     </div>`}
     <details class="dg-lim"><summary>Sınırlar</summary>

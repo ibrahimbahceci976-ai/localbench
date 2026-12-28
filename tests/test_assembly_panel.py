@@ -88,14 +88,14 @@ def post_json(base_url, path, body):
 
 
 def _pcr_result():
-    from rea.native import examples_data, pcr
+    from localbench.native import examples_data, pcr
     return pcr.TOOL.run({"template_circular": True, "min_anneal": 15, "max_product": 10000},
                         {"template": examples_data.pcr_template_fasta(),
                          "primers": examples_data.pcr_tailed_primers_fasta()})
 
 
 def _assembly_result(method="gibson"):
-    from rea.native import assembly, examples_data
+    from localbench.native import assembly, examples_data
     if method == "gibson":
         return assembly.TOOL.run({"method": "gibson", "product_topology": "circular", "min_overlap": 15,
                                   "fragments_circular": False, "allow_flip": True},
@@ -118,7 +118,7 @@ def test_assembly_module_is_served_in_static_and_loaded_before_app(base):
 
 
 def test_panel_computes_no_biology_itself_and_cites_verified_sources():
-    from rea import evidence
+    from localbench import evidence
     js = (STATIC / "assembly.js").read_text(encoding="utf-8")
     assert 'tool: isPcr ? "native.pcr" : "native.assembly"' in js and 'fetch("/api/jobs"' in js
     assert "/api/native/examples" in js and "/api/inventory" in js and "/api/native/enzymes" in js
@@ -150,7 +150,10 @@ def test_the_panel_publishes_one_limit_per_engine_limitation():
 def test_assembly_view_is_routed_styled_and_wired_to_inventory():
     app = (STATIC / "app.js").read_text(encoding="utf-8")
     assert 'S.view === "assembly"' in app and 'typeof renderAssembly === "function"' in app
-    assert 'data-nav="assembly"' in app and 'where === "assembly"' in app
+    # Reached from the bench, not from the rail: this tool acts on the document that is open, so it is
+    # listed by instruments() and its button carries data-ins, not data-nav. Still one click, and the
+    # route itself is unchanged.
+    assert 'id: "pcr"' in app and 'nav("assembly")' in app and 'where === "assembly"' in app
     assert "assemblyCommands" in app
     css = (STATIC / "app.css").read_text(encoding="utf-8")
     for cls in (".as-steps", ".as-pcard", ".as-kpis", ".as-order", ".as-risk-bad", ".as-risk-warn",
@@ -163,7 +166,7 @@ def test_assembly_view_is_routed_styled_and_wired_to_inventory():
 
 def test_js_limits_mirror_the_engine_limits():
     """A browser-side bound tighter than the engine's would block a legal run (and vice versa)."""
-    from rea.native import assembly, pcr
+    from localbench.native import assembly, pcr
     js = (STATIC / "assembly.js").read_text(encoding="utf-8")
     assert f"AS_MAX_TEMPLATE = {pcr.MAX_TEMPLATE}" in js
     assert f"AS_MIN_PRIMER = {pcr.MIN_PRIMER}" in js
@@ -189,7 +192,7 @@ def AS_CHOICES(js, name):
 
 
 def test_the_enzyme_list_comes_from_the_server_and_only_type_iis():
-    from rea.native import assembly
+    from localbench.native import assembly
     js = (STATIC / "assembly.js").read_text(encoding="utf-8")
     assert 'e.type === "IIS"' in js
     fallback = re.findall(r'"(\w+)"', js.split("const AS_IIS_FALLBACK = [", 1)[1].split("]", 1)[0])
@@ -220,7 +223,7 @@ def test_fasta_parsing_keeps_the_whole_header_and_the_engine_alphabet():
 
 @needs_node
 def test_js_validators_mirror_the_engine_refusals():
-    from rea.native import examples_data
+    from localbench.native import examples_data
     tpl = examples_data.pcr_template_fasta()
     fwd, rev = examples_data._pcr_footprints()
     frags = examples_data.gibson_fragments_fasta()
@@ -290,7 +293,7 @@ def test_js_validators_mirror_the_engine_refusals():
 def test_the_panel_body_is_exactly_what_the_engine_accepts(base):
     """The params the browser validator produces are posted unchanged and must run: a key the engine does
     not know is rejected by /api/jobs, so this catches a drift between panel and spec."""
-    from rea.native import examples_data
+    from localbench.native import examples_data
     fwd, rev = examples_data._pcr_footprints()
     data = run_js("""
       out.pcr = asValidatePcr({template: DATA.tpl, primers: DATA.primers, template_circular: true,
@@ -431,7 +434,7 @@ def test_only_method_preferences_reach_local_storage():
 
 @needs_node
 def test_settings_are_read_back_through_the_same_whitelist():
-    seed = {"rea-lab-assembly-v1": json.dumps({"method": "goldengate", "enzyme": "SapI", "min_overlap": 40,
+    seed = {"localbench-assembly-v1": json.dumps({"method": "goldengate", "enzyme": "SapI", "min_overlap": 40,
                                                "template": ">kacak\nACGTACGTACGT", "nonsense": 1})}
     data = run_js("out.as = {method: AS.method, enzyme: AS.enzyme, min_overlap: AS.min_overlap, "
                   "template: AS.template, nonsense: AS.nonsense === undefined ? null : AS.nonsense};",
@@ -445,7 +448,7 @@ def test_settings_are_read_back_through_the_same_whitelist():
 def test_the_two_steps_hand_work_to_each_other():
     """The reason both tools share one view: the amplicons become the assembly's fragments, and the primers
     can be sent to Primer QC without retyping."""
-    from rea.native import examples_data
+    from localbench.native import examples_data
     pcr_res = _pcr_result()
     data = run_js("""
       ASX.pcrRes = DATA.pcr;
@@ -497,7 +500,7 @@ def test_a_second_submit_is_ignored_while_a_job_runs():
 
 @needs_node
 def test_the_run_key_changes_with_every_parameter_the_engine_reads():
-    from rea.native import examples_data
+    from localbench.native import examples_data
     fwd, rev = examples_data._pcr_footprints()
     data = run_js("""
       Object.assign(AS, {template: DATA.tpl, primers: DATA.primers, template_circular: true,

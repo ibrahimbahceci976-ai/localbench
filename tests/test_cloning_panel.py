@@ -67,7 +67,7 @@ EXAMPLE_PARAMS = {"enzymes": "EcoRI,HindIII", "vector_circular": True, "insert_c
 
 def demo_result(params=None, **inputs):
     """The engine result the panel is built to display (the synthetic directional example)."""
-    from rea.native import examples_data, ligation
+    from localbench.native import examples_data, ligation
     data = {"vector": examples_data.cloning_vector_sequence(), "insert": examples_data.insert_sequence()}
     data.update(inputs)
     return ligation.TOOL.run(dict(params or EXAMPLE_PARAMS), data)
@@ -237,13 +237,13 @@ def test_the_enzyme_box_uses_the_shared_catalogue_parser_and_the_same_ceiling():
 
 
 def test_the_panel_ceiling_is_the_engine_ceiling():
-    from rea.native import restriction
+    from localbench.native import restriction
     js = (STATIC / "cloning.js").read_text(encoding="utf-8")
     assert f"CL_MAX_ENZYMES = {restriction.MAX_ENZYMES};" in js
 
 
 def test_the_panel_lists_at_least_the_limits_the_engine_declares():
-    from rea import evidence
+    from localbench import evidence
     engine = evidence.NATIVE_LIMITATIONS["native.ligation"]
     js = (STATIC / "cloning.js").read_text(encoding="utf-8")
     listed = js.split("const CL_LIMITS = [", 1)[1].split("\n];", 1)[0]

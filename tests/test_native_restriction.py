@@ -9,9 +9,9 @@ import pytest
 from Bio.Restriction import RestrictionBatch
 from Bio.Seq import Seq
 
-from rea.fsutil import ROOT
-from rea.native import restriction as rx
-from rea.native.base import ToolError
+from localbench.fsutil import ROOT
+from localbench.native import restriction as rx
+from localbench.native.base import ToolError
 
 NAMES = sorted(rx.ENZYMES)
 RNG_SEED = 20261222
@@ -37,7 +37,7 @@ def random_dna(n: int, rng: random.Random) -> str:
 
 
 def test_golden_provenance_covers_every_enzyme():
-    assert GOLDEN["oracle"].startswith("Biopython") and GOLDEN["schema"] == "rea-lab.restriction-golden"
+    assert GOLDEN["oracle"].startswith("Biopython") and GOLDEN["schema"] == "localbench.restriction-golden"
     assert GOLDEN["enzymes"] == NAMES
     assert len(GOLDEN["cases"]) == len(NAMES) * 6            # 3 sequences x linear/circular per enzyme
 
@@ -203,7 +203,7 @@ def test_tool_contract_prepare_run_table_evidence():
     names = {e["name"] for e in t.evidence_results(res)}
     assert names == {"cut_positions", "fragments", "fragment_sizes"}
     env = t.envelope({"enzymes": "EcoRI, HindIII"}, res, warnings)
-    assert env["tool"] == "native.restriction" and env["schema"] == "rea-lab.native-result"
+    assert env["tool"] == "native.restriction" and env["schema"] == "localbench.native-result"
     assert "Biopython" in " ".join(t.references) and t.validation["test"] == "tests/test_native_restriction.py"
 
 
@@ -247,9 +247,9 @@ def test_enzyme_names_are_case_insensitive_and_deduplicated():
 
 
 def test_registered_as_a_native_tool():
-    from rea.native import registry
+    from localbench.native import registry
     assert "native.restriction" in registry.ids()
     spec = registry.describe("native.restriction")
-    assert spec["backend"] == "python:rea.native.restriction"
+    assert spec["backend"] == "python:localbench.native.restriction"
     assert [p["name"] for p in spec["params"]][:2] == ["sequence", "enzymes"]
     assert spec["interface"]["inputs"] == ["sequence"]

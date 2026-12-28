@@ -8,15 +8,15 @@ REA, kodlama ajanlarına (Claude Code, Codex, Cursor…) MCP sunucusu + CLI olar
 aracıdır: ikili dosyaları, Electron/JavaScript uygulamalarını, .NET derlemelerini ve web sitelerini inceler, her
 sonucu kanıt kaydıyla (Evidence: authority, limitations, coverage, unknowns) döndürür. Biyoinformatik aracı değildir.
 
-## REA-Lab'e nasıl entegre edildi (2026-12-06)
+## LocalBench'e nasıl entegre edildi (2026-12-06)
 1. **Kanıt katmanı tasarımı (P1).** `engine/rea/evidence.py` REA'nın kanıt disiplinini biyoinformatiğe uyarlar:
    her analizde araç/sürüm, girdi hash'i, parametreler, birimli sonuçlar, uyarılar, sınırlılıklar, bilinmeyenler ve
-   **yalnızca gerçekten yürütülmüş** bağımsız kontrollere dayanan doğrulama durumu. Alan adları ve kurallar REA-Lab'e
+   **yalnızca gerçekten yürütülmüş** bağımsız kontrollere dayanan doğrulama durumu. Alan adları ve kurallar LocalBench'e
    özgüdür; REA'dan **kod kopyalanmadı**.
 2. **Alan muhasebesi (P0).** REA'nın `rea-artifact-format` rehberindeki "gözlenen / çıkarılan / bilinmeyen alanları ayır,
    sınırlı oku, opak baytları adlandırma" ilkesi, `engine/rea/formats.py` içindeki korunan/desteklenmeyen/bilinmeyen/
    kaybolan raporuna ve SnapGene paket yürüyücüsünün sınır denetimlerine uygulandı.
-3. **Ürüne eklenmedi.** REA çalışma zamanı REA-Lab paketine girmez: REA-Lab'in görevi biyolojik dizi analizi; REA ise
+3. **Ürüne eklenmedi.** REA çalışma zamanı LocalBench paketine girmez: LocalBench'in görevi biyolojik dizi analizi; REA ise
    yazılım incelemesi içindir.
 
 ## Neden REA CLI/MCP bu turda kurulmadı
@@ -27,12 +27,12 @@ sonucu kanıt kaydıyla (Evidence: authority, limitations, coverage, unknowns) d
   REA'yı SnapGene/Benchling gibi kapalı ürünleri incelemek için kullanmak bu kuralı ihlal eder; **yapılmamalı**.
 
 ## İsterseniz (geliştirici aracı olarak, kendi kararınızla)
-Node'u ≥ 24.22.1 sürümüne yükseltip REA'yı **REA-Lab deposunun dışında** bir klasörden kurabilirsiniz:
+Node'u ≥ 24.22.1 sürümüne yükseltip REA'yı **LocalBench deposunun dışında** bir klasörden kurabilirsiniz:
 
 ```powershell
 npx rea-agents@7.0.0 setup
 ```
 
-Uygun kullanım örnekleri: REA-Lab'in kendi derlenmiş EMBOSS ikililerini (`references/emboss-6.6.0/bin/*.exe`) veya
+Uygun kullanım örnekleri: LocalBench'in kendi derlenmiş EMBOSS ikililerini (`references/emboss-6.6.0/bin/*.exe`) veya
 Mol* paketini (`applications/web/static/vendor/molstar/molstar.js`) incelemek — yani yalnızca açık kaynak ve kendi
 derlediğiniz yazılım. Kurulum ajan yapılandırmanızı değiştirir; önce yedek alır.

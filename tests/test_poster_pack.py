@@ -26,8 +26,8 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
 
-from rea import crosscheck, evidence  # noqa: E402
-from rea.native import registry  # noqa: E402
+from localbench import crosscheck, evidence  # noqa: E402
+from localbench.native import registry  # noqa: E402
 
 POSTER = ROOT / "reports" / "poster"
 
@@ -131,12 +131,16 @@ def pack():
 
 
 def test_pack_covers_every_tool_and_counts_its_own_totals(pack):
-    assert pack["schema"] == "rea-lab.poster-pack"
+    assert pack["schema"] == "localbench.poster-pack"
     assert [r["id"] for r in pack["native"]] == sorted(registry.ids())
     t = pack["totals"]
     assert t["tools"] == len(pack["native"]) == len(registry.ids())
     assert t["live_crosscheck"] == sum(1 for r in pack["native"] if r["crosscheck"])
-    assert t["golden_files"] == len({r["golden"] for r in pack["native"]})
+    # Golden *documents*, not distinct values of the field: native.codon records its expectations inside its
+    # own test, so its "golden" names tests/test_codon.py. Counting every value gave 14 where 13 JSON files
+    # exist, and the poster printed that 14 (26 Dec 2026 audit). Both sides now count the same thing.
+    assert t["golden_files"] == len({r["golden"] for r in pack["native"] if r["golden"].endswith(".json")})
+    assert t["golden_files"] == len(list((ROOT / "references" / "golden" / "native").glob("*.json")))
     assert t["emboss_cases"] == sum(r["cases"] for r in pack["emboss"])
     assert t["suite"] >= t["tests"] > 0
 

@@ -1,5 +1,5 @@
 {
- "schema": "rea-lab.protocol",
+ "schema": "localbench.protocol",
  "schema_version": "1.0.0",
  "pack_type": "wetlab",
  "id": "agaroz_jel",

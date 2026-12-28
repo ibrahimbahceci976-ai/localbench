@@ -18,10 +18,10 @@ import json
 
 import pytest
 
-from rea import abif, crosscheck, evidence
-from rea.fsutil import ROOT
-from rea.native import examples_data, registry, sanger
-from rea.native.base import ToolError
+from localbench import abif, crosscheck, evidence
+from localbench.fsutil import ROOT
+from localbench.native import examples_data, registry, sanger
+from localbench.native.base import ToolError
 
 REAL = ROOT / "tests" / "data" / "abi"
 needs_real = pytest.mark.skipif(not (REAL / "3730.ab1").exists(), reason="real .ab1 test data not present")
@@ -307,7 +307,7 @@ def test_the_crosscheck_reports_not_run_rather_than_a_false_disagreement(demo_b6
 def test_the_frozen_golden_reproduces_every_case_and_its_oracles():
     pytest.importorskip("Bio")
     doc = json.loads(GOLDEN.read_text(encoding="utf-8"))
-    assert doc["schema"] == "rea-lab.sanger-golden" and doc["cases"]
+    assert doc["schema"] == "localbench.sanger-golden" and doc["cases"]
     assert doc["summary"]["disagreements"] == [] and doc["summary"]["unverified_invariants"] == []
     seen = 0
     for case in doc["cases"]:

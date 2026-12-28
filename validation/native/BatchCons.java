@@ -5,7 +5,7 @@ import jalview.datamodel.Sequence;
 import jalview.datamodel.SequenceI;
 
 /**
- * Oracle harness (REA-Lab validation only; Jalview is not a REA-Lab dependency).
+ * Oracle harness (LocalBench validation only; Jalview is not a LocalBench dependency).
  * Runs the shipped Jalview 2.11.5.3 Conservation class on many alignments in one JVM.
  * stdin: one case per line, "maxGapPct<TAB>seq1,seq2,..."; stdout: the consensus symbol string per line.
  * Usage: java -cp jalview-all.jar;<dir> BatchCons < cases.tsv

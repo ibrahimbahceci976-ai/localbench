@@ -1,7 +1,7 @@
 # Örnek veri setleri (akademik değerlendirme için)
 
 Bu klasördeki her dosya uygulamaya yapıştırılabilir ya da sürükle-bırak ile yüklenebilir.
-Aşağıdaki "beklenen" değerler elle yazılmadı: `tools/make_examples.py` dosyaları REA-Lab motorundan
+Aşağıdaki "beklenen" değerler elle yazılmadı: `tools/make_examples.py` dosyaları LocalBench motorundan
 (EMBOSS 6.6.0 referans arka ucu) geçirip sonucu `EXPECTED.json` dosyasına kaydetti. Aynı komut yeniden
 çalıştırıldığında aynı sayılar çıkmalıdır:
 
@@ -11,7 +11,7 @@ Aşağıdaki "beklenen" değerler elle yazılmadı: `tools/make_examples.py` dos
 
 ## Kitaplık kaydı: `manifest.json`
 
-Dosyaların yanında `manifest.json` duruyor (şema `rea-lab.examples`). Uygulama örnek listesini oradan
+Dosyaların yanında `manifest.json` duruyor (şema `localbench.examples`). Uygulama örnek listesini oradan
 okuyor: başlangıç ekranındaki hazır örnekler, Protokol sekmesindeki örnek seçicisi ve protokol
 paketinin adımları hep aynı kayda bakıyor. **Yeni örnek eklemek için** dosyayı bu klasöre koymak ve
 manifest'e bir kayıt yazmak yeterli; arayüzde ya da sunucuda değişiklik gerekmiyor. Kaydın alanları:
@@ -64,5 +64,5 @@ yenilenmezse testler bunu yakalıyor (`tests/test_protocols.py`).
 
 ## Primer tasarımı örnekleri
 
-Primer tasarımı ayrı SequenceLab uygulamasındadır; örnekleri `../sequencelab-validation/examples/`
+Primer tasarımı ayrı SequenceLab uygulamasındadır (**yayımlanmamış ayrı depo**); örnekleri `../sequencelab-validation/examples/`
 klasöründe (`ornek1_basit`, `ornek2_hedefli`, `ornek3_dislanan_bolge`).

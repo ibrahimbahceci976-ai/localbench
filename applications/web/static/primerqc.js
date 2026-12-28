@@ -1,4 +1,4 @@
-/* REA-Lab — offline primer secondary-structure QC view ("Primer QC").
+/* LocalBench — offline primer secondary-structure QC view ("Primer QC").
 
    Who computes what:
      - Every Tm, GC%, ΔG, helix, loop, hairpin, self-dimer, cross-dimer and 3'-end structure comes from the
@@ -14,7 +14,7 @@
    Pure helpers (pqNum, pqStrictNum, pqFasta, pqReady, pqValidateParams, pqCountPrimers, pqSummary,
    pqDiagram, pqLoadSequence, primerqcCommands) are tested in node: tests/test_primerqc_panel.py. */
 
-const PQ_KEY = "rea-lab-primerqc-v1";
+const PQ_KEY = "localbench-primerqc-v1";
 const PQ_SETTING_KEYS = ["assay", "temp_c", "na_mm", "dnac1_nm", "dnac2_nm", "min_stem_bp", "min_loop_nt",
                          "hairpin_dg_limit", "dimer_dg_limit", "dimer_3p_dg_limit", "amplicon_bp"];
 const PQ_MAX_LEN = 100;          // mirrors primerqc.MAX_LEN
@@ -250,7 +250,7 @@ function pqLoadSequence(fasta) {
   PQ.primers = pqFasta(fasta);
   PQX.runSeq += 1;
   PQX.err = null;
-  PQX.res = null;
+  PQX.res = null; PQX.ev = null; PQX.evErr = null;
   PQX.job = null;
   PQX.key = "";
 }
@@ -282,7 +282,7 @@ async function pqLoadExample(which) {
     PQ.primers = ex.inputs.primers;
     if (ex.params) for (const k of PQ_SETTING_KEYS) if (k in ex.params) PQ[k] = ex.params[k];
     PQX.runSeq += 1;
-    PQX.res = null;
+    PQX.res = null; PQX.ev = null; PQX.evErr = null;
     PQX.job = null;
     PQX.key = "";
     PQX.err = null;
@@ -378,12 +378,14 @@ async function pqRun() {
       );
     }
     PQX.res = j.results;
+    PQX.ev = j.evidence || null;
+    PQX.evErr = j.evidence_error || null;
     PQX.job = j.id;
     PQX.key = v.fasta + "\u0000" + JSON.stringify(v.params);
     PQX.err = null;
   } catch (e) {
     if (seq !== PQX.runSeq) return;
-    PQX.res = null;
+    PQX.res = null; PQX.ev = null; PQX.evErr = null;
     PQX.job = null;
     PQX.key = "";
     PQX.err = { message: e.message || String(e), field: e.field || null };
@@ -522,6 +524,8 @@ function renderPrimerqc() {
           ${r.amplicon ? `<span class="badge ${r.amplicon.within_band ? "ok" : "warn"}">Amplikon ${pqEsc(r.amplicon.length_bp)} bp (${pqEsc(r.amplicon.band_bp[0])}–${pqEsc(r.amplicon.band_bp[1])})</span>` : ""}
         </div>
       </div>
+      ${verifStrip(PQX.job, PQX.ev, PQX.evErr)}
+
 
       ${flagRows ? `<div class="pq-sec">
         <h4>İşaretler (tavsiye eşikleri)</h4>
@@ -555,7 +559,6 @@ function renderPrimerqc() {
         <a class="btn ghost sm" href="/api/jobs/${pqEsc(encodeURIComponent(PQX.job || ""))}/file/structures.txt" download>Yapı diyagramları (TXT)</a>
         <a class="btn ghost sm" href="/api/jobs/${pqEsc(encodeURIComponent(PQX.job || ""))}/export/csv" download>Primer tablosu (CSV)</a>
         <a class="btn ghost sm" href="/api/jobs/${pqEsc(encodeURIComponent(PQX.job || ""))}/export/json" download>Sonuç (JSON)</a>
-        <a class="btn ghost sm" href="/api/jobs/${pqEsc(encodeURIComponent(PQX.job || ""))}/evidence" download>Kanıt kaydı</a>
         <a class="btn ghost sm" href="/api/jobs/${pqEsc(encodeURIComponent(PQX.job || ""))}/report" target="_blank" rel="noopener">Koşu raporu</a>
         <span class="muted mono">iş ${pqEsc(PQX.job)}</span>
       </div>`;

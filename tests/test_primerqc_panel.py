@@ -39,7 +39,7 @@ needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node not a
 def run_js(expr, seed_local=None, files=("primerqc.js",), prelude=PRELUDE):
     loads = ";".join(
         f"vm.runInContext(fs.readFileSync({json.dumps(str(STATIC / f))},'utf8'),ctx)"
-        for f in ("seqtools.js",) + tuple(files)
+        for f in ("seqtools.js", "labkit.js") + tuple(files)
     )
     js = f"""
 const vm=require('vm'),fs=require('fs');
@@ -73,7 +73,7 @@ def post_json(base_url, path, body):
 
 
 def _engine_result(params=None):
-    from rea.native import examples_data, primerqc
+    from localbench.native import examples_data, primerqc
     inp, _ = primerqc.TOOL.prepare(params or {}, {"primers": examples_data.primerqc_demo_fasta()})
     return primerqc.TOOL.run(params or {}, inp)
 
@@ -91,7 +91,7 @@ def test_primerqc_module_is_served_in_static_and_loaded_before_app(base):
 
 
 def test_panel_computes_no_biology_and_cites_verified_dois():
-    from rea import evidence
+    from localbench import evidence
     js = (STATIC / "primerqc.js").read_text(encoding="utf-8")
     assert 'tool: "native.primerqc"' in js and 'fetch("/api/jobs"' in js
     assert "/api/native/examples" in js and "/api/inventory" in js
@@ -108,7 +108,10 @@ def test_panel_computes_no_biology_and_cites_verified_dois():
 def test_primerqc_view_is_routed_styled_and_wired_to_inventory():
     app = (STATIC / "app.js").read_text(encoding="utf-8")
     assert 'S.view === "primerqc"' in app and 'typeof renderPrimerqc === "function"' in app
-    assert 'data-nav="primerqc"' in app and 'where === "primerqc"' in app
+    # Reached from the bench, not from the rail: this tool acts on the document that is open, so it is
+    # listed by instruments() and its button carries data-ins, not data-nav. Still one click, and the
+    # route itself is unchanged.
+    assert 'id: "pqc"' in app and 'nav("primerqc")' in app and 'where === "primerqc"' in app
     assert "primerqcCommands" in app
     css = (STATIC / "app.css").read_text(encoding="utf-8")
     for cls in (".pq-struct", ".pq-dia", ".pq-pcard", ".pq-badges .badge"):
@@ -119,7 +122,7 @@ def test_primerqc_view_is_routed_styled_and_wired_to_inventory():
 
 def test_js_validator_mirrors_the_engine_parameter_windows():
     """A browser-side bound that is tighter than the engine's would block a legal run (and vice versa)."""
-    from rea.native import primerqc
+    from localbench.native import primerqc
     js = (STATIC / "primerqc.js").read_text(encoding="utf-8")
     assert f"PQ_MAX_LEN = {primerqc.MAX_LEN}" in js
     assert f"PQ_MIN_LEN = {primerqc.MIN_SCAN_LEN}" in js
@@ -186,7 +189,7 @@ def test_js_validators_and_summary_on_real_engine_result():
 
 @needs_node
 def test_privacy_primer_sequence_never_written_to_localstorage():
-    stale = {"rea-lab-primerqc-v1": json.dumps({"assay": "qpcr", "na_mm": 80,
+    stale = {"localbench-primerqc-v1": json.dumps({"assay": "qpcr", "na_mm": 80,
                                                 "primers": ">gizli\nACGTACGTSECRET"})}
     data = run_js("""
       out.loadedPrimers = PQ.primers;
@@ -479,8 +482,8 @@ def test_http_primerqc_example_job_files_evidence_and_error_handling(base):
 
 def test_http_three_primers_are_refused_by_engine_and_panel_alike(base):
     """The panel caps at two records; the engine must agree so the cap is not a browser-only rule."""
-    from rea.native import primerqc
-    from rea.native.base import ToolError
+    from localbench.native import primerqc
+    from localbench.native.base import ToolError
     three = ">a\nACGTACGTACGTACGTACGT\n>b\nACGTACGTACGTACGTACGT\n>c\nACGTACGTACGTACGTACGT\n"
     with pytest.raises(ToolError) as exc:
         primerqc.TOOL.prepare({}, {"primers": three})

@@ -1,5 +1,5 @@
 {
-  "schema": "rea-lab.blast-golden",
+  "schema": "localbench.blast-golden",
   "schema_version": 1,
   "blast_version": "2.17.0+",
   "oracle": {
@@ -43,7 +43,7 @@
         "no_hit"
       ],
       "command": "blastn -query query.fasta -db realdb -outfmt 6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore qlen slen sstrand qseq sseq -evalue 1e-05 -max_target_seqs 50 -num_threads 1 -task blastn -strand both -dust yes",
-      "makeblastdb_command": "makeblastdb -in subject.fasta -dbtype nucl -out realdb -title rea-lab-subject -parse_seqids -hash_index",
+      "makeblastdb_command": "makeblastdb -in subject.fasta -dbtype nucl -out realdb -title localbench-subject -parse_seqids -hash_index",
       "queries": [
         {
           "id": "ornek_sorgu_tam",
@@ -298,7 +298,7 @@
         "no_hit"
       ],
       "command": "blastn -query query.fasta -db realdb -outfmt 6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore qlen slen sstrand qseq sseq -evalue 1e-05 -max_target_seqs 50 -num_threads 1 -task blastn-short -strand both -dust yes",
-      "makeblastdb_command": "makeblastdb -in subject.fasta -dbtype nucl -out realdb -title rea-lab-subject -parse_seqids -hash_index",
+      "makeblastdb_command": "makeblastdb -in subject.fasta -dbtype nucl -out realdb -title localbench-subject -parse_seqids -hash_index",
       "queries": [
         {
           "id": "ornek_sorgu_tam",
@@ -516,7 +516,7 @@
         "short_query_task"
       ],
       "command": "blastn -query query.fasta -db realdb -outfmt 6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore qlen slen sstrand qseq sseq -evalue 1e-05 -max_target_seqs 50 -num_threads 1 -task megablast -strand both -dust yes",
-      "makeblastdb_command": "makeblastdb -in subject.fasta -dbtype nucl -out realdb -title rea-lab-subject -parse_seqids -hash_index",
+      "makeblastdb_command": "makeblastdb -in subject.fasta -dbtype nucl -out realdb -title localbench-subject -parse_seqids -hash_index",
       "queries": [
         {
           "id": "ornek_sorgu_tam",
@@ -694,7 +694,7 @@
         "low_coverage"
       ],
       "command": "blastn -query query.fasta -db realdb -outfmt 6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore qlen slen sstrand qseq sseq -evalue 1e-05 -max_target_seqs 50 -num_threads 1 -task blastn -strand plus -dust yes",
-      "makeblastdb_command": "makeblastdb -in subject.fasta -dbtype nucl -out realdb -title rea-lab-subject -parse_seqids -hash_index",
+      "makeblastdb_command": "makeblastdb -in subject.fasta -dbtype nucl -out realdb -title localbench-subject -parse_seqids -hash_index",
       "queries": [
         {
           "id": "ornek_sorgu_tam",
@@ -910,7 +910,7 @@
         "no_hit"
       ],
       "command": "blastn -query query.fasta -db realdb -outfmt 6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore qlen slen sstrand qseq sseq -evalue 1e-05 -max_target_seqs 50 -num_threads 1 -task blastn -strand both -dust yes",
-      "makeblastdb_command": "makeblastdb -in subject.fasta -dbtype nucl -out realdb -title rea-lab-subject -parse_seqids -hash_index",
+      "makeblastdb_command": "makeblastdb -in subject.fasta -dbtype nucl -out realdb -title localbench-subject -parse_seqids -hash_index",
       "queries": [
         {
           "id": "ornek_sorgu_tam",
@@ -1122,7 +1122,7 @@
       "queries_without_hit": [],
       "risks": [],
       "command": "blastp -query query.fasta -db realdb -outfmt 6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore qlen slen qseq sseq -evalue 1e-05 -max_target_seqs 50 -num_threads 1 -seg yes",
-      "makeblastdb_command": "makeblastdb -in subject.fasta -dbtype prot -out realdb -title rea-lab-subject -parse_seqids -hash_index",
+      "makeblastdb_command": "makeblastdb -in subject.fasta -dbtype prot -out realdb -title localbench-subject -parse_seqids -hash_index",
       "queries": [
         {
           "id": "ornek_sorgu_protein",
@@ -1359,7 +1359,7 @@
       "queries_without_hit": [],
       "risks": [],
       "command": "blastp -query query.fasta -db realdb -outfmt 6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore qlen slen qseq sseq -evalue 1e-05 -max_target_seqs 50 -num_threads 1 -seg yes",
-      "makeblastdb_command": "makeblastdb -in subject.fasta -dbtype prot -out realdb -title rea-lab-subject -parse_seqids -hash_index",
+      "makeblastdb_command": "makeblastdb -in subject.fasta -dbtype prot -out realdb -title localbench-subject -parse_seqids -hash_index",
       "queries": [
         {
           "id": "ornek_sorgu_protein",
@@ -1442,7 +1442,7 @@
         "truncated_target_list"
       ],
       "command": "blastp -query query.fasta -db realdb -outfmt 6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore qlen slen qseq sseq -evalue 1e-05 -max_target_seqs 1 -num_threads 1 -seg yes",
-      "makeblastdb_command": "makeblastdb -in subject.fasta -dbtype prot -out realdb -title rea-lab-subject -parse_seqids -hash_index",
+      "makeblastdb_command": "makeblastdb -in subject.fasta -dbtype prot -out realdb -title localbench-subject -parse_seqids -hash_index",
       "queries": [
         {
           "id": "ornek_sorgu_protein",

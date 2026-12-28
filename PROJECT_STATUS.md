@@ -1,12 +1,12 @@
-# REA-Lab — PROJECT STATUS
+# LocalBench — PROJECT STATUS
 
-_Generated 2026-12-23T13:09:26+00:00 by `python -m rea.cli project-status` (PYTHONPATH=engine). Read this first._
+_Generated 2026-12-23T13:09:26+00:00 by `python -m localbench.cli project-status` (PYTHONPATH=engine). Read this first._
 
 ## Where things are
-* Engine: `engine/rea` · Web app: `applications/web` · Tests: `tests` · Reports: `reports` · Library: `library`
+* Engine: `engine/localbench` · Web app: `applications/web` · Tests: `tests` · Reports: `reports` · Library: `library`
 * EMBOSS reference: `references/emboss-6.6.0/bin` (rebuild: `powershell -File tools\msys.ps1 "bash tools/build_emboss.sh"`)
 * State DB: `research/state.db` · checkpoints: `checkpoints/*.json` · golden: `references/golden/emboss`
-* Existing SequenceLab project (read-only, registered): `../sequencelab-validation`
+* Existing SequenceLab project (read-only, registered, **not published with this repository**): `../sequencelab-validation`
 
 ## Tool pipeline
 
@@ -40,8 +40,8 @@ _Generated 2026-12-23T13:09:26+00:00 by `python -m rea.cli project-status` (PYTH
 * rea-reverse-engineer-anything (design reference, not shipped): 7.0.0 (commit dc9d6d3fe95ccce255aafa2b38352e9607a1f962) (https://github.com/morluto/rea)
 
 ## Next actions (need the user)
-1. Approve research spend per tool: set `ABLITERATION_API_KEY`, set `paid_calls_enabled: true` in `config/abliteration.json`, run `rea.cli research approve <tool> --by <name>`.
-2. Then: `rea.cli research send <tool> research/emboss.<tool>/calls/001.request.json`, validate with `validation/compare_impl.py`.
+1. Approve research spend per tool: set `ABLITERATION_API_KEY`, set `paid_calls_enabled: true` in `config/abliteration.json`, run `localbench.cli research approve <tool> --by <name>`.
+2. Then: `localbench.cli research send <tool> research/emboss.<tool>/calls/001.request.json`, validate with `validation/compare_impl.py`.
 
 ## Recent events
 * 2026-11-17T21:54:47+00:00 [decision] research User chose to wait: Abliteration research spend not approved (2026-11-18); paid calls stay disabled

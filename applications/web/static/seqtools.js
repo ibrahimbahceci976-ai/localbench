@@ -1,4 +1,4 @@
-/* REA Lab — pure sequence helpers shared by the browser UI and the node cross-check test
+/* LocalBench — pure sequence helpers shared by the browser UI and the node cross-check test
    (validation/ui_transforms_xcheck.py runs these against EMBOSS revseq / transeq).
    Nothing here talks to the network. */
 (function (root, factory) {
@@ -71,7 +71,7 @@
       so 'TC' still gives S and 'C' gives X.
       Ambiguous codons translate only when every expansion gives the same residue (e.g. GCN -> A);
       otherwise 'X'. EMBOSS's table heuristic assigns a few multiply-ambiguous codons (e.g. MGN -> R,
-      YTN -> L) that are not unique; REA Lab deliberately reports X there (see UI_DESIGN_REPORT.md). */
+      YTN -> L) that are not unique; LocalBench deliberately reports X there (see UI_DESIGN_REPORT.md). */
   function translate(seq) {
     let out = "";
     let i = 0;

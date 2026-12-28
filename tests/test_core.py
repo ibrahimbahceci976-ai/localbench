@@ -6,14 +6,14 @@ import stat
 
 import pytest
 
-from rea import fsutil
-from rea.checkpoint import STAGES, Checkpoints
-from rea.registry.acd import parse_acd
-from rea.registry.catalog import ACD_DIR, Catalog
-from rea.registry.galaxy import coverage, parse_galaxy
-from rea.registry.schema import coerce
-from rea.research import abliteration as ab
-from rea.state import State
+from localbench import fsutil
+from localbench.checkpoint import STAGES, Checkpoints
+from localbench.registry.acd import parse_acd
+from localbench.registry.catalog import ACD_DIR, Catalog
+from localbench.registry.galaxy import coverage, parse_galaxy
+from localbench.registry.schema import coerce
+from localbench.research import abliteration as ab
+from localbench.state import State
 
 ROOT = fsutil.ROOT
 

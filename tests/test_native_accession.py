@@ -2,7 +2,7 @@
 
 What is asserted here, and what is deliberately not
 ---------------------------------------------------
-This tool is the one place in REA-Lab where a user is handed a public address. It must therefore be
+This tool is the one place in LocalBench where a user is handed a public address. It must therefore be
 checked twice over: once for what it computes, and once for what it refuses to do.
 
 * **No request, ever.** The hard requirement is that neither the tool nor anything it imports opens a
@@ -36,10 +36,10 @@ import socket
 
 import pytest
 
-from rea import crosscheck, evidence
-from rea.fsutil import ROOT
-from rea.native import accession
-from rea.native.base import ToolError
+from localbench import crosscheck, evidence
+from localbench.fsutil import ROOT
+from localbench.native import accession
+from localbench.native.base import ToolError
 
 GOLDEN = ROOT / "references" / "golden" / "native" / "accession_records.json"
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -61,7 +61,7 @@ def run(accessions, record="", **params):
 
 # ---------------------------------------------------------------- the no-network guarantee
 def test_no_network_client_is_imported_or_reachable():
-    src = (ROOT / "engine" / "rea" / "native" / "accession.py").read_text(encoding="utf-8")
+    src = (ROOT / "engine" / "localbench" / "native" / "accession.py").read_text(encoding="utf-8")
     # No client library, no socket, no subprocess that could fetch
     for needle in ("import requests", "import httpx", "import socket", "urllib.request", "urlopen",
                    "http.client", "ftplib", "subprocess", "webbrowser"):
@@ -108,7 +108,7 @@ def test_the_plan_is_text_and_names_each_provider_policy():
 # ---------------------------------------------------------------- identifier rules
 def test_the_frozen_classification_matches_the_published_rules():
     doc = golden()
-    assert doc["schema"] == "rea-lab.accession-golden"
+    assert doc["schema"] == "localbench.accession-golden"
     assert doc["tool"] == "native.accession" and doc["disagreements"] == []
     assert len(doc["classification"]) == 25
     for case in doc["classification"]:

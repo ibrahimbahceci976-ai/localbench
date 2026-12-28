@@ -112,7 +112,7 @@ def test_tracked_files_carries_the_source_it_should():
     tracked = BUILD.tracked_files()
     assert "applications/web/server.py" in tracked
     assert "THIRD_PARTY_NOTICES.md" in tracked
-    assert "REA-Lab.bat" not in tracked          # the developer launcher, deliberately skipped
+    assert "LocalBench.bat" not in tracked          # the developer launcher, deliberately skipped
 
 
 # --- the package explains what is missing -----------------------------------------------------------------------

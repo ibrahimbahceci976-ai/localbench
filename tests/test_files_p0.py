@@ -8,8 +8,8 @@ import subprocess
 
 import pytest
 
-from rea import formats as F
-from rea import seqio
+from localbench import formats as F
+from localbench import seqio
 
 FIX = pathlib.Path(__file__).parent / "fixtures"
 STATIC = pathlib.Path(__file__).resolve().parents[1] / "applications" / "web" / "static"
@@ -155,8 +155,8 @@ def test_snapgene_read_and_field_report():
 
 # ---------------------------------------------------------------- Sanger trace (.ab1) — read-only preview
 def test_ab1_is_sniffed_and_previewed_as_the_instrument_wrote_it():
-    from rea import abif
-    from rea.native import examples_data
+    from localbench import abif
+    from localbench.native import examples_data
     data = examples_data.sanger_demo_trace()
     assert F.sniff("ornek.ab1", data) == "abif"          # magic wins over the NUL bytes that follow it
     r = F.read_file("ornek.ab1", data)
@@ -175,7 +175,7 @@ def test_ab1_is_sniffed_and_previewed_as_the_instrument_wrote_it():
 
 
 def test_a_broken_ab1_is_reported_not_guessed():
-    from rea.native import examples_data
+    from localbench.native import examples_data
     data = examples_data.sanger_demo_trace()
     r = F.read_file("kesik.ab1", data[:120])
     assert r["format"] == "abif" and r["records"] == []
@@ -188,7 +188,7 @@ def test_the_ab1_preview_messages_are_translated_in_the_ui(tmp_path):
     """The preview warning and error are written in English in formats.py; the file list shows trMsg() output,
     so an untranslated message would reach the user in English. The real table and the real strings are used,
     not copies of them: a reworded warning in either file must fail here."""
-    from rea.native import examples_data
+    from localbench.native import examples_data
     data = examples_data.sanger_demo_trace()
     src = (STATIC / "app.js").read_text(encoding="utf-8")
     table = src[src.index("const MSG_TR"):src.index("function trMsg")]
@@ -244,7 +244,7 @@ def test_atomic_write_survives_a_concurrent_reader(tmp_path):
     """Regression (2026-12-06): on Windows os.replace failed while a poller had job.json open -> job 'failed'."""
     import threading
     import time
-    from rea.fsutil import atomic_write_json
+    from localbench.fsutil import atomic_write_json
     f = tmp_path / "job.json"
     atomic_write_json(f, {"status": "running"})
     fh = open(f, "rb")

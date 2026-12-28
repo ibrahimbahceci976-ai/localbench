@@ -1,4 +1,4 @@
-# REA-Lab — Herkes İçin Biyoinformatik
+# LocalBench — Herkes İçin Biyoinformatik
 
 Tamamen **çevrimdışı** çalışan, yalnızca CPU kullanan moleküler biyoloji çalışma tezgâhı: plazmit haritası,
 restriksiyon ve klonlama planlama, primer tasarımı ve kalite denetimi, PCR / Gibson / Golden Gate kurgusu,
@@ -17,9 +17,9 @@ kullanılmaz. Bu bir tercih değil, **mimarinin kuralıdır**: ağ çağrısı y
 |---|---|
 | Kendi araçlarımız | **15** (`native.*`) |
 | EMBOSS geçiş araçları | **5** (`pepstats`, `iep`, `pepinfo`, `needle`, `water`) |
-| Dondurulmuş beklenti (golden) | **843**, 14 dosyada |
+| Dondurulmuş beklenti (golden) | **844**, 13 dosyada |
 | EMBOSS karşılaştırma durumu | **23** |
-| Otomatik test | **1340** (`pytest -q`, tamamı geçiyor) |
+| Otomatik test | **1378** (`pytest -q`, tamamı geçiyor) |
 | Her işte bağımsız motorla karşılaştırılan araç | **13 / 15** |
 | Dış ağ çağrısı | **0** |
 
@@ -58,13 +58,41 @@ araçlarla yapılır. Gerekçe: [`library/adr/`](library/adr/).
 ## Arayüz
 
 Tek sayfa, vanilla JavaScript, derleme adımı yok. Her bölüm hem **Rehberli** hem **Uzman** modda çalışır ve
-ikisi de aynı API'yi kullanır:
+ikisi de aynı API'yi kullanır.
 
-Başlangıç · Tezgâh · Kanvas · Harita · Klonlama · Yapı & hizalama · Protokol · Karşılaştır · Hesaplar ·
-Envanter · Kodon · Primer QC · Mutagenez · Sanger · PCR / Kurgu · Hizalama · BLAST · Accession
+Arayüz üç şeyi birbirinden ayırır, çünkü hepsini tek bir düğme sırasına dizmek onsekiz eş düğme üretiyordu:
+
+**Yerler** — gidip kaldığınız dört ekran, üst sırada:
+
+> Başlangıç · Tezgâh · Kanvas · Envanter
+
+**Aletler** — açık belge üzerinde çalışırlar, bu yüzden belge olmadan anlamsızdırlar; yerleri tezgâhın
+üstündeki alet sırasıdır. Tezgâh **yalnızca o belgeye uygulanabilen aletleri** gösterir: DNA açıkken
+plazmit haritası vardır ve `pepstats` yoktur, protein açıkken tersi geçerlidir. Hangi aleti
+kullanabileceğinizi aramazsınız; tezgâh söyler.
+
+> DNA: Harita · PCR / Kurgu · Mutagenez · Primer QC · Kodon · Sanger · Dönüştür
+> Protein: Profil · pI · Tara
+> İkisi de: İkili hizala (needle/water) · Çoklu hizala · BLAST · Kırp · Kanvas
+
+**Alanlar** — girdisini kendi ekranında alır, açık belgeye bakmazlar; Başlangıç'tan açılırlar:
+
+> Kes-yapıştır klonlama · Karşılaştır · Accession denetimi · Laboratuvar hesapları ·
+> Yapı süperpozisyonu · Protein korunumu · Protokol
+
+Bu ayrımı [`tests/test_bench_layout.py`](tests/test_bench_layout.py) denetler: üst sıraya bir alet
+eklenirse, bir alet var olmayan bir görünüme işaret ederse ya da bir görünüme hiçbir yerden
+ulaşılamıyorsa test düşer.
 
 Gizlilik kuralı: DNA ve primer dizileri tarayıcı belleğinde kalır, `localStorage`'a **yazılmaz**; orada
-yalnızca birkaç görünüm tercihi durur (her panelin testi bunu doğrular).
+yalnızca görünüm tercihleri (etkin araç, yoğunluk, renk şeması gibi) ve dizi taşımayan araç parametreleri
+(eşik, döngü sayısı, zincir kimliği gibi) durur. Dizi alan her parametre — yapı, hizalama, kalıp DNA,
+mutagenezde `new_bases` — girdi sayılır ve kalıcı belleğe hiç uğramaz. Bunun
+sonucu açıktır: sayfayı yenilediğinizde açık belgeler ve yapıştırdığınız girdiler gider, işler sunucuda
+kalır. Protokol görünümü tek istisnadır; oradaki dizi, tarayıcı oturumu bitince silinen `sessionStorage`'da
+tutulur ve bunu panelin kendisi de söyler. Kural testlerle denetlenir: [`tests/test_app_storage.py`](tests/test_app_storage.py)
+gerçek `app.js`'i sahte bir depolama üzerinde çalıştırıp yazılanı okur, panellerin kendi testleri de aynısını
+yapar; eski bir sürümün bıraktığı dizi, sayfa açılırken silinir.
 
 ## Kurulum ve çalıştırma
 
@@ -75,7 +103,7 @@ python -m venv .venv
 .venv\Scripts\python.exe applications/web/server.py
 ```
 
-Ardından http://127.0.0.1:8770 (veya `REA-Lab.bat`).
+Ardından http://127.0.0.1:8770 (veya `LocalBench.bat`).
 
 Sunucu yalnızca standart kütüphaneyi kullanır. Bilimsel kütüphaneler (Biopython, pydna, primer3-py,
 DNA Chisel, PyMOL …) yalnız ilgili araç çağrıldığında yüklenir; kurulu değilse o araç `unavailable` der ve
@@ -95,15 +123,15 @@ Kaynak sürümleri `sources/LOCK.json` içinde sha256 ile kilitlidir.
 .venv\Scripts\python.exe -X utf8 tools/build_full_portable.py
 ```
 
-`exports/REA-Lab_tasinabilir_tam.zip` üretir: gömülü Python 3.11, bütün bilimsel kütüphaneler, EMBOSS
-ikilileri ve örnek veriler. Başka bir Windows makinesinde açıp `REA-Lab.bat` çalıştırmak yeterlidir.
+`exports/LocalBench_tasinabilir_tam.zip` üretir: gömülü Python 3.11, bütün bilimsel kütüphaneler, EMBOSS
+ikilileri ve örnek veriler. Başka bir Windows makinesinde açıp `LocalBench.bat` çalıştırmak yeterlidir.
 Paket kendi kendini sınar: `python\python.exe -s tools\portable_check.py` → bileşen bileşen rapor.
 Paket üretimi, içine kişisel veri veya lisansı belirsiz veri tabanı sızmadığını denetler ve bulgu varsa durur.
 
 ## Test
 
 ```powershell
-.venv\Scripts\python.exe -m pytest          # 1340 test, ~4 dakika
+.venv\Scripts\python.exe -m pytest          # 1378 test, 4–7 dakika (makine yüküne göre)
 .venv\Scripts\python.exe -m pytest tests/test_native_primer.py -q
 ```
 
@@ -116,10 +144,10 @@ engeller.
 
 | Klasör | İçerik |
 |---|---|
-| `engine/rea` | Motor: iş yöneticisi, araç kaydı, kanıt kartı, çapraz denetim, CLI |
-| `engine/rea/native` | Kendi 15 aracımız (`base.py` araç sözleşmesini tanımlar) |
+| `engine/localbench` | Motor: iş yöneticisi, araç kaydı, kanıt kartı, çapraz denetim, CLI |
+| `engine/localbench/native` | Kendi 15 aracımız (`base.py` araç sözleşmesini tanımlar) |
 | `applications/web` | Sunucu (yalnız stdlib) ve arayüz |
-| `tests` | 1340 pytest testi |
+| `tests` | 1378 pytest testi |
 | `references/golden` | Dondurulmuş beklentiler (altın çıktılar) |
 | `reports/poster` | Depodan ölçülen doğruluk tablosu ve kanıt zinciri |
 | `library/adr` | Mimari karar kayıtları (neden böyle yapıldı) |
@@ -134,8 +162,11 @@ Depoya girmeyenler: `.venv`, `toolchains`, `sources/emboss`, `references/emboss-
 * Bilimsel algoritmaların çoğu bizim değildir; EMBOSS, Biopython, pydna, Primer3 ve BLAST+'a aittir. Bizim
   katkımız **güvenilir entegrasyon, bağımsız doğrulama ve kullanılabilirlik** katmanıdır.
 * Restriksiyon haritası ve korunum araçlarında bağımsız motor her işte çalışmaz; kartları bunu söyler.
-* pLannotate (plazmit otomatik etiketleme) kuruldu ve doğrulandı ama **pakete konmadı**: GPL-3 dağıtım
-  yükümlülükleri ve veri tabanı lisansı belirsizliği nedeniyle ([`ADR-005`](library/adr/ADR-005-plannotate-gpl3-dagitim-karari.md)).
+* pLannotate (plazmit otomatik etiketleme) kuruldu ve doğrulandı. **Temel** taşınabilir pakette yoktur;
+  **tam** taşınabilir pakette vardır ve GPL-3 gereği lisans metni ile karşılık gelen kaynak arşivi yanında
+  taşınır. Dört arama veri tabanından yalnızca açık lisanslı ikisi (Swiss-Prot CC BY 4.0, Rfam CC0)
+  pakettedir; lisansı belirtilmemiş SnapGene ve FPbase derlemeleri konmamıştır, bu yüzden anotasyon tam
+  kurulumdan daha az özellik bulur. Dağıtım kararının gerekçesi: [`ADR-005`](library/adr/ADR-005-plannotate-gpl3-dagitim-karari.md).
 * Accession araçları **hiçbir adrese bağlanmaz**; biçim denetimi, indirme planı ve indirilmiş kaydın
   denetimini yapar ([`ADR-004`](library/adr/ADR-004-accession-kayit-masasi-canli-getirme-yok.md)).
 * Biyolojik doğruluğun uzmanca değerlendirilmesi ayrı bir iştir ve bu depodaki tabloların kapsamında
@@ -144,7 +175,14 @@ Depoya girmeyenler: `.venv`, `toolchains`, `sources/emboss`, `references/emboss-
 
 ## Lisans ve kaynaklar
 
-Üçüncü taraf bileşenlerin lisansları ve dağıtım durumu: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+LocalBench'in **kendi** kaynak kodu [MIT Lisansı](LICENSE) ile yayımlanır.
+
+Bu yalnızca bu depoda yazılmış kodu kapsar. Birlikte kullanılan ya da paketlenen üçüncü taraf
+bileşenler kendi lisanslarında kalır ve bazıları copyleft'tir (EMBOSS GPL-2.0, primer3-py
+GPL-2.0-or-later, pLannotate ve DIAMOND GPL-3.0). Bir dağıtım paketi bu bileşenlerden birini
+içeriyorsa, o bileşenin lisans metnini ve kaynak yükümlülüklerini de taşımak zorundadır; MIT bu
+yükümlülükleri ortadan kaldırmaz. Ayrıntı ve bileşen bazında durum:
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 Bilimsel temel ve kaynakça: [`SCIENTIFIC_GUIDE.md`](SCIENTIFIC_GUIDE.md).
 Doğrulama raporu: [`VALIDATION_REPORT.md`](VALIDATION_REPORT.md).
 Mimari: [`library/ARCHITECTURE.md`](library/ARCHITECTURE.md).

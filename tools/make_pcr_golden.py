@@ -19,7 +19,7 @@ What the comparison pins and what it does not:
   * Not a claim: nothing here says a band will be clean on the bench. Both sides answer "do these sequences
     fit", not "does this reaction work".
 
-Every template and primer in this file is synthetic (seeded RNG inside rea.native.examples_data, or written
+Every template and primer in this file is synthetic (seeded RNG inside localbench.native.examples_data, or written
 here), so no third-party sequence is redistributed.
 """
 from __future__ import annotations
@@ -37,7 +37,7 @@ from pydna.amplify import Anneal                     # noqa: E402
 from pydna.dseqrecord import Dseqrecord              # noqa: E402
 from pydna.primer import Primer                      # noqa: E402
 
-from rea.native import examples_data, pcr            # noqa: E402
+from localbench.native import examples_data, pcr            # noqa: E402
 
 OUT = ROOT / "references" / "golden" / "native" / "pcr_pydna.json"
 
@@ -197,7 +197,7 @@ def main() -> None:
                                     "compared": "amplicon count, lengths and sequence hashes"}})
 
     doc = {
-        "schema": "rea-lab.pcr-golden",
+        "schema": "localbench.pcr-golden",
         "schema_version": 1,
         "oracle": {"name": "pydna", "version": pydna.__version__,
                    "call": "pydna.amplify.Anneal(primers, Dseqrecord(template, circular), limit).products",

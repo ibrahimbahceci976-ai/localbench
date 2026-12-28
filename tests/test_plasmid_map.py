@@ -4,7 +4,7 @@ Two things are pinned here, because both are easy to break silently:
 
 1. Coordinates. A GenBank location is 1-based and inclusive; SeqViz annotations are 0-based with a 1-based
    end; Open Vector Editor ranges are 0-based and inclusive at both ends. The conversion is checked against
-   locations parsed by the server itself (engine/rea/formats.py), so the view and the engine cannot drift
+   locations parsed by the server itself (engine/localbench/formats.py), so the view and the engine cannot drift
    apart, and a feature that cannot be drawn as one block is listed instead of being drawn wrongly.
 
 2. Who computes the science. The viewer is handed enzymes: [] and translations: [], and nothing enables its
@@ -80,7 +80,7 @@ ORIGIN
 
 
 def genbank_record():
-    from rea import formats
+    from localbench import formats
     warnings, errors, report = [], [], formats._report()
     records = formats.read_genbank(GENBANK, warnings, errors, report)
     assert len(records) == 1 and not errors, (errors, warnings)
@@ -100,14 +100,18 @@ def test_map_module_is_served_and_loaded_before_app(base):
 
 def test_app_reaches_the_map_view():
     app = (STATIC / "app.js").read_text(encoding="utf-8")
-    assert 'S.view === "map"' in app and 'data-nav="map"' in app and "renderPlasmid" in app
+    assert 'S.view === "map"' in app and "renderPlasmid" in app
+    # Reached from the bench, not from the rail: this tool acts on the document that is open, so it is
+    # listed by instruments() and its button carries data-ins, not data-nav. Still one click, and the
+    # route itself is unchanged.
+    assert 'id: "map"' in app and 'nav("map")' in app and 'where === "map"' in app
 
 
 # --------------------------------------------------------------- locations
 @needs_node
 def test_view_parses_locations_exactly_as_the_engine_does():
     """pmParseLoc must agree with formats._parse_location, field for field."""
-    from rea import formats
+    from localbench import formats
     cases = ["1..100", "complement(5..9)", "42", "complement(42)", "join(1..10,20..30)",
              "complement(join(1..10,20..30))", "join(complement(1..10),20..30)", "order(1..5,7..9)",
              "<1..50", "100..>200", "join(55..60,1..3)", ""]

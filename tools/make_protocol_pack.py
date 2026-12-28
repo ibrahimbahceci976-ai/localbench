@@ -2,7 +2,7 @@
 
 The protocol pack is the sınama ("self-check") run the application offers in its Protokol tab. Every
 expected value in it is copied from EXPECTED.json, which `tools/make_examples.py` produced by running
-the files through the REA-Lab engine; nothing is typed in by hand here either. The pack records the
+the files through the LocalBench engine; nothing is typed in by hand here either. The pack records the
 sha256 of EXPECTED.json, so a stale pack is detectable (tests/test_protocol_pack.py checks it).
 
 Run after tools/make_examples.py:
@@ -16,8 +16,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
-from rea import examples as ex           # noqa: E402
-from rea.fsutil import sha256_file       # noqa: E402
+from localbench import examples as ex           # noqa: E402
+from localbench.fsutil import sha256_file       # noqa: E402
 
 EXPECTED = ROOT / "examples" / "EXPECTED.json"
 OUT = ROOT / "library" / "protocols" / "referans.json"
@@ -57,7 +57,7 @@ def main() -> None:
         steps.append({"id": rid, "tool": run["tool"], "example": example_id,
                       "params": run.get("params") or {}, "kind": entry["kind"],
                       "scenario": scenario, "substitute": substitute, "expect": expect})
-    pack = {"schema": "rea-lab.protocol", "schema_version": "1.0.0", "id": OUT.stem,
+    pack = {"schema": "localbench.protocol", "schema_version": "1.0.0", "id": OUT.stem,
             "title": TITLE,
             "description": description(len(steps), sum(1 for s in steps if s["scenario"])),
             "engine": expected.get("engine", ""),

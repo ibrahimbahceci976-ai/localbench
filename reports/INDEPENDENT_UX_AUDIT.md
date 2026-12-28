@@ -1,4 +1,4 @@
-# REA-Lab | Bağımsız ürün ve kullanılabilirlik incelemesi
+# LocalBench | Bağımsız ürün ve kullanılabilirlik incelemesi
 
 6 Aralık 2026 · Yerel uygulama · Windows / Edge, Playwright · 1366 × 768 ve 390 × 740
 
@@ -77,7 +77,7 @@ Yerel sunucuyu çalıştırdım. Temiz tarayıcı oturumlarında örneklere tık
 
 ![Tezgâh ile kanvasın birlikte kullanımı](ux/pinned.png)
 
-REA-Lab’ın ayırt edici hareketi, kullanıcının bir harften o harfle ilgili kanıta kadar ilerleyebilmesi olsun. Merkezde kalıcı bir dizi cetveli, altında hizalanmış analiz izleri, sağda seçime göre değişen denetçi öneriyorum. Üst satır belge, sürüm, seçim ve son çalışma durumunu taşısın. Kanvas ve 3B görünüm aynı alana kenetlenebilsin. Başlangıçtaki örnekleri ve açık zemini koruyun. Koyu petrol rengini etkin araçlara, ayrı bir vurgu rengini seçime ayırın. Bilimsel renklerin anlamını lejant belirlesin.
+LocalBench’in ayırt edici hareketi, kullanıcının bir harften o harfle ilgili kanıta kadar ilerleyebilmesi olsun. Merkezde kalıcı bir dizi cetveli, altında hizalanmış analiz izleri, sağda seçime göre değişen denetçi öneriyorum. Üst satır belge, sürüm, seçim ve son çalışma durumunu taşısın. Kanvas ve 3B görünüm aynı alana kenetlenebilsin. Başlangıçtaki örnekleri ve açık zemini koruyun. Koyu petrol rengini etkin araçlara, ayrı bir vurgu rengini seçime ayırın. Bilimsel renklerin anlamını lejant belirlesin.
 
 Örneğin öğrenci AMAS grafiğinde bir sütuna geldiğinde ince dikey imleç tüm satırlardan geçsin. Tıklama konumu kilitlesin. Denetçi o sütunun açıklamasını açsın. Araştırmacı aynı görünümde sayı ve kaynak kimliğini kopyalayabilsin. 3B eşleme yalnızca doğrulanmış konum karşılığı varsa vurgulansın. Eşleşmeyen konumlar açıkça işaretlensin.
 

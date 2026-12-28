@@ -1,4 +1,4 @@
-/* REA-Lab primer Tm panel (lives inside the map view).
+/* LocalBench primer Tm panel (lives inside the map view).
 
    Who computes what:
      - Every Tm, deltaH/deltaS, GC value and the pair Tm difference comes from the engine (native.primer) through
@@ -7,15 +7,16 @@
        max pair Tm difference 5 C. The API accepts other values; the panel says which conditions were used.
 
    Pure helpers (prmBuildInput, prmSummary, prmPairVerdict, prmNum) are tested in node: tests/test_primer_panel.py. */
-const PRM_KEY = "rea-lab-primer-v1";
-const PRM = Object.assign({ fwd: "", rev: "" },
-  (() => { try { return JSON.parse(localStorage.getItem(PRM_KEY)) || {}; } catch (e) { return {}; } })());
+const PRM_KEY = "localbench-primer-v1";
+/* A primer is somebody's data, so it stays out of lasting storage: the two boxes live in memory for this
+   visit only and this panel keeps no preference worth saving. An earlier build wrote `fwd` and `rev` into
+   PRM_KEY; that record is removed here, so a primer left by that build cannot survive this load.
+   tests/test_primer_panel.py enforces this. */
+const PRM = { fwd: "", rev: "" };
+try { localStorage.removeItem(PRM_KEY); } catch (e) { /* no lasting storage: nothing to clear */ }
 const PRMX = { busy: false, err: null, res: null, job: null, key: "" };
 
-function prmSave() {
-  try { localStorage.setItem(PRM_KEY, JSON.stringify({ fwd: PRM.fwd, rev: PRM.rev })); }
-  catch (e) { /* storage full: the panel still works for this visit */ }
-}
+function prmSave() { /* nothing is persisted: see the privacy note above */ }
 
 /* ---------------------------------------------------------------- pure helpers */
 function prmNum(v, digits) {
@@ -61,7 +62,7 @@ async function prmRun() {
   const text = prmBuildInput(PRM.fwd, PRM.rev);
   if (!text) {
     PRMX.err = { message: "En az bir primer dizisi girin (ileri primer zorunlu, geri primer isteğe bağlı).", field: "primers" };
-    PRMX.res = null; PRMX.job = null; PRMX.key = ""; renderPlasmid(); return;
+    PRMX.res = null; PRMX.ev = null; PRMX.evErr = null; PRMX.job = null; PRMX.key = ""; renderPlasmid(); return;
   }
   PRMX.busy = true; PRMX.err = null;
   renderPlasmid();
@@ -80,9 +81,11 @@ async function prmRun() {
       throw Object.assign(new Error(trMsg((j.error_detail || {}).message || j.error || "iş tamamlanamadı")),
         { field: (j.error_detail || {}).field || null });
     }
-    PRMX.res = j.results; PRMX.job = j.id; PRMX.key = text; PRMX.err = null;
+    PRMX.res = j.results;
+    PRMX.ev = j.evidence || null;
+    PRMX.evErr = j.evidence_error || null; PRMX.job = j.id; PRMX.key = text; PRMX.err = null;
   } catch (e) {
-    PRMX.res = null; PRMX.job = null; PRMX.key = "";
+    PRMX.res = null; PRMX.ev = null; PRMX.evErr = null; PRMX.job = null; PRMX.key = "";
     PRMX.err = { message: e.message, field: e.field || null };
   } finally {
     PRMX.busy = false;
@@ -117,6 +120,7 @@ function renderPrimer(d) {
       ${v ? `<div class="pr-verdict ${v.cls}" role="status"><strong>${esc(v.text)}</strong>
         <div class="pr-meta">GC farkı ${prmNum(res.pair.gc_diff_percent, 1)} puan · uzunluk farkı
         ${prmNum(res.pair.length_diff_nt)} nt · Yalnız Tm uyumu; hairpin, homo/hetero dimer, 3' uç tümleyenliği\n        ve amplikon özgüllüğü değerlendirilmez.</div></div>` : ""}
+      ${verifStrip(PRMX.job, PRMX.ev, PRMX.evErr)}
       <div class="pr-tabwrap"><table class="pv-tab pm-tbl pr-tbl"><thead><tr>
         <th>Primer</th><th>Rol</th><th>Uzunluk</th><th>GC %</th><th>Tm (°C)</th><th>ΔH (kcal/mol)</th>
         <th>ΔS (cal/mol·K)</th></tr></thead><tbody>
@@ -131,7 +135,6 @@ function renderPrimer(d) {
       <div class="row dg-exp">
         <a class="btn ghost sm" href="/api/jobs/${esc(PRMX.job)}/export/csv" download>Primer tablosu (CSV)</a>
         <a class="btn ghost sm" href="/api/jobs/${esc(PRMX.job)}/export/json" download>Sonuç (JSON)</a>
-        <a class="btn ghost sm" href="/api/jobs/${esc(PRMX.job)}/evidence" download>Kanıt kaydı</a>
         <span class="muted mono">iş ${esc(PRMX.job)}</span>
       </div>
       <p class="muted pr-model">Model: ${esc(c.nn_table || "")} · ${esc(c.salt_model || "")}</p>`;

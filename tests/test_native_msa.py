@@ -22,10 +22,10 @@ import json
 
 import pytest
 
-from rea import crosscheck, evidence
-from rea.fsutil import ROOT
-from rea.native import examples_data, msa
-from rea.native.base import ToolError
+from localbench import crosscheck, evidence
+from localbench.fsutil import ROOT
+from localbench.native import examples_data, msa
+from localbench.native.base import ToolError
 
 GOLDEN = ROOT / "references" / "golden" / "native" / "msa_biopython.json"
 PROT = {"seq_type": "protein", "matrix": "BLOSUM62", "gap_open": -11, "gap_extend": -1, "distance": "kmer"}
@@ -390,7 +390,7 @@ def test_the_job_level_dispatch_reaches_the_msa_oracle():
 # ---------------------------------------------------------------- the frozen golden
 def test_the_frozen_golden_is_replayed_without_biopython():
     doc = json.loads(GOLDEN.read_text(encoding="utf-8"))
-    assert doc["schema"] == "rea-lab.msa-golden"
+    assert doc["schema"] == "localbench.msa-golden"
     assert doc["oracle"]["name"] == "Biopython"
     assert doc["summary"]["disagreements"] == []
     assert doc["summary"]["engine_version"] == msa.TOOL.spec.version

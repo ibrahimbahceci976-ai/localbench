@@ -1,6 +1,6 @@
-"""Fetch only the ACD definition files REA-Lab needs from the locked EMBOSS 6.6.0 source tarball.
+"""Fetch only the ACD definition files LocalBench needs from the locked EMBOSS 6.6.0 source tarball.
 
-The tool catalogue (engine/rea/registry/catalog.py) parses
+The tool catalogue (engine/localbench/registry/catalog.py) parses
 sources/emboss/EMBOSS-6.6.0/emboss/acd/<tool>.acd, but sources/emboss/ is not committed (size).
 This script makes a fresh clone / CI runner testable without building EMBOSS:
 

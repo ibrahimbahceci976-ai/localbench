@@ -88,7 +88,7 @@ def post_json(base_url, path, body):
 
 
 def _engine_result(params=None, with_reference=True):
-    from rea.native import examples_data, sanger
+    from localbench.native import examples_data, sanger
     inputs = {"trace": examples_data.sanger_demo_trace_base64()}
     if with_reference:
         inputs["reference"] = examples_data.sanger_reference_fasta()
@@ -108,7 +108,7 @@ def test_sanger_module_is_served_in_static_and_loaded_before_app(base):
 
 
 def test_panel_reads_no_trace_itself_and_cites_verified_sources():
-    from rea import evidence
+    from localbench import evidence
     js = (STATIC / "sanger.js").read_text(encoding="utf-8")
     assert 'tool: "native.sanger"' in js and 'fetch("/api/jobs"' in js
     assert "/api/native/examples" in js and "/api/inventory" in js
@@ -128,7 +128,10 @@ def test_panel_reads_no_trace_itself_and_cites_verified_sources():
 def test_sanger_view_is_routed_styled_and_wired_to_inventory():
     app = (STATIC / "app.js").read_text(encoding="utf-8")
     assert 'S.view === "sanger"' in app and 'typeof renderSanger === "function"' in app
-    assert 'data-nav="sanger"' in app and 'where === "sanger"' in app
+    # Reached from the bench, not from the rail: this tool acts on the document that is open, so it is
+    # listed by instruments() and its button carries data-ins, not data-nav. Still one click, and the
+    # route itself is unchanged.
+    assert 'id: "sanger"' in app and 'nav("sanger")' in app and 'where === "sanger"' in app
     assert "sangerCommands" in app
     css = (STATIC / "app.css").read_text(encoding="utf-8")
     for cls in (".sg-qplot", ".sg-profile", ".sg-chrom", ".sg-verify", ".sg-file"):
@@ -139,7 +142,7 @@ def test_sanger_view_is_routed_styled_and_wired_to_inventory():
 
 def test_js_validator_mirrors_the_engine_parameter_windows():
     """A browser-side bound tighter than the engine's would block a legal run (and vice versa)."""
-    from rea.native import sanger
+    from localbench.native import sanger
     js = (STATIC / "sanger.js").read_text(encoding="utf-8")
     assert f"SG_MAX_TRACE_BYTES = {sanger.MAX_TRACE_BYTES}" in js
     assert f"SG_MAX_REFERENCE_NT = {sanger.MAX_REFERENCE_NT}" in js
@@ -246,20 +249,22 @@ def test_the_plots_draw_the_engines_numbers_and_nothing_else():
 @needs_node
 def test_the_browser_base64_conversion_preserves_the_trace_byte_for_byte():
     """A trace that changed in the browser would be a different molecule: this is the one byte-level step."""
-    from rea.native import examples_data
+    from localbench.native import examples_data
     raw = examples_data.sanger_demo_trace()
-    chunks = [raw[:70000], raw]                          # one above the 0x8000 chunk size, one whole file
+    # A real trace, longer than the 0x8000 step sgBase64FromBytes walks in, so the chunked path is used.
+    # The byte count itself is not pinned: it is a property of the fixture, not of the conversion.
+    assert raw[:4] == b"ABIF" and len(raw) > 0x8000
+    chunks = [raw[:0x8000 + 1], raw]                     # one just past the chunk boundary, one whole file
     data = run_js("""
       out.b64 = DATA.chunks.map(a => sgBase64FromBytes(Uint8Array.from(a)));
     """, data={"chunks": [list(c) for c in chunks]})
     for got, want in zip(data["out"]["b64"], chunks):
         assert base64.b64decode(got) == want
-    assert len(raw) == 49680 and raw[:4] == b"ABIF"
 
 
 @needs_node
 def test_privacy_trace_read_and_reference_never_reach_localstorage():
-    stale = {"rea-lab-sanger-v1": json.dumps({"orientation": "reverse", "min_variant_qv": 30,
+    stale = {"localbench-sanger-v1": json.dumps({"orientation": "reverse", "min_variant_qv": 30,
                                               "reference": ">gizli\nACGTSECRET", "trace": "QUJJRkdJWkxJ"})}
     data = run_js("""
       out.loadedOrient = SG.orientation;
@@ -274,7 +279,7 @@ def test_privacy_trace_read_and_reference_never_reach_localstorage():
     o = data["out"]
     assert o["loadedOrient"] == "reverse" and o["loadedQv"] == 30     # preferences are restored
     assert o["leakedRef"] is True and o["leakedTrace"] is True        # the stale sequence keys are ignored
-    saved = json.loads(data["store"]["rea-lab-sanger-v1"])
+    saved = json.loads(data["store"]["localbench-sanger-v1"])
     assert set(saved) == {"orientation", "trim_cutoff", "trim_min_len", "min_variant_qv",
                           "secondary_peak_ratio", "match", "mismatch", "gap_open", "gap_extend"}
     blob = json.dumps(data["store"])
@@ -350,7 +355,7 @@ def test_the_commands_are_offered_and_guarded_by_what_the_bench_holds():
 
 # --------------------------------------------------------------- the same run through the real server
 def test_the_panels_job_body_is_accepted_and_returns_what_the_panel_draws(base):
-    from rea.native import examples_data
+    from localbench.native import examples_data
     body = {"tool": "native.sanger", "mode": "guided",
             "params": {"orientation": "auto", "trim_cutoff": 0.05, "trim_min_len": 20, "min_variant_qv": 20,
                        "secondary_peak_ratio": 0.25, "match": 5, "mismatch": -4, "gap_open": -10,
@@ -381,7 +386,7 @@ def test_the_panels_job_body_is_accepted_and_returns_what_the_panel_draws(base):
 
 def test_the_panel_refuses_in_the_browser_exactly_what_the_server_refuses(base):
     """The cheap-gap rule is the one place the browser repeats an engine refusal: it must be the same rule."""
-    from rea.native import examples_data
+    from localbench.native import examples_data
     body = {"tool": "native.sanger", "mode": "guided",
             "params": {"gap_open": -2, "gap_extend": -1, "mismatch": -4},
             "inputs": {"trace": examples_data.sanger_demo_trace_base64()}}

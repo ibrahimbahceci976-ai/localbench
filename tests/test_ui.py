@@ -9,7 +9,7 @@ import urllib.request
 
 import pytest
 
-from rea.backends import emboss as E
+from localbench.backends import emboss as E
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 STATIC = ROOT / "applications" / "web" / "static"
@@ -152,11 +152,11 @@ console.log(JSON.stringify(ctx.out));"""
 def test_interface_can_translate_everything_the_protocol_engine_reports():
     """The engine returns codes and English field names; the interface must have Turkish text for all of them.
 
-    Checked against what rea.protocols actually produces, not against a list repeated in the test, so a new
+    Checked against what localbench.protocols actually produces, not against a list repeated in the test, so a new
     skip reason or a new scientific field cannot reach the screen untranslated.
     """
     sys.path.insert(0, str(ROOT / "engine"))
-    from rea import protocols as pr
+    from localbench import protocols as pr
     pack = pr.load("referans")
     codes = {p["reason"] for k in ("protein", "dna", "mixed") for p in pr.plan(pack, k) if p["reason"]}
     fields = set()
@@ -297,7 +297,7 @@ def test_every_skip_reason_the_view_itself_makes_up_has_turkish_text():
 @pytest.mark.skipif(shutil.which("node") is None, reason="node not available")
 def test_pasted_sequence_is_not_kept_in_lasting_storage():
     """Somebody else's sequence must not wait in the browser profile of a shared demo machine."""
-    stale = {"rea-lab-protocol-v1": json.dumps({"pack": "referans",
+    stale = {"localbench-protocol-v1": json.dumps({"pack": "referans",
                                                 "src": {"mode": "text", "example": "", "text": ">eski\nSECRETSEQ"}})}
     out = run_view("""
       prUseSource("text"); prSetText(">a\\nAAA");

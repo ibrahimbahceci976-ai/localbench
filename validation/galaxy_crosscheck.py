@@ -13,9 +13,9 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
-from rea.backends import emboss as E  # noqa: E402
-from rea.fsutil import atomic_write_json  # noqa: E402
-from rea.registry.catalog import Catalog  # noqa: E402
+from localbench.backends import emboss as E  # noqa: E402
+from localbench.fsutil import atomic_write_json  # noqa: E402
+from localbench.registry.catalog import Catalog  # noqa: E402
 
 G = ROOT / "sources" / "galaxy" / "tools-iuc-emboss_5-d365473052e1" / "test-data"
 W = ROOT / "validation" / "galaxy_crosscheck"

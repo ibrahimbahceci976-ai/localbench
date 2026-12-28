@@ -6,13 +6,14 @@ standard library. Biopython is skipped with pytest.importorskip where it is the 
 import hashlib
 import json
 import random
+from collections import Counter
 
 import pytest
 
-from rea import crosscheck
-from rea.fsutil import ROOT
-from rea.native import examples_data, orf, registry
-from rea.native.base import ToolError
+from localbench import crosscheck
+from localbench.fsutil import ROOT
+from localbench.native import examples_data, orf, registry
+from localbench.native.base import ToolError
 
 COMP = str.maketrans("ACGT", "TGCA")
 
@@ -34,7 +35,7 @@ def test_registry_lists_the_tool_and_its_contract():
     assert "native.orf" in registry.ids()
     assert registry.ids() == sorted(registry.ids())
     spec = registry.describe("native.orf")
-    assert spec["backend"] == "python:rea.native.orf"
+    assert spec["backend"] == "python:localbench.native.orf"
     assert [p["name"] for p in spec["params"]] == ["sequence", "min_aa", "genetic_code"]
     assert spec["params"][1]["default"] == 30
     t = registry.get("native.orf")
@@ -55,14 +56,33 @@ def test_demo_orf_has_the_expected_coordinates_and_translation():
     assert res["circular"] is False and res["partial_frames"] >= 1
 
 
+def golden_fasta(source: str) -> str:
+    """Resolve a golden case's stated origin: a repository file, or a named examples_data generator."""
+    if source.endswith("()"):
+        return getattr(examples_data, source.rsplit(".", 1)[1][:-2])()
+    return (ROOT / source).read_text(encoding="utf-8")
+
+
 def test_frozen_biopython_golden_reproduces_without_biopython():
+    """Every frozen case replays exactly, and the frozen set really covers both strands.
+
+    The coverage assertion is the half that matters. While the golden held only a forward-strand case, a
+    reverse-strand error could not fail this test, and exactly such an error did sit unnoticed in the
+    runtime cross-check: it translated every ORF from the forward strand whatever its frame.
+    """
     g = json.loads((ROOT / "references" / "golden" / "native" / "orf_biopython.json").read_text(encoding="utf-8"))
-    assert g["schema"] == "rea-lab.orf-golden" and g["oracle"].startswith("Biopython")
-    case = g["cases"][0]
-    seq = "".join(l.strip() for l in demo_fasta().splitlines() if not l.startswith(">"))
-    assert hashlib.sha256(seq.encode()).hexdigest() == case["sequence_sha256"]
-    res = orf.TOOL.run(case["params"], {"sequence": demo_fasta()})
-    assert [{k: o[k] for k in case["expected_orfs"][0]} for o in res["orfs"]] == case["expected_orfs"]
+    assert g["schema"] == "localbench.orf-golden" and g["oracle"].startswith("Biopython")
+    assert g["cases"], "the golden must hold at least one case"
+    frames = Counter()
+    for case in g["cases"]:
+        fasta = golden_fasta(case["sequence"])
+        seq = "".join(l.strip() for l in fasta.splitlines() if not l.startswith(">"))
+        assert hashlib.sha256(seq.encode()).hexdigest() == case["sequence_sha256"], case["name"]
+        res = orf.TOOL.run(case["params"], {"sequence": fasta})
+        keys = case["expected_orfs"][0]
+        assert [{k: o[k] for k in keys} for o in res["orfs"]] == case["expected_orfs"], case["name"]
+        frames.update(o["frame"][0] for o in case["expected_orfs"])
+    assert frames["+"] >= 1 and frames["-"] >= 5, frames        # neither strand may go unexercised
 
 
 def test_demo_orf_matches_biopython_translation():
@@ -185,7 +205,7 @@ def test_table_evidence_and_determinism():
     ev = orf.TOOL.evidence_results(res)
     assert [(x["name"], x["value"]) for x in ev] == [("orf_count", 1), ("longest_aa", 94), ("longest_location", "+1:1-285")]
     env = orf.TOOL.envelope({}, res, [])
-    assert env["schema"] == "rea-lab.native-result" and env["tool"] == "native.orf"
+    assert env["schema"] == "localbench.native-result" and env["tool"] == "native.orf"
 
 
 def test_ambiguous_dna_letters_other_than_iupac_are_refused_before_scanning():
@@ -214,3 +234,48 @@ def test_runtime_crosscheck_flags_a_wrong_protein():
     res["orfs"][0]["protein"] = "M" + res["orfs"][0]["protein"][1:-1] + "W"
     checks = crosscheck.orf(res, prepared)
     assert checks[0]["agree"] is False
+
+
+def test_runtime_crosscheck_checks_minus_strand_orfs_on_the_reverse_complement():
+    """A minus-strand ORF must be re-translated from the reverse complement, not from the forward slice.
+
+    Coordinates are reported on the forward strand for both strands, so a reference that slices the forward
+    sequence and translates it reads a minus-strand ORF in the wrong direction. That slice is almost always
+    nonsense (internal stops, no initiator M), which makes the oracle report a disagreement on engine output
+    that is in fact correct.
+    """
+    pytest.importorskip("Bio.Seq")
+    gene = "ATG" + "GCT" * 10 + "TAA"                             # 36 nt: M + 10 A, 11 aa
+    seq = "CCACCACCA" + rc(gene) + "CACCACCAC"
+    prepared, _ = orf.TOOL.prepare({"min_aa": 10}, {"sequence": seq})
+    res = orf.TOOL.run({"min_aa": 10}, {"sequence": prepared["sequence"]})
+    minus = [o for o in res["orfs"] if o["strand"] == -1]
+    assert len(minus) == 1 and minus[0]["protein"] == "M" + "A" * 10
+    checks = crosscheck.orf(res, prepared)
+    assert checks and all(c["executed"] for c in checks)
+    assert all(c["agree"] for c in checks), [c for c in checks if not c["agree"]]
+    on_minus = [c for c in checks if c["subject"].startswith(minus[0]["id"] + " (-")]
+    assert len(on_minus) == 1
+    assert on_minus[0]["reference_value"] == "M" + "A" * 10
+    assert "Seq.reverse_complement().translate" in on_minus[0]["reference"]
+
+
+def test_runtime_crosscheck_agrees_on_both_strands_over_random_sequences():
+    """The oracle agrees with every reported ORF, and minus-strand ORFs are really among the ones checked.
+
+    The second half matters as much as the first: an example with no minus-strand ORF leaves that path
+    unexercised and lets a strand bug pass unnoticed.
+    """
+    pytest.importorskip("Bio.Seq")
+    seen = {1: 0, -1: 0}
+    for seed in range(12):
+        prepared, _ = orf.TOOL.prepare({"min_aa": 10}, {"sequence": random_dna(1500, seed)})
+        res = orf.TOOL.run({"min_aa": 10}, {"sequence": prepared["sequence"]})
+        by_id = {o["id"]: o for o in res["orfs"][:crosscheck.ORF_CHECK_CAP]}
+        for c in crosscheck.orf(res, prepared):
+            if c["subject"] == "no ORFs reported":
+                continue
+            seen[by_id[c["subject"].split(" ")[0]]["strand"]] += 1
+            assert c["executed"] is True
+            assert c["agree"] is True, (seed, c["subject"], c["reference_value"], c["engine_value"])
+    assert seen[1] > 20 and seen[-1] > 20, seen                   # neither strand may go unexercised

@@ -58,7 +58,7 @@ needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node not a
 
 
 def demo_result(min_aa=30, code="1"):
-    from rea.native import examples_data, orf
+    from localbench.native import examples_data, orf
     return orf.TOOL.run({"min_aa": min_aa, "genetic_code": code}, {"sequence": examples_data.orf_demo_fasta()})
 
 

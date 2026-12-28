@@ -57,7 +57,7 @@ needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node not a
 
 
 def demo_result(params=None):
-    from rea.native import examples_data, primer
+    from localbench.native import examples_data, primer
     return primer.TOOL.run(params or {}, {"primers": examples_data.primer_demo_fasta()})
 
 
@@ -183,3 +183,59 @@ def test_http_primer_job_values_evidence_exports_and_errors(base):
     for text in (">a\nACGT\n>b\nACGT\n>c\nACGT\n", ">a\nACGN\n", "A"):
         code, err = post(base, "/api/jobs", {"tool": "native.primer", "inputs": {"primers": text}, "params": {}})
         assert code == 400 and err["code"] == "invalid_input" and err["field"] == "primers", text
+
+
+# ---------------------------------------------------------------- privacy: a primer never reaches storage
+def run_js_store(expr, seed=None):
+    """Like run_js, but seeds localStorage and hands back what the panel left in it."""
+    loads = ";".join(f"vm.runInContext(fs.readFileSync({json.dumps(str(STATIC / f))},'utf8'),ctx)"
+                     for f in ("seqtools.js", "primer.js"))
+    js = f"""
+const vm=require('vm'),fs=require('fs');
+const store={json.dumps(seed or {})};
+const web=s=>({{getItem:k=>k in s?s[k]:null,setItem:(k,v)=>{{s[k]=String(v)}},removeItem:k=>{{delete s[k]}}}});
+const ctx={{localStorage:web(store),console,setTimeout}};
+ctx.globalThis=ctx;vm.createContext(ctx);
+vm.runInContext("var MSG_TR=[];",ctx);
+{loads};
+vm.runInContext({json.dumps(PRELUDE)},ctx);
+vm.runInContext({json.dumps(expr)},ctx);
+console.log(JSON.stringify({{out:ctx.out,store}}));"""
+    r = subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8")
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
+
+
+SECRET_FWD = "GATTACAGATTACAGGGCCC"
+SECRET_REV = "CCCGGGTGTAATCTGTAATC"
+
+
+@needs_node
+def test_a_typed_primer_is_never_written_to_lasting_storage():
+    """README's privacy rule, checked against what the panel actually writes rather than against its intent."""
+    res = run_js_store(f"""
+      var out={{}};
+      PRM.fwd={json.dumps(SECRET_FWD)}; PRM.rev={json.dumps(SECRET_REV)};
+      prmSave();
+      out.key=localStorage.getItem("localbench-primer-v1");
+      out.fwd=PRM.fwd;
+      globalThis.out=out;
+    """)
+    assert res["out"]["fwd"] == SECRET_FWD          # the panel still works for this visit
+    assert res["out"]["key"] is None                # but nothing was persisted
+    assert SECRET_FWD not in json.dumps(res["store"])
+    assert SECRET_REV not in json.dumps(res["store"])
+    assert res["store"] == {}
+
+
+@needs_node
+def test_a_primer_left_by_an_older_build_is_removed_from_storage_on_load():
+    """An older build stored fwd/rev. Loading the panel must delete that record, not just ignore it."""
+    res = run_js_store(
+        'var out={}; out.key=localStorage.getItem("localbench-primer-v1"); out.fwd=PRM.fwd; globalThis.out=out;',
+        seed={"localbench-primer-v1": json.dumps({"fwd": SECRET_FWD, "rev": SECRET_REV})},
+    )
+    assert res["out"]["key"] is None                # purged at load, with no user action
+    assert res["out"]["fwd"] == ""                  # and not read back into memory either
+    assert SECRET_FWD not in json.dumps(res["store"])
+    assert res["store"] == {}

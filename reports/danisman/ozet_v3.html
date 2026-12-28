@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8"><title>REA-Lab · Danışman görüşmesi öncesi not (3)</title>
+<html lang="tr"><head><meta charset="utf-8"><title>LocalBench · Danışman görüşmesi öncesi not (3)</title>
 <style>
 @page{size:A4;margin:15mm 14mm}
 body{font:10.2pt/1.45 "Segoe UI",Arial,sans-serif;color:#1d2b2e;margin:0}
@@ -22,7 +22,7 @@ code{font:8.6pt Consolas,monospace;background:#f1f4f4;padding:0 3px;border-radiu
 .avoid{page-break-inside:avoid}
 </style></head><body>
 
-<h1>REA-Lab — Görüşme öncesi not (3)</h1>
+<h1>LocalBench — Görüşme öncesi not (3)</h1>
 <p class="sub">Bitirme projesi · 10 Aralık 2026 · güncel ve son durum: istenen tüm kütüphaneler kurulu, çalışıyor ve doğrulanmış</p>
 
 <div class="lead"><b>Kısaca.</b> Ajanlarla birlikte ihtiyaç listesine alınan kütüphanelerin <b>hepsi kuruldu</b>; daha önce "kurulmadı" diye işaretlenen üç bileşen de (Open Vector Editor, OpenCloning, pLannotate) artık bu Windows bilgisayarda <b>çalışıyor</b>. Her biri bağımsız bir beklentiyle sınandı: pLannotate kendi geliştiricilerinin beklenen sonuçlarıyla <b>10/10 birebir</b>, OpenCloning gerçek bir Sanger iziyle <b>500/500</b>. Otomatik testler: <b>419 test, hepsi geçiyor</b>. 7 Aralık'taki çekirdek (5 doğrulanmış EMBOSS aracı, kendi süperpozisyon ve korunum araçlarımız) aynen duruyor. Bu kütüphaneler kurulu ve testli, ama henüz arayüzde birer düğme değiller (bkz. §3). Taşınabilir paket de her şeyi içerecek biçimde yenilendi.</div>
@@ -52,7 +52,7 @@ code{font:8.6pt Consolas,monospace;background:#f1f4f4;padding:0 3px;border-radiu
 </table>
 
 <div class="figs">
-<figure><img src="img/6_ove.jpg"><figcaption>Open Vector Editor, REA-Lab sunucusunda, CSP altında (yapay DEMO dizisi).</figcaption></figure>
+<figure><img src="img/6_ove.jpg"><figcaption>Open Vector Editor, LocalBench sunucusunda, CSP altında (yapay DEMO dizisi).</figcaption></figure>
 <figure><img src="img/5_seqviz.jpg"><figcaption>SeqViz plazmit haritası, aynı koşullarda (yapay DEMO dizisi).</figcaption></figure>
 </div>
 
@@ -62,8 +62,8 @@ code{font:8.6pt Consolas,monospace;background:#f1f4f4;padding:0 3px;border-radiu
 <tr><td><b>GPL lisansları</b></td><td class="wait">primer3-py (GPL-2+), pLannotate ve DIAMOND (GPL-3), EMBOSS (GPL-2). Kendi bilgisayarımızda kullanmak serbest; <b>ürünü dağıtırken</b> GPL yükümlülükleri doğar. Seçenekler: isteğe bağlı ayrı araç olarak tutmak, GPL'e uymak ya da çıkarmak.</td></tr>
 <tr><td><b>pLannotate veri tabanları</b></td><td class="wait">Swiss-Prot (CC BY 4.0) ve Rfam (CC0) açık; SnapGene ve FPbase derlemelerinin lisansı belirtilmemiş. Netleşmeden veri tabanları dağıtılmamalı.</td></tr>
 <tr><td><b>OpenCloning'in internet uç noktaları</b></td><td class="wait">Kesim, PCR, Gibson, Sanger hizalama gibi işlemler yerel. Ama "veri tabanından getir" uç noktaları (NCBI, Addgene, iGEM…) tasarımı gereği internete gider; kullanılırlarsa "veriler bilgisayardan çıkmaz" ifadesi o işlem için geçerli olmaz.</td></tr>
-<tr><td><b>Arayüze bağlama</b></td><td class="wait">Tüm bu araçlar kurulu ve test edilmiş; komutla ve API ile kullanılabiliyor. Ancak REA-Lab arayüzünde henüz bunlar için menü/düğme yok. Hangi sırayla ekleneceği önceliğe bağlı.</td></tr>
-<tr><td><b>Taşınabilir paket</b></td><td class="ok">Yenilendi: <code>REA-Lab_tasinabilir_tam.zip</code> (açılmış hali ~1,8 GB) artık her bileşeni içerir — iki Python sürümü, kütüphaneler, OpenCloning, pLannotate ve veri tabanları, EMBOSS, görüntüleyiciler. Hedef bilgisayara hiçbir şey kurulmaz. İçindeki <b>Bilesen-Kontrol.bat</b> tüm bileşenleri çalıştırıp beklenen sonuçlarla karşılaştırır; paketin içinde çalıştırıldı: <b>8/8</b>. Uygulama da paketten açılıp gerçek bir EMBOSS işi koşturularak denendi.</td></tr>
+<tr><td><b>Arayüze bağlama</b></td><td class="wait">Tüm bu araçlar kurulu ve test edilmiş; komutla ve API ile kullanılabiliyor. Ancak LocalBench arayüzünde henüz bunlar için menü/düğme yok. Hangi sırayla ekleneceği önceliğe bağlı.</td></tr>
+<tr><td><b>Taşınabilir paket</b></td><td class="ok">Yenilendi: <code>LocalBench_tasinabilir_tam.zip</code> (açılmış hali ~1,8 GB) artık her bileşeni içerir — iki Python sürümü, kütüphaneler, OpenCloning, pLannotate ve veri tabanları, EMBOSS, görüntüleyiciler. Hedef bilgisayara hiçbir şey kurulmaz. İçindeki <b>Bilesen-Kontrol.bat</b> tüm bileşenleri çalıştırıp beklenen sonuçlarla karşılaştırır; paketin içinde çalıştırıldı: <b>8/8</b>. Uygulama da paketten açılıp gerçek bir EMBOSS işi koşturularak denendi.</td></tr>
 <tr><td><b>Kod durumu</b></td><td class="wait">Çalışma <code>gece/2026-12-10-kutuphaneler</code> dalında, 4 commit; GitHub'a gönderilmedi, <code>main</code>'e girmedi.</td></tr>
 </table>
 

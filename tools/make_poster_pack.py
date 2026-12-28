@@ -6,7 +6,7 @@ Writes reports/poster/: poster.json (machine readable), dogruluk-tablosu.md, kan
 (a static page, inline CSS, no script and no network load -- printable to A0 from the browser).
 
 Every number in the output is measured here, not typed in:
-  * the tool list, its method sentence and its validation record come from rea.native.registry;
+  * the tool list, its method sentence and its validation record come from localbench.native.registry;
   * each golden file is opened, hashed and its records counted;
   * each test count comes from `pytest --collect-only -q` on that file (skip with --no-tests);
   * the evidence chain is produced by running a real job through the real engine and reading the card it emits;
@@ -28,8 +28,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / "reports" / "poster"
 sys.path.insert(0, str(ROOT / "engine"))
 
-from rea import crosscheck, evidence                      # noqa: E402
-from rea.native import registry                           # noqa: E402
+from localbench import crosscheck, evidence                      # noqa: E402
+from localbench.native import registry                           # noqa: E402
 
 # Turkish one-liners for the poster: what the visitor sees, in their own words. The method sentence the engine
 # carries is English and far too long for a poster cell, so each tool gets a short label here -- and a tool added
@@ -243,7 +243,7 @@ def golden_cell(r: dict) -> str:
 
 
 def markdown_accuracy(data: dict) -> str:
-    L = ["# REA-Lab doğruluk tablosu", "",
+    L = ["# LocalBench doğruluk tablosu", "",
          f"Üretildi: {data['generated']} · Bu tablo `tools/make_poster_pack.py` tarafından depodan ölçülerek "
          "yazıldı; hiçbir sayı elle girilmedi.", "",
          f"## Kendi araçlarımız ({len(data['native'])} araç)", "",
@@ -346,7 +346,7 @@ def poster_html(data: dict) -> str:
                     f"<span class=s>{e(s['shows'])}</span></li>" for s in data["chain"]["stages"])
     t = data["totals"]
     return f"""<!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><title>REA-Lab — doğruluk ve kanıt zinciri</title>
+<html lang="tr"><head><meta charset="utf-8"><title>LocalBench — doğruluk ve kanıt zinciri</title>
 <style>
  body{{font:14px/1.45 "Segoe UI",system-ui,sans-serif;color:#15202b;background:#fff;margin:0;padding:28px 32px}}
  h1{{font-size:26px;margin:0 0 2px}} h2{{font-size:17px;margin:22px 0 8px;border-bottom:2px solid #15202b;padding-bottom:3px}}
@@ -364,7 +364,7 @@ def poster_html(data: dict) -> str:
  .note{{border-left:3px solid #15202b;padding:6px 0 6px 10px;margin:12px 0;color:#30404f}}
  @media print{{body{{padding:0}} h2{{break-after:avoid}}}}
 </style></head><body>
-<h1>REA-Lab — doğruluk ve kanıt zinciri</h1>
+<h1>LocalBench — doğruluk ve kanıt zinciri</h1>
 <p class="sub">Tamamen çevrimdışı plazmit ve primer tasarım platformu · ölçüm tarihi {e(data['generated'])}</p>
 <div class="big">
  <div><b>{t['tools']}</b><span>kendi aracımız</span></div>
@@ -410,7 +410,7 @@ def main() -> int:
     chain = evidence_chain()
     suite = test_count("tests") if with_tests else None
     data = {
-        "schema": "rea-lab.poster-pack",
+        "schema": "localbench.poster-pack",
         "schema_version": "1",
         "generated": time.strftime("%d.%m.%Y"),
         "native": rows,
@@ -422,7 +422,10 @@ def main() -> int:
             # Deduplicated by file: native.ligation and native.restriction share one golden file (the frozen cut
             # positions), so summing per tool would count those 468 expectations twice.
             "golden_records": sum(n for _, n in {(r["golden"], r.get("golden_records", 0)) for r in rows}),
-            "golden_files": len({r["golden"] for r in rows}),
+            # Only real golden documents count as files. native.codon records its expectations inside its own
+            # test (its "golden" field names tests/test_codon.py), so counting distinct field values gave 14
+            # where 13 JSON documents exist -- the figure printed on the poster. Caught in the 26 Dec 2026 audit.
+            "golden_files": len({r["golden"] for r in rows if r["golden"].endswith(".json")}),
             "tests": sum(r.get("tests") or 0 for r in rows),
             "suite": suite or sum(r.get("tests") or 0 for r in rows),
             "live_crosscheck": sum(1 for r in rows if r["crosscheck"]),

@@ -71,8 +71,8 @@ def main(argv):
         files = {
             pyd.name: pyd.read_bytes(),
             f"{di}/METADATA": (f"Metadata-Version: 2.1\nName: edlib\nVersion: {VERSION}\nLicense: MIT\n"
-                               "Summary: edlib built locally with zig c++ by REA-Lab tools/build_edlib_windows.py\n").encode(),
-            f"{di}/WHEEL": f"Wheel-Version: 1.0\nGenerator: rea-lab\nRoot-Is-Purelib: false\nTag: {tag}-{tag}-win_amd64\n".encode(),
+                               "Summary: edlib built locally with zig c++ by LocalBench tools/build_edlib_windows.py\n").encode(),
+            f"{di}/WHEEL": f"Wheel-Version: 1.0\nGenerator: localbench\nRoot-Is-Purelib: false\nTag: {tag}-{tag}-win_amd64\n".encode(),
             f"{di}/LICENSE": b"MIT License, Copyright (c) 2014 Martin Sosic (github.com/Martinsos/edlib)\n",
         }
         rows = []

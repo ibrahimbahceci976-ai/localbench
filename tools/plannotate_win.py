@@ -4,7 +4,7 @@
 
 Writes OUTDIR/<name>_pLann.gbk and OUTDIR/<name>_pLann.csv. Set-up (git-ignored, under toolchains/plannotate/):
 tools/setup_plannotate.py installs it (every download pinned). pLannotate itself is NOT modified; it is imported as
-installed and three Windows incompatibilities are worked around here, in REA-Lab's own code:
+installed and three Windows incompatibilities are worked around here, in LocalBench's own code:
   1. tempfile.NamedTemporaryFile() keeps the file open (locked) on Windows, so BLAST/DIAMOND/cmscan and cmd.exe's
      '>' cannot write to it -> files are created and closed at once in a private per-run folder removed afterwards;
   2. commands are split with shlex (POSIX rules), which eats Windows backslashes -> paths are given with '/';
@@ -15,7 +15,7 @@ installed and three Windows incompatibilities are worked around here, in REA-Lab
 Privacy: BLAST+ usage reporting to NCBI is switched off (BLAST_USAGE_REPORT=false); no HTML map is written (the
 pLannotate HTML loads Bokeh from a CDN). Nothing in an annotation run contacts the network.
 
-Licence status of THIS file (audit of 22 December 2026): REA-Lab's own engine and web application never load
+Licence status of THIS file (audit of 22 December 2026): LocalBench's own engine and web application never load
 pLannotate -- there is no `import plannotate` anywhere under engine/ or applications/, and annotation is reached
 only by running this script with pLannotate's own interpreter. This script, however, imports the GPL-3.0 modules
 in-process and patches their internals, so it must be treated as a work combined with GPL-3.0 code, not as
@@ -47,7 +47,7 @@ TOOLS = ROOT / "toolchains" / "plannotate"
 PATHS = [TOOLS / "bin", TOOLS / "infernal" / "bin", ROOT / "toolchains" / "msys64" / "usr" / "bin"]
 
 # Portable package (tools/build_portable.py): no venv; pLannotate's packages sit in their own folder and go in front
-# of anything else on sys.path (the main REA-Lab packages pin different numpy/Biopython versions).
+# of anything else on sys.path (the main LocalBench packages pin different numpy/Biopython versions).
 _SITE = TOOLS / "site-packages"
 if _SITE.is_dir():
     import site
@@ -120,7 +120,7 @@ class _SubprocessWin:
 def _prepare(workdir: pathlib.Path) -> None:
     if " " in str(ROOT) or " " in str(workdir):
         sys.exit("pLannotate cannot handle spaces in paths and this drive has no 8.3 short names: "
-                 "move the REA-Lab folder to a path without spaces, e.g. C:\\REA-Lab")
+                 "move the LocalBench folder to a path without spaces, e.g. C:\\LocalBench")
     os.environ["PATH"] = os.pathsep.join([str(p) for p in PATHS] + [os.environ.get("PATH", "")])
     os.environ["BLAST_USAGE_REPORT"] = "false"
     tempfile.tempdir = str(workdir)
@@ -178,7 +178,7 @@ def run(inp: str, outdir: str, linear: bool = False, yaml_path: str | None = Non
         shutil.rmtree(work, ignore_errors=True)
 
 
-# pLannotate's own four search databases. A REA-Lab package carries only the openly licensed two, so an
+# pLannotate's own four search databases. A LocalBench package carries only the openly licensed two, so an
 # annotation run there finds fewer features -- and the expected results shipped with pLannotate were produced with
 # all four. Comparing a trimmed install against the full expectation set fails for a reason that is not a bug, so
 # the expectations are filtered to the databases that are actually installed, and both numbers are reported.

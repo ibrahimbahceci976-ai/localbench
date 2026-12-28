@@ -1,5 +1,5 @@
 LOCUS       SYNA_mRNA                495 bp    mRNA    linear   SYN 06-DEC-2026
-DEFINITION  Synthetic construct synthetic REA-Lab test gene (synA), mRNA.
+DEFINITION  Synthetic construct synthetic LocalBench test gene (synA), mRNA.
 ACCESSION   NM_999999
 VERSION     NM_999999.1
 KEYWORDS    synthetic; test.
@@ -7,7 +7,7 @@ SOURCE      synthetic construct
   ORGANISM  synthetic construct
             other sequences; artificial sequences.
 REFERENCE   1  (bases 1 to 495)
-  AUTHORS   REA-Lab
+  AUTHORS   LocalBench
   TITLE     Synthetic example for the accession desk
 COMMENT     Generated example. Not a real database record.
 FEATURES             Location/Qualifiers
@@ -16,7 +16,7 @@ FEATURES             Location/Qualifiers
                      /mol_type="other DNA"
      CDS             1..495
                      /gene="synA"
-                     /product="synthetic REA-Lab test protein"
+                     /product="synthetic LocalBench test protein"
 ORIGIN
         1 atgaaaacag cttatattgc caaacaacgc cagatttcct ttgtgaaatc gcattttagc
        61 cgccagctgg aagaacgtct gggcctgatt gaagtgcagg cgccgattct gagccgcgtg
@@ -37,7 +37,7 @@ SOURCE      synthetic construct
   ORGANISM  synthetic construct
             other sequences; artificial sequences.
 REFERENCE   1  (bases 1 to 495)
-  AUTHORS   REA-Lab
+  AUTHORS   LocalBench
   TITLE     Synthetic example for the accession desk
 COMMENT     Generated example. Not a real database record.
 FEATURES             Location/Qualifiers
@@ -46,7 +46,7 @@ FEATURES             Location/Qualifiers
                      /mol_type="other DNA"
      CDS             1..495
                      /gene="synA"
-                     /product="synthetic REA-Lab test protein"
+                     /product="synthetic LocalBench test protein"
 ORIGIN
         1 atgaaaacag cttatattgc caaacaacgc cagatttcct ttgtgaaatc gcattttagc
        61 cgccagctgg aagaacgtct gggcctgatt gaagtgcagg cgccgattct gagccgcgtg

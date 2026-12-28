@@ -15,10 +15,10 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
-from rea.fsutil import atomic_write_json, sha256_file, write_baseline  # noqa: E402
-from rea.jobs import JobManager  # noqa: E402
-from rea.parsers import normalise  # noqa: E402
-from rea.state import State  # noqa: E402
+from localbench.fsutil import atomic_write_json, sha256_file, write_baseline  # noqa: E402
+from localbench.jobs import JobManager  # noqa: E402
+from localbench.parsers import normalise  # noqa: E402
+from localbench.state import State  # noqa: E402
 
 INP = ROOT / "validation" / "emboss" / "inputs"
 GOLD = ROOT / "references" / "golden" / "emboss"
@@ -100,7 +100,7 @@ def main():
                 "tool": f"emboss.{tool}", "case": name, "emboss_version": "6.6.0", "params": job["params"],
                 "argv": job["argv"], "config": job["config"], "outputs": job["outputs"], "sha256": files,
                 "runtime_s": job["runtime_s"], "peak_mem_mb": job["peak_mem_mb"], "created": job["finished"],
-                "note": "Rundate line in alignment headers is run-dependent; compare after rea.parsers.normalise()"})
+                "note": "Rundate line in alignment headers is run-dependent; compare after localbench.parsers.normalise()"})
             summary.append((tool, name, "created", None))
     for row in summary:
         print(*row)

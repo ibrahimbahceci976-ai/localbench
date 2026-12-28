@@ -5,7 +5,7 @@
 The module must expose  run(inputs: dict[str, str], params: dict) -> dict[str, str]  returning the
 text of each EMBOSS output file (e.g. {"outfile": "..."}). For every golden case the result is
 classified per field:
-    exact   identical text after rea.parsers.normalise()
+    exact   identical text after localbench.parsers.normalise()
     numeric all parsed numeric fields within tolerance (tolerances below; EMBOSS prints fixed decimals)
     wrong   otherwise
 Results are written to validation/results/<tool>-<module>.json (never overwriting earlier runs).
@@ -19,8 +19,8 @@ import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
-from rea import parsers  # noqa: E402
-from rea.fsutil import atomic_write_json  # noqa: E402
+from localbench import parsers  # noqa: E402
+from localbench.fsutil import atomic_write_json  # noqa: E402
 
 # absolute tolerances = half a unit in the last printed decimal of EMBOSS output
 TOL = {"molecular_weight": 0.005, "average_residue_weight": 0.0005, "charge": 0.05, "isoelectric_point": 0.00005,

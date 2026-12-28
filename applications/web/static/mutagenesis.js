@@ -1,4 +1,4 @@
-/* REA-Lab — offline site-directed mutagenesis primer design view ("Mutagenez").
+/* LocalBench — offline site-directed mutagenesis primer design view ("Mutagenez").
 
    Who computes what:
      - The mutant sequence, the primer pair, both melting temperatures, GC%, flank lengths, mismatch positions,
@@ -17,7 +17,7 @@
    Pure helpers (mgNum, mgStrictNum, mgFasta, mgReady, mgValidateParams, mgTemplateLen, mgSummary, mgDiagram,
    mgEffectClass, mgLoadSequence, mutagenesisCommands) are tested in node: tests/test_mutagenesis_panel.py. */
 
-const MG_KEY = "rea-lab-mutagenesis-v1";
+const MG_KEY = "localbench-mutagenesis-v1";
 const MG_SETTING_KEYS = ["edit_type", "position", "new_bases", "delete_len", "method", "min_flank_nt",
                          "max_primer_len", "min_tm_vendor_c", "cds_start", "na_mm", "dnac1_nm", "dnac2_nm"];
 const MG_MIN_TEMPLATE = 30;         // mirrors mutagenesis.MIN_TEMPLATE
@@ -306,7 +306,7 @@ function mgLoadSequence(fasta) {
   MG.sequence = mgFasta(fasta);
   MGX.runSeq += 1;
   MGX.err = null;
-  MGX.res = null;
+  MGX.res = null; MGX.ev = null; MGX.evErr = null;
   MGX.job = null;
   MGX.key = "";
 }
@@ -340,7 +340,7 @@ async function mgLoadExample(which) {
     MG.delete_len = 1;
     if (ex.params) for (const k of MG_SETTING_KEYS) if (k in ex.params) MG[k] = ex.params[k];
     MGX.runSeq += 1;
-    MGX.res = null;
+    MGX.res = null; MGX.ev = null; MGX.evErr = null;
     MGX.job = null;
     MGX.key = "";
     MGX.err = null;
@@ -439,12 +439,14 @@ async function mgRun() {
       );
     }
     MGX.res = j.results;
+    MGX.ev = j.evidence || null;
+    MGX.evErr = j.evidence_error || null;
     MGX.job = j.id;
     MGX.key = v.fasta + "\u0000" + JSON.stringify(v.params);
     MGX.err = null;
   } catch (e) {
     if (seq !== MGX.runSeq) return;
-    MGX.res = null;
+    MGX.res = null; MGX.ev = null; MGX.evErr = null;
     MGX.job = null;
     MGX.key = "";
     MGX.err = { message: e.message || String(e), field: e.field || null };
@@ -565,6 +567,8 @@ function renderMutagenesis() {
           ${pr && pr.effect ? `<span class="badge ${mgEffectClass(pr.effect) === "bad" ? "warn" : "ok"}">${mgEsc(pr.effect)}</span>` : ""}
         </div>
       </div>
+      ${verifStrip(MGX.job, MGX.ev, MGX.evErr)}
+
 
       ${(r.primers || []).map(p => mgPrimerCard(p)).join("")}
 
@@ -612,7 +616,6 @@ function renderMutagenesis() {
         <a class="btn ghost sm" href="/api/jobs/${mgEsc(encodeURIComponent(MGX.job || ""))}/file/primers.fasta" download>Primerler (FASTA)</a>
         <a class="btn ghost sm" href="/api/jobs/${mgEsc(encodeURIComponent(MGX.job || ""))}/file/mutagenesis.txt" download>Tasarım raporu (TXT)</a>
         <a class="btn ghost sm" href="/api/jobs/${mgEsc(encodeURIComponent(MGX.job || ""))}/export/csv" download>Primer tablosu (CSV)</a>
-        <a class="btn ghost sm" href="/api/jobs/${mgEsc(encodeURIComponent(MGX.job || ""))}/evidence" download>Kanıt kaydı</a>
         <a class="btn ghost sm" href="/api/jobs/${mgEsc(encodeURIComponent(MGX.job || ""))}/report" target="_blank" rel="noopener">Koşu raporu</a>
         <span class="muted mono">iş ${mgEsc(MGX.job)}</span>
       </div>`;

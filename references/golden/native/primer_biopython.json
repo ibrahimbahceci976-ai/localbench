@@ -1,5 +1,5 @@
 {
- "schema": "rea-lab.primer-golden",
+ "schema": "localbench.primer-golden",
  "schema_version": "1.0.0",
  "oracle": "Biopython 1.85 Bio.SeqUtils.MeltingTemp.Tm_NN(DNA_NN3, saltcorr=5)",
  "oracle2": "primer3-py 2.4.0 primer3.calc_tm (tm_method='santalucia', salt_corrections_method='santalucia'; mv_conc=na_mm, dv_conc=0, dntp_conc=0, dna_conc=dnac1+dnac2)",

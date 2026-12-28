@@ -16,7 +16,7 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
-from rea.backends import emboss  # noqa: E402
+from localbench.backends import emboss  # noqa: E402
 
 XBIN = ROOT / "references" / "emboss-xcheck" / "bin"
 JS = ROOT / "applications" / "web" / "static" / "seqtools.js"
@@ -69,7 +69,7 @@ console.log(JSON.stringify({{cod, r:s.map(x=>({{rc:T.reverseComplement(x),tr:T.t
             ok_rc = rc == j["rc"].replace("U", "T") or rc == j["rc"]
             ok_tr = tr == j["tr"]
             if not ok_tr and len(tr) == len(j["tr"]):
-                # accept only the documented case: REA Lab says X, EMBOSS picks one residue, and the codon's
+                # accept only the documented case: LocalBench says X, EMBOSS picks one residue, and the codon's
                 # expansions really encode more than one residue (so X is the strictly correct answer)
                 diffs = [(k, s[3 * k:3 * k + 3]) for k in range(len(tr)) if tr[k] != j["tr"][k]]
                 def explained(k, c):
@@ -92,8 +92,8 @@ console.log(JSON.stringify({{cod, r:s.map(x=>({{rc:T.reverseComplement(x),tr:T.t
                           f"  transeq {tr[:60]}\n  js      {j['tr'][:60]}")
     print(f"{len(seqs) - bad}/{len(seqs)} cases agree (revseq identical; transeq frame 1, table 0 identical except "
           f"documented non-unique ambiguous codons)")
-    for kind, label in (("emboss_assigns_nonunique", "EMBOSS assigns one residue, codon can encode several (REA Lab: X)"),
-                        ("emboss_misses_unique", "EMBOSS gives X, every expansion encodes one residue (REA Lab: that residue)")):
+    for kind, label in (("emboss_assigns_nonunique", "EMBOSS assigns one residue, codon can encode several (LocalBench: X)"),
+                        ("emboss_misses_unique", "EMBOSS gives X, every expansion encodes one residue (LocalBench: that residue)")):
         cs = sorted((c, a, p) for c, (k, a, p) in documented.items() if k == kind)
         print(f"{label}: {len(cs)} codons")
         print("  " + ", ".join(f"{c}:{a}/{p}" for c, a, p in cs))

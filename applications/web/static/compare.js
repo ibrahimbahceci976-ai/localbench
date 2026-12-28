@@ -1,8 +1,8 @@
-/* REA-Lab "Karşılaştır" view: same input, two engines, tolerance table.
+/* LocalBench "Karşılaştır" view: same input, two engines, tolerance table.
 
    What this module does — and does not do:
      - It reads finished jobs (GET /api/jobs, /api/jobs/<id>) and shows the independent second-engine checks
-       that were recorded in the job's rea-lab.evidence record. Nothing is recomputed or rounded here.
+       that were recorded in the job's localbench.evidence record. Nothing is recomputed or rounded here.
      - Quick-run buttons execute the existing synthetic examples (native.primer, native.orf, native.superpose)
        through the normal POST /api/jobs path; the runtime Biopython cross-check then fills the tolerance table.
      - Every job has a one-click standalone HTML run report at /api/jobs/<id>/report (inline) and
@@ -138,7 +138,7 @@ function renderCompare() {
   let out = `<div class="cmp-page">
     <section class="rcard cmp-head">
       <div class="cmp-headrow"><div><h2>Karşılaştır</h2>
-        <p class="muted">Aynı girdi, iki motor: iş kaydındaki REA-Lab sonucu ile bağımsız ikinci motorun (Biopython)
+        <p class="muted">Aynı girdi, iki motor: iş kaydındaki LocalBench sonucu ile bağımsız ikinci motorun (Biopython)
         aynı girdi ve koşullar üzerindeki sonucu; tolerans, fark ve karar kanıt kaydından okunur. Bu sekme bilimsel
         değer hesaplamaz.</p></div>
         <button class="btn ghost sm" id="cmp-refresh">İşleri yenile</button></div>
@@ -186,7 +186,7 @@ function renderCompare() {
       } else {
         if (sum.rows.length) {
           out += `<div class="cmp-tabwrap"><table class="pv-tab pm-tbl cmp-tbl"><thead><tr>
-            <th>Denetim</th><th>Konu</th><th>Motor değeri (REA-Lab)</th><th>Referans değeri (ikinci motor)</th>
+            <th>Denetim</th><th>Konu</th><th>Motor değeri (LocalBench)</th><th>Referans değeri (ikinci motor)</th>
             <th>Tolerans</th><th>Fark</th><th>Sonuç</th></tr></thead><tbody>
             ${sum.rows.map(r => `<tr data-executed="${r.executed}"${r.executed ? ` data-agree="${r.agree}"` : ""}>
               <td><code>${esc(r.name)}</code></td><td>${esc(r.subject)}</td>

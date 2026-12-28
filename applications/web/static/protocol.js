@@ -1,4 +1,4 @@
-/* REA Lab — protocol view: an ordered list of real runs over the SAME job API as every other view.
+/* LocalBench — protocol view: an ordered list of real runs over the SAME job API as every other view.
      GET  /api/protocols                      pack catalogue
      GET  /api/protocols/<id>                 one pack (+ own_plan: which steps fit a user's sequence)
      POST /api/protocols/<id>/steps/<step>    {} | {example} | {text} -> one job (compared only for {})
@@ -9,9 +9,9 @@
    Uses app.js helpers: $, $$, esc, fmt, S, save, render, api, toast, download, trMsg, doc, fastaOf,
    openFasta, TOOL_UI, EXAMPLES; T (seqtools) for sequence-kind detection. */
 
-const PR_KEY = "rea-lab-protocol-v1";          // lasting: which pack, which source mode, which example
-const PR_TEXT_KEY = "rea-lab-protocol-text";   // this browser session only: the sequence someone pasted
-const PR_CHECK_KEY = "rea-lab-protocol-checks-v1"; // this browser session only: ticked wet-lab step IDs
+const PR_KEY = "localbench-protocol-v1";          // lasting: which pack, which source mode, which example
+const PR_TEXT_KEY = "localbench-protocol-text";   // this browser session only: the sequence someone pasted
+const PR_CHECK_KEY = "localbench-protocol-checks-v1"; // this browser session only: ticked wet-lab step IDs
 const PR_TOOL_LABELS = { cloning: "Klonlama panelini aç", calc: "Hesaplar panelini aç",
   map: "Plazmit haritasını aç", workbench: "Tezgâhı aç", inventory: "Envanteri aç", protocol: "Protokolleri aç" };
 const PR_MAX_ROWS = 60;                // comparison rows shown per step before the rest is summarised
@@ -449,7 +449,7 @@ function prDownloadWetlab(p) {
     sources: p.sources || [],
   };
   const day = new Date().toISOString().slice(0, 10);
-  download(`rea-lab-protokol-${p.id}-${day}.json`, JSON.stringify(out, null, 1), "application/json");
+  download(`localbench-protokol-${p.id}-${day}.json`, JSON.stringify(out, null, 1), "application/json");
 }
 function prSourceForm() {
   const m = PR.src.mode, d = doc();
@@ -695,7 +695,7 @@ function prDownload() {
     }),
   };
   const day = new Date().toISOString().slice(0, 10);
-  download(`rea-lab-protokol-${PRX.pack.id}-${day}.json`, JSON.stringify(out, null, 1), "application/json");
+  download(`localbench-protokol-${PRX.pack.id}-${day}.json`, JSON.stringify(out, null, 1), "application/json");
 }
 
 /* ---------------------------------------------------------------- command palette (app.js) */

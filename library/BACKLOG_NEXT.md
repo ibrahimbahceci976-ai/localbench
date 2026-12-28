@@ -22,7 +22,7 @@
 - [ ] Çoklu hizalama görselleştirme (bkz. `library/PROTEIN_COVERAGE.md`).
 - [ ] Alan/motif anotasyonu (önce `fuzzpro`; PROSITE verisi lisans incelemesi olmadan eklenmez).
 - [ ] SeqViz değerlendirmesi: mevcut DNA görünümü korunuyor; lisans ve paket boyutu kontrolü yapılmadı.
-- [ ] Mol*: tema (açık/koyu) ve REA-Lab renkleriyle uyum; ilk yükleme ~6,4 s (bu makine) — önbellek/ön ısıtma seçeneği.
+- [ ] Mol*: tema (açık/koyu) ve LocalBench renkleriyle uyum; ilk yükleme ~6,4 s (bu makine) — önbellek/ön ısıtma seçeneği.
 - [ ] Mol* paketindeki gömülü alt bağımlılıkların lisans envanteri (Karar: dağıtıma girmeden önce).
 
 ## P3 — doğrulama ve modülerlik
@@ -33,9 +33,9 @@
 - [x] `research/state.db` git'te izleniyor ve her test çalıştırmasında değişiyor — çözüldü: testler `REA_STATE_DB` ile ayrı dosyaya yazıyor (23 Ara 2026) ve veri tabanı git'in hiç izlemediği `var/state.db` yoluna taşındı.
 
 ## Yol haritası — MCP arayüzü (bu turda KURULMADI)
-REA-Lab motorunu ajanlara açan yerel bir MCP sunucusu: `list_tools`, `preview_file`, `run_analysis` (iş + kanıt kaydı
+LocalBench motorunu ajanlara açan yerel bir MCP sunucusu: `list_tools`, `preview_file`, `run_analysis` (iş + kanıt kaydı
 döndürür), `get_evidence`, `export_project`, `export_opencloning`. Kurallar: yalnızca 127.0.0.1/stdio, dosya erişimi
-kullanıcının seçtiği klasörle sınırlı, ücretli çağrı yok, her sonuç `rea-lab.evidence` kaydıyla. REA (morluto/rea)
+kullanıcının seçtiği klasörle sınırlı, ücretli çağrı yok, her sonuç `localbench.evidence` kaydıyla. REA (morluto/rea)
 MCP tasarımı (kanıt kimliği ile referans, sayfalama) model alınabilir; bkz. `tools/rea/README.md`.
 
 ## Karar bekleyen (ürün stratejisi — kesinleşmemiş)

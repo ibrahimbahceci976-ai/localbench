@@ -1,4 +1,4 @@
-# REA Lab — Living Laboratory · UI Design Report (2026-11-19)
+# LocalBench — Living Laboratory · UI Design Report (2026-11-19)
 
 The redesigned local application lives in `applications/web/static/` (`index.html`, `app.css`, `app.js`,
 `seqtools.js`). The previous UI is kept unchanged as `classic.html` and served at `/classic`. The backend,
@@ -8,7 +8,7 @@ scientific engines, golden outputs and earlier reports were not modified. The on
 ## Launch
 
 ```
-REA-Lab.bat
+LocalBench.bat
 ```
 Or run `.venv\Scripts\python.exe applications\web\server.py` and open http://127.0.0.1:8770. The server
 listens on this computer only and sends no network traffic beyond it. No paid API was called.
@@ -99,7 +99,7 @@ Automated: `pytest` gives **43 passed** (the 40 earlier tests plus 3 new ones in
 
 `validation/ui_transforms_xcheck.py` compares `seqtools.js` with EMBOSS 6.6.0 `revseq` and `transeq`
 (`-frame 1 -table 0`). These two programs were built only for this check by `tools/build_xcheck.sh` into
-`references/emboss-xcheck/bin`; they are not registered as REA Lab tools.
+`references/emboss-xcheck/bin`; they are not registered as LocalBench tools.
 
 The test set was 131 sequences: 11 fixed edge cases plus 120 seeded random ones, using ACGT and the full
 IUPAC alphabet, with partial trailing codons.
@@ -108,9 +108,9 @@ IUPAC alphabet, with partial trailing codons.
 * Translation is identical for all ACGT/N input.
 * For multiply-ambiguous IUPAC codons there are 8 documented, intentional differences:
   * EMBOSS's table heuristic assigns a residue to 4 codons that can encode more than one residue
-    (ATS I/M, MGN R/S, TRR */W, YTN F/L). REA Lab gives **X** for these.
+    (ATS I/M, MGN R/S, TRR */W, YTN F/L). LocalBench gives **X** for these.
   * EMBOSS gives X for 4 codons whose every expansion encodes one residue (ATW→I, MGA→R, MGR→R, YTA→L).
-    REA Lab gives that residue.
+    LocalBench gives that residue.
 
 ## Performance (measured on this laptop, i7-4702HQ, in the in-app browser)
 

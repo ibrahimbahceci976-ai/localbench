@@ -1,7 +1,7 @@
 """native.primerqc: hairpin / dimer thermodynamics against Biopython, frozen primer3 comparisons, and limits.
 
 Biopython and primer3 are test-time oracles only: the tool itself imports nothing but the standard library
-(and ``rea.native.primer`` for the shared nearest-neighbour table).
+(and ``localbench.native.primer`` for the shared nearest-neighbour table).
 
 The exactly verifiable quantity is the helix: Biopython ``Tm_NN`` is called at two strand concentrations and
 the two-state equation is solved for dH and dS, which must match the engine to ~1e-6. primer3's dG is a
@@ -14,10 +14,10 @@ import random
 
 import pytest
 
-from rea import crosscheck, evidence
-from rea.fsutil import ROOT
-from rea.native import examples_data, primerqc, registry
-from rea.native.base import ToolError
+from localbench import crosscheck, evidence
+from localbench.fsutil import ROOT
+from localbench.native import examples_data, primerqc, registry
+from localbench.native.base import ToolError
 
 GOLDEN = json.loads((ROOT / "references" / "golden" / "native" / "primerqc_primer3.json")
                     .read_text(encoding="utf-8"))
@@ -50,7 +50,7 @@ def bio_helix(seq, na_mm=50.0, open_ends=2):
 def test_registry_lists_the_tool_and_its_contract():
     assert "native.primerqc" in registry.ids() and registry.ids() == sorted(registry.ids())
     spec = registry.describe("native.primerqc")
-    assert spec["backend"] == "python:rea.native.primerqc"
+    assert spec["backend"] == "python:localbench.native.primerqc"
     assert [p["name"] for p in spec["params"]] == [
         "primers", "assay", "temp_c", "na_mm", "dnac1_nm", "dnac2_nm", "min_stem_bp", "min_loop_nt",
         "hairpin_dg_limit", "dimer_dg_limit", "dimer_3p_dg_limit", "amplicon_bp"]
@@ -70,7 +70,7 @@ def test_registry_lists_the_tool_and_its_contract():
 def test_the_tool_imports_no_third_party_module():
     """Only the import statements count: the docstring names Biopython and primer3 on purpose."""
     import ast
-    tree = ast.parse((ROOT / "engine" / "rea" / "native" / "primerqc.py").read_text(encoding="utf-8"))
+    tree = ast.parse((ROOT / "engine" / "localbench" / "native" / "primerqc.py").read_text(encoding="utf-8"))
     names = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -215,7 +215,7 @@ def test_only_maximal_helices_are_reported_and_the_three_prime_variant_is_strict
 
 
 def test_the_frozen_golden_reproduces_without_biopython_or_primer3():
-    assert GOLDEN["schema"] == "rea-lab.primerqc-golden" and len(GOLDEN["cases"]) == 36
+    assert GOLDEN["schema"] == "localbench.primerqc-golden" and len(GOLDEN["cases"]) == 36
     assert GOLDEN["oracle"].startswith("Biopython") and GOLDEN["helix_tolerance"] == 1e-6
     cfg = primerqc.parse_params({"temp_c": GOLDEN["conditions"]["temp_c"],
                                  "na_mm": GOLDEN["conditions"]["na_mm"]})
@@ -390,7 +390,7 @@ def test_table_files_and_evidence_envelope():
     assert all(x.get("subject") for x in ev[:5])
 
     env = primerqc.TOOL.envelope({}, res, [])
-    assert env["schema"] == "rea-lab.native-result" and env["tool"] == "native.primerqc"
+    assert env["schema"] == "localbench.native-result" and env["tool"] == "native.primerqc"
     assert primerqc.TOOL.estimate_mem_mb({"primers": DEMO}) > 0
 
 

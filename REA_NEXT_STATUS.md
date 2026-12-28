@@ -4,7 +4,7 @@ Dal: `gece/2026-12-06-rea-next` (temel: `main` e7d5182). `main` ve 7 Aralık gö
 Push / PR / ücretli çağrı yapılmadı. Diğer dallar (`gece/2026-12-02-ci-pytest`, `gece/2026-12-04-protparam-xcheck`) dokunulmadı.
 
 ## 0. Başlangıç
-- Depo: tek commit (`REA-Lab ilk yükleme`), çalışma ağacı temiz. Başlangıç testi: **65 geçti / 0 kaldı** (25 s).
+- Depo: tek commit (`LocalBench ilk yükleme`), çalışma ağacı temiz. Başlangıç testi: **65 geçti / 0 kaldı** (25 s).
 - Görev emri ile depo arasındaki fark: emirde geçen **Primer3, "Molecular Workbench", "Research Canvas"** bu depoda
   yok. Mevcut: EMBOSS 6.6.0 (pepstats, iep, pepinfo, needle, water), "Living Laboratory" arayüzü (tezgâh + kanvas,
   Adaptive Focus = `F.op`). Primer3 çalışması olmadığı için ona dokunulmadı; EMBOSS golden testleri korundu.
@@ -20,17 +20,17 @@ Bulunan ve düzeltilen hatalar (Python + tarayıcı):
 4. Tarayıcı çoklu FASTA'da **boş kayıtları sessizce atıyordu** → artık önizlemede hata olarak gösteriliyor.
 5. (Önceden var olan) Windows'ta `job.json` okunurken `os.replace` "Erişim engellendi" → biten iş **"başarısız"** görünüyordu (tam takımda ~1/3 sıklıkla). Yeniden deneme eklendi; 5/5 tam çalıştırma temiz.
 
-Yeni: `engine/rea/formats.py` — FASTA (çoklu, yinelenen başlık → `ad__2`, boş/bozuk/ön metin, DNA/RNA/protein/**belirsiz** ayrımı),
+Yeni: `engine/localbench/formats.py` — FASTA (çoklu, yinelenen başlık → `ad__2`, boş/bozuk/ön metin, DNA/RNA/protein/**belirsiz** ayrımı),
 GenBank okuma/yazma (stdlib), SnapGene `.dna` (Biopython salt-okunur + sınır denetimli paket yürüyücü), ikili dosya tespiti.
 Her içe/dışa aktarım **korunan / desteklenmeyen / bilinmeyen / kaybolan** raporu ve orijinal dosyanın SHA-256'sını döndürür;
 orijinal dosyaya yazılmaz. Arayüz: dosya bırakınca önizleme penceresi (kayıt seçimi, Türkçe uyarılar, alan raporu).
 
 ## P1 — Kanıt ve proje katmanı ✅
-- `rea-lab.evidence` 1.0 (`engine/rea/evidence.py`, `schemas/evidence-1.0.schema.json`): araç/sürüm, girdi sha256, parametreler,
+- `localbench.evidence` 1.0 (`engine/localbench/evidence.py`, `schemas/evidence-1.0.schema.json`): araç/sürüm, girdi sha256, parametreler,
   birimli sonuçlar, uyarı, sınırlılık, bilinmeyenler, doğrulama durumu, kaynak. İçerik tabanlı `evidence_id`.
   Durumlar: `cross-checked` / `disagreement` / `reference-only` / `not-run`. Yürütülmemiş kontrolle "doğrulandı" denemez
   (şema bunu reddeder); derleme zamanı golden testleri yalnızca bağlam olarak yazılır.
-- `rea-lab.project` 1.0 (`project.py`, `schemas/project-1.0.schema.json`): DNA/RNA/protein/yapı varlıkları, kanıt, bağlantılar,
+- `localbench.project` 1.0 (`project.py`, `schemas/project-1.0.schema.json`): DNA/RNA/protein/yapı varlıkları, kanıt, bağlantılar,
   `extensions`. `loads(dumps(p)) == p` (protein dahil kayıpsız, testli).
 - OpenCloning adaptörü (`adapters/opencloning.py`, şema 2.0.1): DNA ⇄ TextFileSequence(GenBank); bilinmeyen kaynak/primer/dizi
   türleri olduğu gibi saklanıp geri yazılır; protein/kanıt "kaybolan" olarak raporlanır. Dışa aktarım **resmi
@@ -51,8 +51,8 @@ TR/EN yerel ayarı, Unicode dosya adı, cp1254 başlık, Windows satır sonu tes
 
 ## Değişen dosyalar
 Değişen: `.gitignore`, `AGENTS.md`, `CLAUDE.md`, `applications/web/server.py`, `static/app.css`, `static/app.js` (4 kanca),
-`static/index.html`, `static/seqtools.js`, `engine/rea/fsutil.py`, `jobs.py`, `seqio.py`, `sources/LOCK.json`.
-Yeni: `engine/rea/{formats,structure,evidence,crosscheck,project}.py`, `engine/rea/adapters/`, `engine/rea/schemas/`,
+`static/index.html`, `static/seqtools.js`, `engine/localbench/fsutil.py`, `jobs.py`, `seqio.py`, `sources/LOCK.json`.
+Yeni: `engine/localbench/{formats,structure,evidence,crosscheck,project}.py`, `engine/localbench/adapters/`, `engine/localbench/schemas/`,
 `applications/web/static/labkit.js`, `tests/test_{files_p0,evidence_project,structure_server,locale_unicode}.py`, `tests/fixtures/`
 (sentetik), `tools/fetch_molstar.py`, `tools/rea/README.md`, `validation/bench_next.py`, `validation/results/bench_next.json`,
 `THIRD_PARTY_NOTICES.md`, `library/PROTEIN_COVERAGE.md`, `library/BACKLOG_NEXT.md`, `requirements-dev.txt`.

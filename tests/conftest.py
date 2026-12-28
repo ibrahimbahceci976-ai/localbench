@@ -17,6 +17,6 @@ sys.path.insert(0, str(ROOT / "applications" / "web"))
 _REAL_DBS = (ROOT / "var" / "state.db", ROOT / "research" / "state.db")
 _env_db = os.environ.get("REA_STATE_DB", "").strip()
 if not _env_db or pathlib.Path(_env_db).expanduser().resolve() in {p.resolve() for p in _REAL_DBS}:
-    _tmp_state_dir = tempfile.mkdtemp(prefix="rea_lab_pytest_state_")
+    _tmp_state_dir = tempfile.mkdtemp(prefix="localbench_pytest_state_")
     os.environ["REA_STATE_DB"] = str(pathlib.Path(_tmp_state_dir) / "state.db")
     atexit.register(shutil.rmtree, _tmp_state_dir, True)

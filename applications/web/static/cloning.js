@@ -1,4 +1,4 @@
-/* REA-Lab — restriction-ligation cloning planner view ("Klonlama").
+/* LocalBench — restriction-ligation cloning planner view ("Klonlama").
 
    Who computes what:
      - Every fragment, product, junction, regenerated site and risk comes from the engine (native.ligation)
@@ -9,7 +9,7 @@
        caches the same catalogue; dgParseEnzymes is reused so the two panels cannot drift apart).
      - "Mümkün" on this screen always means "the ends match", never "it will work at the bench": efficiency,
        methylation, star activity and transformation are not modelled. The limits are listed under the panel
-       and come from the engine's own limitation list (engine/rea/evidence.py).
+       and come from the engine's own limitation list (engine/localbench/evidence.py).
 
    Junction windows: the engine returns `window` as "<tail>|<head>", 12 bases either side of the ligation
    point, and `regenerates` as the enzymes whose site the rebuilt window reads again. This module only splits
@@ -18,7 +18,7 @@
    Pure helpers (clFasta, clName, clSummary, clOrient, clWindowParts, clProductRows, clRiskText, clReady)
    are tested in node: tests/test_cloning_panel.py. */
 
-const CL_KEY = "rea-lab-cloning-v1";
+const CL_KEY = "localbench-cloning-v1";
 const CL_SETTING_KEYS = ["enzymes", "vector_circular", "insert_circular", "dephosphorylated", "allow_blunt"];
 const CL = Object.assign({ vector: "", insert: "", enzymes: "EcoRI,HindIII", vector_circular: true,
   insert_circular: false, dephosphorylated: true, allow_blunt: false },
@@ -156,7 +156,7 @@ async function clRun() {
   const vector = clFasta(CL.vector, "vektor"), insert = clFasta(CL.insert, "insert");
   if (!vector || !insert) {
     CLX.err = { message: "Vektör ve insert dizilerinin ikisi de gerekli.", field: vector ? "insert" : "vector" };
-    CLX.res = null; CLX.job = null; CLX.key = ""; renderCloning(); return;
+    CLX.res = null; CLX.ev = null; CLX.evErr = null; CLX.job = null; CLX.key = ""; renderCloning(); return;
   }
   const enz = clEnzymeCheck();
   if (enz.unknown.length || enz.tooMany || !enz.names.length) {
@@ -185,10 +185,12 @@ async function clRun() {
       throw Object.assign(new Error(trMsg((j.error_detail || {}).message || j.error || "iş tamamlanamadı")),
         { field: (j.error_detail || {}).field || null });
     }
-    CLX.res = j.results; CLX.job = j.id; CLX.key = vector + "\u0000" + insert + "\u0000" + JSON.stringify(params);
+    CLX.res = j.results;
+    CLX.ev = j.evidence || null;
+    CLX.evErr = j.evidence_error || null; CLX.job = j.id; CLX.key = vector + "\u0000" + insert + "\u0000" + JSON.stringify(params);
     CLX.err = null;
   } catch (e) {
-    CLX.res = null; CLX.job = null; CLX.key = "";
+    CLX.res = null; CLX.ev = null; CLX.evErr = null; CLX.job = null; CLX.key = "";
     CLX.err = { message: e.message, field: e.field || null };
   } finally {
     CLX.busy = false;
@@ -239,6 +241,7 @@ function renderCloning() {
     body = `<p class="dg-sum">${esc(clSummary(res))}</p>
       ${stale ? `<div class="warns" role="status">Gösterilen sonuç önceki girdiye ait; güncellemek için yeniden
         “Klonlamayı planla”ya basın.</div>` : ""}
+      ${verifStrip(CLX.job, CLX.ev, CLX.evErr)}
       ${clFragmentTable(res.vector, "Vektör sindirimi:")}${clFragmentTable(res.insert, "Insert sindirimi:")}
       ${rows.length ? `<div class="cl-prods">${rows.map(clProductHtml).join("")}</div>`
     : `<div class="empty">Bu enzimlerle dairesel ürün kurulamıyor. Nedeni aşağıdaki uyarılarda yazıyor.</div>`}
@@ -251,7 +254,6 @@ function renderCloning() {
         <a class="btn ghost sm" href="/api/jobs/${esc(CLX.job)}/export/csv" download>Ürün tablosu (CSV)</a>
         <a class="btn ghost sm" href="/api/jobs/${esc(CLX.job)}/export/json" download>Sonuç (JSON)</a>
         ${(res.products || []).some(p => !p.sequence_omitted) ? `<a class="btn ghost sm" href="/api/jobs/${esc(CLX.job)}/file/products.fasta" download>Ürün dizileri (FASTA)</a>` : ""}
-        <a class="btn ghost sm" href="/api/jobs/${esc(CLX.job)}/evidence" download>Kanıt kaydı</a>
         <a class="btn ghost sm" href="/api/jobs/${esc(CLX.job)}/report" target="_blank" rel="noopener">Koşu raporu</a>
         <span class="muted mono">iş ${esc(CLX.job)}</span>
       </div>`;

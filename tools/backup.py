@@ -1,5 +1,5 @@
 """Snapshot the irreplaceable small state (DB, config, checkpoints, research prompts, library, reports)
-into backups/rea-state-<timestamp>.zip. Large re-creatable trees (sources, toolchains, builds) are excluded."""
+into backups/localbench-state-<timestamp>.zip. Large re-creatable trees (sources, toolchains, builds) are excluded."""
 import pathlib
 import sqlite3
 import sys
@@ -8,14 +8,14 @@ import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
-from rea.state import default_db_path  # noqa: E402  (ROOT/engine has to be on the path first)
+from localbench.state import default_db_path  # noqa: E402  (ROOT/engine has to be on the path first)
 
 INCLUDE = ["config", "checkpoints", "research", "library", "reports", "baselines", "references/golden",
            "references/emboss-patches", "sources/LOCK.json", "PROJECT_STATUS.md"]
 
 
 def main():
-    out = ROOT / "backups" / f"rea-state-{time.strftime('%Y%m%d-%H%M%S')}.zip"
+    out = ROOT / "backups" / f"localbench-state-{time.strftime('%Y%m%d-%H%M%S')}.zip"
     out.parent.mkdir(exist_ok=True)
     snap = ROOT / "backups" / ".state.db.snapshot"
     db = default_db_path()                 # honours REA_STATE_DB; otherwise var/state.db

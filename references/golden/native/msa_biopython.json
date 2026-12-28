@@ -1,5 +1,5 @@
 {
-  "schema": "rea-lab.msa-golden",
+  "schema": "localbench.msa-golden",
   "schema_version": 1,
   "oracle": {
     "name": "Biopython",

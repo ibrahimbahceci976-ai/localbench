@@ -1,10 +1,10 @@
 """Generate references/golden/native/superpose_pymol.json by EXECUTING PyMOL open-source 3.1.0.
 
-Run once, outside the product (PyMOL is not a REA-Lab dependency):
+Run once, outside the product (PyMOL is not a LocalBench dependency):
     python -I validation/native/make_golden_superpose.py <pymol_rt_dir>
 <pymol_rt_dir> holds pymol_rt.py (REA-Research/validation/pymol), which loads the unmodified _cmd.pyd headless
 from an isolated runtime. Cases are deterministic (seeded); coordinates are rounded to 4 decimals before they
-are given to PyMOL, and the golden stores exactly those numbers, so REA-Lab reads identical input.
+are given to PyMOL, and the golden stores exactly those numbers, so LocalBench reads identical input.
 
 Recorded per case: RMSD returned by cmd.fit, final/initial atom counts and rejection log parsed from PyMOL's
 own feedback, and the mobile coordinates after PyMOL moved them (validates the transform, not only the RMSD).
@@ -25,7 +25,7 @@ from pymol_rt import cmd, pymol                     # noqa: E402  (real PyMOL)
 from chempy import models, Atom                     # noqa: E402
 
 sys.path.insert(0, str(ROOT / "engine"))
-from rea.native import examples_data                # noqa: E402
+from localbench.native import examples_data                # noqa: E402
 
 r4 = lambda v: round(v, 4)  # noqa: E731
 

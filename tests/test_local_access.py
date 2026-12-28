@@ -148,7 +148,7 @@ def test_an_internal_error_does_not_describe_the_inside_of_the_server(base, monk
     import server
 
     def boom(*a, **k):
-        raise RuntimeError(r"C:\Claude\bitirme\REA-Lab\engine\rea\secret.py line 7: 'JobManager' object broke")
+        raise RuntimeError(r"C:\Claude\bitirme\LocalBench\engine\localbench\secret.py line 7: 'JobManager' object broke")
 
     monkeypatch.setattr(server.JOBS, "submit", boom)
     code, body = call(base + "/api/jobs", "POST", {"tool": "native.orf", "params": {}, "inputs": {}})

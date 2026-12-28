@@ -1,11 +1,11 @@
-# REA-Lab — Özel akademik demo için dağıtım
+# LocalBench — Özel akademik demo için dağıtım
 
 **Durum (2026-11-29):** Dağıtım dosyaları hazır. Hiçbir şey yayınlanmadı, ücretli servis kullanılmadı.
 Linux kapsayıcısı bu makinede Docker olmadığı için **derlenmedi ve test edilmedi**.
 
 ## 1. Base44 değerlendirmesi
 
-REA-Lab'ın hesaplama çekirdeği iki parçadan oluşur: Python sunucusu ve derlenmiş EMBOSS 6.6.0 C programları
+LocalBench'in hesaplama çekirdeği iki parçadan oluşur: Python sunucusu ve derlenmiş EMBOSS 6.6.0 C programları
 (her iş için ayrı süreç olarak çalışır).
 
 * Base44'ün arka uç fonksiyonları Deno üzerinde çalışan TypeScript/JavaScript sunucusuz betikleridir
@@ -13,7 +13,7 @@ REA-Lab'ın hesaplama çekirdeği iki parçadan oluşur: Python sunucusu ve derl
   Python sunucusunu ya da yerel C programlarını orada çalıştırmanın bir yolu belgelenmemiştir.
 * EMBOSS'u Base44'e taşımak, algoritmaları TypeScript'e yeniden yazmak anlamına gelir. Bu, doğrulanmış
   hesaplama motorunu değiştirir ve 23 altın vakalık doğrulamayı geçersiz kılar. Proje kurallarına aykırıdır.
-* Base44 yalnızca bir "vitrin" olarak kullanılabilir (hesaplamayı başka yerde çalışan REA-Lab API'sine
+* Base44 yalnızca bir "vitrin" olarak kullanılabilir (hesaplamayı başka yerde çalışan LocalBench API'sine
   yaptıran bir ön yüz). Ama bu, mevcut arayüzün ikinci bir kopyasını yazmayı ve yine ayrı bir sunucuyu
   gerektirir.
 
@@ -24,7 +24,7 @@ barındırılsın. Base44 üyeliği bu proje için gerekli değildir.
 
 | # | Yöntem | Gizlilik | Maliyet | Hazırlık durumu |
 |---|---|---|---|---|
-| A | **Taşınabilir zip** (`exports/REA-Lab_portable.zip`): hoca kendi Windows bilgisayarında çalıştırır | En yüksek: hiçbir veri internete çıkmaz | Yok | Hazır, test edildi |
+| A | **Taşınabilir zip** (`exports/LocalBench_portable.zip`): hoca kendi Windows bilgisayarında çalıştırır | En yüksek: hiçbir veri internete çıkmaz | Yok | Hazır, test edildi |
 | B | **Kendi bilgisayarınız + tünel** (Cloudflare Tunnel veya Tailscale Funnel), `REA_DEMO_PASSWORD` ile | Parola korumalı; bilgisayarınız açık olmalı | Ücretsiz katmanları var (güncel koşulları kontrol edin) | Sunucu hazır; tünel kurulumu sizin onayınızla yapılır |
 | C | **Hugging Face Space (Docker, private)** — kuruluş (organization) içinde, hoca kuruluşa üye eklenir | Yalnızca sahip ve ortak çalışanlar görür ([HF dokümantasyonu](https://huggingface.co/docs/hub/en/spaces-overview)) | Temel CPU donanımı için ücretsiz katman bulunur (güncel koşulları kontrol edin) | `Dockerfile` hazır, **derlenmedi** |
 | D | Herhangi bir kapsayıcı sunucusu (Render, Fly.io, Google Cloud Run…) | Parola korumalı | Değişken, çoğu ödeme bilgisi ister | `Dockerfile` hazır, **derlenmedi** |
@@ -51,8 +51,8 @@ Hiçbiri sizin onayınız olmadan yapılmayacak. A seçeneği hemen kullanılabi
 
 ### A — Taşınabilir zip (önerilen, hemen)
 
-1. `exports/REA-Lab_portable.zip` dosyasını hocaya gönderin.
-2. Hoca hiçbir şey kurmadan zip'i açar (Python 3.11.9 içinde gömülü gelir), `REA-Lab.bat` dosyasına çift tıklar. Ayrıntı zip içindeki `BENI_OKU.txt` dosyasında.
+1. `exports/LocalBench_portable.zip` dosyasını hocaya gönderin.
+2. Hoca hiçbir şey kurmadan zip'i açar (Python 3.11.9 içinde gömülü gelir), `LocalBench.bat` dosyasına çift tıklar. Ayrıntı zip içindeki `BENI_OKU.txt` dosyasında.
 3. Örnek veriler zip içinde `examples/` klasöründedir (`examples/README.md`).
 
 ### B — Bilgisayarınızdan parola korumalı erişim
@@ -77,18 +77,18 @@ rebinding önlemi o ad için devre dışıdır, geriye yalnızca parola kalır.
 ### C/D — Kapsayıcı (Docker olan bir makinede)
 
 ```bash
-docker build -f deployment/Dockerfile --target verify -t rea-lab-verify .
+docker build -f deployment/Dockerfile --target verify -t localbench-verify .
 ```
 
 Bu adım EMBOSS 6.6.0'ı aynı resmî arşivden Linux'ta derler ve 23 altın vakayı ve denetim testlerini
 çalıştırır. **Geçmezse dağıtım yapılmamalıdır.** Geçerse:
 
 ```bash
-docker build -f deployment/Dockerfile -t rea-lab .
+docker build -f deployment/Dockerfile -t localbench .
 ```
 
 ```bash
-docker run -p 8770:8770 -e REA_DEMO_PASSWORD="<parola>" -e REA_ALLOWED_HOSTS="localhost:8770" rea-lab
+docker run -p 8770:8770 -e REA_DEMO_PASSWORD="<parola>" -e REA_ALLOWED_HOSTS="localhost:8770" localbench
 ```
 
 Dışarıya **farklı bir port** yayınlıyorsanız (`-p 9000:8770`) tarayıcı `Host: localhost:9000` gönderir; bu ad

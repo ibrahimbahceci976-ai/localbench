@@ -1,4 +1,4 @@
-/* REA-Lab — offline multiple sequence alignment view ("Hizalama").
+/* LocalBench — offline multiple sequence alignment view ("Hizalama").
 
    Who computes what:
      - Every alignment column, guide-tree branch, identity percentage, consensus letter, column mark and
@@ -16,10 +16,10 @@
    Pure helpers (msNum, msStrictNum, msFasta, msCountSeqs, msValidateParams, msReady, msSummary, msBlocks,
    msLoadSequence, msTreeLines, msaCommands) are tested in node: tests/test_msa_panel.py. */
 
-const MS_KEY = "rea-lab-msa-v1";
+const MS_KEY = "localbench-msa-v1";
 const MS_SETTING_KEYS = ["seq_type", "matrix", "match", "mismatch", "gap_open", "gap_extend", "distance",
                          "block"];
-// These five mirror rea.native.msa (MIN_SEQUENCES, MAX_SEQUENCES, MAX_LENGTH, MAX_CELLS, MAX_TOTAL_CELLS);
+// These five mirror localbench.native.msa (MIN_SEQUENCES, MAX_SEQUENCES, MAX_LENGTH, MAX_CELLS, MAX_TOTAL_CELLS);
 // tests/test_msa_panel.py asserts they stay in step with the engine.
 const MS_MIN_SEQ = 2;
 const MS_MAX_SEQ = 50;
@@ -330,7 +330,7 @@ function msLoadSequence(fasta, append) {
   MS.sequences = append && MS.sequences.trim() ? (MS.sequences.replace(/\s*$/, "") + "\n" + text) : text;
   MSX.runSeq += 1;
   MSX.err = null;
-  MSX.res = null;
+  MSX.res = null; MSX.ev = null; MSX.evErr = null;
   MSX.job = null;
   MSX.key = "";
 }
@@ -362,7 +362,7 @@ async function msLoadExample(which) {
     MS.sequences = ex.inputs.sequences;
     if (ex.params) for (const k of MS_SETTING_KEYS) if (k in ex.params) MS[k] = ex.params[k];
     MSX.runSeq += 1;
-    MSX.res = null;
+    MSX.res = null; MSX.ev = null; MSX.evErr = null;
     MSX.job = null;
     MSX.key = "";
     MSX.err = null;
@@ -476,12 +476,14 @@ async function msRun() {
       );
     }
     MSX.res = j.results;
+    MSX.ev = j.evidence || null;
+    MSX.evErr = j.evidence_error || null;
     MSX.job = j.id;
     MSX.key = v.fasta + "\u0000" + JSON.stringify(v.params);
     MSX.err = null;
   } catch (e) {
     if (seq !== MSX.runSeq) return;
-    MSX.res = null;
+    MSX.res = null; MSX.ev = null; MSX.evErr = null;
     MSX.job = null;
     MSX.key = "";
     MSX.err = { message: e.message || String(e), field: e.field || null };
@@ -574,6 +576,8 @@ function renderMsa() {
           <span class="badge info">SP ${msEsc(r.sum_of_pairs)}</span>
         </div>
       </div>
+      ${verifStrip(MSX.job, MSX.ev, MSX.evErr)}
+
 
       ${riskRows ? `<div class="pq-sec">
         <h4>İşaretler (tavsiye niteliğinde)</h4>
@@ -627,7 +631,6 @@ function renderMsa() {
         <a class="btn ghost sm" href="/api/jobs/${msEsc(encodeURIComponent(MSX.job || ""))}/file/tree.nwk" download>Kılavuz ağaç (Newick)</a>
         <a class="btn ghost sm" href="/api/jobs/${msEsc(encodeURIComponent(MSX.job || ""))}/file/identity.csv" download>Benzerlik matrisi (CSV)</a>
         <a class="btn ghost sm" href="/api/jobs/${msEsc(encodeURIComponent(MSX.job || ""))}/export/json" download>Sonuç (JSON)</a>
-        <a class="btn ghost sm" href="/api/jobs/${msEsc(encodeURIComponent(MSX.job || ""))}/evidence" download>Kanıt kaydı</a>
         <a class="btn ghost sm" href="/api/jobs/${msEsc(encodeURIComponent(MSX.job || ""))}/report" target="_blank" rel="noopener">Koşu raporu</a>
         <span class="muted mono">iş ${msEsc(MSX.job)}</span>
       </div>`;
@@ -749,7 +752,7 @@ function renderMsa() {
   on("#ms-clear", "onclick", () => {
     MS.sequences = "";
     MSX.runSeq += 1;
-    MSX.res = null;
+    MSX.res = null; MSX.ev = null; MSX.evErr = null;
     MSX.job = null;
     MSX.key = "";
     MSX.err = null;

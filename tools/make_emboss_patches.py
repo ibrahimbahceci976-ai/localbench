@@ -23,7 +23,7 @@ PATCHES = [
         "pattern": re.compile(r"#if defined\(__x86_64__\) \|\| defined\(__amd64__\) \|\| defined\(__EM64T__\) \|\|"
                               r"[ \t]*\\\r?\n[ \t]*defined\(__PPC__\) && defined\(_CALL_SYSV\)"),
         "replacement": (
-            "/* REA-Lab patch 0001: Windows x64 passes va_list by value (plain pointer); use va_list* there. */\n"
+            "/* LocalBench patch 0001: Windows x64 passes va_list by value (plain pointer); use va_list* there. */\n"
             "#if ((defined(__x86_64__) || defined(__amd64__) || defined(__EM64T__)) && \\\n"
             "     !defined(__CYGWIN__) && !defined(_WIN32)) ||  \\\n"
             "    defined(__PPC__) && defined(_CALL_SYSV)"),

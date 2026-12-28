@@ -7,10 +7,10 @@ import random
 
 import pytest
 
-from rea import crosscheck
-from rea.fsutil import ROOT
-from rea.native import examples_data, primer, registry
-from rea.native.base import ToolError
+from localbench import crosscheck
+from localbench.fsutil import ROOT
+from localbench.native import examples_data, primer, registry
+from localbench.native.base import ToolError
 
 GOLDEN = json.loads((ROOT / "references" / "golden" / "native" / "primer_biopython.json").read_text(encoding="utf-8"))
 DEMO = examples_data.primer_demo_fasta()
@@ -29,7 +29,7 @@ def random_primer(rng, length, gc=None):
 def test_registry_lists_the_tool_and_its_contract():
     assert "native.primer" in registry.ids() and registry.ids() == sorted(registry.ids())
     spec = registry.describe("native.primer")
-    assert spec["backend"] == "python:rea.native.primer"
+    assert spec["backend"] == "python:localbench.native.primer"
     assert [p["name"] for p in spec["params"]] == ["primers", "na_mm", "dnac1_nm", "dnac2_nm", "max_tm_diff_c",
                                                   "selfcomp"]
     t = registry.get("native.primer")
@@ -68,7 +68,7 @@ def test_all_sixteen_dinucleotides_resolve_to_the_ten_unique_stacks():
 
 
 def test_frozen_biopython_golden_reproduces_without_importing_biopython():
-    assert GOLDEN["schema"] == "rea-lab.primer-golden" and GOLDEN["tolerance_c"] == 0.05
+    assert GOLDEN["schema"] == "localbench.primer-golden" and GOLDEN["tolerance_c"] == 0.05
     assert GOLDEN["oracle"].startswith("Biopython") and len(GOLDEN["cases"]) == 36
     worst = 0.0
     for case in GOLDEN["cases"]:
@@ -212,7 +212,7 @@ def test_table_evidence_envelope_and_selfcomp_string():
         ("tm_c", 54.32), ("gc_percent", 55.0), ("tm_c", 54.38), ("gc_percent", 55.0),
         ("pair_tm_diff_c", 0.07), ("pair_within_tm_diff", True)]
     env = primer.TOOL.envelope({}, res, [])
-    assert env["schema"] == "rea-lab.native-result" and env["tool"] == "native.primer"
+    assert env["schema"] == "localbench.native-result" and env["tool"] == "native.primer"
     one = primer.TOOL.run({}, {"primers": "GATCGATCGATGCATGCAGC"})
     assert one["pair"] is None and len(primer.TOOL.evidence_results(one)) == 2
     assert rows[0][-1] == "True" and primer.TOOL.table(one)[1][0][-1] == ""

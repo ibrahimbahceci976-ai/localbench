@@ -1,8 +1,8 @@
 {
- "schema": "rea-lab.orf-golden",
- "schema_version": "1.0.0",
- "oracle": "Biopython 1.85 Bio.Seq.Seq.translate(table=1)",
- "note": "Synthetic demo DNA (examples/dna/01_demo_orf_yapay.fasta); one ORF in frame +1. Initiator M, stop codon excluded.",
+ "schema": "localbench.orf-golden",
+ "schema_version": "1.1.0",
+ "oracle": "Biopython 1.85 Bio.Seq.Seq.translate(table=1), on the reverse complement (Bio.Seq.Seq.reverse_complement) for a minus-strand ORF",
+ "note": "Two frozen cases. 1) Synthetic demo DNA (examples/dna/01_demo_orf_yapay.fasta); one ORF in frame +1. 2) Deterministic synthetic plasmid (3000 bp, Lehmer generator in localbench.native.examples_data); most of its ORFs are on the minus strand, so a strand error in the oracle or in the engine cannot pass unnoticed. Initiator M, stop codon excluded. Coordinates are 1-based on the forward strand for both strands.",
  "generated_by": "tools/make_orf_golden.py",
  "cases": [
   {
@@ -24,6 +24,204 @@
      "start_codon": "ATG",
      "stop_codon": "TAA",
      "protein": "MASKGEELFTGVVPILVELDGDVNGHKFSVRGEGEGDATNGKLTLKFICTTGKLPVPWPTLVTTLTYGVQCFSRYPDHMKRHDFFKSAMPEGYV"
+    }
+   ]
+  },
+  {
+   "name": "synthetic_plasmid",
+   "sequence": "localbench.native.examples_data.plasmid_fasta()",
+   "sequence_sha256": "df362665a770ec60e1a077e7536abc816f539ef7fd310ced6eddf8a92505d99b",
+   "params": {
+    "min_aa": 30,
+    "genetic_code": "1"
+   },
+   "expected_orfs": [
+    {
+     "id": "orf1",
+     "frame": "+1",
+     "start": 2689,
+     "end": 2970,
+     "length_nt": 282,
+     "length_aa": 93,
+     "start_codon": "ATG",
+     "stop_codon": "TAG",
+     "protein": "MHLLRKFEHLALEGSIYRANNTSLGFSYDYECRDYNNTTTSLSRLKHNVNAFLTSSKRGWRVVCRKMYPPTCLTGHRIHSRGVESTNYSGKVL"
+    },
+    {
+     "id": "orf2",
+     "frame": "-3",
+     "start": 2387,
+     "end": 2635,
+     "length_nt": 249,
+     "length_aa": 82,
+     "start_codon": "ATG",
+     "stop_codon": "TAA",
+     "protein": "MIRDRYLVLSCSLIIANFSLSAYLVLRHSSPDCQRNIRGLRGLVLTFTLTPNTVEGPLQRVTNVGGAVPLGSSGLGLLWSYH"
+    },
+    {
+     "id": "orf3",
+     "frame": "+1",
+     "start": 1267,
+     "end": 1482,
+     "length_nt": 216,
+     "length_aa": 71,
+     "start_codon": "ATG",
+     "stop_codon": "TGA",
+     "protein": "MRDSCYVLDPCTKPESRLRSEECHIDTGRRVTRRSGDRREVLRRYRHWTVQRVYDACRKSSQGRTHDSNLS"
+    },
+    {
+     "id": "orf4",
+     "frame": "-1",
+     "start": 2113,
+     "end": 2325,
+     "length_nt": 213,
+     "length_aa": 70,
+     "start_codon": "ATG",
+     "stop_codon": "TAG",
+     "protein": "MAMSNGAYTREVERGLGNLNTTASVTTGGFIGSPTYVDWPQACTNQDTRQWVRLTTISNRTRRYKSKARS"
+    },
+    {
+     "id": "orf5",
+     "frame": "-1",
+     "start": 2113,
+     "end": 2319,
+     "length_nt": 207,
+     "length_aa": 68,
+     "start_codon": "ATG",
+     "stop_codon": "TAG",
+     "protein": "MSNGAYTREVERGLGNLNTTASVTTGGFIGSPTYVDWPQACTNQDTRQWVRLTTISNRTRRYKSKARS"
+    },
+    {
+     "id": "orf6",
+     "frame": "-2",
+     "start": 162,
+     "end": 353,
+     "length_nt": 192,
+     "length_aa": 63,
+     "start_codon": "ATG",
+     "stop_codon": "TAG",
+     "protein": "MGRITKECTQQQNCIFRSVATNFYSPVVRMPLWSERELAESLAPPSEANFTYDTYHESRSSLC"
+    },
+    {
+     "id": "orf7",
+     "frame": "-2",
+     "start": 807,
+     "end": 962,
+     "length_nt": 156,
+     "length_aa": 51,
+     "start_codon": "ATG",
+     "stop_codon": "TAG",
+     "protein": "MKNDIFPGCLLQAKCDLISVKTAGLNCSPHVLDRSTVRMTAQCDHLELDKQ"
+    },
+    {
+     "id": "orf8",
+     "frame": "+1",
+     "start": 1027,
+     "end": 1179,
+     "length_nt": 153,
+     "length_aa": 50,
+     "start_codon": "ATG",
+     "stop_codon": "TGA",
+     "protein": "MTVISLATDTAWGPSLDSFIARVVIICDEVLGFKDHPLVVDPAFGVYQLL"
+    },
+    {
+     "id": "orf9",
+     "frame": "-3",
+     "start": 1688,
+     "end": 1816,
+     "length_nt": 129,
+     "length_aa": 42,
+     "start_codon": "ATG",
+     "stop_codon": "TAG",
+     "protein": "MNAATAIQIAADCQCRYPVLLNSQSVEILKRRAPPLRSVGDL"
+    },
+    {
+     "id": "orf10",
+     "frame": "-2",
+     "start": 1728,
+     "end": 1850,
+     "length_nt": 123,
+     "length_aa": 40,
+     "start_codon": "ATG",
+     "stop_codon": "TAA",
+     "protein": "MGVLILGPSRAHERSNCHPNCSRLPVSLSCTLEQSVRRNS"
+    },
+    {
+     "id": "orf11",
+     "frame": "-3",
+     "start": 1181,
+     "end": 1297,
+     "length_nt": 117,
+     "length_aa": 38,
+     "start_codon": "ATG",
+     "stop_codon": "TAA",
+     "protein": "MGLTRNMSPSLIEVLGQLEPRQLTCRILFIGIQSTKYS"
+    },
+    {
+     "id": "orf12",
+     "frame": "-1",
+     "start": 2338,
+     "end": 2448,
+     "length_nt": 111,
+     "length_aa": 36,
+     "start_codon": "ATG",
+     "stop_codon": "TGA",
+     "protein": "MLEVLSRSDPPALDYSGRITKSSFGVQMSNLGAVVG"
+    },
+    {
+     "id": "orf13",
+     "frame": "+2",
+     "start": 374,
+     "end": 481,
+     "length_nt": 108,
+     "length_aa": 35,
+     "start_codon": "ATG",
+     "stop_codon": "TAA",
+     "protein": "MAYKSLLPSEFSCLRFLMYTAPREVIQVYATGALV"
+    },
+    {
+     "id": "orf14",
+     "frame": "-2",
+     "start": 162,
+     "end": 266,
+     "length_nt": 105,
+     "length_aa": 34,
+     "start_codon": "ATG",
+     "stop_codon": "TAG",
+     "protein": "MPLWSERELAESLAPPSEANFTYDTYHESRSSLC"
+    },
+    {
+     "id": "orf15",
+     "frame": "-1",
+     "start": 1390,
+     "end": 1494,
+     "length_nt": 105,
+     "length_aa": 34,
+     "start_codon": "ATG",
+     "stop_codon": "TAA",
+     "protein": "MKDVSAEVAIMGTPLTAFSTSVVDSLHSPVTVPP"
+    },
+    {
+     "id": "orf16",
+     "frame": "-2",
+     "start": 372,
+     "end": 473,
+     "length_nt": 102,
+     "length_aa": 33,
+     "start_codon": "ATG",
+     "stop_codon": "TAA",
+     "protein": "MPPWRRPESLLGERCTLKNGDKRIRLEAATYTP"
+    },
+    {
+     "id": "orf17",
+     "frame": "-3",
+     "start": 1181,
+     "end": 1279,
+     "length_nt": 99,
+     "length_aa": 32,
+     "start_codon": "ATG",
+     "stop_codon": "TAA",
+     "protein": "MSPSLIEVLGQLEPRQLTCRILFIGIQSTKYS"
     }
    ]
   }

@@ -1,5 +1,5 @@
 {
- "schema": "rea-lab.primerqc-golden",
+ "schema": "localbench.primerqc-golden",
  "schema_version": "1.0.0",
  "oracle": "Biopython 1.85 Bio.SeqUtils.MeltingTemp.Tm_NN(DNA_NN3, saltcorr=5) at two strand concentrations, solved for helix dH and dS",
  "oracle2": "primer3-py 2.4.0 calc_hairpin / calc_heterodimer / calc_homodimer (mv_conc=50.0, dv_conc=0, dntp_conc=0, dna_conc=50, temp_c=37.0)",

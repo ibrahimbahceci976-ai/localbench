@@ -1,4 +1,4 @@
-"""Faz 2.8: tek tık HTML koşu raporu (engine/rea/report.py + /api/jobs/<id>/report) ve Karşılaştır sekmesi.
+"""Faz 2.8: tek tık HTML koşu raporu (engine/localbench/report.py + /api/jobs/<id>/report) ve Karşılaştır sekmesi.
 
 The report is built only from the stored job record and its evidence record; the compare view shows the same
 evidence (two engines on the same input, tolerance table). Nothing here recomputes scientific values.
@@ -21,19 +21,19 @@ STATIC = ROOT / "applications" / "web" / "static"
 sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(ROOT))
 
-from rea import evidence, report  # noqa: E402
+from localbench import evidence, report  # noqa: E402
 
 
 # --------------------------------------------------------------- pure builder: escaping, table, honesty
 def fake_records():
     job = {"id": "job-x1", "tool": "native.demo", "mode": "expert", "status": "done", "created": "2026-12-23T01:00:00",
-           "finished": "2026-12-23T01:00:01", "runtime_s": 0.12, "backend": "python:rea.native.demo",
+           "finished": "2026-12-23T01:00:01", "runtime_s": 0.12, "backend": "python:localbench.native.demo",
            "config": {"config_hash": "cfg-123", "version": "1.0.0", "params": {"x": 1}}}
-    payload = {"tool": "native.demo", "engine": "REA-Lab native demo 1.0.0 (test)",
+    payload = {"tool": "native.demo", "engine": "LocalBench native demo 1.0.0 (test)",
                "config": job["config"], "results": {"score": 1.5, "n": 2},
                "raw_outputs": {"out.txt": "<script>alert(1)</script>"}}
     ev = evidence.make(
-        tool={"id": "native.demo", "version": "1.0.0", "engine": "REA-Lab native demo 1.0.0 (test)"},
+        tool={"id": "native.demo", "version": "1.0.0", "engine": "LocalBench native demo 1.0.0 (test)"},
         inputs={"sequence": {"sha256": "a" * 64, "bytes": 12}},
         parameters={"x": 1},
         results=[{"name": "score", "value": 1.5, "unit": "score", "subject": "<b>subject</b>"}],
@@ -60,7 +60,7 @@ def test_report_builds_complete_escaped_self_contained_html():
     assert "&lt;script&gt;alert(1)&lt;/script&gt;" in page and "&lt;script&gt;alert(2)&lt;/script&gt;" in page
     assert "&lt;img src=x onerror=alert(1)&gt;" in page and "&lt;b&gt;subject&lt;/b&gt;" in page
     assert "http://" not in page and "https://" not in page                         # no remote resource
-    for text in ("REA-Lab Koşu Raporu", "native.demo", "job-x1", "cfg-123", ev["evidence_id"],
+    for text in ("LocalBench Koşu Raporu", "native.demo", "job-x1", "cfg-123", ev["evidence_id"],
                  "İkinci motorla uyuşmazlık (disagreement)", "1/2 uyuştu", "2 kayıtlı denetim · 0 çalışmadı",
                  "Motor değeri", "Referans değeri", "Biopython &lt;1.85&gt;", "absolute 0.05", "0.25",
                  "ayrıldı", "uyuştu", "score2",
@@ -135,7 +135,7 @@ def test_http_run_report_for_primer_job_headers_and_content(base):
         body = r.read().decode("utf-8")
     ev = p["evidence"]
     assert ev["verification"]["status"] == "cross-checked"
-    for text in ("REA-Lab Koşu Raporu", "native.primer", p["id"], ev["evidence_id"],
+    for text in ("LocalBench Koşu Raporu", "native.primer", p["id"], ev["evidence_id"],
                  "Bağımsız ikinci motorla doğrulandı (cross-checked)", "3/3 uyuştu", "0 ayrıldı",
                  "54.32", "54.318", "0.0019", "tm_c", "pair_tm_diff_c", "uyuştu",
                  "Biopython 1.85 MeltingTemp.Tm_NN", "absolute 0.05 °C", "ornek_fwd", "ornek_rev",

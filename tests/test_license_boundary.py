@@ -5,7 +5,7 @@ and DIAMOND 2.2.9 (both GPL-3.0) had in fact been added, and found that tools/pl
 modules in the same process although the notes said "separate process, nothing embedded".
 
 So two things are checked here:
-  * the code boundary: REA-Lab's own engine and web application must not import a GPL tool at all,
+  * the code boundary: LocalBench's own engine and web application must not import a GPL tool at all,
   * the written record: the notes must name the GPL-3 toolchains and the one file that is a combined work.
 A documentation test is worth having precisely because the previous claim drifted away from the code unnoticed.
 """
@@ -21,7 +21,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 NOTICES = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
 WRAPPER = ROOT / "tools" / "plannotate_win.py"
 
-# Python packages of GPL tools that REA-Lab's own process must never load.
+# Python packages of GPL tools that LocalBench's own process must never load.
 GPL_MODULES = ("plannotate", "primer3")
 IMPORT_RE = re.compile(r"^\s*(?:import|from)\s+(%s)\b" % "|".join(GPL_MODULES), re.M)
 
@@ -34,7 +34,7 @@ def _py_files(*dirs: str) -> list[pathlib.Path]:
 
 
 def test_the_application_process_never_imports_a_gpl_tool():
-    """engine/ and applications/ are what REA-Lab ships and runs; GPL tools are reached by subprocess only."""
+    """engine/ and applications/ are what LocalBench ships and runs; GPL tools are reached by subprocess only."""
     offenders = []
     for p in _py_files("engine", "applications"):
         for m in IMPORT_RE.finditer(p.read_text(encoding="utf-8")):
@@ -86,7 +86,7 @@ def test_notices_record_the_new_gpl3_toolchains_as_an_open_decision():
 
 
 def test_notices_do_not_claim_the_wrapper_embeds_nothing():
-    """The old wording ("REA-Lab koduna gömülmedi", full stop) was the inaccurate part; it must stay corrected."""
+    """The old wording ("LocalBench koduna gömülmedi", full stop) was the inaccurate part; it must stay corrected."""
     assert "birleşik yapıt" in NOTICES
-    i = NOTICES.index("REA-Lab koduna gömülmedi")
+    i = NOTICES.index("LocalBench koduna gömülmedi")
     assert "motor için doğru" in NOTICES[i:i + 200]

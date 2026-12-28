@@ -1,5 +1,5 @@
 {
- "schema": "rea-lab.sanger-golden",
+ "schema": "localbench.sanger-golden",
  "schema_version": "1.0.0",
  "oracle": "Biopython 1.85: Bio.SeqIO 'abi' (base calls and Phred values), Bio.SeqIO 'abi-trim' (Mott trim) and Bio.Align.PairwiseAligner (same affine gap model, free query end gaps)",
  "tolerances": {
@@ -22,8 +22,8 @@
   {
    "name": "demo_reference",
    "note": "the trace and reference the UI ships as its example: 462 synthetic calls, one planted substitution inside the trimmed window, decayed ends the Mott trim must remove",
-   "trace_sha256": "fbb2783f51aae1632feb55bf7fe1ab3b0f59674bf5bdf8e3732a3b72881f8d26",
-   "trace_bytes": 49680,
+   "trace_sha256": "ad5d4b78dd678534962d4341801acfa23d7e5627b7b0ad597cb88b0b0bd099f8",
+   "trace_bytes": 49690,
    "params": {
     "orientation": "auto",
     "trim_cutoff": 0.05,
@@ -107,8 +107,8 @@
   {
    "name": "demo_no_reference",
    "note": "the same synthetic trace with no reference: quality and trim report only, no difference search",
-   "trace_sha256": "fbb2783f51aae1632feb55bf7fe1ab3b0f59674bf5bdf8e3732a3b72881f8d26",
-   "trace_bytes": 49680,
+   "trace_sha256": "ad5d4b78dd678534962d4341801acfa23d7e5627b7b0ad597cb88b0b0bd099f8",
+   "trace_bytes": 49690,
    "params": {
     "orientation": "auto",
     "trim_cutoff": 0.05,
@@ -170,8 +170,8 @@
   {
    "name": "demo_strict_trim",
    "note": "the same trace at a stricter Mott cutoff (0.01): a shorter, cleaner window",
-   "trace_sha256": "fbb2783f51aae1632feb55bf7fe1ab3b0f59674bf5bdf8e3732a3b72881f8d26",
-   "trace_bytes": 49680,
+   "trace_sha256": "ad5d4b78dd678534962d4341801acfa23d7e5627b7b0ad597cb88b0b0bd099f8",
+   "trace_bytes": 49690,
    "params": {
     "orientation": "auto",
     "trim_cutoff": 0.01,

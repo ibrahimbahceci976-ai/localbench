@@ -1,4 +1,4 @@
-/* REA Lab — native tools view: native.superpose (structure superposition / RMSD) and native.conservation (AMAS).
+/* LocalBench — native tools view: native.superpose (structure superposition / RMSD) and native.conservation (AMAS).
    Self-contained module over the SAME job API as the EMBOSS tools:
      GET  /api/tools/native, /api/native/examples      tool specs + synthetic examples
      POST /api/jobs                                    {tool, mode, params, inputs}; 400 -> {error, code, field}
@@ -7,16 +7,31 @@
    Uses app.js helpers: $, $$, esc, S, save, render, api, toast, download, trMsg; labkit.js: loadMolstar, evidenceBlock.
    Kept in one file with small render functions so the upcoming redesign can replace the markup without touching logic. */
 
-const NT_KEY = "rea-lab-native-v1";
+const NT_KEY = "localbench-native-v1";
 const NT_INPUT_TYPES = ["structure", "alignment"];
-const NT_PERSIST_MAX = 1_500_000;      // input text kept in localStorage only below this size (characters)
 const NT_TEXTAREA_MAX = 200_000;       // larger inputs are summarised instead of shown in a text box
 const NT_PAGE = { pairs: 100, cols: 100, table: 200, rows: { guided: 30, expert: 200 } };
-const NT = Object.assign({ tool: "native.superpose", params: {}, inputs: {}, names: {}, jobs: [], current: {} },
-  (() => { try { return JSON.parse(localStorage.getItem(NT_KEY)) || {}; } catch (e) { return {}; } })());
+/* An alignment or a structure is somebody's data, so only the chosen tool and its numeric parameters reach
+   lasting storage. The input text, the readable input names and the job list stay in memory for this visit
+   only. An earlier build wrote the input text here (up to 1.5 M characters); those fields are dropped and
+   the record is written back at once, so an input left by that build cannot survive this load.
+   tests/test_msa_panel.py enforces this. */
+const NT_PREF_KEYS = ["tool", "params"];
+const NT = { tool: "native.superpose", params: {}, inputs: {}, names: {}, jobs: [], current: {} };
+(() => {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(NT_KEY)); } catch (e) { /* unreadable: defaults */ }
+  if (!saved || typeof saved !== "object" || Array.isArray(saved)) return;
+  if (typeof saved.tool === "string") NT.tool = saved.tool;
+  if (saved.params && typeof saved.params === "object" && !Array.isArray(saved.params)) NT.params = saved.params;
+  if (Object.keys(saved).some(k => !NT_PREF_KEYS.includes(k))) {
+    try { localStorage.setItem(NT_KEY, JSON.stringify({ tool: NT.tool, params: NT.params })); }
+    catch (e) { /* storage full */ }
+  }
+})();
 // not persisted
 const NTX = { specs: null, examples: null, loading: null, loadErr: null, err: null, busy: false, jd: {}, files: {},
-  tab: {}, col: {}, page: {}, sort: {}, only: {}, pollT: null, res: null, warnedSize: false };
+  tab: {}, col: {}, page: {}, sort: {}, only: {}, pollT: null, res: null };
 
 /* ---------------------------------------------------------------- texts (UI language; engine messages stay English) */
 const NT_TXT = {
@@ -58,7 +73,7 @@ const NT_EX = { helix: "Sentetik heliks çifti", dimer: "Sentetik dimer (B → A
 const NT_LIMITS = {
   "native.superpose": [
     "Katı cisim süperpozisyonu: esnek hizalama ve dizi tabanlı eşleştirme (PyMOL align'ın hizalama adımı) yok; atomlar kalıntı numarası + atom adına ya da dosya sırasına göre eşleştirilir.",
-    "Eleme eşiği göreli: uzaklık / RMSD > eşik (PyMOL align ile aynı). PyMOL'ün fit komutu eşiği tam sayıya kırpar; REA-Lab kırpmaz.",
+    "Eleme eşiği göreli: uzaklık / RMSD > eşik (PyMOL align ile aynı). PyMOL'ün fit komutu eşiği tam sayıya kırpar; LocalBench kırpmaz.",
     "Yalnızca model 1 ve her atomun ilk alternatif konumu (altloc) kullanılır. Ağırlıklı fit yok.",
     "Taşınmış yapı yalnızca PDB girdisi için yazılır (mmCIF çıktısı yok).",
     "RMSD seçilen atomlara, zincirlere ve eleme ayarlarına bağlıdır; farklı ayarlarla elde edilen değerler karşılaştırılamaz.",
@@ -122,10 +137,8 @@ function ntMsg(s) {
 
 /* ---------------------------------------------------------------- state */
 function ntSave() {
-  const size = Object.values(NT.inputs).reduce((a, o) => a + Object.values(o || {}).reduce((b, t) => b + (t || "").length, 0), 0);
-  const keep = size <= NT_PERSIST_MAX;
-  if (!keep && !NTX.warnedSize) { NTX.warnedSize = true; toast("Girdiler büyük: sayfa yenilenirse yeniden yüklemeniz gerekir (işler sunucuda kalır)."); }
-  try { localStorage.setItem(NT_KEY, JSON.stringify({ ...NT, inputs: keep ? NT.inputs : {} })); } catch (e) { /* storage full: keep working */ }
+  try { localStorage.setItem(NT_KEY, JSON.stringify({ tool: NT.tool, params: NT.params })); }
+  catch (e) { /* storage full: keep working */ }
 }
 const ntSpec = () => NTX.specs.find(t => t.id === NT.tool) || NTX.specs[0];
 const ntIns = (id = NT.tool) => (NT.inputs[id] ||= {});

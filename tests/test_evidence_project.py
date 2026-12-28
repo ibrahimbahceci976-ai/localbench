@@ -7,11 +7,11 @@ import subprocess
 
 import pytest
 
-from rea import crosscheck, evidence as ev, formats as F, project as P
-from rea.adapters import opencloning as OC
-from rea.backends import emboss as E
-from rea.fsutil import ROOT
-from rea.jobs import JobManager
+from localbench import crosscheck, evidence as ev, formats as F, project as P
+from localbench.adapters import opencloning as OC
+from localbench.backends import emboss as E
+from localbench.fsutil import ROOT
+from localbench.jobs import JobManager
 
 import exports
 
@@ -42,9 +42,12 @@ def test_evidence_id_is_deterministic_and_content_based():
 
 
 def test_cannot_claim_verification_without_executed_checks():
-    with pytest.raises(ValueError, match="executed checks"):
+    # Wording changed on 26 Dec 2026 ("...requires at least one executed check"); the guarantee is the same
+    # and both cases below still raise. A list mixing executed and not-run checks is valid and is covered in
+    # tests/test_evidence_mixed_checks.py -- validate() reads the executed subset, as the schema says.
+    with pytest.raises(ValueError, match="at least one executed check"):
         _rec(verification={"status": "cross-checked", "checks": []})
-    with pytest.raises(ValueError, match="executed checks"):
+    with pytest.raises(ValueError, match="at least one executed check"):
         _rec(verification={"status": "cross-checked", "checks": [{"executed": False, "agree": None}]})
     with pytest.raises(ValueError, match="agree"):
         _rec(verification={"status": "cross-checked", "checks": [{"executed": True, "agree": False}]})
@@ -54,7 +57,7 @@ def test_cannot_claim_verification_without_executed_checks():
 
 
 def test_schema_file_matches_python_required_fields():
-    schema = json.loads((ROOT / "engine" / "rea" / "schemas" / "evidence-1.0.schema.json").read_text(encoding="utf-8"))
+    schema = json.loads((ROOT / "engine" / "localbench" / "schemas" / "evidence-1.0.schema.json").read_text(encoding="utf-8"))
     assert set(schema["required"]) == set(ev.REQUIRED)
     assert schema["properties"]["verification"]["properties"]["status"]["enum"] == list(ev.STATUSES)
 

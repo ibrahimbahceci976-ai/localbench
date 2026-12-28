@@ -2,7 +2,7 @@
 
 The records are generated, not hand-written, for one reason: a UniProt flat file carries a CRC64
 checksum of its own sequence, and a hand-typed checksum would be wrong. They come from
-``rea.native.examples_data`` so the panel's example and the test fixture are literally the same bytes.
+``localbench.native.examples_data`` so the panel's example and the test fixture are literally the same bytes.
 
 Everything here is synthetic: the sequences are made up, the organism is a synthetic construct, and the
 accession numbers are format-valid placeholders (they follow the published identifier rules so the
@@ -18,7 +18,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
 
-from rea.native import examples_data  # noqa: E402
+from localbench.native import examples_data  # noqa: E402
 
 OUT = ROOT / "tests" / "fixtures"
 

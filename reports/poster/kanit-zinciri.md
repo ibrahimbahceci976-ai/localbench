@@ -1,6 +1,6 @@
 # Kanıt zinciri: bir sonuç nasıl doğrulanır
 
-Üretildi: 25.12.2026 · Aşağıdaki beş adım gerçekten çalıştırıldı; çıktılar ölçümdür.
+Üretildi: 28.12.2026 · Aşağıdaki beş adım gerçekten çalıştırıldı; çıktılar ölçümdür.
 
 Örnek iş: `native.orf`, parametreler `{"min_aa": 20, "genetic_code": "1"}`
 
@@ -15,7 +15,7 @@ ATGGCTAGCAAAGGTGAAGAACTGTTTACCGGTGTTGTTCCGATTCTGGTTGAACTGGATGGTGATGTTAACTAA
 | 2 | Hesap yapılır | `NativeTool.run()` | 1 satırlık sonuç tablosu (orf, frame, start, end...) |
 | 3 | Zarf yazılır | `NativeTool.envelope()` | yöntem, referanslar, parametreler, sınırlar |
 | 4 | Bağımsız motorla karşılaştırılır | `crosscheck.for_job()` | protein_translation: uyumlu |
-| 5 | Kanıt kartı imzalanır | `evidence.from_job()` | rea-lab.evidence v1.0.0, durum: cross-checked, 0 sınır |
+| 5 | Kanıt kartı imzalanır | `evidence.from_job()` | localbench.evidence v1.0.0, durum: cross-checked, 0 sınır |
 
 Kartın son durumu: **cross-checked**.
 

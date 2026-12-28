@@ -1,4 +1,4 @@
-# REA-Lab — Doğrulama Raporu
+# LocalBench — Doğrulama Raporu
 
 _2026-11-29 · tüm sayılar bu tarihte yeniden çalıştırılan testlerden ve depodaki kanıt dosyalarından alınmıştır._
 
@@ -7,13 +7,13 @@ _2026-11-29 · tüm sayılar bu tarihte yeniden çalıştırılan testlerden ve 
 | Bileşen | Doğrulama türü | Sonuç |
 |---|---|---|
 | EMBOSS referans arka ucu (5 araç) | 23 altın vaka regresyonu + dış kaynak değerleri + Galaxy çapraz kontrolü | 23/23 birebir; dış değerler tutarlı; 2 belgeli sürüm farkı |
-| REA-Lab girdi denetimi | 26 uç durum senaryosu (denetim) + otomatik testler | 6 bilimsel tutarsızlık bulundu ve **düzeltildi** |
-| REA-Lab DNA dönüşümleri (`seqtools.js`) | EMBOSS revseq/transeq ile 131 vaka | 131/131 uyumlu, 8 bilinçli fark belgeli |
+| LocalBench girdi denetimi | 26 uç durum senaryosu (denetim) + otomatik testler | 6 bilimsel tutarsızlık bulundu ve **düzeltildi** |
+| LocalBench DNA dönüşümleri (`seqtools.js`) | EMBOSS revseq/transeq ile 131 vaka | 131/131 uyumlu, 8 bilinçli fark belgeli |
 | SequenceLab (primer tasarımı) | Primer3 2.6.1 ile bileşen ve uçtan uca karşılaştırma | Hairpin/dimer Python modeli dışında birebir |
-| Otomatik testler | `pytest` | REA-Lab **65/65**, SequenceLab **74/74** geçti |
+| Otomatik testler | `pytest` | LocalBench **65/65**, SequenceLab **74/74** geçti |
 | Linux kapsayıcı derlemesi | — | **Doğrulanmadı** (Docker yok; doğrulama adımı hazır) |
 
-**Ne doğrulanmadı:** EMBOSS'tan bağımsız protein uygulamaları yoktur. Bu nedenle "REA-Lab'ın kendi pI
+**Ne doğrulanmadı:** EMBOSS'tan bağımsız protein uygulamaları yoktur. Bu nedenle "LocalBench'in kendi pI
 hesabı doğrudur" gibi bir iddia yapılmaz; protein sonuçlarının doğruluğu EMBOSS'un doğruluğuna eşittir.
 
 ## 1. Referans yazılımlar
@@ -29,7 +29,7 @@ hesabı doğrudur" gibi bir iddia yapılmaz; protein sonuçlarının doğruluğu
 
 ### 2.1 Altın referans regresyonu (EMBOSS arka ucu)
 
-Her vaka REA-Lab motorundan geçirilip çıktı, depolanmış referansla karşılaştırılır (`tests/test_emboss.py::test_golden_regression`).
+Her vaka LocalBench motorundan geçirilip çıktı, depolanmış referansla karşılaştırılır (`tests/test_emboss.py::test_golden_regression`).
 Tolerans: tek değişken satır olan `# Rundate:` normalleştirildikten sonra **tam metin eşitliği**.
 
 | Araç | Vakalar | Beklenen | Gerçekleşen |
@@ -54,7 +54,7 @@ gösterir, tek başına dış doğruluğu kanıtlamaz. Dış doğruluk için §2
 
 ### 2.3 Galaxy tools-iuc çapraz kontrolü (EMBOSS 5.0 beklentileri)
 
-| Araç | Galaxy (EMBOSS 5.0) | REA-Lab (EMBOSS 6.6.0) | Sonuç |
+| Araç | Galaxy (EMBOSS 5.0) | LocalBench (EMBOSS 6.6.0) | Sonuç |
 |---|---|---|---|
 | needle skor | 604,5 | 604,5 | birebir |
 | water skor | 610,5 | 610,5 | birebir |
@@ -62,7 +62,7 @@ gösterir, tek başına dış doğruluğu kanıtlamaz. Dış doğruluk için §2
 | pepstats / iep pI | 5,0278 | 5,0095 | **fark** (§3) |
 | pepstats MW | 48582,66 | 48582,78 | **fark** 0,12 Da (§3) |
 
-### 2.4 DNA dönüşümleri (REA-Lab kodu vs EMBOSS)
+### 2.4 DNA dönüşümleri (LocalBench kodu vs EMBOSS)
 
 `validation/ui_transforms_xcheck.py`: 11 sabit uç durum + 120 tohumlu rastgele dizi (ACGT ve tam IUPAC
 alfabesi, 0–400 nt, eksik son kodonlar dahil). Sonuç: **131/131**. revseq tamamen aynı; transeq çerçeve 1
@@ -78,7 +78,7 @@ aynı, yalnızca birden fazla anlamlı belirsiz kodonlarda belgeli fark var (§3
 | Tam primer çifti seçimi | 8/8 şablonda ilk-5 liste aynı; 16/16 farklı ayar senaryosu birebir |
 | Hairpin / dimer Tm (Python modeli) | **68/100 ve 34/100 hatalı** → yaklaşık etiketli, varsayılan kapalı; kesin yol (`ntthal`) golden ile 1e-6 içinde |
 
-Kaynak: `../sequencelab-validation/reports/COMPARISON_REPORT.md`.
+Kaynak: `../sequencelab-validation/reports/COMPARISON_REPORT.md` — **ayrı, yayımlanmamış depo; bu tablodaki SequenceLab satırları bu depodan doğrulanamaz.**
 
 ## 3. Bilinen farklılıklar
 
@@ -87,9 +87,9 @@ Kaynak: `../sequencelab-validation/reports/COMPARISON_REPORT.md`.
 | pI 5,0278 (EMBOSS 5.0) → 5,0095 (6.6.0) | EMBOSS 6.6.0 değişiklik kaydında pKa tablosunun değiştiği belirtilir | Açıklandı |
 | MW +0,12 Da (6.6.0) | Kütle tablosu farkı olması muhtemel; **neden belirlenmedi** | Açık |
 | Galaxy needle çıktısında hedef dizi konumu 20190 / 20196 | Skor aynı; ham satırdaki konum farklı | Belgelendi, incelenmedi |
-| transeq: ATS, MGN, TRR, YTN | EMBOSS tek amino asit yazar; kodon birden fazla amino asit kodlayabildiği için REA-Lab `X` yazar | Bilinçli (temkinli) |
-| transeq: ATW, MGA, MGR, YTA | EMBOSS `X` yazar; tüm açılımlar aynı amino asidi verdiği için REA-Lab o amino asidi yazar | Bilinçli |
-| pepinfo uç pozisyonları | EMBOSS `0.00` yazar; REA-Lab bunları yer tutucu sayıp göstermez/dışa aktarmaz (ham metin aynı kalır) | Bilinçli (§5.1) |
+| transeq: ATS, MGN, TRR, YTN | EMBOSS tek amino asit yazar; kodon birden fazla amino asit kodlayabildiği için LocalBench `X` yazar | Bilinçli (temkinli) |
+| transeq: ATW, MGA, MGR, YTA | EMBOSS `X` yazar; tüm açılımlar aynı amino asidi verdiği için LocalBench o amino asidi yazar | Bilinçli |
+| pepinfo uç pozisyonları | EMBOSS `0.00` yazar; LocalBench bunları yer tutucu sayıp göstermez/dışa aktarmaz (ham metin aynı kalır) | Bilinçli (§5.1) |
 
 ## 4. Hata senaryoları
 
@@ -127,7 +127,7 @@ Aşağıdaki davranışlar `tests/test_input_audit.py` ve `examples/hatali/` ile
 | 5.2 | Pencere > dizi uzunluğu engellenmiyordu (ACD'de sınır var ama ifade değerlendirilmiyordu) | Anlamsız sonuç; EMBOSS ayrılan belleğin dışına yazıyor | Motor reddediyor | `test_pepinfo_window_longer_than_sequence_is_rejected` |
 | 5.3 | Protein × DNA hizalaması sessizce yapılıyordu | Bilimsel olarak anlamsız skor | Reddediliyor | `test_protein_vs_dna_alignment_rejected` |
 | 5.4 | DNA tanıma kuralı sunucu (yalnızca ACGTUN) ile tarayıcı (%90 IUPAC) arasında farklıydı; IUPAC kodlu DNA protein aracına uyarısız giriyordu. DNA × DNA hizalamada yanlış "protein bekleniyor" uyarısı vardı | Yanlış veya eksik uyarı | Tek kural (`looks_nucleotide`); doğru EDNAFULL bilgisi | `test_looks_nucleotide`, `test_dna_vs_dna_alignment_has_correct_note` |
-| 5.5 | EMBOSS pepinfo, hidropati tablosunda olmayan bir harf görünce (`B`, `X`, `U`, iç `*` …) `Error: couldn't find key` yazıp **çıkış kodu 0** ile duruyor; REA-Lab işi "tamamlandı" sayıyordu, hidropati profili hiç üretilmiyordu | Kullanıcı eksik sonucu hatasız sanıyordu | pepinfo standart dışı harfleri önceden reddediyor | `test_pepinfo_rejects_residues_missing_from_hydropathy_tables` |
+| 5.5 | EMBOSS pepinfo, hidropati tablosunda olmayan bir harf görünce (`B`, `X`, `U`, iç `*` …) `Error: couldn't find key` yazıp **çıkış kodu 0** ile duruyor; LocalBench işi "tamamlandı" sayıyordu, hidropati profili hiç üretilmiyordu | Kullanıcı eksik sonucu hatasız sanıyordu | pepinfo standart dışı harfleri önceden reddediyor | `test_pepinfo_rejects_residues_missing_from_hydropathy_tables` |
 | 5.6 | Genel durum: EMBOSS'un `Error:` satırı çıkış koduna bakılmadan yok sayılıyordu | Diğer araçlarda da sessiz hata riski | `Error:` satırı olan iş artık "başarısız" | `test_emboss_error_with_exit_code_zero_is_a_failure` |
 
 Arayüz: motor mesajları arayüzde Türkçe gösteriliyor; uyarılar artık sonuç kartında görünüyor (önceden yalnızca
@@ -138,7 +138,7 @@ Düzeltmeler EMBOSS'un hesaplarını değiştirmez: 23 altın vaka düzeltmelerd
 ## 6. Test sonuçları (2026-11-29)
 
 ```
-REA-Lab:     .venv/Scripts/python.exe -m pytest      → 65 passed
+LocalBench:     .venv/Scripts/python.exe -m pytest      → 65 passed
 SequenceLab: .venv/Scripts/python.exe -m pytest      → 74 passed
 DNA çapraz:  validation/ui_transforms_xcheck.py      → 131/131 cases agree
 Örnekler:    tools/make_examples.py                  → 15 senaryo, sonuçlar examples/EXPECTED.json

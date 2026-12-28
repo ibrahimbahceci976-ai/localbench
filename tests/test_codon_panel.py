@@ -33,7 +33,7 @@ needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node not a
 def run_js(expr, seed_local=None, files=("digest.js", "codon.js"), prelude=PRELUDE):
     loads = ";".join(
         f"vm.runInContext(fs.readFileSync({json.dumps(str(STATIC / f))},'utf8'),ctx)"
-        for f in ("seqtools.js",) + tuple(files)
+        for f in ("seqtools.js", "labkit.js") + tuple(files)
     )
     js = f"""
 const vm=require('vm'),fs=require('fs');
@@ -79,7 +79,7 @@ def test_codon_module_is_served_in_static_and_loaded_before_app(base):
 
 
 def test_panel_computes_no_biology_and_cites_verified_dois():
-    from rea import evidence
+    from localbench import evidence
     js = (STATIC / "codon.js").read_text(encoding="utf-8")
     assert 'tool: "native.codon"' in js and 'fetch("/api/jobs"' in js
     assert "/api/native/codon/hosts" in js and "/api/native/enzymes" in js and "/api/native/examples" in js
@@ -92,7 +92,10 @@ def test_panel_computes_no_biology_and_cites_verified_dois():
 def test_codon_view_is_routed_styled_and_wired_to_inventory():
     app = (STATIC / "app.js").read_text(encoding="utf-8")
     assert 'S.view === "codon"' in app and 'typeof renderCodon === "function"' in app
-    assert 'data-nav="codon"' in app and 'where === "codon"' in app
+    # Reached from the bench, not from the rail: this tool acts on the document that is open, so it is
+    # listed by instruments() and its button carries data-ins, not data-nav. Still one click, and the
+    # route itself is unchanged.
+    assert 'id: "codon"' in app and 'nav("codon")' in app and 'where === "codon"' in app
     assert "codonCommands" in app
     css = (STATIC / "app.css").read_text(encoding="utf-8")
     assert ".cd-kpi" in css and ".cd-srcbar" in css
@@ -103,7 +106,7 @@ def test_codon_view_is_routed_styled_and_wired_to_inventory():
 # --------------------------------------------------------------- pure JS helpers, privacy, XSS, busy lock
 @needs_node
 def test_js_validators_and_summary_on_real_engine_result():
-    from rea.native import codon, examples_data
+    from localbench.native import codon, examples_data
     inp, _ = codon.TOOL.prepare({}, {"sequence": examples_data.codon_demo_fasta()})
     res = codon.TOOL.run({}, inp)
     data = run_js(f"""
@@ -133,7 +136,7 @@ def test_js_validators_and_summary_on_real_engine_result():
 
 @needs_node
 def test_privacy_dna_sequence_never_written_to_localstorage():
-    stale = {"rea-lab-codon-v1": json.dumps({"host": "h_sapiens_9606", "sequence": ">gizli\nATGGCTSECRET"})}
+    stale = {"localbench-codon-v1": json.dumps({"host": "h_sapiens_9606", "sequence": ">gizli\nATGGCTSECRET"})}
     data = run_js("""
       out.loadedSeq = CD.sequence;
       out.loadedHost = CD.host;
@@ -358,8 +361,8 @@ def test_busy_guards_load_example_clears_stale_result_and_save_refreshes_invento
 
 def test_http_unavailable_codon_dependencies_return_503_not_500(base, monkeypatch):
     """K1 HTTP regression: missing optional codon deps report available=false and HTTP 503 on submit."""
-    from rea.native import codon
-    from rea.native.base import ToolError
+    from localbench.native import codon
+    from localbench.native.base import ToolError
 
     def _missing():
         raise ToolError("unavailable", "Kodon optimizasyonu için isteğe bağlı paket(ler) kurulu değil: dnachisel.")

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8"><title>REA-Lab · Danışman görüşmesi özeti</title>
+<html lang="tr"><head><meta charset="utf-8"><title>LocalBench · Danışman görüşmesi özeti</title>
 <style>
 @page{size:A4;margin:16mm 15mm}
 body{font:10.5pt/1.5 "Segoe UI",Arial,sans-serif;color:#1d2b2e;margin:0}
@@ -20,10 +20,10 @@ code{font:9pt Consolas,monospace;background:#f1f4f4;padding:0 3px;border-radius:
 .small{font-size:9pt;color:#5b6c70}
 </style></head><body>
 
-<h1>REA-Lab — Herkes İçin Biyoinformatik</h1>
+<h1>LocalBench — Herkes İçin Biyoinformatik</h1>
 <p class="sub">Bitirme projesi · danışman görüşmesi özeti · 7 Aralık 2026</p>
 
-<div class="lead"><b>Ne yapıyor?</b> REA-Lab, internete veri göndermeden kişisel bilgisayarda çalışan, yalnızca işlemci (CPU) kullanan bir protein biyoinformatiği çalışma alanıdır. Aynı hesap motoru iki arayüze hizmet eder: yeni başlayanlar için <b>Rehberli</b> mod, araştırmacılar için <b>Uzman</b> mod. Her sonuç, hangi yöntemle ve hangi referansa karşı doğrulandığını gösteren bir <b>kanıt kartı</b> taşır.</div>
+<div class="lead"><b>Ne yapıyor?</b> LocalBench, internete veri göndermeden kişisel bilgisayarda çalışan, yalnızca işlemci (CPU) kullanan bir protein biyoinformatiği çalışma alanıdır. Aynı hesap motoru iki arayüze hizmet eder: yeni başlayanlar için <b>Rehberli</b> mod, araştırmacılar için <b>Uzman</b> mod. Her sonuç, hangi yöntemle ve hangi referansa karşı doğrulandığını gösteren bir <b>kanıt kartı</b> taşır.</div>
 
 <h2>1. Mevcut durum</h2>
 <table>
@@ -39,8 +39,8 @@ code{font:9pt Consolas,monospace;background:#f1f4f4;padding:0 3px;border-radius:
 
 <h2>2. Doğrulama sırasında bulunanlar</h2>
 <ul>
-<li><b>PyMOL 3.1.0'da belgelenmemiş davranış:</b> <code>fit</code> komutu eşik (cutoff) değerini tam sayıya kırpıyor; <code>align</code> ondalık değeri koruyor. Kaynak kodda ve çalıştırarak doğrulandı. REA-Lab ondalık değeri kullanıyor.</li>
-<li><b>Jalview'de B kalıntısı:</b> Özellik tablosunda B için satır olmadığından, B ile başka bir kalıntının bulunduğu sütunlar skor 0 alıyor. REA-Lab Jalview ile uyumlu davranıyor ve bunu belgeliyor.</li>
+<li><b>PyMOL 3.1.0'da belgelenmemiş davranış:</b> <code>fit</code> komutu eşik (cutoff) değerini tam sayıya kırpıyor; <code>align</code> ondalık değeri koruyor. Kaynak kodda ve çalıştırarak doğrulandı. LocalBench ondalık değeri kullanıyor.</li>
+<li><b>Jalview'de B kalıntısı:</b> Özellik tablosunda B için satır olmadığından, B ile başka bir kalıntının bulunduğu sütunlar skor 0 alıyor. LocalBench Jalview ile uyumlu davranıyor ve bunu belgeliyor.</li>
 <li><b>Galaxy (EMBOSS 5.0.0) karşılaştırması:</b> hizalama skorları birebir aynı; pI farkı, 6.6.0'daki belgelenmiş pKa değişikliğiyle açıklanıyor; moleküler ağırlıkta 0,12 Da farkın nedeni henüz bulunamadı.</li>
 </ul>
 

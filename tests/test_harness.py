@@ -4,8 +4,8 @@ import sys
 
 import pytest
 
-from rea.backends import emboss as E
-from rea.fsutil import ROOT
+from localbench.backends import emboss as E
+from localbench.fsutil import ROOT
 
 sys.path.insert(0, str(ROOT / "validation"))
 pytestmark = pytest.mark.skipif(not E.available("pepstats"), reason="EMBOSS reference binaries not built")

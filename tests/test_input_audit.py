@@ -5,10 +5,10 @@ import pathlib
 
 import pytest
 
-from rea import seqio
-from rea.backends import emboss as E
-from rea.fsutil import ROOT
-from rea.jobs import JobManager
+from localbench import seqio
+from localbench.backends import emboss as E
+from localbench.fsutil import ROOT
+from localbench.jobs import JobManager
 
 import exports
 

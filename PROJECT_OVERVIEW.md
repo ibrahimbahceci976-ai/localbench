@@ -1,4 +1,4 @@
-# REA-Lab — Proje Genel Bakışı
+# LocalBench — Proje Genel Bakışı
 
 _Bitirme projesi · son güncelleme 2026-12-25 · bu belge Türkçe özet belgesidir; ayrıntılı teknik kayıtlar
 `FINAL_REPORT.md`, `PROJECT_STATUS.md` ve `reports/` altındadır. Depodan ölçülen güncel sayılar:
@@ -6,7 +6,7 @@ _Bitirme projesi · son güncelleme 2026-12-25 · bu belge Türkçe özet belges
 
 ## 1. Amaç
 
-REA-Lab, protein ve nükleotit dizileri için **yerel çalışan, doğrulanabilir bir biyoinformatik çalışma
+LocalBench, protein ve nükleotit dizileri için **yerel çalışan, doğrulanabilir bir biyoinformatik çalışma
 ortamıdır**. Temel soru şudur: yerleşik bilimsel yazılımların (EMBOSS, Primer3) sonuçlarını, kullanıcının
 güvenebileceği ve tekrar üretebileceği biçimde, sade bir arayüzle sunabilir miyiz?
 
@@ -22,14 +22,14 @@ Projenin hedefleri:
 
 | Aşama | Ne yapıldı | Kanıt |
 |---|---|---|
-| 1. SequenceLab | Yapay zekâ (Abliteration API) ile Primer3'ten türetilen Python primer tasarım kodu bağımsız olarak çalıştırıldı, kaynaktan derlenen Primer3 2.6.1 ile karşılaştırıldı; 15 kod hatası ve 7 test hatası belgelendi ve düzeltildi | `../sequencelab-validation/reports/DEFECTS.md`, `COMPARISON_REPORT.md` |
-| 2. REA-Lab altyapısı | EMBOSS 6.6.0 resmî kaynak arşivinden (sha256 kilitli) proje içi MSYS2 ile derlendi; Windows x64 için 1 platform yaması yazıldı | `library/FINDINGS.md`, `references/emboss-patches/` |
-| 3. Araç çerçevesi | ACD (EMBOSS parametre tanımı) ayrıştırıcısı, araç kaydı, iş yöneticisi, çıktı ayrıştırıcıları, belirleyici dışa aktarım | `engine/rea/` |
+| 1. SequenceLab | Yapay zekâ (Abliteration API) ile Primer3'ten türetilen Python primer tasarım kodu bağımsız olarak çalıştırıldı, kaynaktan derlenen Primer3 2.6.1 ile karşılaştırıldı; 15 kod hatası ve 7 test hatası belgelendi ve düzeltildi | `../sequencelab-validation/reports/DEFECTS.md`, `COMPARISON_REPORT.md` — **ayrı, yayımlanmamış depo; bu depodan doğrulanamaz** |
+| 2. LocalBench altyapısı | EMBOSS 6.6.0 resmî kaynak arşivinden (sha256 kilitli) proje içi MSYS2 ile derlendi; Windows x64 için 1 platform yaması yazıldı | `library/FINDINGS.md`, `references/emboss-patches/` |
+| 3. Araç çerçevesi | ACD (EMBOSS parametre tanımı) ayrıştırıcısı, araç kaydı, iş yöneticisi, çıktı ayrıştırıcıları, belirleyici dışa aktarım | `engine/localbench/` |
 | 4. Doğrulama | 23 altın referans vakası, Galaxy tools-iuc test değerleriyle çapraz kontrol, kaynak tüketimi ölçümü | `reports/EMBOSS_VALIDATION.md`, `reports/BENCHMARK.md` |
 | 5. Arayüz | "Living Laboratory" arayüzü (Rehberli/Uzman mod, odak düzenleyici, araştırma kanvası), ardından görsel iyileştirme | `UI_DESIGN_REPORT.md`, `UI_REFINEMENT_REPORT.md` |
 | 6. Teknik denetim | Uç durum girdileri sistematik olarak denendi; 6 bilimsel tutarsızlık düzeltildi; özel demo için dağıtım hazırlığı | `VALIDATION_REPORT.md` §5, `tests/test_input_audit.py` |
-| 7. Moleküler araçlar (Aralık 2026) | EMBOSS'tan bağımsız 15 kendi aracımız yazıldı (`engine/rea/native`): plazmit haritası, restriksiyon, ligasyon, ORF, primer tasarımı, primer QC, mutagenez, kodon optimizasyonu, PCR/Gibson/Golden Gate, Sanger izi, çoklu hizalama, korunum, yapı süperpozisyonu, yerel BLAST, accession kayıt masası | `engine/rea/native/`, `tests/test_native_*.py` |
-| 8. Kanıt zinciri ve dağıtım (bu sürüm) | Her iş için kanıt kartı (`cross-checked` / `reference-only`), her araç için bağımsız açık kaynak referans, kurulum gerektirmeyen taşınabilir paket ve depodan ölçülen poster paketi | `engine/rea/evidence.py`, `engine/rea/crosscheck.py`, `reports/poster/` |
+| 7. Moleküler araçlar (Aralık 2026) | EMBOSS'tan bağımsız 15 kendi aracımız yazıldı (`engine/localbench/native`): plazmit haritası, restriksiyon, ligasyon, ORF, primer tasarımı, primer QC, mutagenez, kodon optimizasyonu, PCR/Gibson/Golden Gate, Sanger izi, çoklu hizalama, korunum, yapı süperpozisyonu, yerel BLAST, accession kayıt masası | `engine/localbench/native/`, `tests/test_native_*.py` |
+| 8. Kanıt zinciri ve dağıtım (bu sürüm) | Her iş için kanıt kartı (`cross-checked` / `reference-only`), her araç için bağımsız açık kaynak referans, kurulum gerektirmeyen taşınabilir paket ve depodan ölçülen poster paketi | `engine/localbench/evidence.py`, `engine/localbench/crosscheck.py`, `reports/poster/` |
 
 Bağımsız (EMBOSS'tan bağımsız) uygulamalar için hazırlanan araştırma isteği **gönderilmedi**: ücretli API
 harcaması onaylanmadı, harcama 0,00 $.
@@ -42,7 +42,7 @@ Tarayıcı (applications/web/static)          Python sunucu (applications/web/se
   18 panel (plasmid.js, primer.js, …)            /api/jobs/<id>/export/<fmt>
   seqtools.js  (DNA dönüşümleri, tarayıcıda)            │
                                                         ▼
-                                      engine/rea  (uygulama motoru)
+                                      engine/localbench  (uygulama motoru)
                                        ├─ registry/acd.py      ACD → ToolSpec (parametre, sınır, varsayılan)
                                        ├─ seqio.py             FASTA ayrıştırma, alfabe ve tür denetimi
                                        ├─ jobs.py              doğrulama, kaynak sınırları, iş kuyruğu
@@ -79,15 +79,15 @@ Tasarım kararları:
 | Protein | Kalıntı sınıfları, pencereli hidropati (Kyte-Doolittle, OHM, Consensus) | EMBOSS pepinfo | Doğrulandı (3 vaka) |
 | Protein / DNA | Global hizalama (Needleman-Wunsch) | EMBOSS needle | Doğrulandı (5 vaka) |
 | Protein / DNA | Yerel hizalama (Smith-Waterman) | EMBOSS water | Doğrulandı (4 vaka) |
-| DNA / RNA | Tür tanıma, ters tümleyen, çeviri (standart kod), bileşim | REA-Lab `seqtools.js` (kendi kodumuz) | EMBOSS revseq/transeq ile 131/131 vaka; 8 bilinçli fark belgeli |
-| DNA | Restriksiyon haritası ve sanal jel | REA-Lab `native.restriction` | `Bio.Restriction` (Biopython 1.85) ile 468 dondurulmuş vaka |
-| DNA | Kesim-ligasyon klonlama, Gibson, Golden Gate, in-silico PCR | REA-Lab `native.ligation`, `native.assembly`, `native.pcr` | pydna 5.5.7 ile her koşuda karşılaştırılıyor |
-| DNA | Primer tasarımı, primer kalite denetimi (saç tokası, dimer, qPCR), bölgeye yönelik mutagenez | REA-Lab `native.primer`, `native.primerqc`, `native.mutagenesis` | Biopython `MeltingTemp.Tm_NN` ile 0,05 °C içinde; primer3 2.4.0 altın kümesi |
-| DNA | ORF bulma, kodon optimizasyonu ve CAI | REA-Lab `native.orf`, `native.codon` | Biopython `translate`; Sharp & Li (1987) CAI; DNA Chisel |
-| DNA | Sanger izi (`.ab1`) okuma, kalite kırpma, referansla karşılaştırma | REA-Lab `native.sanger` | Biopython `SeqIO` `abi` ile iki gerçek cihaz izinde birebir |
-| DNA / protein | Çoklu dizi hizalaması, korunum skoru, yerel BLAST, accession kayıt denetimi | REA-Lab `native.msa`, `native.conservation`, `native.blast`, `native.accession` | `PairwiseAligner`, Jalview 2.11.5.3, BLAST+, Biopython `SeqIO` |
-| Protein yapısı | Süperpozisyon, RMSD, döndürme matrisi | REA-Lab `native.superpose` | PyMOL open-source 3.1.0 ile 115 vaka |
-| Genel | Girdi denetimi, uyarılar, kanıt kartı, belirleyici CSV/JSON/HTML/ZIP dışa aktarım, sürüm geçmişi, kanvas, envanter, protokol kütüphanesi, laboratuvar hesapları | REA-Lab | Testli (1340 otomatik test) |
+| DNA / RNA | Tür tanıma, ters tümleyen, çeviri (standart kod), bileşim | LocalBench `seqtools.js` (kendi kodumuz) | EMBOSS revseq/transeq ile 131/131 vaka; 8 bilinçli fark belgeli |
+| DNA | Restriksiyon haritası ve sanal jel | LocalBench `native.restriction` | `Bio.Restriction` (Biopython 1.85) ile 468 dondurulmuş vaka |
+| DNA | Kesim-ligasyon klonlama, Gibson, Golden Gate, in-silico PCR | LocalBench `native.ligation`, `native.assembly`, `native.pcr` | pydna 5.5.7 ile her koşuda karşılaştırılıyor |
+| DNA | Primer tasarımı, primer kalite denetimi (saç tokası, dimer, qPCR), bölgeye yönelik mutagenez | LocalBench `native.primer`, `native.primerqc`, `native.mutagenesis` | Biopython `MeltingTemp.Tm_NN` ile 0,05 °C içinde; primer3 2.4.0 altın kümesi |
+| DNA | ORF bulma, kodon optimizasyonu ve CAI | LocalBench `native.orf`, `native.codon` | Biopython `translate`; Sharp & Li (1987) CAI; DNA Chisel |
+| DNA | Sanger izi (`.ab1`) okuma, kalite kırpma, referansla karşılaştırma | LocalBench `native.sanger` | Biopython `SeqIO` `abi` ile iki gerçek cihaz izinde birebir |
+| DNA / protein | Çoklu dizi hizalaması, korunum skoru, yerel BLAST, accession kayıt denetimi | LocalBench `native.msa`, `native.conservation`, `native.blast`, `native.accession` | `PairwiseAligner`, Jalview 2.11.5.3, BLAST+, Biopython `SeqIO` |
+| Protein yapısı | Süperpozisyon, RMSD, döndürme matrisi | LocalBench `native.superpose` | PyMOL open-source 3.1.0 ile 115 vaka |
+| Genel | Girdi denetimi, uyarılar, kanıt kartı, belirleyici CSV/JSON/HTML/ZIP dışa aktarım, sürüm geçmişi, kanvas, envanter, protokol kütüphanesi, laboratuvar hesapları | LocalBench | Testli (1378 otomatik test) |
 
 ## 5. Özgün katkı — neyi biz geliştirdik, neyi entegre ettik
 
@@ -116,7 +116,7 @@ Bu ayrım bilinçli olarak açık tutulmuştur.
    bağımsız uygulamalar için hazır karşılaştırma aracı (`validation/compare_impl.py`).
 7. **Arayüz:** Rehberli/Uzman modlar, canlı önizlemeli düzenleme, araştırma kanvası.
 8. **SequenceLab hata analizi ve düzeltmeleri:** 15 kod hatası, 7 test hatası, Primer3 parite testleri.
-9. **Kendi 15 moleküler aracımız** (`engine/rea/native`): restriksiyon kesimi, ligasyon ürünü, ORF, primer
+9. **Kendi 15 moleküler aracımız** (`engine/localbench/native`): restriksiyon kesimi, ligasyon ürünü, ORF, primer
    tasarımı ve kalite denetimi, mutagenez, kodon optimizasyonu, PCR/Gibson/Golden Gate kurgusu, Sanger izi
    okuma, aşamalı çoklu hizalama, korunum skoru, yapı süperpozisyonu, yerel BLAST arayüzü ve accession kayıt
    masası. Her biri ortak bir araç sözleşmesine (`native/base.py`) uyar: parametre doğrulama, kaynak tahmini,
@@ -124,7 +124,7 @@ Bu ayrım bilinçli olarak açık tutulmuştur.
 10. **Kanıt kartı ve çapraz denetim** (`evidence.py`, `crosscheck.py`): her iş sonucunun yanında, bağımsız
     motorun o iş için çalışıp çalışmadığını ve uyuşup uyuşmadığını söyleyen makine okunur bir kart. Çalışmadıysa
     kart bunu `executed: false` olarak yazar; sonucu uyumlu göstermez.
-11. **Doğrulama altyapısının ölçülebilirliği:** 843 dondurulmuş beklenti, 1340 test ve poster paketinin
+11. **Doğrulama altyapısının ölçülebilirliği:** 844 dondurulmuş beklenti, 1378 test ve poster paketinin
     tamamı depodan ölçülerek üretilir (`tools/make_poster_pack.py`); elle yazılmış tek bir sayı yoktur.
 12. **Kurulum gerektirmeyen taşınabilir paket** (`tools/build_full_portable.py`): gömülü Python, bütün
     bilimsel kütüphaneler ve kendi kendini sınayan bileşen kontrolü; üretim sırasında kişisel veri ve lisansı
@@ -155,19 +155,19 @@ katmanındadır.
   0,12 Da'lık açıklanamamış MW farkı var.
 * **Platform:** Referans derleme Windows'ta doğrulandı. Linux kapsayıcı derlemesi hazırlandı ama
   **henüz çalıştırılmadı** (bu makinede Docker yok).
-* **SequenceLab ayrı uygulama:** Primer tasarımı REA-Lab arayüzüne bağlanmadı; hairpin/dimer Tm için
+* **SequenceLab ayrı uygulama:** Primer tasarımı LocalBench arayüzüne bağlanmadı; hairpin/dimer Tm için
   Python modeli yaklaşıktır ve varsayılan olarak kapalıdır.
 * **Grafikler:** EMBOSS "data" çıktısından arayüzde çizilir; EMBOSS'un kendi PNG/PS sürücüleri derlenmedi.
 * **Erişilebilirlik:** Ekran okuyucu ve gerçek dokunmatik cihaz testi yapılmadı.
 
 ## 7. Nasıl çalıştırılır
 
-* Bu makinede: `REA-Lab.bat`, ardından http://127.0.0.1:8770 adresi.
-* Başka bir Windows bilgisayarda: `exports/REA-Lab_tasinabilir_tam.zip` (kurulum gerekmez: Python 3.11 ve
-  bütün bilimsel kütüphaneler paketin içindedir). Paketi açtıktan sonra `REA-Lab.bat`; bileşen kontrolü için
+* Bu makinede: `LocalBench.bat`, ardından http://127.0.0.1:8770 adresi.
+* Başka bir Windows bilgisayarda: `exports/LocalBench_tasinabilir_tam.zip` (kurulum gerekmez: Python 3.11 ve
+  bütün bilimsel kütüphaneler paketin içindedir). Paketi açtıktan sonra `LocalBench.bat`; bileşen kontrolü için
   `python\python.exe -s tools\portable_check.py`.
 * Özel web demosu: `deployment/DEPLOYMENT.md`.
-* Testler: `.venv/Scripts/python.exe -m pytest` (1340 test, ~4 dakika).
+* Testler: `.venv/Scripts/python.exe -m pytest` (1378 test, 4–7 dakika).
 
 İlgili belgeler: `SCIENTIFIC_GUIDE.md` (araçların bilimsel temeli), `VALIDATION_REPORT.md` (doğrulama),
 `examples/README.md` (hocanın deneyebileceği veri setleri).

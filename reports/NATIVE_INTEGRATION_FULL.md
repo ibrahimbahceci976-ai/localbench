@@ -1,4 +1,4 @@
-# REA-Lab native-tools integration: full output bundle
+# LocalBench native-tools integration: full output bundle
 Generated for independent cross-review. Contents, in order: report; test runs; diff of every modified existing file; every new source, test, generator and data file verbatim; PyMOL golden summary table. `superpose_pymol.json` is summarised (sha256 `b42b1700d0e10c4f48b069da8f26fb4a09a031529d3bba1edb5d86daebf43a95`).
 Note: `research/state.db` (tracked SQLite file) was modified by the test runs (pre-existing server tests write to it); it is not part of this change.
 
@@ -55,13 +55,13 @@ sırasında, ürün dışında çalıştırıldı.
 - Belirsiz kalıntılar Jalview'deki gibi işlenir. B, Z, J, O, U, X ve `*` için yöntem notu modülün içinde yer alıyor.
 
 **Altyapı (UGENE'den esinlenen kısımlar):**
-- `rea.native.registry`: araçların tek kayıt yeri.
+- `localbench.native.registry`: araçların tek kayıt yeri.
 - `NativeTool` sözleşmesi: `prepare`, `run`, `files`, `evidence_results`, `table`, `estimate_mem_mb`.
 - Tipli hata: `ToolError{code, message, field}`. Kodlar: `invalid_input`, `invalid_parameter`, `numerical`, `resource`, `internal`.
-- Sonuç zarfı: `rea-lab.native-result 1.0.0`.
-- `rea.scheduler.ResourceGate`: CPU slotu ve bellek bütçesi denetimi. Hiçbir zaman sığmayacak bir iş beklemeden "resource" hatasıyla düşer.
+- Sonuç zarfı: `localbench.native-result 1.0.0`.
+- `localbench.scheduler.ResourceGate`: CPU slotu ve bellek bütçesi denetimi. Hiçbir zaman sığmayacak bir iş beklemeden "resource" hatasıyla düşer.
 - `JobManager` aynı iş yolunu kullanır. Yapılandırma hash'i, Guided ve Expert modlarda aynıdır ve parametre varsayılanlarını da kapsar.
-- Dışa aktarma (json/csv/html/zip) ve kanıt kaydı (`rea-lab.evidence`) yerel araçları da destekler.
+- Dışa aktarma (json/csv/html/zip) ve kanıt kaydı (`localbench.evidence`) yerel araçları da destekler.
 
 #### 2. Test sonuçları
 - Toplam: **388 başarılı, 1 atlanan.** Değişiklik öncesinde 115 başarılı ve 1 atlanan test vardı; EMBOSS golden testlerinin hepsi korunuyor.
@@ -81,7 +81,7 @@ sırasında, ürün dışında çalıştırıldı.
 
 #### 3. Sayısal doğruluk
 
-**Süperpozisyon**, REA-Lab'a karşı PyMOL 3.1.0, toplam 129 çalıştırma:
+**Süperpozisyon**, LocalBench'e karşı PyMOL 3.1.0, toplam 129 çalıştırma:
 - |ΔRMSD| en fazla **8.0e-5 Å**, medyan 4.0e-8 Å.
 - Taşınan koordinatlarda en büyük sapma 9.1e-5 Å.
 - En büyük farklar orijinden +1000 Å uzaktaki durumda görülüyor. PyMOL koordinatları float32 olarak sakladığı için bu beklenen bir sonuç.
@@ -98,8 +98,8 @@ sırasında, ürün dışında çalıştırıldı.
 | Korunum, 1 000 dizi × 1 000 sütun | 0.67 s |
 
 #### 4. Bulunan ve belgelenen sapmalar
-- **PyMOL 3.1.0 `fit`/`rms` cutoff'u tam sayıya kırpıyor.** Kaynakta `ExecutiveFit(..., int cutoff, ...)` olarak tanımlı; `align` ise ondalık değeri koruyor. Çalıştırarak da doğrulandı: `fit(cutoff=1.5)` ile `fit(cutoff=1.0)` aynı sonucu veriyor. REA-Lab ondalık değeri kullanıyor (`align` semantiği). Testler `fit` oracle'ını PyMOL'ün etkin cutoff değerinde, `align` oracle'ını ise ondalık cutoff ile karşılaştırıyor.
-- **Jalview B kalıntısı:** Özellik tablosunda B için satır yok ve B oy sırasında standart kalıntılardan sonra geliyor. Bu yüzden sütunda B'nin yanında başka bir kalıntı türü varsa tüm özellikler "korunmamış" sayılıyor ve skor 0 oluyor. Bytecode (`recordConservation`, `ResidueCount.AAS`) ve 44 sondalık bir deney bunu doğruladı. Araştırmadaki kör model bu durumu kaçırmıştı (2/79 rastgele durumda fark çıkmıştı). REA-Lab Jalview ile uyumlu davranıyor ve bunu belgeliyor.
+- **PyMOL 3.1.0 `fit`/`rms` cutoff'u tam sayıya kırpıyor.** Kaynakta `ExecutiveFit(..., int cutoff, ...)` olarak tanımlı; `align` ise ondalık değeri koruyor. Çalıştırarak da doğrulandı: `fit(cutoff=1.5)` ile `fit(cutoff=1.0)` aynı sonucu veriyor. LocalBench ondalık değeri kullanıyor (`align` semantiği). Testler `fit` oracle'ını PyMOL'ün etkin cutoff değerinde, `align` oracle'ını ise ondalık cutoff ile karşılaştırıyor.
+- **Jalview B kalıntısı:** Özellik tablosunda B için satır yok ve B oy sırasında standart kalıntılardan sonra geliyor. Bu yüzden sütunda B'nin yanında başka bir kalıntı türü varsa tüm özellikler "korunmamış" sayılıyor ve skor 0 oluyor. Bytecode (`recordConservation`, `ResidueCount.AAS`) ve 44 sondalık bir deney bunu doğruladı. Araştırmadaki kör model bu durumu kaçırmıştı (2/79 rastgele durumda fark çıkmıştı). LocalBench Jalview ile uyumlu davranıyor ve bunu belgeliyor.
 
 #### 5. Kalan sınırlamalar
 - Süperpozisyon katı cisim süperpozisyonudur. Dizi tabanlı eşleştirme (PyMOL `align`'ın hizalama adımı) ve esnek hizalama **eklenmedi**: PyMOL'ün hizalama puanlaması doğrulanmadı.
@@ -126,7 +126,7 @@ Mevcut UI değiştirilmedi. `/api/tools` listesi aynen EMBOSS araçlarını dön
 Mol* görüntüleyici için: `mobile_superposed.pdb` iş çıktısıdır ve `pairs[].distance` alanı atomları renklendirmek için kullanılabilir.
 
 #### 7. Yeniden üretim
-- Golden dosyaları ürün dışında üretilir; PyMOL ve Jalview REA-Lab bağımlılığı değildir. Komutlar:
+- Golden dosyaları ürün dışında üretilir; PyMOL ve Jalview LocalBench bağımlılığı değildir. Komutlar:
 
 ```
 python -I validation/native/make_golden_superpose.py <REA-Research/validation/pymol>
@@ -134,12 +134,12 @@ python -I validation/native/make_golden_conservation.py <jalview-all-2.11.5.3-j1
 ```
 
 - Oracle ikililerinin SHA-256 değerleri golden JSON dosyalarının içinde saklanır.
-- Örnek veriler `examples/native/` klasöründe. Hepsi sentetiktir ve `python -m rea.native.examples_data <dizin>` komutuyla yeniden üretilebilir.
+- Örnek veriler `examples/native/` klasöründe. Hepsi sentetiktir ve `python -m localbench.native.examples_data <dizin>` komutuyla yeniden üretilebilir.
 
 
 ---
 
-## FILE: engine/rea/native/__init__.py
+## FILE: engine/localbench/native/__init__.py
 
 ```python
 """Native (in-process, standard-library) analysis tools. See base.py for the common contract."""
@@ -147,7 +147,7 @@ python -I validation/native/make_golden_conservation.py <jalview-all-2.11.5.3-j1
 
 ---
 
-## FILE: engine/rea/native/base.py
+## FILE: engine/localbench/native/base.py
 
 ```python
 """Common contract for native (in-process, standard-library) analysis tools.
@@ -158,7 +158,7 @@ UI can treat them uniformly:
 * ``spec``                       ToolSpec (same schema as EMBOSS tools; backend ``python:<module>``)
 * ``prepare(params, inputs)``    validate + normalise inputs -> (inputs_text, warnings); raises ToolError
 * ``run(params, inputs)``        -> result dict (JSON-serialisable, deterministic for identical inputs)
-* ``evidence_results(result)``   -> [{"name","value","unit","subject"}] for rea-lab.evidence
+* ``evidence_results(result)``   -> [{"name","value","unit","subject"}] for localbench.evidence
 * ``table(result)``              -> (header, rows) for CSV export
 * ``estimate_mem_mb(inputs)``    rough working-set estimate used by the resource gate
 
@@ -172,7 +172,7 @@ from typing import Optional
 from ..registry.schema import ToolSpec
 
 ERROR_CODES = ("invalid_input", "invalid_parameter", "numerical", "resource", "internal")
-RESULT_SCHEMA = "rea-lab.native-result"
+RESULT_SCHEMA = "localbench.native-result"
 RESULT_SCHEMA_VERSION = "1.0.0"
 
 
@@ -220,7 +220,7 @@ class NativeTool:
 
 ---
 
-## FILE: engine/rea/native/conservation.py
+## FILE: engine/localbench/native/conservation.py
 
 ```python
 """AMAS physico-chemical conservation per alignment column (independent implementation).
@@ -371,9 +371,9 @@ class ConservationTool(NativeTool):
     validation = {"oracle": "Jalview 2.11.5.3 jalview.analysis.Conservation executed",
                   "golden": "references/golden/native/conservation_jalview.json"}
     spec = ToolSpec(
-        id="native.conservation", name="conservation", version="1.0.0", suite="REA-Lab native",
+        id="native.conservation", name="conservation", version="1.0.0", suite="LocalBench native",
         purpose="Score physico-chemical conservation of each column of a protein alignment (AMAS)",
-        backend="python:rea.native.conservation",
+        backend="python:localbench.native.conservation",
         params=[
             Param("alignment", "alignment", label="Protein alignment (aligned FASTA)", required=True,
                   level="parameter", seq_type="protein", multiple=True, formats=["fasta"]),
@@ -428,7 +428,7 @@ TOOL = ConservationTool()
 
 ---
 
-## FILE: engine/rea/native/data/amas_properties.json
+## FILE: engine/localbench/native/data/amas_properties.json
 
 ```json
 {
@@ -683,7 +683,7 @@ TOOL = ConservationTool()
 
 ---
 
-## FILE: engine/rea/native/examples_data.py
+## FILE: engine/localbench/native/examples_data.py
 
 ```python
 """Deterministic, synthetic example datasets for the native tools (no database content).
@@ -695,7 +695,7 @@ TOOL = ConservationTool()
 * ``alignment`` a small protein alignment with conserved, property-conserved, variable and gapped columns
 
 The helix uses textbook cylindrical parameters (3.6 residues/turn, 1.5 A rise) only to look protein-like;
-it is not a refined structure. Regenerate with ``python -m rea.native.examples_data <dir>``.
+it is not a refined structure. Regenerate with ``python -m localbench.native.examples_data <dir>``.
 """
 from __future__ import annotations
 
@@ -798,7 +798,7 @@ if __name__ == "__main__":
 
 ---
 
-## FILE: engine/rea/native/linalg.py
+## FILE: engine/localbench/native/linalg.py
 
 ```python
 """Small dense linear algebra for the native tools (standard library only, deterministic).
@@ -859,7 +859,7 @@ def jacobi_eigh(a: list[list[float]], tol: float = 1e-15, max_sweeps: int = 100)
 
 ---
 
-## FILE: engine/rea/native/registry.py
+## FILE: engine/localbench/native/registry.py
 
 ```python
 """Registry of native tools: one place where a tool is declared (UGENE-style registry, without plugins).
@@ -896,7 +896,7 @@ def describe(tool_id: str) -> dict:
     d = t.spec.to_dict()
     d.update(method=t.method, references=list(t.references), validation=dict(t.validation),
              interface={"inputs": [p.name for p in t.spec.params if p.type in ("structure", "alignment", "sequence")],
-                        "result_schema": "rea-lab.native-result 1.x (result.json)",
+                        "result_schema": "localbench.native-result 1.x (result.json)",
                         "errors": "ToolError {code, message, field}; code in invalid_input, invalid_parameter, "
                                   "numerical, resource, internal"})
     return d
@@ -904,7 +904,7 @@ def describe(tool_id: str) -> dict:
 
 ---
 
-## FILE: engine/rea/native/superpose.py
+## FILE: engine/localbench/native/superpose.py
 
 ```python
 """Rigid-body superposition with iterative outlier rejection (independent implementation).
@@ -1198,9 +1198,9 @@ class SuperposeTool(NativeTool):
                   "golden": "references/golden/native/superpose_pymol.json"}
 
     spec = ToolSpec(
-        id="native.superpose", name="superpose", version="1.0.0", suite="REA-Lab native",
+        id="native.superpose", name="superpose", version="1.0.0", suite="LocalBench native",
         purpose="Superpose two protein structures (rigid body) and report RMSD with optional outlier rejection",
-        backend="python:rea.native.superpose",
+        backend="python:localbench.native.superpose",
         params=[
             Param("mobile", "structure", label="Mobile structure (moved)", required=True, level="parameter",
                   formats=["pdb", "mmcif"]),
@@ -1326,7 +1326,7 @@ __all__ = ["fit", "superpose", "shape", "parse_atoms", "select", "pair", "transf
 
 ---
 
-## FILE: engine/rea/scheduler.py
+## FILE: engine/localbench/scheduler.py
 
 ```python
 """Lightweight CPU/RAM-aware admission control for jobs (idea borrowed from UGENE's resource semaphores).
@@ -1430,10 +1430,10 @@ import random
 
 import pytest
 
-from rea.fsutil import ROOT
-from rea.native import examples_data, superpose as sp
-from rea.native.base import ToolError
-from rea.native.linalg import jacobi_eigh
+from localbench.fsutil import ROOT
+from localbench.native import examples_data, superpose as sp
+from localbench.native.base import ToolError
+from localbench.native.linalg import jacobi_eigh
 
 GOLDEN = json.loads((ROOT / "references" / "golden" / "native" / "superpose_pymol.json").read_text(encoding="utf-8"))
 CASES = GOLDEN["coordinate_cases"]
@@ -1474,7 +1474,7 @@ def _check(case, py, cutoff):
 
 @pytest.mark.parametrize("case", CASES, ids=[c["name"] for c in CASES])
 def test_matches_pymol_fit(case):
-    # PyMOL 3.1.0 cmd.fit truncates the cutoff to an integer (ExecutiveFit(..., int cutoff, ...)); REA-Lab keeps the
+    # PyMOL 3.1.0 cmd.fit truncates the cutoff to an integer (ExecutiveFit(..., int cutoff, ...)); LocalBench keeps the
     # float like cmd.align, so the fit oracle is compared at PyMOL's effective cutoff.
     _check(case, case["pymol"], case["pymol"]["effective_cutoff"])
 
@@ -1634,10 +1634,10 @@ import json
 
 import pytest
 
-from rea.fsutil import ROOT
-from rea.native import conservation as cv
-from rea.native.base import ToolError
-from rea.native.examples_data import ALIGNMENT
+from localbench.fsutil import ROOT
+from localbench.native import conservation as cv
+from localbench.native.base import ToolError
+from localbench.native.examples_data import ALIGNMENT
 
 GOLDEN = json.loads((ROOT / "references" / "golden" / "native" / "conservation_jalview.json").read_text(encoding="utf-8"))
 RESEARCH_TEN = ["identical", "hydrophobic-mix", "charged-mix", "gaps-below-cut", "gaps-above-cut", "lowercase",
@@ -1729,13 +1729,13 @@ import urllib.request
 
 import pytest
 
-from rea import evidence
-from rea.jobs import JobManager
-from rea.native import examples_data, registry
-from rea.native.base import RESULT_SCHEMA, ToolError
-from rea.registry.catalog import Catalog
-from rea.scheduler import ResourceExhausted, ResourceGate
-from rea.state import State
+from localbench import evidence
+from localbench.jobs import JobManager
+from localbench.native import examples_data, registry
+from localbench.native.base import RESULT_SCHEMA, ToolError
+from localbench.registry.catalog import Catalog
+from localbench.scheduler import ResourceExhausted, ResourceGate
+from localbench.state import State
 
 EX = examples_data.structure_examples()
 
@@ -1754,7 +1754,7 @@ def test_registry_and_catalogue():
     assert [s.id for s in c.all()] == ["emboss.pepstats", "emboss.iep", "emboss.pepinfo", "emboss.needle",
                                        "emboss.water"]           # EMBOSS list (current UI) unchanged
     assert [s.id for s in c.native()] == registry.ids()
-    assert c.get("native.superpose").backend == "python:rea.native.superpose"
+    assert c.get("native.superpose").backend == "python:localbench.native.superpose"
     d = registry.describe("native.conservation")
     assert d["validation"]["oracle"].startswith("Jalview") and d["references"] and d["interface"]["inputs"] == ["alignment"]
     with pytest.raises(KeyError):
@@ -1942,11 +1942,11 @@ def test_http_conservation_job_and_typed_error(base):
 ```python
 """Generate references/golden/native/superpose_pymol.json by EXECUTING PyMOL open-source 3.1.0.
 
-Run once, outside the product (PyMOL is not a REA-Lab dependency):
+Run once, outside the product (PyMOL is not a LocalBench dependency):
     python -I validation/native/make_golden_superpose.py <pymol_rt_dir>
 <pymol_rt_dir> holds pymol_rt.py (REA-Research/validation/pymol), which loads the unmodified _cmd.pyd headless
 from an isolated runtime. Cases are deterministic (seeded); coordinates are rounded to 4 decimals before they
-are given to PyMOL, and the golden stores exactly those numbers, so REA-Lab reads identical input.
+are given to PyMOL, and the golden stores exactly those numbers, so LocalBench reads identical input.
 
 Recorded per case: RMSD returned by cmd.fit, final/initial atom counts and rejection log parsed from PyMOL's
 own feedback, and the mobile coordinates after PyMOL moved them (validates the transform, not only the RMSD).
@@ -1967,7 +1967,7 @@ from pymol_rt import cmd, pymol                     # noqa: E402  (real PyMOL)
 from chempy import models, Atom                     # noqa: E402
 
 sys.path.insert(0, str(ROOT / "engine"))
-from rea.native import examples_data                # noqa: E402
+from localbench.native import examples_data                # noqa: E402
 
 r4 = lambda v: round(v, 4)  # noqa: E731
 
@@ -2190,7 +2190,7 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 JAR, JBIN = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 sys.path.insert(0, str(ROOT / "engine"))
-from rea.native.examples_data import ALIGNMENT  # noqa: E402
+from localbench.native.examples_data import ALIGNMENT  # noqa: E402
 
 AA = "ACDEFGHIKLMNPQRSTVWY"
 
@@ -2285,7 +2285,7 @@ import jalview.datamodel.Sequence;
 import jalview.datamodel.SequenceI;
 
 /**
- * Oracle harness (REA-Lab validation only; Jalview is not a REA-Lab dependency).
+ * Oracle harness (LocalBench validation only; Jalview is not a LocalBench dependency).
  * Runs the shipped Jalview 2.11.5.3 Conservation class on many alignments in one JVM.
  * stdin: one case per line, "maxGapPct<TAB>seq1,seq2,..."; stdout: the consensus symbol string per line.
  * Usage: java -cp jalview-all.jar;<dir> BatchCons < cases.tsv
@@ -5558,9 +5558,9 @@ index c69f934..6fa05ca 100644
  - Mol* (isteğe bağlı yapı görüntüleyici, git-ignore): `.venv\Scripts\python.exe tools/fetch_molstar.py`
 -- Test: `.venv\Scripts\python.exe -m pytest` (2026-12-06: 116 test; 115 geçer, 1 atlanır — resmi OpenCloning doğrulaması için `REA_OC_PYTHON`)
 +- Test: `.venv\Scripts\python.exe -m pytest` (2026-12-06: 389 test; 388 geçer, 1 atlanır — resmi OpenCloning doğrulaması için `REA_OC_PYTHON`)
-+- Yerel araçlar (`engine/rea/native`, standart kütüphane): `native.superpose` (PyMOL 3.1.0 oracle), `native.conservation` (Jalview 2.11.5.3 oracle); golden: `references/golden/native`, rapor: `reports/NATIVE_TOOLS.md`. Golden dosyalar sessizce yeniden üretilmez.
++- Yerel araçlar (`engine/localbench/native`, standart kütüphane): `native.superpose` (PyMOL 3.1.0 oracle), `native.conservation` (Jalview 2.11.5.3 oracle); golden: `references/golden/native`, rapor: `reports/NATIVE_TOOLS.md`. Golden dosyalar sessizce yeniden üretilmez.
  - Çalıştır: `.venv\Scripts\python.exe applications/web/server.py` → http://127.0.0.1:8770
- - CLI: `PYTHONPATH=engine`, sonra `python -m rea.cli status`
+ - CLI: `PYTHONPATH=engine`, sonra `python -m localbench.cli status`
  - EMBOSS ikilileri repoda yok; derleme: `tools/msys.ps1 "bash tools/build_emboss.sh"`
 diff --git a/CLAUDE.md b/CLAUDE.md
 index c69f934..6fa05ca 100644
@@ -5572,9 +5572,9 @@ index c69f934..6fa05ca 100644
  - Mol* (isteğe bağlı yapı görüntüleyici, git-ignore): `.venv\Scripts\python.exe tools/fetch_molstar.py`
 -- Test: `.venv\Scripts\python.exe -m pytest` (2026-12-06: 116 test; 115 geçer, 1 atlanır — resmi OpenCloning doğrulaması için `REA_OC_PYTHON`)
 +- Test: `.venv\Scripts\python.exe -m pytest` (2026-12-06: 389 test; 388 geçer, 1 atlanır — resmi OpenCloning doğrulaması için `REA_OC_PYTHON`)
-+- Yerel araçlar (`engine/rea/native`, standart kütüphane): `native.superpose` (PyMOL 3.1.0 oracle), `native.conservation` (Jalview 2.11.5.3 oracle); golden: `references/golden/native`, rapor: `reports/NATIVE_TOOLS.md`. Golden dosyalar sessizce yeniden üretilmez.
++- Yerel araçlar (`engine/localbench/native`, standart kütüphane): `native.superpose` (PyMOL 3.1.0 oracle), `native.conservation` (Jalview 2.11.5.3 oracle); golden: `references/golden/native`, rapor: `reports/NATIVE_TOOLS.md`. Golden dosyalar sessizce yeniden üretilmez.
  - Çalıştır: `.venv\Scripts\python.exe applications/web/server.py` → http://127.0.0.1:8770
- - CLI: `PYTHONPATH=engine`, sonra `python -m rea.cli status`
+ - CLI: `PYTHONPATH=engine`, sonra `python -m localbench.cli status`
  - EMBOSS ikilileri repoda yok; derleme: `tools/msys.ps1 "bash tools/build_emboss.sh"`
 diff --git a/THIRD_PARTY_NOTICES.md b/THIRD_PARTY_NOTICES.md
 index 03bcffe..a3d18f5 100644
@@ -5585,7 +5585,7 @@ index 03bcffe..a3d18f5 100644
  | REA — Reverse Engineer Anything (morluto/rea) | `rea-agents` 7.0.0, zip commit `dc9d6d3f` | Kanıt kaydı tasarımı için fikir kaynağı (authority / limitations / unknowns / yürütülmüş kontrol). Kod kopyalanmadı, ürüne eklenmedi | MIT, "Copyright (c) 2026 morluto" (zip içindeki `LICENSE`); kendi `THIRD_PARTY_NOTICES.md`'si GPL-3 MinGW çalışma zamanı ve LGPL Frida gibi isteğe bağlı bileşenler listeler | Ürünle dağıtılmıyor. Ayrıntı: `tools/rea/README.md` |
  | Python embeddable | 3.11.9 | Taşınabilir paket | PSF (`vendor/README.md`) | değişmedi |
 +| PyMOL open-source | 3.1.0 (conda-forge `pymol-open-source-3.1.0-py311hcdc2de3_9`, `_cmd.pyd` sha256 golden içinde) | **Yalnız doğrulama oracle'ı**: `native.superpose` golden çıktıları ürün dışında PyMOL çalıştırılarak üretildi (`validation/native/make_golden_superpose.py`). Kod kopyalanmadı; aykırı nokta eleme döngüsünün davranışı yeniden uygulandı | "Open-Source PyMOL Copyright Notice" (BSD tarzı, izin verici; paket içindeki `pymol_path/LICENSE` okundu) | Ürünle dağıtılmıyor, bağımlılık değil |
-+| Jalview | 2.11.5.3 (`jalview-all-2.11.5.3-j1.8.jar`, sha256 golden içinde) | **Yalnız doğrulama oracle'ı**: `native.conservation` golden çıktıları jar çalıştırılarak üretildi (`validation/native/BatchCons.java` kendi yazdığımız sürücü). Kod kopyalanmadı. Özellik tablosu (`engine/rea/native/data/amas_properties.json`) olgusal bilimsel veridir (Taylor 1986; Livingstone & Barton 1993) | GPL-3.0 (Jalview dağıtımı) | Ürünle dağıtılmıyor, bağımlılık değil. GPL kodu REA-Lab'a girmedi |
++| Jalview | 2.11.5.3 (`jalview-all-2.11.5.3-j1.8.jar`, sha256 golden içinde) | **Yalnız doğrulama oracle'ı**: `native.conservation` golden çıktıları jar çalıştırılarak üretildi (`validation/native/BatchCons.java` kendi yazdığımız sürücü). Kod kopyalanmadı. Özellik tablosu (`engine/localbench/native/data/amas_properties.json`) olgusal bilimsel veridir (Taylor 1986; Livingstone & Barton 1993) | GPL-3.0 (Jalview dağıtımı) | Ürünle dağıtılmıyor, bağımlılık değil. GPL kodu LocalBench'e girmedi |
 +| Biopython `SVDSuperimposer` | 1.85 (yukarıdaki satır) | İsteğe bağlı ikinci referans: `native.superpose` son fit RMSD'si için bağımsız çapraz kontrol | (yukarıdaki satır) | Yoksa kontrol "çalışmadı" olarak raporlanır |
  
  ## Kullanılmayanlar (bu tur)
@@ -5594,8 +5594,8 @@ diff --git a/applications/web/exports.py b/applications/web/exports.py
 index 1e12bb7..5e5b096 100644
 --- a/applications/web/exports.py
 +++ b/applications/web/exports.py
-@@ -14,7 +14,20 @@ from rea import parsers
- from rea.fsutil import ROOT
+@@ -14,7 +14,20 @@ from localbench import parsers
+ from localbench.fsutil import ROOT
  
  
 +def native_payload(job: dict) -> dict:
@@ -5603,7 +5603,7 @@ index 1e12bb7..5e5b096 100644
 +    d = ROOT / job["out_dir"]
 +    env = json.loads((d / "result.json").read_text(encoding="utf-8"))
 +    raw = {n: (d / n).read_text(encoding="utf-8") for n in job.get("outputs", []) if n != "result.json"}
-+    return {"tool": job["tool"], "engine": f"REA-Lab native {env['tool']} {env['version']} ({env['method']})",
++    return {"tool": job["tool"], "engine": f"LocalBench native {env['tool']} {env['version']} ({env['method']})",
 +            "config": job["config"], "results": env["result"], "graphs": {}, "raw_outputs": raw,
 +            "notes": [f"Validation: {env['validation'].get('oracle', '')} ({env['validation'].get('golden', '')})."],
 +            "warnings": env.get("warnings", []), "references": env.get("references", [])}
@@ -5621,7 +5621,7 @@ index 1e12bb7..5e5b096 100644
      r = p["results"]
 -    if tool == "pepstats":
 +    if job.get("backend", "").startswith("python:"):
-+        from rea.native import registry as native
++        from localbench.native import registry as native
 +        head, rows = native.get(job["tool"]).table(r)
 +        w.writerow(head)
 +        w.writerows(rows)
@@ -5640,17 +5640,17 @@ index b88a196..4beef8c 100644
 +  GET  /api/tools/native           native tool specs (+ method, references, validation, interface contract)
 +  GET  /api/native/examples        synthetic example inputs for the native tools
 +  GET  /api/resources              job admission gate (CPU slots, memory budget)
-   GET  /api/jobs/<id>/evidence     rea-lab.evidence record (with independent cross-checks where available)
+   GET  /api/jobs/<id>/evidence     localbench.evidence record (with independent cross-checks where available)
    POST /api/files/preview          {name, data_b64} -> read-only file preview + field report (file never stored)
-   POST /api/projects/validate      {project} -> normalised rea-lab.project JSON
-@@ -41,6 +44,8 @@ from rea.adapters import opencloning  # noqa: E402
- from rea.backends import emboss as emboss_backend  # noqa: E402
- from rea.checkpoint import Checkpoints  # noqa: E402
- from rea.jobs import JobManager  # noqa: E402
-+from rea.native import examples_data, registry as native  # noqa: E402
-+from rea.native.base import ToolError  # noqa: E402
- from rea.registry.catalog import Catalog  # noqa: E402
- from rea.research.abliteration import AbliterationClient  # noqa: E402
+   POST /api/projects/validate      {project} -> normalised localbench.project JSON
+@@ -41,6 +44,8 @@ from localbench.adapters import opencloning  # noqa: E402
+ from localbench.backends import emboss as emboss_backend  # noqa: E402
+ from localbench.checkpoint import Checkpoints  # noqa: E402
+ from localbench.jobs import JobManager  # noqa: E402
++from localbench.native import examples_data, registry as native  # noqa: E402
++from localbench.native.base import ToolError  # noqa: E402
+ from localbench.registry.catalog import Catalog  # noqa: E402
+ from localbench.research.abliteration import AbliterationClient  # noqa: E402
  import exports  # noqa: E402
 @@ -66,6 +71,17 @@ def examples() -> dict:
              "lysozyme_pair": {"label": "İnsan ve tavuk lizozim", "inputs": {"asequence": h, "bsequence": c}}}
@@ -5707,10 +5707,10 @@ index b88a196..4beef8c 100644
                  return self._send(201, job)
              m = re.fullmatch(r"/api/jobs/([\w-]+)/cancel", path)
              if m:
-diff --git a/engine/rea/crosscheck.py b/engine/rea/crosscheck.py
+diff --git a/engine/localbench/crosscheck.py b/engine/localbench/crosscheck.py
 index 8b74236..f47c0ef 100644
---- a/engine/rea/crosscheck.py
-+++ b/engine/rea/crosscheck.py
+--- a/engine/localbench/crosscheck.py
++++ b/engine/localbench/crosscheck.py
 @@ -94,10 +94,46 @@ def alignment(tool: str, results: list, params: dict, fa: str, fb: str) -> list:
               "difference": round(abs(score - eng), 4)}]
  
@@ -5759,10 +5759,10 @@ index 8b74236..f47c0ef 100644
      if tool == "pepstats":
          return pepstats(payload.get("results"), inputs_text.get("sequence", ""))
      if tool in ("needle", "water"):
-diff --git a/engine/rea/evidence.py b/engine/rea/evidence.py
+diff --git a/engine/localbench/evidence.py b/engine/localbench/evidence.py
 index aaedf0f..5e2b98c 100644
---- a/engine/rea/evidence.py
-+++ b/engine/rea/evidence.py
+--- a/engine/localbench/evidence.py
++++ b/engine/localbench/evidence.py
 @@ -117,8 +117,49 @@ def _results_of(tool: str, parsed) -> list:
      return out
  
@@ -5771,7 +5771,7 @@ index aaedf0f..5e2b98c 100644
 +    "native.superpose": ["Rigid-body fit only (no flexible or sequence-based alignment); atoms are paired by "
 +                         "residue number and atom name, or by file order.",
 +                         "Outlier rejection uses a relative cutoff (distance / RMSD), as PyMOL align; PyMOL's fit "
-+                         "command truncates the cutoff to an integer, REA-Lab does not.",
++                         "command truncates the cutoff to an integer, LocalBench does not.",
 +                         "Model 1 only; the first alternate location of each atom is used."],
 +    "native.conservation": ["AMAS property conservation only (no entropy- or substitution-matrix-based scores).",
 +                            "Ambiguous residues follow Jalview 2.11.5.3 behaviour (see method notes); results for "
@@ -5799,7 +5799,7 @@ index aaedf0f..5e2b98c 100644
 +        [f"no independent second implementation ran for {job['tool']} in this process"]
 +    return make(
 +        tool={"id": job["tool"], "version": cfg.get("version", tool.spec.version),
-+              "engine": f"REA-Lab native ({tool.method})"},
++              "engine": f"LocalBench native ({tool.method})"},
 +        inputs=inputs, parameters=cfg.get("params", {}), results=results, warnings=job.get("warnings", []),
 +        limitations=NATIVE_LIMITATIONS.get(job["tool"], []), verification=ver, unknowns=unknowns,
 +        provenance={"job_id": job["id"], "config_hash": cfg.get("config_hash"), "created": job.get("finished"),
@@ -5813,10 +5813,10 @@ index aaedf0f..5e2b98c 100644
      tool = job["tool"].split(".", 1)[1]
      cfg = job.get("config", {})
      inputs = {name: {"sha256": cfg.get("inputs_sha256", {}).get(name),
-diff --git a/engine/rea/jobs.py b/engine/rea/jobs.py
+diff --git a/engine/localbench/jobs.py b/engine/localbench/jobs.py
 index 5716f4b..1c76ce2 100644
---- a/engine/rea/jobs.py
-+++ b/engine/rea/jobs.py
+--- a/engine/localbench/jobs.py
++++ b/engine/localbench/jobs.py
 @@ -24,8 +24,11 @@ from typing import Optional
  from . import seqio
  from .backends import emboss as emboss_backend
@@ -5964,10 +5964,10 @@ index 5716f4b..1c76ce2 100644
          job.update(status="running", started=now_iso())
          self.state.save_job(job)
          t0 = time.perf_counter()
-diff --git a/engine/rea/registry/catalog.py b/engine/rea/registry/catalog.py
+diff --git a/engine/localbench/registry/catalog.py b/engine/localbench/registry/catalog.py
 index b4de88f..f31f30a 100644
---- a/engine/rea/registry/catalog.py
-+++ b/engine/rea/registry/catalog.py
+--- a/engine/localbench/registry/catalog.py
++++ b/engine/localbench/registry/catalog.py
 @@ -48,6 +48,9 @@ class Catalog:
          return spec
  
@@ -5986,13 +5986,13 @@ index b4de88f..f31f30a 100644
          return [self.get(t) for t in self.tools]
 +
 +    def native(self) -> list[ToolSpec]:
-+        """Native in-process tools (rea.native.registry); same ToolSpec schema, backend python:<module>."""
++        """Native in-process tools (localbench.native.registry); same ToolSpec schema, backend python:<module>."""
 +        from ..native import registry as native
 +        return [native.get(t).spec for t in native.ids()]
-diff --git a/engine/rea/registry/schema.py b/engine/rea/registry/schema.py
+diff --git a/engine/localbench/registry/schema.py b/engine/localbench/registry/schema.py
 index 9794463..02a5926 100644
---- a/engine/rea/registry/schema.py
-+++ b/engine/rea/registry/schema.py
+--- a/engine/localbench/registry/schema.py
++++ b/engine/localbench/registry/schema.py
 @@ -8,7 +8,9 @@ from __future__ import annotations
  import dataclasses as dc
  from typing import Any, Optional
@@ -6011,11 +6011,11 @@ index 42d8afc..9839e84 100644
 @@ -8,7 +8,9 @@ sources/ (archives, pinned)          references/ (built EMBOSS, patches, golden
                                     │
                                     ▼
-              Application Engine (rea.jobs: validate → configure → run → record)
+              Application Engine (localbench.jobs: validate → configure → run → record)
 -                 backends: emboss (reference)  ·  python:<module> (future independent impls)
-+                 backends: emboss (reference)  ·  python:<module> (native tools: rea.native.registry —
++                 backends: emboss (reference)  ·  python:<module> (native tools: localbench.native.registry —
 +                           superpose, conservation; contract in rea/native/base.py; see reports/NATIVE_TOOLS.md)
-+                 admission: rea.scheduler.ResourceGate (CPU slots + memory budget) for every job
++                 admission: localbench.scheduler.ResourceGate (CPU slots + memory budget) for every job
                                     │ one HTTP API (applications/web/server.py)
                       ┌─────────────┴──────────────┐
                  Guided mode                  Expert mode        (same request, same config_hash, same exports)

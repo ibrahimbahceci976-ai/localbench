@@ -1,5 +1,5 @@
 {
- "schema": "rea-lab.mutagenesis-golden",
+ "schema": "localbench.mutagenesis-golden",
  "schema_version": "1.0.0",
  "oracle": "Biopython 1.85 Bio.SeqUtils.MeltingTemp.Tm_NN(DNA_NN3, saltcorr=5) on the reported annealed arm, Bio.Seq.reverse_complement on the reverse primer's top-strand window, and Bio.Seq.translate(table=1) on the codon before and after the edit",
  "oracle2": "QuikChange manual formula 81.5 + 0.41*GC% - 675/N - %mismatch, recomputed here with an independent GC count (empirical, not thermodynamic)",

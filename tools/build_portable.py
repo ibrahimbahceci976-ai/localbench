@@ -1,4 +1,4 @@
-"""Build exports/REA-Lab_portable.zip: a Windows copy that needs nothing installed (bundled embeddable CPython 3.11.9).
+"""Build exports/LocalBench_portable.zip: a Windows copy that needs nothing installed (bundled embeddable CPython 3.11.9).
 
 Run: .venv/Scripts/python.exe -I tools/build_portable.py
 Contents: engine, web app, EMBOSS 6.6.0 binaries/data (without the TAXONOMY/OBO databases the five tools never
@@ -15,7 +15,7 @@ import tempfile
 import zipfile
 
 SRC = pathlib.Path(__file__).resolve().parents[1]
-OUT = SRC / "exports" / "REA-Lab_portable.zip"
+OUT = SRC / "exports" / "LocalBench_portable.zip"
 SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", "snapshots")
 
 # Official Windows embeddable CPython (python.org), bundled so the target machine needs no installation.
@@ -24,7 +24,7 @@ EMBED = SRC / "vendor" / "python-3.11.9-embed-amd64.zip"
 EMBED_SHA256 = "009d6bf7e3b2ddca3d784fa09f90fe54336d5b60f0e0f305c37f400bf83cfd3b"
 
 BAT = r"""@echo off
-rem REA Lab - tasinabilir surum. Gomulu Python (python\) kullanilir; yoksa sistemdeki Python 3.11+ aranir.
+rem LocalBench - tasinabilir surum. Gomulu Python (python\) kullanilir; yoksa sistemdeki Python 3.11+ aranir.
 cd /d "%~dp0"
 set "PY="
 if exist "%~dp0python\python.exe" set PY="%~dp0python\python.exe"
@@ -43,19 +43,19 @@ if not defined PY (
 )
 :run
 set "PYTHONPATH=%~dp0engine"
-echo REA Lab baslatiliyor: http://127.0.0.1:8770
+echo LocalBench baslatiliyor: http://127.0.0.1:8770
 %PY% applications\web\server.py %*
 pause
 """
 
-README = """REA Lab - tasinabilir surum
+README = """LocalBench - tasinabilir surum
 ===========================
 
 1. Windows 10/11 (64-bit) yeterlidir. Hicbir sey kurmaniz gerekmez: Python 3.11.9 (python.org'un resmi
    "embeddable" paketi) python\ klasorunde hazir gelir ve yalnizca bu klasorde calisir; sisteme kurulmaz.
 2. Zip'i bir klasore ACIN (zip icinden calistirmayin). Yolda bosluk / Turkce karakter olmamasi en guvenlisidir,
-   ornegin C:\\REA-Lab
-3. REA-Lab.bat dosyasina cift tiklayin. Tarayici kendiliginden acilir; acilmazsa http://127.0.0.1:8770
+   ornegin C:\\LocalBench
+3. LocalBench.bat dosyasina cift tiklayin. Tarayici kendiliginden acilir; acilmazsa http://127.0.0.1:8770
 4. Kapatmak icin siyah pencereyi kapatin.
 
 - Ornek veriler: examples\\README.md (protein, DNA ve hata senaryolari, beklenen sonuclarla)
@@ -72,7 +72,7 @@ def _force(func, path, _exc):
 
 def main():
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
-        dst = pathlib.Path(t) / "REA-Lab"
+        dst = pathlib.Path(t) / "LocalBench"
 
         def tree(rel, ignore=SKIP):
             shutil.copytree(SRC / rel, dst / rel, ignore=ignore)
@@ -96,7 +96,7 @@ def main():
             sys.exit(f"{EMBED} does not match the verified checksum; refusing to bundle it")
         with zipfile.ZipFile(EMBED) as z:
             z.extractall(dst / "python")
-        (dst / "REA-Lab.bat").write_text(BAT, encoding="ascii", newline="\r\n")
+        (dst / "LocalBench.bat").write_text(BAT, encoding="ascii", newline="\r\n")
         (dst / "BENI_OKU.txt").write_text(README, encoding="utf-8")
 
         OUT.parent.mkdir(exist_ok=True)

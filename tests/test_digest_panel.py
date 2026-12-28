@@ -66,13 +66,13 @@ needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node not a
 
 def digest_result(seq, enzymes, circular, ladder="1kb", min_visible=20):
     """The very result the browser would receive, computed by the engine itself."""
-    from rea.native import restriction
+    from localbench.native import restriction
     return restriction.TOOL.run({"enzymes": enzymes, "circular": circular, "ladder": ladder,
                                  "min_visible": min_visible}, {"sequence": seq})
 
 
 def demo_plasmid():
-    from rea.native import examples_data
+    from localbench.native import examples_data
     return examples_data.plasmid_sequence()
 
 
@@ -96,7 +96,7 @@ def test_map_view_hosts_the_panel_without_requiring_it():
 
 
 def test_client_guards_match_the_engine():
-    from rea.native import restriction
+    from localbench.native import restriction
     dg = (STATIC / "digest.js").read_text(encoding="utf-8")
     assert f"DG_MAX_ENZYMES = {restriction.MAX_ENZYMES};" in dg
     ladders = set(re.findall(r'"?([A-Za-z0-9]+)"?: "[^"]*işaretçi[^"]*"', dg)) | {"none"}
@@ -106,7 +106,7 @@ def test_client_guards_match_the_engine():
 # --------------------------------------------------------------- enzyme field
 @needs_node
 def test_enzyme_field_is_split_and_normalised_like_the_engine():
-    from rea.native import restriction
+    from localbench.native import restriction
     known = sorted(restriction.ENZYMES)
     cases = ["EcoRI,HindIII", "ecori hindiii", "EcoRI;EcoRI,  BamHI", " ", "EcoRI,Nope1,Nope1"]
     out = run_js(f"this.out={json.dumps(cases)}.map(s=>dgParseEnzymes(s,{json.dumps(known)}));")

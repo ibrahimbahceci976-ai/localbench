@@ -1,4 +1,4 @@
-"""P0-2 Laboratuvar Envanteri testleri (engine/rea/inventory.py, server.py API, inventory.js ve statik dosya tamlığı)."""
+"""P0-2 Laboratuvar Envanteri testleri (engine/localbench/inventory.py, server.py API, inventory.js ve statik dosya tamlığı)."""
 from __future__ import annotations
 
 import json
@@ -12,9 +12,9 @@ import urllib.request
 
 import pytest
 
-from rea import inventory as inv
-from rea.fsutil import ROOT
-from rea.state import State
+from localbench import inventory as inv
+from localbench.fsutil import ROOT
+from localbench.state import State
 
 STATIC = ROOT / "applications" / "web" / "static"
 
@@ -39,7 +39,7 @@ def _http(url: str, method: str = "GET", body=None, headers=None):
             return e.code, raw.decode("utf-8", errors="replace")
 
 
-# ------------------------------------------------------------------ unit: engine/rea/inventory.py
+# ------------------------------------------------------------------ unit: engine/localbench/inventory.py
 def test_inventory_save_list_search_filter_and_delete(tmp_path):
     st = State(tmp_path / "state.db")
 
@@ -139,7 +139,7 @@ def test_inventory_artifact_path_traversal_is_refused(tmp_path):
 @pytest.fixture()
 def live_server(tmp_path, monkeypatch):
     import server
-    from rea.jobs import JobManager
+    from localbench.jobs import JobManager
     st = State(tmp_path / "state.db")
     jm = JobManager(workers=1, state=st, catalog=server.CATALOG)
     monkeypatch.setattr(server, "JOBS", jm)
@@ -239,7 +239,7 @@ def test_inventory_ui_privacy_filtering_xss_and_one_click_reopen():
   await invOpenIn('item', 'inv-2', 'calc');
 
   console.log(JSON.stringify({
-    stored: lstore['rea-lab-inventory-v1'],
+    stored: lstore['localbench-inventory-v1'],
     f1Count: f1.items.length,
     f2Ids: f2.items.map(x=>x.id),
     xssSafe: !cardHtml.includes('<script>') && !cardHtml.includes('<b>AmpR') && !cardHtml.includes('<img') && cardHtml.includes('&lt;script&gt;'),
@@ -288,7 +288,7 @@ vm.runInContext({json.dumps(body)}, ctx);
     assert "cloning" in out["navs"] and "calc" in out["navs"]
 
 def test_inventory_strict_circular_header_detect_and_gapped_fasta(tmp_path, monkeypatch):
-    import rea.fsutil as fs_mod
+    import localbench.fsutil as fs_mod
     monkeypatch.setattr(inv, "ROOT", tmp_path)
     monkeypatch.setattr(fs_mod, "ROOT", tmp_path)
     st = State(tmp_path / "state.db")
@@ -336,7 +336,7 @@ def test_inventory_strict_circular_header_detect_and_gapped_fasta(tmp_path, monk
 
 def test_inventory_http_400_on_gapped_fasta_and_bad_circular(live_server, tmp_path, monkeypatch):
     base, st = live_server
-    import rea.fsutil as fs_mod
+    import localbench.fsutil as fs_mod
     monkeypatch.setattr(inv, "ROOT", tmp_path)
     monkeypatch.setattr(fs_mod, "ROOT", tmp_path)
 

@@ -16,7 +16,7 @@ Mevcut arayüz protein tezgâhı + Protokol sekmesi üzerine kurulu. SeqViz/OVE 
    - `Belgele` (tek tık HTML koşu raporu, OpenCloning JSON, GenBank/FASTA, kayıp raporu)
 2. **Kalabalıksız Keşif (`Ctrl+K` Komut Paleti + Bağlamsal Sağ Çekmece):**
    - Tüm kayıtlı araçlar (`GET /api/tools/all`) `Ctrl+K` ile aranır; aktif varlık türüne (DNA/Protein/Yapı) uymayan araçlar alt sıraya düşer.
-   - Sağ çekmece varsayılan dardır ve 3 sekme içerir: `Araçlar` (en ilgili 5–6 işlem), `Kanıt` (seçili işin `rea-lab.evidence` kartı), `Yerel AI` (Faz 3'te bağlanır).
+   - Sağ çekmece varsayılan dardır ve 3 sekme içerir: `Araçlar` (en ilgili 5–6 işlem), `Kanıt` (seçili işin `localbench.evidence` kartı), `Yerel AI` (Faz 3'te bağlanır).
 3. **Kademeli Gösterim ve Sıfır Dış Trafik:**
    - Formlarda yalnız `level == "basic"` alanlar varsayılan görünür; diğerleri "Gelişmiş Ayarlar" altında kapalıdır.
    - Tüm görsel bileşenler (Mol\*, SeqViz, OVE) yalnızca yerel `/static/vendor/...` üzerinden, `disableExternalFonts: true` ve mevcut CSP kilidiyle yüklenir.

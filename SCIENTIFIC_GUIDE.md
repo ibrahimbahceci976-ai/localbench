@@ -1,19 +1,19 @@
-# REA-Lab — Bilimsel Kılavuz
+# LocalBench — Bilimsel Kılavuz
 
 Bu belge her aracın biyolojik temelini, hesaplama mantığını, algoritmasını, kaynak koddaki karşılığını,
 parametrelerini, örnek girdisini ve sonucun nasıl yorumlanacağını anlatır.
 
 **Önemli ayrım:** Bölüm 2–6'daki hesapları **EMBOSS 6.6.0** yapar (entegre edilmiş, bizim yazmadığımız
-kod). Bölüm 1 (girdi denetimi) ve Bölüm 7 (DNA dönüşümleri) **REA-Lab'ın kendi kodudur**. Bölüm 8,
+kod). Bölüm 1 (girdi denetimi) ve Bölüm 7 (DNA dönüşümleri) **LocalBench'in kendi kodudur**. Bölüm 8,
 ayrı bir uygulama olan SequenceLab'dır. Her bölümün başında hangisi olduğu yazılıdır.
 
 Örnek değerlerin tümü `examples/EXPECTED.json` dosyasından alınmıştır (gerçek çalıştırma sonucu).
 
 ---
 
-## 1. Girdi denetimi ve dizi türü tanıma — *REA-Lab (kendi kodumuz)*
+## 1. Girdi denetimi ve dizi türü tanıma — *LocalBench (kendi kodumuz)*
 
-**Kaynak:** `engine/rea/seqio.py` (sunucu), `applications/web/static/seqtools.js` (tarayıcı), `engine/rea/jobs.py` (`configure`).
+**Kaynak:** `engine/localbench/seqio.py` (sunucu), `applications/web/static/seqtools.js` (tarayıcı), `engine/localbench/jobs.py` (`configure`).
 
 **Biyolojik temel:** Protein dizileri 20 standart amino asit harfiyle yazılır; buna ek olarak belirsizlik
 kodları (B = D/N, Z = E/Q, J = I/L, X = bilinmeyen), selenosistein (U), pirolizin (O) ve stop (`*`)
@@ -101,7 +101,7 @@ deneysel doğruluk anlamına gelmez.
 
 ---
 
-## 4. pepinfo — kalıntı sınıfları ve hidropati profili — *EMBOSS (+ REA-Lab düzeltmesi)*
+## 4. pepinfo — kalıntı sınıfları ve hidropati profili — *EMBOSS (+ LocalBench düzeltmesi)*
 
 **Kaynak:** `emboss/pepinfo.c`; veri: `Eaa_properties.dat`, `Eaa_hydropathy.dat`. Yer tutucu düzeltmesi:
 `applications/web/exports.py` (`_drop_window_padding`, kendi kodumuz).
@@ -117,7 +117,7 @@ için kayan pencere ortalaması kullanılır.
 * **Hidropati:** w uzunluklu pencere için h̄ = (1/w)·Σ h(kalıntı), üç ölçek: Kyte & Doolittle (1982),
   OHM (Sweet & Eisenberg), Consensus (Eisenberg). Değer pencerenin ortasına yazılır.
 * **Yer tutucu düzeltmesi (bizim):** `pepinfo.c`, pencerenin sığmadığı ilk ⌊w/2⌋ ve son w−⌊w/2⌋−1
-  pozisyona `0.00` yazar. Bu bir ölçüm değil, yer tutucudur. REA-Lab yalnızca ⌊w/2⌋+1 … ⌊w/2⌋+L−w+1
+  pozisyona `0.00` yazar. Bu bir ölçüm değil, yer tutucudur. LocalBench yalnızca ⌊w/2⌋+1 … ⌊w/2⌋+L−w+1
   aralığını gösterir ve dışa aktarır; ham EMBOSS metni değiştirilmez.
   *Doğrulama:* lizozim (L = 148, w = 9) → 5–144. pozisyonlar; ilk değer = ilk 9 kalıntının
   (M K A L I V L G L) KD ortalaması = 19,5/9 = **2,1667**.
@@ -139,7 +139,7 @@ olarak klasik biçimde yorumlanır. Ancak bu bir yapı tahmini değil, bir eğil
 
 **Algoritma:** Dinamik programlama, afin boşluk cezalı (Gotoh) biçimde. Boşluk maliyeti = açma + (uzunluk−1)
 × uzatma. Her hücrede üç durum (eşleşme, a'da boşluk, b'de boşluk) tutulur; en iyi yol geri izlenir.
-Varsayılan olarak uç boşluklar cezalandırılmaz (`endweight` kapalı). Zaman ve bellek O(n·m); REA-Lab
+Varsayılan olarak uç boşluklar cezalandırılmaz (`endweight` kapalı). Zaman ve bellek O(n·m); LocalBench
 bu yüzden 40 milyon hücre sınırı uygular.
 
 **Çıktı metrikleri:** uzunluk, özdeşlik (aynı harf), benzerlik (matriste pozitif skor), boşluk yüzdesi,
@@ -174,7 +174,7 @@ uçlardaki uyumsuz kısımlar dışarıda kalır).
 
 ---
 
-## 7. DNA dönüşümleri — *REA-Lab (kendi kodumuz, tarayıcıda)*
+## 7. DNA dönüşümleri — *LocalBench (kendi kodumuz, tarayıcıda)*
 
 **Kaynak:** `applications/web/static/seqtools.js`; doğrulama: `validation/ui_transforms_xcheck.py`.
 
@@ -196,6 +196,8 @@ ve intron/ekzon ayrımı yoktur.
 ---
 
 ## 8. Primer tasarımı — *SequenceLab (ayrı uygulama, Primer3'ün Python portu)*
+
+> **Not (yayın denetimi, 26 Ara 2026):** SequenceLab **ayrı ve yayımlanmamış** bir depodur (`../sequencelab-validation`). Bu bölümdeki sayılar oradaki raporlardan alınmıştır ve **bu depodan doğrulanamaz**. LocalBench'in kendi doğrulaması `references/golden/` ve `tests/` içindedir; primer hesapları LocalBench'te `native.primer` ve `native.primerqc` araçlarıyla, Biopython referansına karşı ölçülür.
 
 **Kaynak:** `../sequencelab-validation/sequencelab/sequencelab.py`; referans: Primer3 2.6.1 (`oligotm`,
 `ntdpal`, `ntthal`, `primer3_core`).

@@ -1,4 +1,4 @@
-/* REA-Lab — offline local BLAST view ("BLAST").
+/* LocalBench — offline local BLAST view ("BLAST").
 
    Who computes what:
      - Every hit, identity percentage, coverage, E-value, bit score, strand and coordinate comes from NCBI
@@ -10,7 +10,7 @@
      - Every reported HSP was re-counted by the engine from BLAST's own alignment strings and checked
        against the input residues at the reported coordinates (reverse complement for a minus-strand hit);
        the panel only shows that verdict, it does not re-derive it.
-     - BLAST+ is public domain but is NOT shipped with REA-Lab. The panel asks /api/native/blast/status
+     - BLAST+ is public domain but is NOT shipped with LocalBench. The panel asks /api/native/blast/status
        first, so it can say "not installed, here is where to put it" before anybody types a sequence.
      - Privacy: only search preferences (program, task, thresholds, strand, masking, block width) are stored
        in localStorage. Pasted or loaded sequences stay in memory for this visit only. No network mode of
@@ -19,10 +19,10 @@
    Pure helpers (blNum, blStrictNum, blFasta, blCount, blValidateParams, blReady, blSummary, blAlignBlocks,
    blQueryRows, blLoadSequence, blastCommands) are tested in node: tests/test_blast_panel.py. */
 
-const BL_KEY = "rea-lab-blast-v1";
+const BL_KEY = "localbench-blast-v1";
 const BL_SETTING_KEYS = ["program", "task", "evalue", "max_targets", "min_identity", "min_coverage",
                          "word_size", "strand", "filter_low_complexity", "block"];
-// These mirror rea.native.blast (MAX_QUERIES, MAX_SUBJECTS, MAX_QUERY_LENGTH, MAX_SUBJECT_LENGTH,
+// These mirror localbench.native.blast (MAX_QUERIES, MAX_SUBJECTS, MAX_QUERY_LENGTH, MAX_SUBJECT_LENGTH,
 // MAX_QUERY_TOTAL, MAX_SUBJECT_TOTAL, SHORT_QUERY); tests/test_blast_panel.py asserts they stay in step.
 const BL_MAX_QUERIES = 50;
 const BL_MAX_SUBJECTS = 200;
@@ -34,7 +34,7 @@ const BL_SHORT_QUERY = 30;
 const BL_PROGRAMS = ["auto", "blastn", "blastp"];
 const BL_TASKS = ["auto", "megablast", "dc-megablast", "blastn", "blastn-short"];
 const BL_STRANDS = ["both", "plus", "minus"];
-// rea.native.blast WORD_LIMITS: BLAST+ itself rejects anything outside these
+// localbench.native.blast WORD_LIMITS: BLAST+ itself rejects anything outside these
 const BL_WORD_LIMITS = { blastn: [4, 64], blastp: [2, 7] };
 
 const BL_RISK_LABELS = {
@@ -55,7 +55,7 @@ const BL_LIMITS = [
     "verdiğiniz hedef dizilerden</b> kurulur; bu yüzden bu E-değerleri NCBI nr/nt üzerinde hesaplanmış " +
     "değerlerle karşılaştırılamaz ve hedef ekledikçe büyür. Bit skoru koşular arasında karşılaştırılabilir, " +
     "E-değeri karşılaştırılamaz.",
-  "NCBI BLAST+ kamu malıdır ama REA-Lab ile <b>dağıtılmaz</b>: blastn/blastp ve makeblastdb yoksa araç " +
+  "NCBI BLAST+ kamu malıdır ama LocalBench ile <b>dağıtılmaz</b>: blastn/blastp ve makeblastdb yoksa araç " +
     "'unavailable' döndürür, bulunduğunda ise makinedeki sürüm her sonuçla birlikte kaydedilir. Farklı bir " +
     "BLAST+ sürümü farklı isabetler üretebilir.",
   "Hiçbir ağ modu kullanılmaz. <code>-remote</code>, <code>-entrez_query</code> ve *_url liste seçenekleri " +
@@ -208,7 +208,7 @@ function blCount(fasta, maxLen) {
   return out;
 }
 
-/* Nucleotide or protein, by the same rule the engine uses (rea.native.blast.detect_type): a record is
+/* Nucleotide or protein, by the same rule the engine uses (localbench.native.blast.detect_type): a record is
    nucleotide when almost every letter is ACGTU or an IUPAC ambiguity code. Used only to warn early. */
 function blAlphabet(records) {
   const letters = (records || []).map(r => String(r.seq || "").replace(/[-.\s]/g, "")).join("");
@@ -414,7 +414,7 @@ function blLoadSequence(fasta, field, append) {
   BL[key] = append && String(BL[key]).trim() ? (String(BL[key]).replace(/\s*$/, "") + "\n" + text) : text;
   BLX.runSeq += 1;
   BLX.err = null;
-  BLX.res = null;
+  BLX.res = null; BLX.ev = null; BLX.evErr = null;
   BLX.job = null;
   BLX.key = "";
   BLX.open = null;
@@ -461,7 +461,7 @@ async function blLoadExample(which) {
     BL.subject = ex.inputs.subject;
     if (ex.params) for (const k of BL_SETTING_KEYS) if (k in ex.params) BL[k] = ex.params[k];
     BLX.runSeq += 1;
-    BLX.res = null;
+    BLX.res = null; BLX.ev = null; BLX.evErr = null;
     BLX.job = null;
     BLX.key = "";
     BLX.err = null;
@@ -572,13 +572,15 @@ async function blRun() {
       );
     }
     BLX.res = j.results;
+    BLX.ev = j.evidence || null;
+    BLX.evErr = j.evidence_error || null;
     BLX.job = j.id;
     BLX.key = v.query + "\u0000" + v.subject + "\u0000" + JSON.stringify(v.params);
     BLX.err = null;
     BLX.open = (j.results.hits || []).length ? j.results.hits[0].id : null;
   } catch (e) {
     if (seq !== BLX.runSeq) return;
-    BLX.res = null;
+    BLX.res = null; BLX.ev = null; BLX.evErr = null;
     BLX.job = null;
     BLX.key = "";
     BLX.err = { message: e.message || String(e), field: e.field || null };
@@ -708,6 +710,8 @@ function renderBlast() {
           ${r.dropped_by_filter ? `<span class="badge info">eşik altı ${blEsc(r.dropped_by_filter)}</span>` : ""}
         </div>
       </div>
+      ${verifStrip(BLX.job, BLX.ev, BLX.evErr)}
+
 
       ${riskRows ? `<div class="pq-sec">
         <h4>İşaretler (tavsiye niteliğinde)</h4>
@@ -750,14 +754,13 @@ function renderBlast() {
         <a class="btn ghost sm" href="/api/jobs/${blEsc(encodeURIComponent(BLX.job || ""))}/file/alignments.txt" download>Hizalamalar (TXT)</a>
         <a class="btn ghost sm" href="/api/jobs/${blEsc(encodeURIComponent(BLX.job || ""))}/file/command.txt" download>Komut (TXT)</a>
         <a class="btn ghost sm" href="/api/jobs/${blEsc(encodeURIComponent(BLX.job || ""))}/export/json" download>Sonuç (JSON)</a>
-        <a class="btn ghost sm" href="/api/jobs/${blEsc(encodeURIComponent(BLX.job || ""))}/evidence" download>Kanıt kaydı</a>
         <a class="btn ghost sm" href="/api/jobs/${blEsc(encodeURIComponent(BLX.job || ""))}/report" target="_blank" rel="noopener">Koşu raporu</a>
         <span class="muted mono">iş ${blEsc(BLX.job)}</span>
       </div>`;
   } else if (!installed && BLX.status !== null) {
     body = `<div class="warns err" role="alert">
       <b>NCBI BLAST+ bu makinede bulunamadı.</b>
-      <p>${blEsc(st.hint || "BLAST+ kamu malıdır ama REA-Lab ile dağıtılmaz.")}</p>
+      <p>${blEsc(st.hint || "BLAST+ kamu malıdır ama LocalBench ile dağıtılmaz.")}</p>
       ${(st.searched || []).length ? `<p class="muted mono">Aranan yerler: ${blEsc((st.searched || []).join(" · "))}</p>` : ""}
     </div>`;
   } else {
@@ -906,7 +909,7 @@ function renderBlast() {
     BL.query = "";
     BL.subject = "";
     BLX.runSeq += 1;
-    BLX.res = null;
+    BLX.res = null; BLX.ev = null; BLX.evErr = null;
     BLX.job = null;
     BLX.key = "";
     BLX.err = null;

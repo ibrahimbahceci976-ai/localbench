@@ -1,4 +1,4 @@
-/* REA-Lab ORF panel + "DNA -> Protein bench" bridge (lives inside the map view).
+/* LocalBench ORF panel + "DNA -> Protein bench" bridge (lives inside the map view).
 
    Who computes what:
      - Every ORF (frame, coordinates, codons, protein) comes from the engine (native.orf) through the normal
@@ -9,7 +9,7 @@
 
    Pure helpers (orfSummary, orfDoc, orfFasta, orfWrap, orfVisible) are tested in node:
    tests/test_orf_panel.py. */
-const OR_KEY = "rea-lab-orf-v1";
+const OR_KEY = "localbench-orf-v1";
 const OR = Object.assign({ minAa: 30, code: "1" },
   (() => { try { return JSON.parse(localStorage.getItem(OR_KEY)) || {}; } catch (e) { return {}; } })());
 const ORX = { busy: false, err: null, res: null, job: null, key: "", showAll: false, file: {} };
@@ -47,7 +47,7 @@ function orfDoc(d, o) {
   return {
     name: `${base}-${o.id}-${tag}-${o.start}-${o.end}`,
     desc: `${d && d.name ? d.name : "DNA"} · ${o.frame} çerçevesi ${o.start}–${o.end} nt · ` +
-      `${o.length_aa} aa · ${o.start_codon}→${o.stop_codon} · REA-Lab native.orf`,
+      `${o.length_aa} aa · ${o.start_codon}→${o.stop_codon} · LocalBench native.orf`,
     seq: o.protein, type: "protein",
     source: `orf:${d && d.id}:${o.id}:${o.frame}:${o.start}-${o.end}`, parent: d && d.id ? d.id : null, demo: false
   };
@@ -85,9 +85,11 @@ async function orfRun(d) {
       throw Object.assign(new Error(trMsg((j.error_detail || {}).message || j.error || "iş tamamlanamadı")),
         { field: (j.error_detail || {}).field || null });
     }
-    ORX.res = j.results; ORX.job = j.id; ORX.key = orfDocKey(d); ORX.err = null; ORX.showAll = false;
+    ORX.res = j.results;
+    ORX.ev = j.evidence || null;
+    ORX.evErr = j.evidence_error || null; ORX.job = j.id; ORX.key = orfDocKey(d); ORX.err = null; ORX.showAll = false;
   } catch (e) {
-    ORX.res = null; ORX.job = null; ORX.key = "";
+    ORX.res = null; ORX.ev = null; ORX.evErr = null; ORX.job = null; ORX.key = "";
     ORX.err = { message: e.message, field: e.field || null };
   } finally {
     ORX.busy = false;
@@ -150,6 +152,7 @@ function renderOrf(d) {
     <p class="dg-sum">${esc(orfSummary(res))}</p>
     ${(res.warnings || []).length ? `<div class="warns" role="status">
       <ul>${res.warnings.map(w => `<li>${esc(trMsg(w))}</li>`).join("")}</ul></div>` : ""}
+    ${verifStrip(ORX.job, ORX.ev, ORX.evErr)}
     ${total ? `<details class="orf-top"><summary>En uzun ORF: ${esc(res.orfs[0].id)} · ${esc(res.orfs[0].frame)}
       · ${esc(res.orfs[0].length_aa)} aa</summary><pre class="orf-seq">${esc(orfWrap(res.orfs[0].protein, 60))}</pre></details>
     <div class="orf-tabwrap"><table class="pv-tab pm-tbl orf-tbl"><thead><tr><th>ORF</th><th>Çerçeve</th><th>Konum (nt)</th>
@@ -166,7 +169,6 @@ function renderOrf(d) {
     <div class="row dg-exp">
       ${ORX.job ? `<a class="btn ghost sm" href="/api/jobs/${esc(ORX.job)}/export/csv" download>ORF tablosu (CSV)</a>
         <a class="btn ghost sm" href="/api/jobs/${esc(ORX.job)}/export/json" download>Sonuç (JSON)</a>
-        <a class="btn ghost sm" href="/api/jobs/${esc(ORX.job)}/evidence" download>Kanıt kaydı</a>
         <span class="muted mono">iş ${esc(ORX.job)}</span>` : ""}
     </div>`}
     <details class="dg-lim"><summary>Sınırlar</summary>

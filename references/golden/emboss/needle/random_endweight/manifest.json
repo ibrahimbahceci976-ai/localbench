@@ -48,5 +48,5 @@
   "runtime_s": 0.138,
   "peak_mem_mb": 8.88,
   "created": "2026-11-17T21:39:04+00:00",
-  "note": "Rundate line in alignment headers is run-dependent; compare after rea.parsers.normalise()"
+  "note": "Rundate line in alignment headers is run-dependent; compare after localbench.parsers.normalise()"
 }

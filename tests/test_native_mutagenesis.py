@@ -14,10 +14,10 @@ import random
 
 import pytest
 
-from rea import crosscheck, evidence
-from rea.fsutil import ROOT
-from rea.native import examples_data, mutagenesis as mg, registry
-from rea.native.base import ToolError
+from localbench import crosscheck, evidence
+from localbench.fsutil import ROOT
+from localbench.native import examples_data, mutagenesis as mg, registry
+from localbench.native.base import ToolError
 
 FA = examples_data.mutagenesis_demo_fasta()
 SEQ = examples_data._MUTAGENESIS_DEMO_SEQ
@@ -42,7 +42,7 @@ def bio_tm(seq, na=50.0, d1=250.0, d2=250.0):
 def test_registry_lists_the_tool_and_its_contract():
     assert "native.mutagenesis" in registry.ids() and registry.ids() == sorted(registry.ids())
     spec = registry.describe("native.mutagenesis")
-    assert spec["backend"] == "python:rea.native.mutagenesis"
+    assert spec["backend"] == "python:localbench.native.mutagenesis"
     assert [p["name"] for p in spec["params"]] == [
         "sequence", "edit_type", "position", "new_bases", "delete_len", "method", "min_flank_nt",
         "max_primer_len", "min_tm_vendor_c", "cds_start", "na_mm", "dnac1_nm", "dnac2_nm"]
@@ -66,7 +66,7 @@ def test_registry_lists_the_tool_and_its_contract():
 def test_the_tool_imports_no_third_party_module():
     """Only the import statements count: the docstring names Biopython on purpose."""
     import ast
-    tree = ast.parse((ROOT / "engine" / "rea" / "native" / "mutagenesis.py").read_text(encoding="utf-8"))
+    tree = ast.parse((ROOT / "engine" / "localbench" / "native" / "mutagenesis.py").read_text(encoding="utf-8"))
     names = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -487,7 +487,7 @@ def test_table_files_and_evidence_envelope():
     assert any("empirical, not thermodynamic" in x["subject"] for x in ev)
 
     env = mg.TOOL.envelope(K42A, res, [])
-    assert env["schema"] == "rea-lab.native-result" and env["tool"] == "native.mutagenesis"
+    assert env["schema"] == "localbench.native-result" and env["tool"] == "native.mutagenesis"
     assert mg.TOOL.estimate_mem_mb({"sequence": FA}) > 0
     # The full mutant never rides along in result.json; it is rebuilt for the file only.
     assert "_mutant_sequence" not in res and SEQ not in json.dumps(res)
@@ -569,7 +569,7 @@ def test_the_frozen_golden_reproduces_every_design_and_its_three_oracles():
     """
     doc = json.loads((ROOT / "references" / "golden" / "native" / "mutagenesis_biopython.json")
                      .read_text(encoding="utf-8"))
-    assert doc["schema"] == "rea-lab.mutagenesis-golden"
+    assert doc["schema"] == "localbench.mutagenesis-golden"
     assert doc["summary"]["cases"] == len(doc["cases"]) >= 14
     assert doc["summary"]["worst_tm_nn_abs_diff"] <= doc["tm_tolerance_c"]
     # the gap between the two scales is recorded as a measured range, not reconciled away

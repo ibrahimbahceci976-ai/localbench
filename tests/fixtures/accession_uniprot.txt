@@ -1,19 +1,19 @@
-ID   SYNTH_REALB             Reviewed;           330 AA.
+ID   SYNTH_LOCBE             Reviewed;           330 AA.
 AC   P99999; Q99998;
 DT   06-DEC-2026, integrated into UniProtKB/Swiss-Prot.
 DT   06-DEC-2026, sequence version 3.
 DT   25-DEC-2026, entry version 7.
-DE   RecName: Full=Synthetic REA-Lab test protein;
+DE   RecName: Full=Synthetic LocalBench test protein;
 DE            Short=SynTest;
 GN   Name=synA;
 OS   synthetic construct.
 OC   other sequences; artificial sequences.
 OX   NCBI_TaxID=32630;
-CC   -!- CAUTION: Synthetic example written for REA-Lab. Not a real entry.
+CC   -!- CAUTION: Synthetic example written for LocalBench. Not a real entry.
 DR   EMBL; NM_999999; XXX99999.1; -; mRNA.
 KW   Synthetic; Test.
 FT   CHAIN           1..330
-FT                   /note="Synthetic REA-Lab test protein"
+FT                   /note="Synthetic LocalBench test protein"
 SQ   SEQUENCE  330 AA;  36545 MW; 7EC5043FB8455FDF CRC64;
      MKTAYIAKQR QISFVKSHFS RQLEERLGLI EVQAPILSRV GDGTQDNLSG AEKAVQVKVK
      ALPDAQFEVV HSLAKWKRQT LGQHDFSAGE GLYTHMKALR PDEDRLSPLH SVYVDQWDWE

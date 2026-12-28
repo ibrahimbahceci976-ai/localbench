@@ -15,7 +15,7 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 JAR, JBIN = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 sys.path.insert(0, str(ROOT / "engine"))
-from rea.native.examples_data import ALIGNMENT  # noqa: E402
+from localbench.native.examples_data import ALIGNMENT  # noqa: E402
 
 AA = "ACDEFGHIKLMNPQRSTVWY"
 

@@ -6,7 +6,7 @@ Two halves, two different kinds of oracle:
 * **Identifier classification.** The expectations are written out by hand from the identifier rules the
   databases publish (NCBI accession prefixes, the UniProt accession regular expression, the RCSB
   identifier format). They are *not* read back out of the engine, which would be circular. The script
-  compares them with what ``rea.native.accession.classify`` says and refuses to write the file if
+  compares them with what ``localbench.native.accession.classify`` says and refuses to write the file if
   anything disagrees — so the golden file can only ever record agreement that was actually observed.
 * **Record parsing.** The expectations come from Biopython 1.85 ``Bio.SeqIO`` (``genbank``, ``swiss``,
   ``fasta``) and ``Bio.SeqUtils.CheckSum.crc64`` reading the very same bytes. A field this engine takes
@@ -28,7 +28,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
 
-from rea.native import accession  # noqa: E402
+from localbench.native import accession  # noqa: E402
 
 OUT = ROOT / "references" / "golden" / "native" / "accession_records.json"
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -156,7 +156,7 @@ def main() -> int:
     cls = classification_cases(problems)
     recs = record_cases(problems)
     payload = {
-        "schema": "rea-lab.accession-golden", "schema_version": "1",
+        "schema": "localbench.accession-golden", "schema_version": "1",
         "tool": "native.accession", "tool_version": accession.TOOL.spec.version,
         "biopython_version": Bio.__version__,
         "oracle": "identifier classification against the published NCBI / UniProt / RCSB rules "

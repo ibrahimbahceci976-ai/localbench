@@ -46,7 +46,7 @@ needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node not a
 
 
 def _has_blast():
-    from rea.backends import blast as backend
+    from localbench.backends import blast as backend
     return backend.available("blastn") and backend.available("makeblastdb")
 
 
@@ -103,7 +103,7 @@ def post_json(base_url, path, body):
 
 
 def _examples(kind="nucleotide"):
-    from rea.native import examples_data
+    from localbench.native import examples_data
     if kind == "protein":
         return {"query": examples_data.blast_protein_query_fasta(),
                 "subject": examples_data.blast_protein_subject_fasta()}
@@ -112,7 +112,7 @@ def _examples(kind="nucleotide"):
 
 
 def _blast_result(kind="nucleotide", params=None):
-    from rea.native import blast
+    from localbench.native import blast
     return blast.TOOL.run(params or ({"program": "blastp"} if kind == "protein" else {}), _examples(kind))
 
 
@@ -145,8 +145,8 @@ def test_the_panel_searches_nothing_itself_and_cites_verified_sources():
 
 @needs_node
 def test_the_panel_publishes_one_limit_per_engine_limitation():
-    from rea import evidence
-    from rea.native import blast
+    from localbench import evidence
+    from localbench.native import blast
     out = run_js("out.limits = BL_LIMITS.slice(); out.refs = BL_REFS.slice();")["out"]
     assert len(out["limits"]) == len(evidence.NATIVE_LIMITATIONS["native.blast"]) == 6
     joined = " ".join(out["limits"])
@@ -163,7 +163,11 @@ def test_the_panel_publishes_one_limit_per_engine_limitation():
 def test_blast_view_is_routed_styled_and_wired_to_inventory():
     app = (STATIC / "app.js").read_text(encoding="utf-8")
     assert 'S.view === "blast" && typeof renderBlast === "function"' in app
-    assert 'data-nav="blast"' in app and ">BLAST<" in app
+    # Reached from the bench, not from the rail: this tool acts on the document that is open, so it is
+    # listed by instruments() and its button carries data-ins, not data-nav. Still one click, and the
+    # route itself is unchanged.
+    assert 'id: "blast"' in app and 'nav("blast")' in app and 'where === "blast"' in app
+    assert 'label: "BLAST"' in app, "the instrument keeps its name on the bench"
     assert 'else if (where === "blast")' in app
     assert 'typeof blastCommands === "function" ? blastCommands() : []' in app
     css = (STATIC / "app.css").read_text(encoding="utf-8")
@@ -176,7 +180,7 @@ def test_blast_view_is_routed_styled_and_wired_to_inventory():
 
 @needs_node
 def test_js_limits_mirror_the_engine_limits():
-    from rea.native import blast
+    from localbench.native import blast
     data = run_js("""
       out.limits = {queries: BL_MAX_QUERIES, subjects: BL_MAX_SUBJECTS, qlen: BL_MAX_QUERY_LEN,
                     slen: BL_MAX_SUBJECT_LEN, qtotal: BL_MAX_QUERY_TOTAL, stotal: BL_MAX_SUBJECT_TOTAL,
@@ -210,7 +214,7 @@ def test_js_limits_mirror_the_engine_limits():
 # --------------------------------------------------------------- parsing & validation guards
 @needs_node
 def test_pasted_text_becomes_fasta_the_engine_parses_the_same_way():
-    from rea.native import blast
+    from localbench.native import blast
     data = run_js("""
       out.bare = blFasta("ACGTACGTAC\\nACGTACGTAG\\n");
       out.header = blFasta(">a desc burada\\nACGT\\nACGT\\n>b ikinci\\nACGTACGA\\n");
@@ -343,7 +347,7 @@ def test_the_status_endpoint_publishes_availability_without_publishing_paths(bas
     s, _, body = get(base + "/api/native/blast/status")
     assert s == 200
     st = json.loads(body)
-    from rea.native import blast
+    from localbench.native import blast
     assert set(st) >= {"available", "version", "programs", "searched", "usage_report", "network", "hint",
                        "limits", "tasks", "programs_offered", "strands", "word_limits"}
     assert "BLAST_USAGE_REPORT=false" in st["usage_report"]
@@ -498,7 +502,7 @@ def test_only_search_preferences_reach_local_storage():
 
 @needs_node
 def test_settings_are_read_back_through_the_same_whitelist():
-    seed = {"rea-lab-blast-v1": json.dumps({"task": "dc-megablast", "strand": "plus", "block": 100,
+    seed = {"localbench-blast-v1": json.dumps({"task": "dc-megablast", "strand": "plus", "block": 100,
                                             "query": ">kacak\nACGTACGTACGT", "nonsense": 1})}
     data = run_js("out.bl = {task: BL.task, strand: BL.strand, block: BL.block, query: BL.query, "
                   "subject: BL.subject, nonsense: BL.nonsense === undefined ? null : BL.nonsense};",

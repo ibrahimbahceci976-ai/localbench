@@ -1,4 +1,4 @@
-/* REA-Lab — offline in-silico PCR and multi-fragment assembly view ("Kurgu").
+/* LocalBench — offline in-silico PCR and multi-fragment assembly view ("Kurgu").
 
    Two engine tools share one panel because they are two steps of one job: native.pcr builds the amplicons
    and native.assembly puts them together. A result from the PCR step can be handed to the assembly step
@@ -20,7 +20,7 @@
    asAssemblySummary, asRiskClass, asAmpliconsToFasta, asFragmentNames, assemblyCommands) are tested in
    node: tests/test_assembly_panel.py. */
 
-const AS_KEY = "rea-lab-assembly-v1";
+const AS_KEY = "localbench-assembly-v1";
 const AS_SETTING_KEYS = ["step", "template_circular", "min_anneal", "max_product", "method",
                          "product_topology", "min_overlap", "enzyme", "fragments_circular", "allow_flip",
                          "na_mm", "dnac1_nm", "dnac2_nm"];
@@ -193,7 +193,7 @@ function asFastaRecords(text, fallbackName) {
   out.forEach((r, i) => {
     if (!r.name) r.name = `${fallbackName || "dizi"}${i + 1}`;
     r.label = r.name.split(/\s+/)[0];
-    // the engine's alphabet (rea.native.restriction.ALPHABET): IUPAC codes plus U
+    // the engine's alphabet (localbench.native.restriction.ALPHABET): IUPAC codes plus U
     const bad = r.seq.match(/[^ABCDGHKMNRSTUVWY]/g);
     r.bad = bad ? Array.from(new Set(bad)).sort().join("") : "";
     r.len = r.seq.length;
@@ -433,14 +433,14 @@ async function asLoadExample(which) {
       AS.template = ex.inputs.template;
       AS.primers = ex.inputs.primers;
       if (ex.params) for (const k of AS_SETTING_KEYS) if (k in ex.params) AS[k] = ex.params[k];
-      ASX.pcrRes = null; ASX.pcrJob = null; ASX.pcrKey = "";
+      ASX.pcrRes = null; ASX.pcrEv = null; ASX.pcrEvErr = null; ASX.pcrJob = null; ASX.pcrKey = "";
     } else {
       const ex = (ASX.ex["native.assembly"] || {})[which === "goldengate" ? "goldengate" : "gibson"];
       if (!ex) throw new Error("sentetik örnek bulunamadı");
       AS.step = "assembly";
       AS.fragments = ex.inputs.fragments;
       if (ex.params) for (const k of AS_SETTING_KEYS) if (k in ex.params) AS[k] = ex.params[k];
-      ASX.asmRes = null; ASX.asmJob = null; ASX.asmKey = "";
+      ASX.asmRes = null; ASX.asmEv = null; ASX.asmEvErr = null; ASX.asmJob = null; ASX.asmKey = "";
     }
     ASX.runSeq += 1;
     ASX.err = null;
@@ -458,7 +458,7 @@ function asLoadTemplate(fasta) {
   AS.step = "pcr";
   ASX.runSeq += 1;
   ASX.err = null;
-  ASX.pcrRes = null;
+  ASX.pcrRes = null; ASX.pcrEv = null; ASX.pcrEvErr = null;
   ASX.pcrJob = null;
   ASX.pcrKey = "";
 }
@@ -468,7 +468,7 @@ function asAppendFragment(fasta) {
   AS.step = "assembly";
   ASX.runSeq += 1;
   ASX.err = null;
-  ASX.asmRes = null;
+  ASX.asmRes = null; ASX.asmEv = null; ASX.asmEvErr = null;
   ASX.asmJob = null;
   ASX.asmKey = "";
 }
@@ -589,18 +589,22 @@ async function asRun(which) {
     }
     if (isPcr) {
       ASX.pcrRes = j.results;
+      ASX.pcrEv = j.evidence || null;
+      ASX.pcrEvErr = j.evidence_error || null;
       ASX.pcrJob = j.id;
       ASX.pcrKey = v.inputs.template + "\u0000" + v.inputs.primers + "\u0000" + JSON.stringify(v.params);
     } else {
       ASX.asmRes = j.results;
+      ASX.asmEv = j.evidence || null;
+      ASX.asmEvErr = j.evidence_error || null;
       ASX.asmJob = j.id;
       ASX.asmKey = v.inputs.fragments + "\u0000" + JSON.stringify(v.params);
     }
     ASX.err = null;
   } catch (e) {
     if (seq !== ASX.runSeq) return;
-    if (isPcr) { ASX.pcrRes = null; ASX.pcrJob = null; ASX.pcrKey = ""; }
-    else { ASX.asmRes = null; ASX.asmJob = null; ASX.asmKey = ""; }
+    if (isPcr) { ASX.pcrRes = null; ASX.pcrEv = null; ASX.pcrEvErr = null; ASX.pcrJob = null; ASX.pcrKey = ""; }
+    else { ASX.asmRes = null; ASX.asmEv = null; ASX.asmEvErr = null; ASX.asmJob = null; ASX.asmKey = ""; }
     ASX.err = { message: e.message || String(e), field: e.field || null };
   } finally {
     if (seq === ASX.runSeq) {
@@ -774,6 +778,8 @@ function renderAssembly() {
   const isPcr = AS.step === "pcr";
   const res = isPcr ? ASX.pcrRes : ASX.asmRes;
   const job = isPcr ? ASX.pcrJob : ASX.asmJob;
+  const ev = isPcr ? ASX.pcrEv : ASX.asmEv;
+  const evErr = isPcr ? ASX.pcrEvErr : ASX.asmEvErr;
   const key = isPcr ? ASX.pcrKey : ASX.asmKey;
   const stale = !!(res && key && key !== asCurrentKey(AS.step));
   const jobUrl = encodeURIComponent(job || "");
@@ -796,6 +802,8 @@ function renderAssembly() {
           <span class="badge ${res.clean ? "ok" : "warn"}">${res.clean ? "✓ Tek ve amaçlanan ürün" : `${asEsc(res.n_advisories)} uyarı`}</span>
         </div>
       </div>
+      ${verifStrip(job, ev, evErr)}
+
 
       ${(res.products || []).map(p => asProductCard(p, res.intended)).join("")
         || `<p class="muted">Bu çift bu kalıpta ürün vermiyor.</p>`}
@@ -820,7 +828,6 @@ function renderAssembly() {
       <div class="row dg-exp">
         <a class="btn ghost sm" href="/api/jobs/${asEsc(jobUrl)}/file/products.fasta" download>Amplikonlar (FASTA)</a>
         <a class="btn ghost sm" href="/api/jobs/${asEsc(jobUrl)}/export/csv" download>Ürün tablosu (CSV)</a>
-        <a class="btn ghost sm" href="/api/jobs/${asEsc(jobUrl)}/evidence" download>Kanıt kaydı</a>
         <a class="btn ghost sm" href="/api/jobs/${asEsc(jobUrl)}/report" target="_blank" rel="noopener">Koşu raporu</a>
         <span class="muted mono">iş ${asEsc(job)}</span>
       </div>`;
@@ -838,6 +845,8 @@ function renderAssembly() {
           <span class="badge ${res.clean ? "ok" : "warn"}">${res.clean ? "✓ Risk işaretlenmedi" : `${asEsc((res.risks || []).length)} risk`}</span>
         </div>
       </div>
+      ${verifStrip(job, ev, evErr)}
+
 
       ${p ? `<div class="as-order">${(p.order || []).map(o =>
         `<span class="as-part">${asEsc(o.name)} <span class="muted mono">${asEsc(o.orientation)} ${asEsc(o.length)} bp</span></span>`
@@ -904,7 +913,6 @@ function renderAssembly() {
         <a class="btn ghost sm" href="/api/jobs/${asEsc(jobUrl)}/file/assembly.fasta" download>Ürün (FASTA)</a>
         <a class="btn ghost sm" href="/api/jobs/${asEsc(jobUrl)}/file/junctions.txt" download>Birleşme raporu (TXT)</a>
         <a class="btn ghost sm" href="/api/jobs/${asEsc(jobUrl)}/export/csv" download>Birleşme tablosu (CSV)</a>
-        <a class="btn ghost sm" href="/api/jobs/${asEsc(jobUrl)}/evidence" download>Kanıt kaydı</a>
         <a class="btn ghost sm" href="/api/jobs/${asEsc(jobUrl)}/report" target="_blank" rel="noopener">Koşu raporu</a>
         <span class="muted mono">iş ${asEsc(job)}</span>
       </div>`;

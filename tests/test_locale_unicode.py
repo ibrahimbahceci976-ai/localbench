@@ -9,7 +9,7 @@ import pathlib
 
 import pytest
 
-from rea import evidence as ev, formats as F, parsers, project as P
+from localbench import evidence as ev, formats as F, parsers, project as P
 
 FIX = pathlib.Path(__file__).parent / "fixtures"
 CANDIDATES = {"tr": ["tr_TR.UTF-8", "tr_TR.utf8", "Turkish_Turkey.1254", "tr-TR", "Turkish"],

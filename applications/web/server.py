@@ -1,4 +1,4 @@
-"""REA-Lab local web application (standard library only, binds 127.0.0.1).
+"""LocalBench local web application (standard library only, binds 127.0.0.1).
 
 Guided and Expert modes are two views over ONE execution API:
   GET  /api/tools                  tool specs (+ guided overlay, status labels)
@@ -17,9 +17,9 @@ Guided and Expert modes are two views over ONE execution API:
   GET  /api/native/examples        synthetic example inputs for the native tools
   GET  /api/resources              job admission gate (CPU slots, memory budget)
   GET  /api/jobs/<id>/file/<name>  one input/output file recorded in the job (e.g. mobile_superposed.pdb)
-  GET  /api/jobs/<id>/evidence     rea-lab.evidence record (with independent cross-checks where available)
+  GET  /api/jobs/<id>/evidence     localbench.evidence record (with independent cross-checks where available)
   POST /api/files/preview          {name, data_b64} -> read-only file preview + field report (file never stored)
-  POST /api/projects/validate      {project} -> normalised rea-lab.project JSON
+  POST /api/projects/validate      {project} -> normalised localbench.project JSON
   POST /api/opencloning/export     {project} -> {opencloning, report}
   POST /api/opencloning/import     {data} -> {project, report}
   GET  /static/vendor/molstar/*    Mol* viewer, only if fetched locally (tools/fetch_molstar.py); loaded lazily
@@ -45,22 +45,23 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(HERE))
 
-from rea import crosscheck, evidence, formats, inventory, parsers, protocols, report  # noqa: E402
-from rea import examples as example_sets  # noqa: E402
-from rea import project as projects  # noqa: E402
-from rea.adapters import opencloning  # noqa: E402
-from rea.backends import emboss as emboss_backend  # noqa: E402
-from rea.checkpoint import Checkpoints  # noqa: E402
-from rea.jobs import JobManager  # noqa: E402
-from rea.native import examples_data, registry as native  # noqa: E402
-from rea.native.base import ToolError  # noqa: E402
-from rea.registry.catalog import Catalog  # noqa: E402
-from rea.research.abliteration import AbliterationClient  # noqa: E402
+from localbench import crosscheck, evidence, formats, inventory, parsers, protocols, report  # noqa: E402
+from localbench import examples as example_sets  # noqa: E402
+from localbench import project as projects  # noqa: E402
+from localbench.adapters import opencloning  # noqa: E402
+from localbench.backends import emboss as emboss_backend  # noqa: E402
+from localbench.checkpoint import Checkpoints  # noqa: E402
+from localbench.jobs import JobManager  # noqa: E402
+from localbench.native import examples_data, registry as native  # noqa: E402
+from localbench.native.base import ToolError  # noqa: E402
+from localbench.registry.catalog import Catalog  # noqa: E402
+from localbench.research.abliteration import AbliterationClient  # noqa: E402
 import exports  # noqa: E402
 
 CATALOG = Catalog()
 JOBS = JobManager(workers=2, catalog=CATALOG)
 MAX_BODY = 30_000_000          # base64 file previews (formats.MAX_FILE_BYTES = 20 MB) need more than JSON jobs
+DRAIN_MAX = 1_000_000          # of a refused request's body, how much is read and discarded before closing
 PROTOCOL_STEP_TIMEOUT = 180     # one protocol step is one ordinary job; jobs carry their own timeout too
 # fixed whitelist of UI assets (no path is ever built from the request)
 STATIC = {"/static/app.css": ("app.css", "text/css"), "/static/app.js": ("app.js", "text/javascript"),
@@ -252,7 +253,7 @@ def native_examples() -> dict:
                     "label": "Sentetik UniProt düz metni (P99999): CRC64 sağlaması ve ikincil "
                              "accession denetimi (yapay veri)",
                     "inputs": {"record": examples_data.accession_uniprot_record()},
-                    "params": {"accessions": "P99999\nQ99998\nSYNTH_REALB",
+                    "params": {"accessions": "P99999\nQ99998\nSYNTH_LOCBE",
                                "database": "auto", "fetch_format": "uniprot-text",
                                "strict_version": True}},
                 "plan": {
@@ -265,7 +266,7 @@ def native_examples() -> dict:
 
 def native_codon_hosts() -> dict:
     """Locally bundled offline codon tables and limits for native.codon."""
-    from rea.native import codon as cd
+    from localbench.native import codon as cd
     avail, reason = cd.dependencies_status()
     return {"available": avail, "unavailable_reason": reason,
             "hosts": cd.available_hosts(), "methods": list(cd.METHODS),
@@ -275,18 +276,18 @@ def native_codon_hosts() -> dict:
 def native_blast_status() -> dict:
     """Whether NCBI BLAST+ is installed here, with the limits of native.blast for the panel to show.
 
-    BLAST+ is public domain but is not shipped with REA-Lab, so the panel has to be able to say 'not
+    BLAST+ is public domain but is not shipped with LocalBench, so the panel has to be able to say 'not
     installed, here is where to put it' before the user types a sequence. No path outside the install
     prefix is published and no version string is invented: an absent program simply reports null.
     """
-    from rea.backends import blast as bk
-    from rea.native import blast as bl
+    from localbench.backends import blast as bk
+    from localbench.native import blast as bl
     st = bk.status()
     return {"available": st["available"], "version": st["version"],
             # names only: which programs were found, not where they live on this disk
             "programs": sorted(p for p, path in st["programs"].items() if path),
             "searched": st["searched"], "usage_report": st["usage_report"], "network": st["network"],
-            "hint": "NCBI BLAST+ kamu malıdır ama REA-Lab ile dağıtılmaz. Kurun ve REA_BLAST_PREFIX "
+            "hint": "NCBI BLAST+ kamu malıdır ama LocalBench ile dağıtılmaz. Kurun ve REA_BLAST_PREFIX "
                     "değişkenini ayarlayın ya da ikili dosyaları references/ncbi-blast/bin altına koyun.",
             "limits": {"max_queries": bl.MAX_QUERIES, "max_subjects": bl.MAX_SUBJECTS,
                        "max_query_length": bl.MAX_QUERY_LENGTH, "max_subject_length": bl.MAX_SUBJECT_LENGTH,
@@ -303,7 +304,7 @@ def native_accession_formats() -> dict:
     must say plainly that nothing is downloaded. Keeping the rules here means the interface never holds
     its own copy of an accession pattern that could drift from the engine's.
     """
-    from rea.native import accession as ac
+    from localbench.native import accession as ac
     return {"network": "none", "network_note": ac.TOOL.spec.status["network"],
             "formats": [{"key": k, "pattern": p, "molecule": m, "label": lab, "versioned": v, "rule": r}
                         for k, p, m, lab, v, r in ac.PATTERNS],
@@ -320,7 +321,7 @@ def native_accession_formats() -> dict:
 
 def native_enzymes() -> dict:
     """The enzyme table of native.restriction, so the UI never keeps its own copy of these facts."""
-    from rea.native import restriction as rx
+    from localbench.native import restriction as rx
     items = []
     for name in sorted(rx.ENZYMES):
         e = rx.ENZYMES[name]
@@ -522,7 +523,7 @@ def allowed_origins(port: int) -> frozenset:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "REA-Lab/0.1"
+    server_version = "LocalBench/0.1"
 
     def log_message(self, *a):
         pass
@@ -576,7 +577,7 @@ class Handler(BaseHTTPRequestHandler):
                 pw = ""
             if hmac.compare_digest(pw.encode(), DEMO_PASSWORD.encode()):
                 return True
-        self._send(401, {"error": "authentication required"}, extra={"WWW-Authenticate": 'Basic realm="REA-Lab demo"'})
+        self._send(401, {"error": "authentication required"}, extra={"WWW-Authenticate": 'Basic realm="LocalBench demo"'})
         return False
 
     def _send(self, code, body, ctype="application/json", extra=None):
@@ -710,8 +711,32 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:  # noqa: BLE001
             self._send_internal_error()
 
+    def _drain_refused_body(self) -> None:
+        """Read and discard the body of a request a guard just refused.
+
+        The guards answer (403/415/...) without reading the body, because nothing in it is going to be used.
+        But closing a socket that still holds unread bytes makes Windows send an RST, and the client can then
+        lose the answer it was about to read: a clear "cross-site request refused" turns into a dropped
+        connection. Emptying the receive buffer first lets the refusal arrive. The connection closes right
+        after (HTTP/1.0), so the discarded bytes cannot be read as a second request.
+
+        Bounded on purpose: a refused request does not get to make the server read MAX_BODY. If its body is
+        larger than DRAIN_MAX the rest stays unread and that one client may still see a reset -- it already
+        got refused, and the alternative is letting a stranger pin a worker thread.
+        """
+        raw_len = (self.headers.get("Content-Length") or "0").strip()
+        if not (raw_len.isascii() and raw_len.isdigit()):
+            return                                       # no usable length: nothing safe to drain
+        left = min(int(raw_len), DRAIN_MAX)
+        while left > 0:
+            chunk = self.rfile.read(min(left, 65536))
+            if not chunk:
+                break                                    # client stopped sending: nothing left to empty
+            left -= len(chunk)
+
     def do_POST(self):
         if not self._local_host() or not self._authorized() or not self._same_origin() or not self._json_body_type():
+            self._drain_refused_body()
             return
         path = urlparse(self.path).path
         try:
@@ -802,7 +827,7 @@ def main(argv=None):
               "REA_ALLOWED_HOSTS to those names, comma separated.", file=sys.stderr)
     srv = ThreadingHTTPServer((a.host, a.port), Handler)
     url = f"http://{'127.0.0.1' if a.host in ('0.0.0.0', '::') else a.host}:{a.port}/"
-    print(f"REA-Lab running at {url} (Ctrl+C to stop)")
+    print(f"LocalBench running at {url} (Ctrl+C to stop)")
     if not a.no_browser:
         import webbrowser
         webbrowser.open(url)

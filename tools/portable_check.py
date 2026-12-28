@@ -54,7 +54,7 @@ def rs(n, seed):
     return "".join(r.choice("ACGT") for _ in range(n))
 
 
-print(f"REA-Lab bileşen kontrolü ({'taşınabilir paket' if PORTABLE else 'geliştirme ortamı'}): {ROOT}\n", flush=True)
+print(f"LocalBench bileşen kontrolü ({'taşınabilir paket' if PORTABLE else 'geliştirme ortamı'}): {ROOT}\n", flush=True)
 
 
 @check("Biopython + gerçek Sanger izi (.ab1)")

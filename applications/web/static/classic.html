@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>REA Lab</title>
+<title>LocalBench</title>
 <style>
 :root{
   --bg:#f5f6f8; --panel:#fff; --ink:#18202c; --muted:#5b6576; --line:#dfe3ea; --soft:#eef1f5;
@@ -58,7 +58,7 @@ ul.interp{margin:6px 0;padding-left:18px}
 </head>
 <body>
 <header>
-  <h1>REA Lab</h1><span class="sub">Herkes İçin Biyoinformatik · yerel, CPU-tabanlı</span>
+  <h1>LocalBench</h1><span class="sub">Herkes İçin Biyoinformatik · yerel, CPU-tabanlı</span>
   <div class="seg" role="tablist" aria-label="Arayüz modu">
     <button id="m-guided" role="tab">Rehberli</button><button id="m-expert" role="tab">Uzman</button>
   </div>
@@ -70,8 +70,8 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;
 const fmt = (v, d=2) => v === null || v === undefined ? "–" : Number(v).toFixed(d);
 let TOOLS = [], EXAMPLES = {}, POLL = null;
 const S = load() || {mode:"guided", tool:"emboss.pepstats", step:1, params:{}, inputs:{}, job:null, tab:"results"};
-function load(){ try { return JSON.parse(localStorage.getItem("rea-state")); } catch(e){ return null; } }
-function save(){ try { localStorage.setItem("rea-state", JSON.stringify({...S, job: S.job && {id:S.job.id}})); } catch(e){} }
+function load(){ try { return JSON.parse(localStorage.getItem("localbench-state")); } catch(e){ return null; } }
+function save(){ try { localStorage.setItem("localbench-state", JSON.stringify({...S, job: S.job && {id:S.job.id}})); } catch(e){} }
 const tool = () => TOOLS.find(t => t.id === S.tool) || TOOLS[0];
 const P = () => (S.params[S.tool] ||= {});
 const I = () => (S.inputs[S.tool] ||= {});

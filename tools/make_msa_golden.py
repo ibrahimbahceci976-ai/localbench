@@ -20,8 +20,8 @@ What the comparison pins and what it does not:
   * Not a claim: that the progressive alignment is optimal. MAFFT, MUSCLE, Clustal Omega and T-Coffee are
     not bundled and are not called, and no BAliBASE/Prefab-style benchmark score is claimed.
 
-Every sequence here is synthetic (seeded RNG inside rea.native.examples_data, or written here), so no
-third-party sequence is redistributed. The BLOSUM values live in engine/rea/native/data (NCBI public-domain
+Every sequence here is synthetic (seeded RNG inside localbench.native.examples_data, or written here), so no
+third-party sequence is redistributed. The BLOSUM values live in engine/localbench/native/data (NCBI public-domain
 tables, Henikoff & Henikoff 1992).
 """
 from __future__ import annotations
@@ -36,7 +36,7 @@ sys.path.insert(0, str(ROOT / "engine"))
 import Bio                                              # noqa: E402
 from Bio.Align import PairwiseAligner, substitution_matrices   # noqa: E402
 
-from rea.native import examples_data, msa               # noqa: E402
+from localbench.native import examples_data, msa               # noqa: E402
 
 OUT = ROOT / "references" / "golden" / "native" / "msa_biopython.json"
 PAIR_CAP = 10
@@ -227,7 +227,7 @@ def main() -> None:
                                                           "aligner is bundled"}})
 
     doc = {
-        "schema": "rea-lab.msa-golden",
+        "schema": "localbench.msa-golden",
         "schema_version": 1,
         "oracle": {"name": "Biopython", "version": Bio.__version__,
                    "call": "Bio.Align.PairwiseAligner (global, same matrix, open=gap_open, extend=gap_extend)",

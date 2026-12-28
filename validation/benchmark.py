@@ -16,10 +16,10 @@ import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
-from rea.backends import emboss as E  # noqa: E402
-from rea.fsutil import atomic_write_json, atomic_write_text  # noqa: E402
-from rea.jobs import _peak_mem_mb  # noqa: E402
-from rea.registry.catalog import Catalog  # noqa: E402
+from localbench.backends import emboss as E  # noqa: E402
+from localbench.fsutil import atomic_write_json, atomic_write_text  # noqa: E402
+from localbench.jobs import _peak_mem_mb  # noqa: E402
+from localbench.registry.catalog import Catalog  # noqa: E402
 
 rng = random.Random(1)
 AA = "ACDEFGHIKLMNPQRSTVWY"

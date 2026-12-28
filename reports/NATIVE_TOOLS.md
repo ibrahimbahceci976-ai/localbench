@@ -26,13 +26,13 @@ sırasında, ürün dışında çalıştırıldı.
 - Belirsiz kalıntılar Jalview'deki gibi işlenir. B, Z, J, O, U, X ve `*` için yöntem notu modülün içinde yer alıyor.
 
 **Altyapı (UGENE'den esinlenen kısımlar):**
-- `rea.native.registry`: araçların tek kayıt yeri.
+- `localbench.native.registry`: araçların tek kayıt yeri.
 - `NativeTool` sözleşmesi: `prepare`, `run`, `files`, `evidence_results`, `table`, `estimate_mem_mb`.
 - Tipli hata: `ToolError{code, message, field}`. Kodlar: `invalid_input`, `invalid_parameter`, `numerical`, `resource`, `internal`.
-- Sonuç zarfı: `rea-lab.native-result 1.0.0`.
-- `rea.scheduler.ResourceGate`: CPU slotu ve bellek bütçesi denetimi. Hiçbir zaman sığmayacak bir iş beklemeden "resource" hatasıyla düşer.
+- Sonuç zarfı: `localbench.native-result 1.0.0`.
+- `localbench.scheduler.ResourceGate`: CPU slotu ve bellek bütçesi denetimi. Hiçbir zaman sığmayacak bir iş beklemeden "resource" hatasıyla düşer.
 - `JobManager` aynı iş yolunu kullanır. Yapılandırma hash'i, Guided ve Expert modlarda aynıdır ve parametre varsayılanlarını da kapsar.
-- Dışa aktarma (json/csv/html/zip) ve kanıt kaydı (`rea-lab.evidence`) yerel araçları da destekler.
+- Dışa aktarma (json/csv/html/zip) ve kanıt kaydı (`localbench.evidence`) yerel araçları da destekler.
 
 ## 2. Test sonuçları
 - Toplam: **388 başarılı, 1 atlanan.** Değişiklik öncesinde 115 başarılı ve 1 atlanan test vardı; EMBOSS golden testlerinin hepsi korunuyor.
@@ -52,7 +52,7 @@ sırasında, ürün dışında çalıştırıldı.
 
 ## 3. Sayısal doğruluk
 
-**Süperpozisyon**, REA-Lab'a karşı PyMOL 3.1.0, toplam 129 çalıştırma:
+**Süperpozisyon**, LocalBench'e karşı PyMOL 3.1.0, toplam 129 çalıştırma:
 - |ΔRMSD| en fazla **8.0e-5 Å**, medyan 4.0e-8 Å.
 - Taşınan koordinatlarda en büyük sapma 9.1e-5 Å.
 - En büyük farklar orijinden +1000 Å uzaktaki durumda görülüyor. PyMOL koordinatları float32 olarak sakladığı için bu beklenen bir sonuç.
@@ -69,8 +69,8 @@ sırasında, ürün dışında çalıştırıldı.
 | Korunum, 1 000 dizi × 1 000 sütun | 0.67 s |
 
 ## 4. Bulunan ve belgelenen sapmalar
-- **PyMOL 3.1.0 `fit`/`rms` cutoff'u tam sayıya kırpıyor.** Kaynakta `ExecutiveFit(..., int cutoff, ...)` olarak tanımlı; `align` ise ondalık değeri koruyor. Çalıştırarak da doğrulandı: `fit(cutoff=1.5)` ile `fit(cutoff=1.0)` aynı sonucu veriyor. REA-Lab ondalık değeri kullanıyor (`align` semantiği). Testler `fit` oracle'ını PyMOL'ün etkin cutoff değerinde, `align` oracle'ını ise ondalık cutoff ile karşılaştırıyor.
-- **Jalview B kalıntısı:** Özellik tablosunda B için satır yok ve B oy sırasında standart kalıntılardan sonra geliyor. Bu yüzden sütunda B'nin yanında başka bir kalıntı türü varsa tüm özellikler "korunmamış" sayılıyor ve skor 0 oluyor. Bytecode (`recordConservation`, `ResidueCount.AAS`) ve 44 sondalık bir deney bunu doğruladı. Araştırmadaki kör model bu durumu kaçırmıştı (2/79 rastgele durumda fark çıkmıştı). REA-Lab Jalview ile uyumlu davranıyor ve bunu belgeliyor.
+- **PyMOL 3.1.0 `fit`/`rms` cutoff'u tam sayıya kırpıyor.** Kaynakta `ExecutiveFit(..., int cutoff, ...)` olarak tanımlı; `align` ise ondalık değeri koruyor. Çalıştırarak da doğrulandı: `fit(cutoff=1.5)` ile `fit(cutoff=1.0)` aynı sonucu veriyor. LocalBench ondalık değeri kullanıyor (`align` semantiği). Testler `fit` oracle'ını PyMOL'ün etkin cutoff değerinde, `align` oracle'ını ise ondalık cutoff ile karşılaştırıyor.
+- **Jalview B kalıntısı:** Özellik tablosunda B için satır yok ve B oy sırasında standart kalıntılardan sonra geliyor. Bu yüzden sütunda B'nin yanında başka bir kalıntı türü varsa tüm özellikler "korunmamış" sayılıyor ve skor 0 oluyor. Bytecode (`recordConservation`, `ResidueCount.AAS`) ve 44 sondalık bir deney bunu doğruladı. Araştırmadaki kör model bu durumu kaçırmıştı (2/79 rastgele durumda fark çıkmıştı). LocalBench Jalview ile uyumlu davranıyor ve bunu belgeliyor.
 
 ## 5. Kalan sınırlamalar
 - Süperpozisyon katı cisim süperpozisyonudur. Dizi tabanlı eşleştirme (PyMOL `align`'ın hizalama adımı) ve esnek hizalama **eklenmedi**: PyMOL'ün hizalama puanlaması doğrulanmadı.
@@ -100,7 +100,7 @@ Parametre aralık/tip hataları da artık tipli döner: `{"error": "cutoff: must
 Mol* görüntüleyici için: `mobile_superposed.pdb` iş çıktısıdır ve `pairs[].distance` alanı atomları renklendirmek için kullanılabilir.
 
 ## 7. Yeniden üretim
-- Golden dosyaları ürün dışında üretilir; PyMOL ve Jalview REA-Lab bağımlılığı değildir. Komutlar:
+- Golden dosyaları ürün dışında üretilir; PyMOL ve Jalview LocalBench bağımlılığı değildir. Komutlar:
 
 ```
 python -I validation/native/make_golden_superpose.py <REA-Research/validation/pymol>
@@ -108,17 +108,17 @@ python -I validation/native/make_golden_conservation.py <jalview-all-2.11.5.3-j1
 ```
 
 - Oracle ikililerinin SHA-256 değerleri golden JSON dosyalarının içinde saklanır.
-- Örnek veriler `examples/native/` klasöründe. Hepsi sentetiktir ve `python -m rea.native.examples_data <dizin>` komutuyla yeniden üretilebilir.
+- Örnek veriler `examples/native/` klasöründe. Hepsi sentetiktir ve `python -m localbench.native.examples_data <dizin>` komutuyla yeniden üretilebilir.
 
 ## 8. Arayüz entegrasyonu (2026-12-06, ikinci tur)
 
 **Eklenenler** (`applications/web/static/nativetools.js`, tek modül; `app.js`'e yalnızca 7 küçük kanca eklendi, görsel tema değişmedi):
-- Yeni görünüm "Yapı & hizalama": üst gezinmede düğme, başlangıç ekranında iki araç kısayolu, komut paletinde iki komut (Ctrl+K).
+- Kendi görünümü var: başlangıç ekranında "yapı ve hizalama araçları" altında iki kısayol, komut paletinde iki komut (Ctrl+K). Üst gezinmede düğmesi yoktur — bu araçlar açık belgeye değil kendilerine verilen dosyalara baktığı için tezgâh aleti değil, Başlangıç'tan açılan bir alandır (bkz. `tests/test_bench_layout.py`).
 - Araçlar `GET /api/tools/native` ile keşfedilir; formlar spesifikasyondan üretilir. Rehberli mod: temel + standart parametreler, Türkçe açıklamalar, gizli ileri ayarların değerleri tek satırda. Uzman modu: tüm parametreler düzeylerine göre gruplanmış, ek KPI'lar, ham sonuç sekmesi, yapılandırma hash'i, İngilizce hata kodu/metni.
 - Girdiler: dosya seçme, yapıştırma, sentetik örnekler (DEMO etiketli). İstemci önizlemesi (atom sayısı, zincirler, dizi/sütun sayısı) yalnızca bilgi amaçlıdır; doğrulama sunucudadır. Zincir alanı, dosyadaki zincirleri öneri listesi olarak sunar.
 - Süperpozisyon sonucu: son/ilk fit RMSD, kullanılan/eşleşen/elenen çift, döngü; eleme geçmişi tablosu; atom çifti tablosu (uzaklık çubuğu, sıralama, "yalnız elenenler"); dönüşüm matrisi; taşınmış PDB indirme; Mol* içinde hedef + taşınmış yapı üst üste (iki yapı farklı renkte).
 - Korunum sonucu: hizalama ızgarası, altında sembol ve skor çubuğu (Uzman: boşluk %); sütuna tıklayınca korunan özellikler ("hepsinde var" / "hiçbirinde yok" / karışık), boşluk %, özdeşlik; sütun tablosu; "Semboller ne demek?" açıklaması (*, +, 0–9, -, %3 oy kuralı, boşluk oyu). Geniş hizalamalar 100 sütunluk sayfalarla gösterilir.
-- Ortak: iş durumu (kuyrukta/çalışıyor/tamamlandı/başarısız/iptal), kuyrukta iptal, hata alanının formda işaretlenmesi (gönderimde 400 ve çalışma anında `error_detail.field`), kaynak sınırı durumu (kapı durumu ile), uyarıların Türkçe karşılığı (İngilizce metin `title` içinde), CSV/JSON/HTML/ZIP dışa aktarma, kanıt kartı, yöntem/doğrulama/sınırlamalar bölümü, önceki işler listesi. Durum `localStorage`'da (`rea-lab-native-v1`) tutulur; iş sonuçları sunucudan yeniden okunur.
+- Ortak: iş durumu (kuyrukta/çalışıyor/tamamlandı/başarısız/iptal), kuyrukta iptal, hata alanının formda işaretlenmesi (gönderimde 400 ve çalışma anında `error_detail.field`), kaynak sınırı durumu (kapı durumu ile), uyarıların Türkçe karşılığı (İngilizce metin `title` içinde), CSV/JSON/HTML/ZIP dışa aktarma, kanıt kartı, yöntem/doğrulama/sınırlamalar bölümü, önceki işler listesi. Durum `localStorage`'da (`localbench-native-v1`) tutulur; iş sonuçları sunucudan yeniden okunur.
 
 **Bu turda düzeltilen hatalar:**
 - Yerel araç uyarıları iki kez raporlanıyordu (`prepare` ve `run` aynı girdiyi ayrıştırıyor) → `jobs.py` sırayı koruyarak tekilleştiriyor.
@@ -139,7 +139,7 @@ python -I validation/native/make_golden_conservation.py <jalview-all-2.11.5.3-j1
 
 ## 9. Bağımsız kullanılabilirlik incelemesine göre düzeltmeler (2026-12-06, üçüncü tur)
 
-Kaynak: dış inceleme ("REA-Lab | Bağımsız ürün ve kullanılabilirlik incelemesi", 1366 × 768 ve 390 × 740). Görsel tema değişmedi, animasyon eklenmedi, bilimsel hesap değişmedi.
+Kaynak: dış inceleme ("LocalBench | Bağımsız ürün ve kullanılabilirlik incelemesi", 1366 × 768 ve 390 × 740). Görsel tema değişmedi, animasyon eklenmedi, bilimsel hesap değişmedi.
 
 | # | Bulgu | Düzeltme |
 |---|---|---|

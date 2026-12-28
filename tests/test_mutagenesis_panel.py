@@ -40,7 +40,7 @@ needs_node = pytest.mark.skipif(shutil.which("node") is None, reason="node not a
 def run_js(expr, seed_local=None, files=("mutagenesis.js",), prelude=PRELUDE):
     loads = ";".join(
         f"vm.runInContext(fs.readFileSync({json.dumps(str(STATIC / f))},'utf8'),ctx)"
-        for f in ("seqtools.js",) + tuple(files)
+        for f in ("seqtools.js", "labkit.js") + tuple(files)
     )
     js = f"""
 const vm=require('vm'),fs=require('fs');
@@ -74,7 +74,7 @@ def post_json(base_url, path, body):
 
 
 def _engine_result(which="point"):
-    from rea.native import mutagenesis
+    from localbench.native import mutagenesis
     import server
     ex = server.native_examples()["native.mutagenesis"][which]
     inp, _ = mutagenesis.TOOL.prepare(ex["params"], ex["inputs"])
@@ -94,7 +94,7 @@ def test_mutagenesis_module_is_served_in_static_and_loaded_before_app(base):
 
 
 def test_panel_computes_no_biology_and_cites_verified_dois():
-    from rea import evidence
+    from localbench import evidence
     js = (STATIC / "mutagenesis.js").read_text(encoding="utf-8")
     assert 'tool: "native.mutagenesis"' in js and 'fetch("/api/jobs"' in js
     assert "/api/native/examples" in js and "/api/inventory" in js
@@ -114,7 +114,10 @@ def test_panel_computes_no_biology_and_cites_verified_dois():
 def test_mutagenesis_view_is_routed_styled_and_wired_to_inventory():
     app = (STATIC / "app.js").read_text(encoding="utf-8")
     assert 'S.view === "mutagenesis"' in app and 'typeof renderMutagenesis === "function"' in app
-    assert 'data-nav="mutagenesis"' in app and 'where === "mutagenesis"' in app
+    # Reached from the bench, not from the rail: this tool acts on the document that is open, so it is
+    # listed by instruments() and its button carries data-ins, not data-nav. Still one click, and the
+    # route itself is unchanged.
+    assert 'id: "mut"' in app and 'nav("mutagenesis")' in app and 'where === "mutagenesis"' in app
     assert "mutagenesisCommands" in app
     css = (STATIC / "app.css").read_text(encoding="utf-8")
     for cls in (".mg-pcard", ".mg-dia", ".mg-pkpis", ".mg-badges .badge", ".mg-eff-bad"):
@@ -125,7 +128,7 @@ def test_mutagenesis_view_is_routed_styled_and_wired_to_inventory():
 
 def test_js_validator_mirrors_the_engine_parameter_windows():
     """A browser-side bound tighter than the engine's would block a legal run (and vice versa)."""
-    from rea.native import mutagenesis
+    from localbench.native import mutagenesis
     js = (STATIC / "mutagenesis.js").read_text(encoding="utf-8")
     assert f"MG_MIN_TEMPLATE = {mutagenesis.MIN_TEMPLATE}" in js
     assert f"MG_MAX_TEMPLATE = {mutagenesis.MAX_TEMPLATE}" in js
@@ -259,7 +262,7 @@ def test_js_strict_numeric_validation_rejects_silent_coercions():
 
 @needs_node
 def test_privacy_template_mutant_and_primers_never_written_to_localstorage():
-    stale = {"rea-lab-mutagenesis-v1": json.dumps({"method": "partial_overlap", "min_flank_nt": 15,
+    stale = {"localbench-mutagenesis-v1": json.dumps({"method": "partial_overlap", "min_flank_nt": 15,
                                                    "sequence": ">gizli\nACGTACGTSECRET"})}
     data = run_js("""
       out.loadedSeq = MG.sequence;

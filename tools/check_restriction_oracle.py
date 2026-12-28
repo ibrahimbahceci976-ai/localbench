@@ -13,7 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "engine"))
 from Bio.Restriction import RestrictionBatch  # noqa: E402
 from Bio.Seq import Seq  # noqa: E402
 
-from rea.native import restriction as R  # noqa: E402
+from localbench.native import restriction as R  # noqa: E402
 
 
 def mine(seq: str, name: str, circular: bool) -> list[int]:

@@ -1,4 +1,4 @@
-"""Write engine/rea/native/data/substitution_matrices.json from the NCBI matrices Biopython ships.
+"""Write engine/localbench/native/data/substitution_matrices.json from the NCBI matrices Biopython ships.
 
 Why a generator and not a hand-typed table: the numbers are factual data published by NCBI (public domain,
 produced by `matblas` from the BLOCKS database) and typing 24x24 integers three times by hand is how a
@@ -20,7 +20,7 @@ import sys
 
 WANTED = ("BLOSUM45", "BLOSUM62", "BLOSUM80")
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-OUT = ROOT / "engine" / "rea" / "native" / "data" / "substitution_matrices.json"
+OUT = ROOT / "engine" / "localbench" / "native" / "data" / "substitution_matrices.json"
 
 
 def main() -> int:
@@ -33,10 +33,10 @@ def main() -> int:
 
     data_dir = pathlib.Path(Bio.__file__).parent / "Align" / "substitution_matrices" / "data"
     out: dict = {
-        "schema": "rea-lab.substitution-matrices",
+        "schema": "localbench.substitution-matrices",
         "source": "NCBI substitution matrices (public domain), as distributed in the Biopython package",
         "note": "Factual data only. The matrices were produced by matblas from the BLOCKS database "
-                "(Henikoff & Henikoff 1992); no Biopython code is included in REA-Lab.",
+                "(Henikoff & Henikoff 1992); no Biopython code is included in LocalBench.",
         "biopython_version": Bio.__version__,
         "reference": "Henikoff S, Henikoff JG (1992) Amino acid substitution matrices from protein blocks. "
                      "PNAS 89(22):10915-10919. doi:10.1073/pnas.89.22.10915",

@@ -10,8 +10,8 @@ import json
 import pathlib
 import zipfile
 
-from rea import parsers
-from rea.fsutil import ROOT
+from localbench import parsers
+from localbench.fsutil import ROOT
 
 
 def native_payload(job: dict) -> dict:
@@ -19,7 +19,7 @@ def native_payload(job: dict) -> dict:
     d = ROOT / job["out_dir"]
     env = json.loads((d / "result.json").read_text(encoding="utf-8"))
     raw = {n: (d / n).read_text(encoding="utf-8") for n in job.get("outputs", []) if n != "result.json"}
-    return {"tool": job["tool"], "engine": f"REA-Lab native {env['tool']} {env['version']} ({env['method']})",
+    return {"tool": job["tool"], "engine": f"LocalBench native {env['tool']} {env['version']} ({env['method']})",
             "config": job["config"], "results": env["result"], "graphs": {}, "raw_outputs": raw,
             "notes": [f"Validation: {env['validation'].get('oracle', '')} ({env['validation'].get('golden', '')})."],
             "warnings": env.get("warnings", []), "references": env.get("references", [])}
@@ -79,7 +79,7 @@ def to_csv(job) -> str:
     w.writerow(["# tool", p["tool"], "config_hash", p["config"]["config_hash"]])
     r = p["results"]
     if job.get("backend", "").startswith("python:"):
-        from rea.native import registry as native
+        from localbench.native import registry as native
         head, rows = native.get(job["tool"]).table(r)
         w.writerow(head)
         w.writerows(rows)
@@ -122,7 +122,7 @@ def to_html(job) -> str:
     p = scientific_payload(job)
     e = html.escape
     raw = "".join(f"<h3>{e(k)}</h3><pre>{e(v)}</pre>" for k, v in sorted(p["raw_outputs"].items()))
-    return (f"<!doctype html><html lang='tr'><head><meta charset='utf-8'><title>REA-Lab rapor</title>"
+    return (f"<!doctype html><html lang='tr'><head><meta charset='utf-8'><title>LocalBench rapor</title>"
             f"<style>body{{font:14px system-ui;margin:24px;color:#1b2230}}pre{{background:#f4f6f9;padding:10px;"
             f"overflow:auto;font-size:12px}}code{{font-size:12px}}</style></head><body>"
             f"<h1>{e(p['tool'])}</h1><p>{e(p['engine'])} · config <code>{e(p['config']['config_hash'])}</code></p>"

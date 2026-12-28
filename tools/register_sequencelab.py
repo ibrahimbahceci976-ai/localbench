@@ -1,4 +1,4 @@
-"""Register the existing SequenceLab project in REA-Lab WITHOUT modifying it.
+"""Register the existing SequenceLab project in LocalBench WITHOUT modifying it.
 
 * records SHA256 of its baseline (Abliteration original) and validated files,
 * writes library/registry/python.sequencelab.json (integration descriptor for the tool registry),
@@ -10,8 +10,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
-from rea.fsutil import atomic_write_json, now_iso, sha256_file  # noqa: E402
-from rea.state import State  # noqa: E402
+from localbench.fsutil import atomic_write_json, now_iso, sha256_file  # noqa: E402
+from localbench.state import State  # noqa: E402
 
 SL = ROOT.parent / "sequencelab-validation"
 files = ["baseline/sequencelab.py", "baseline/test_sequencelab.py", "baseline/MANIFEST.json",
@@ -27,7 +27,7 @@ desc = {
     "id": "python.sequencelab", "name": "SequenceLab primer design", "suite": "SequenceLab", "version": "1.0",
     "backend": "python:sequencelab", "status": "validated externally against Primer3 2.6.1 (see project reports)",
     "location": str(SL / "sequencelab"), "entry_point": "sequencelab.design_primers",
-    "integration": "planned — expose through the REA-Lab registry/job engine; the SequenceLab project and its "
+    "integration": "planned — expose through the LocalBench registry/job engine; the SequenceLab project and its "
                    "Abliteration baseline stay untouched and authoritative",
     "abliteration_baseline_sha256": manifest["files"].get("baseline/sequencelab.py"),
 }

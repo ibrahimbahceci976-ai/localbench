@@ -13,12 +13,12 @@ import sys
 
 import pytest
 
-from rea import crosscheck
+from localbench import crosscheck
 
-from rea.native import examples_data as ex
-from rea.native import ligation as lg
-from rea.native import restriction as rx
-from rea.native.base import ToolError
+from localbench.native import examples_data as ex
+from localbench.native import ligation as lg
+from localbench.native import restriction as rx
+from localbench.native.base import ToolError
 
 ENZ = ["EcoRI", "HindIII"]
 

@@ -1,4 +1,4 @@
-/* REA-Lab — offline codon optimisation & CAI analysis view ("Kodon").
+/* LocalBench — offline codon optimisation & CAI analysis view ("Kodon").
 
    Who computes what:
      - Every CAI value, GC% window, codon usage count, restriction-site hit and optimised DNA sequence
@@ -13,7 +13,7 @@
    Pure helpers (cdNum, cdFasta, cdReady, cdValidateParams, cdEnzymeCheck, cdSummary, cdLoadSequence,
    codonCommands) are tested in node: tests/test_codon_panel.py. */
 
-const CD_KEY = "rea-lab-codon-v1";
+const CD_KEY = "localbench-codon-v1";
 const CD_SETTING_KEYS = ["host", "method", "gc_min", "gc_max", "gc_window", "avoid_enzymes", "max_homopolymer", "seed"];
 const CD_MAX_ENZYMES = 20;
 
@@ -216,7 +216,7 @@ function cdLoadSequence(fasta, label) {
   CD.sequence = cdFasta(fasta, label || "cds");
   CDX.runSeq += 1;
   CDX.err = null;
-  CDX.res = null;
+  CDX.res = null; CDX.ev = null; CDX.evErr = null;
   CDX.job = null;
   CDX.key = "";
 }
@@ -281,7 +281,7 @@ async function cdLoadExample() {
       CD.seed = ex.params.seed ?? 42;
     }
     CDX.runSeq += 1;
-    CDX.res = null;
+    CDX.res = null; CDX.ev = null; CDX.evErr = null;
     CDX.job = null;
     CDX.key = "";
     CDX.err = null;
@@ -362,12 +362,14 @@ async function cdRun() {
       );
     }
     CDX.res = j.results;
+    CDX.ev = j.evidence || null;
+    CDX.evErr = j.evidence_error || null;
     CDX.job = j.id;
     CDX.key = v.fasta + "\u0000" + JSON.stringify(v.params);
     CDX.err = null;
   } catch (e) {
     if (seq !== CDX.runSeq) return;
-    CDX.res = null;
+    CDX.res = null; CDX.ev = null; CDX.evErr = null;
     CDX.job = null;
     CDX.key = "";
     CDX.err = { message: e.message || String(e), field: e.field || null };
@@ -481,6 +483,8 @@ function renderCodon() {
           <span class="badge ${r.all_constraints_passed ? "ok" : "warn"}">${r.all_constraints_passed ? "✓ Tüm kısıtlar sağlandı" : "Kısmi kısıt"}</span>
         </div>
       </div>
+      ${verifStrip(CDX.job, CDX.ev, CDX.evErr)}
+
 
       <div class="cd-kpis">
         <div class="cd-kpi">
@@ -536,7 +540,6 @@ function renderCodon() {
         <a class="btn ghost sm" href="/api/jobs/${cdEsc(encodeURIComponent(CDX.job || ""))}/file/optimized.fasta" download>Optimize FASTA</a>
         <a class="btn ghost sm" href="/api/jobs/${cdEsc(encodeURIComponent(CDX.job || ""))}/export/csv" download>Kodon tablosu (CSV)</a>
         <a class="btn ghost sm" href="/api/jobs/${cdEsc(encodeURIComponent(CDX.job || ""))}/export/json" download>Sonuç (JSON)</a>
-        <a class="btn ghost sm" href="/api/jobs/${cdEsc(encodeURIComponent(CDX.job || ""))}/evidence" download>Kanıt kaydı</a>
         <a class="btn ghost sm" href="/api/jobs/${cdEsc(encodeURIComponent(CDX.job || ""))}/report" target="_blank" rel="noopener">Koşu raporu</a>
         <span class="muted mono">iş ${cdEsc(CDX.job)}</span>
       </div>`;

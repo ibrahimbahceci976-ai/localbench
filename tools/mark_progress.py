@@ -5,8 +5,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
-from rea.checkpoint import Checkpoints  # noqa: E402
-from rea.state import State  # noqa: E402
+from localbench.checkpoint import Checkpoints  # noqa: E402
+from localbench.state import State  # noqa: E402
 
 st = State()
 cp = Checkpoints(st)

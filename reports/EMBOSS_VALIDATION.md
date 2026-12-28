@@ -1,6 +1,6 @@
 # EMBOSS 6.6.0 reference backend — scientific validation report
 
-Scope: the five protein tools run through REA-Lab's application engine against EMBOSS 6.6.0 built from the
+Scope: the five protein tools run through LocalBench's application engine against EMBOSS 6.6.0 built from the
 official source tarball (sha256 `7184a763d39ad96bb598bfd531628a34aa53e474db9e7cac4416c2a40ab10c6e`) in a
 project-local MSYS2 with one platform patch (`0001-ajfmt-va_list-windows-x64`, required on Windows x64).
 **This validates the reference backend, not an independent implementation.** No independent implementation
@@ -30,7 +30,7 @@ exists yet; it is blocked on approval of the Abliteration research budget.
 
 * ACD expressions that are not evaluated (listed per parameter in the spec `unsupported` field):
   pepinfo `hwindow` maximum `$(sequence.length)`, iep `outfile` `nullok`/`nulldefault` tied to `-report`
-  (REA-Lab always writes the report file), `failrange`/`trueminimum`, xygraph `multiple`.
+  (LocalBench always writes the report file), `failrange`/`trueminimum`, xygraph `multiple`.
 * Graphs are produced as EMBOSS "data" files and drawn by the UI; no PNG/PS devices in this build.
 * Only protein-oriented defaults are curated; needle/water accept nucleotide input but the default matrix
   shown is EBLOSUM62 (EMBOSS itself switches to EDNAFULL for nucleotides).

@@ -2,7 +2,7 @@
 
     .venv\\Scripts\\python.exe tools\\build_full_portable.py [OUT_DIR]        (default: exports\\)
 
-Writes OUT_DIR/REA-Lab/ (the unpacked package) and OUT_DIR/REA-Lab_tasinabilir_tam.zip. Everything comes from what is
+Writes OUT_DIR/LocalBench/ (the unpacked package) and OUT_DIR/LocalBench_tasinabilir_tam.zip. Everything comes from what is
 already installed and tested on this machine (nothing is downloaded here):
   python\\      CPython 3.11 (copied from the .venv's base install) + the .venv packages (Biopython, pydna, primer3-py,
                 DNA Chisel, DNA Features Viewer, bcbio-gff, pytest ...)
@@ -31,8 +31,8 @@ import zipfile
 
 SRC = pathlib.Path(__file__).resolve().parents[1]
 OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else SRC / "exports"
-PKG = OUT / "REA-Lab"
-ZIP = OUT / "REA-Lab_tasinabilir_tam.zip"
+PKG = OUT / "LocalBench"
+ZIP = OUT / "LocalBench_tasinabilir_tam.zip"
 PYC = shutil.ignore_patterns("__pycache__", "*.pyc")
 STDLIB_SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", "site-packages", "test", "idlelib", "tkinter",
                                      "turtledemo", "ensurepip", "lib2to3")
@@ -238,15 +238,53 @@ pLannotate'in kendi kodu degil, veri tablolaridir; kodun tamami bu arsivde durur
 Dokunulmamis arsivi yukaridaki adresten indirebilirsiniz.
 """
 
+# EMBOSS is GPL-2 and this package ships its binaries, which triggers two duties: the licence text must
+# travel with them, and the corresponding source must be offered. The text is copied in full (COPYING and
+# LICENSE from the exact tree the binaries were built from). For the source, GPL-2 section 3(b) allows a
+# written offer instead of 113 MB of tarball; the offer below names the upstream archive and pins the
+# sha256 that tools/build_emboss.sh verified, so anyone can fetch the identical bytes.
+EMBOSS_SOURCE_NOTE = """EMBOSS 6.6.0 - kaynak kod ve lisans
+===================================
+
+Bu paketteki references\\emboss-6.6.0\\bin icindeki calistirilabilir dosyalar (pepstats, iep, pepinfo,
+needle, water) EMBOSS 6.6.0'dan derlenmistir. EMBOSS, GNU General Public License surum 2 ile lisanslidir.
+Lisans metninin tamami: licenses\\EMBOSS_COPYING.txt ve licenses\\EMBOSS_LICENSE.txt
+
+Karsilik gelen kaynak kod (GPL-2 madde 3)
+-----------------------------------------
+Bu ikililer su arsivden, degistirilmeden derlenmistir:
+
+  Arsiv : EMBOSS-6.6.0.tar.gz
+  Adres : ftp://emboss.open-bio.org/pub/EMBOSS/EMBOSS-6.6.0.tar.gz
+          (ayna: http://emboss.open-bio.org/pub/EMBOSS/EMBOSS-6.6.0.tar.gz)
+  sha256: {sha256}
+
+YAZILI TEKLIF: Bu paketi dagitan taraf, bu paketi aldiginiz tarihten itibaren en az UC YIL boyunca,
+yukarida sha256'si verilen tam karsilik gelen kaynak kodu, yalnizca cogaltma ve gonderim maliyeti
+karsiliginda makine tarafindan okunabilir bicimde size vermeyi taahhut eder. Talebinizi bu paketin
+geldigi kanaldan iletin.
+
+Derleme tarifi ve uygulanan resmi yamalar bu depodadir: tools/build_emboss.sh, tools/msys.ps1 ve
+sources/emboss/official-fixes (yamalar EMBOSS'un kendi resmi duzeltmeleridir; baska degisiklik yoktur).
+
+Kaynak arsivi pakete konmadi: 113 MB'tir ve yukaridaki adresten dogrulanabilir sha256 ile indirilebilir.
+Tam arsivin pakete konmasini istiyorsaniz tools/build_full_portable.py icindeki EMBOSS_SHIP_SOURCE
+secenegini acin.
+"""
+
+# Set to True to place the 113 MB EMBOSS source archive in the package instead of relying on the written
+# offer above. Both satisfy GPL-2 section 3; this is a size/convenience choice, not a licence choice.
+EMBOSS_SHIP_SOURCE = False
+
 MAIN_BAT = r"""@echo off
-rem REA-Lab - tasinabilir surum. Kurulum gerekmez.
-title REA-Lab
+rem LocalBench - tasinabilir surum. Kurulum gerekmez.
+title LocalBench
 cd /d "%~dp0"
 set PYTHONHOME=
 set "PYTHONPATH=%~dp0engine"
 set PYTHONNOUSERSITE=1
 set PYTHONDONTWRITEBYTECODE=1
-echo REA-Lab baslatiliyor... Tarayici kendiliginden acilacak.
+echo LocalBench baslatiliyor... Tarayici kendiliginden acilacak.
 echo Kapatmak icin bu pencereyi kapatin.
 echo.
 "%~dp0python\python.exe" -s applications\web\server.py %*
@@ -256,7 +294,7 @@ pause
 
 CHECK_BAT = r"""@echo off
 rem Kurulu her bileseni calistirip bagimsiz bir beklentiyle karsilastirir (2-5 dakika). Internete cikmaz.
-title REA-Lab bilesen kontrolu
+title LocalBench bilesen kontrolu
 cd /d "%~dp0"
 set PYTHONHOME=
 set PYTHONPATH=
@@ -294,16 +332,16 @@ echo OpenCloning backend: http://127.0.0.1:8790/version   (kapatmak icin pencere
 pause
 """
 
-README = """REA-Lab - tam tasinabilir surum ({DATE} tarihinde paketlendi)
+README = """LocalBench - tam tasinabilir surum ({DATE} tarihinde paketlendi)
 =============================================================
 
 Kurulum gerekmez. Windows 10 / 11 (64 bit) icindir. Icindeki her bilesen kurulu ve test edilmistir.
 
 CALISTIRMA
 1. Zip dosyasina sag tiklayin -> "Tumunu ayikla..." (zip'in icinden dogrudan calistirmayin).
-   En guvenlisi kisa bir yol: ornegin C:\\REA-Lab  (bosluk veya Turkce karakter olsa da calisir; pLannotate bu
+   En guvenlisi kisa bir yol: ornegin C:\\LocalBench  (bosluk veya Turkce karakter olsa da calisir; pLannotate bu
    durumda Windows'un kisa yol adlarini kullanir).
-2. "REA-Lab-Baslat.bat" -> uygulama. Tarayici http://127.0.0.1:8770 adresinde acilir.
+2. "LocalBench-Baslat.bat" -> uygulama. Tarayici http://127.0.0.1:8770 adresinde acilir.
 3. "Bilesen-Kontrol.bat" -> butun bilesenleri gercekten calistirip sonuclari beklenenlerle karsilastirir
    (2-5 dakika). Sonunda "SONUC: 8/8 bilesen calisiyor" yazmalidir.
 4. "pLannotate.bat" -> otomatik plazmit anotasyonu. Bir FASTA/GenBank dosyasini bu dosyanin uzerine surukleyin;
@@ -330,13 +368,19 @@ ICERIK
                         Infernal 1.1.5, ripgrep 16; kaynak kod ve lisanslar: toolchains\\plannotate\\source,
                         toolchains\\plannotate\\licenses. SnapGene ve FPbase derlemeleri pakete konmadi:
                         toolchains\\plannotate\\VERI-TABANLARI.txt
-- references\\emboss-6.6.0 EMBOSS 6.6.0 (resmi kaynaktan derlendi)
-- engine\\, applications\\ REA-Lab kaynak kodu;  tests\\ otomatik testler;  THIRD_PARTY_NOTICES.md lisans kayitlari
+- references\\emboss-6.6.0 EMBOSS 6.6.0 (resmi kaynaktan derlendi); lisans metni ve kaynak kod teklifi:
+                        references\\emboss-6.6.0\\licenses
+- engine\\, applications\\ LocalBench kaynak kodu;  tests\\ otomatik testler;  THIRD_PARTY_NOTICES.md lisans kayitlari
 
 LISANS NOTU
-Bu paket degerlendirme icindir; baskalarina dagitilmadan once lisans kararlari verilmelidir: primer3-py (GPL-2.0+),
-EMBOSS (GPL-2), pLannotate ve DIAMOND (GPL-3.0). Lisansi belirtilmemis SnapGene ve FPbase veri derlemeleri bu
-pakete konmadi. Ayrinti: THIRD_PARTY_NOTICES.md
+LocalBench'in kendi kodu MIT ile lisanslidir (LICENSE). Bu pakette ayrica copyleft bilesenler vardir ve onlar
+kendi lisanslarinda kalir: EMBOSS ve primer3-py (GPL-2.0+), pLannotate ve DIAMOND (GPL-3.0). Her birinin
+lisans metni ve kaynak kodu/kaynak teklifi pakettedir:
+- EMBOSS      references\\emboss-6.6.0\\licenses (COPYING, LICENSE, KAYNAK-NOTU.txt)
+- primer3-py  python\\Lib\\site-packages\\primer3\\src\\libprimer3 (gpl-2.0.txt + tam C kaynagi)
+- pLannotate  toolchains\\plannotate\\licenses + toolchains\\plannotate\\source (kaynak arsivi)
+- DIAMOND     toolchains\\plannotate\\licenses\\DIAMOND_GPL-3.0.txt
+Lisansi belirtilmemis SnapGene ve FPbase veri derlemeleri bu pakete konmadi. Ayrinti: THIRD_PARTY_NOTICES.md
 """
 
 
@@ -359,16 +403,16 @@ yukaridaki iki veri tabaniyla calisir, yani yaygin plazmit omurgasi ozelliklerin
 
 Tam veri tabani kumesini kendi bilgisayarinizda kurmak isterseniz: pLannotate'in kendi dagitimindaki
 BLAST_dbs.tar.gz dosyasini indirip toolchains\\plannotate\\...\\plannotate\\data\\ altina acin
-(REA-Lab deposunda tools\\setup_plannotate.py bunu yapar).
+(LocalBench deposunda tools\\setup_plannotate.py bunu yapar).
 """
 
 
 # The repository's own launcher expects a developer's .venv and a system Python; in the package it sits next to
-# REA-Lab-Baslat.bat and is the one a first-time user is as likely to double-click, so it is left out.
+# LocalBench-Baslat.bat and is the one a first-time user is as likely to double-click, so it is left out.
 # research/state.db is this machine's own research log (job history, findings, API-call accounting). It is not
-# needed to run anything -- rea.state recreates an empty database on first use -- and a package handed to someone
+# needed to run anything -- localbench.state recreates an empty database on first use -- and a package handed to someone
 # else should not carry one researcher's working records, so it never goes in.
-SKIP_TRACKED = {"REA-Lab.bat", "research/state.db"}
+SKIP_TRACKED = {"LocalBench.bat", "research/state.db"}
 
 
 def tracked_files() -> list[str]:
@@ -392,7 +436,7 @@ def _force_remove(func, path, _exc) -> None:
     Some files copied into the package come from EMBOSS golden outputs and archive extractions that carry the
     read-only attribute; on Windows os.unlink then fails with WinError 5 and rebuilding the package stops before it
     starts. Clearing the bit and retrying is the documented shutil.rmtree recovery, and it only ever touches files
-    under exports/REA-Lab, which this build is about to recreate anyway.
+    under exports/LocalBench, which this build is about to recreate anyway.
     """
     os.chmod(path, 0o700)
     func(path)
@@ -440,6 +484,19 @@ def main() -> int:
     for n in ("COPYING", "LICENSE-MIT", "UNLICENSE"):
         if (rg / n).is_file():
             shutil.copy2(rg / n, lic / f"ripgrep_{n}.txt")
+    # pLannotate's own GPL-3 text: the source archive carries it, but it belongs next to the other licences
+    # too, so a reader does not have to unpack a 27 MB tarball to find out what covers the toolchain.
+    with tarfile.open(T / "pLannotate-fa77888.tar.gz") as tf:
+        member = next((m for m in tf.getmembers()
+                       if pathlib.PurePosixPath(m.name).name == "LICENSE" and m.isfile()), None)
+        if member is not None:
+            data = tf.extractfile(member).read()
+            (lic / "pLannotate_GPL-3.0.txt").write_bytes(data)
+        else:                                      # upstream renamed it: say so rather than ship nothing
+            (lic / "pLannotate_GPL-3.0.txt").write_text(
+                "pLannotate 1.2.5 (commit fa77888f) is licensed under the GNU General Public License v3.0.\n"
+                "Full licence text: https://www.gnu.org/licenses/gpl-3.0.txt\n"
+                "Corresponding source: ..\\source\\pLannotate-fa77888-veri-cikarildi.tar.gz\n", encoding="utf-8")
     (lic / "DIAMOND_GPL-3.0.txt").write_text(
         "DIAMOND 2.2.9 (https://github.com/bbuchfink/diamond) is licensed under the GNU General Public License v3.0.\n"
         "Source code: https://github.com/bbuchfink/diamond/archive/refs/tags/v2.2.9.tar.gz\n"
@@ -452,13 +509,28 @@ def main() -> int:
         rel = pathlib.Path("sources/emboss/EMBOSS-6.6.0/emboss/acd") / f"{tl}.acd"
         (PKG / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(SRC / rel, PKG / rel)
+
+    # GPL-2: the licence text travels with the binaries, and the corresponding source is offered.
+    emb = PKG / "references" / "emboss-6.6.0"
+    emb_lic = emb / "licenses"
+    emb_lic.mkdir(parents=True, exist_ok=True)
+    emb_src = SRC / "sources" / "emboss" / "EMBOSS-6.6.0"
+    shutil.copy2(emb_src / "COPYING", emb_lic / "EMBOSS_COPYING.txt")
+    shutil.copy2(emb_src / "LICENSE", emb_lic / "EMBOSS_LICENSE.txt")
+    tgz = SRC / "sources" / "emboss" / "EMBOSS-6.6.0.tar.gz"
+    sha = (SRC / "sources" / "emboss" / "EMBOSS-6.6.0.tar.gz.sha256").read_text(encoding="utf-8").split()[0]
+    (emb_lic / "KAYNAK-NOTU.txt").write_text(EMBOSS_SOURCE_NOTE.format(sha256=sha),
+                                             encoding="utf-8-sig", newline="\r\n")
+    if EMBOSS_SHIP_SOURCE:
+        (emb / "source").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(tgz, emb / "source" / tgz.name)
     shutil.copytree(SRC / "applications" / "web" / "static" / "vendor",
                     PKG / "applications" / "web" / "static" / "vendor", dirs_exist_ok=True)
     for rel in tracked_files():
         (PKG / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(SRC / rel, PKG / rel)
 
-    for name, text in (("REA-Lab-Baslat.bat", MAIN_BAT), ("Bilesen-Kontrol.bat", CHECK_BAT),
+    for name, text in (("LocalBench-Baslat.bat", MAIN_BAT), ("Bilesen-Kontrol.bat", CHECK_BAT),
                        ("pLannotate.bat", PLANNOTATE_BAT), ("OpenCloning-Sunucu.bat", OPENCLONING_BAT)):
         (PKG / name).write_text(text, encoding="ascii", newline="\r\n")
     (PKG / "BENI OKU.txt").write_text(README.replace("{DATE}", time.strftime("%d.%m.%Y")),

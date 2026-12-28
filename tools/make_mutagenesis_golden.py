@@ -6,7 +6,7 @@ Three independent oracles are recorded per case, all of them from Biopython (BSD
 script):
   * ``Bio.SeqUtils.MeltingTemp.Tm_NN`` (DNA_NN3, saltcorr=5) on the annealed arm the engine reports, under the
     case's own salt and strand concentrations. This is the thermodynamic scale and must agree within
-    0.05 degC. native.mutagenesis also runs this check at runtime (engine/rea/crosscheck.py); the frozen
+    0.05 degC. native.mutagenesis also runs this check at runtime (engine/localbench/crosscheck.py); the frozen
     values let the suite judge the tool on a machine where Biopython is missing.
   * ``Bio.Seq.reverse_complement`` on the reverse primer's top-strand window: the designed reverse primer must
     be its exact reverse complement.
@@ -36,7 +36,7 @@ from Bio import __version__ as BIO_VERSION          # noqa: E402
 from Bio.Seq import Seq                             # noqa: E402
 from Bio.SeqUtils import MeltingTemp as mt          # noqa: E402
 
-from rea.native import examples_data, mutagenesis    # noqa: E402
+from localbench.native import examples_data, mutagenesis    # noqa: E402
 
 SEED = 20261225
 TM_TOL = 0.05
@@ -164,7 +164,7 @@ def main() -> None:
     worst = max(c["worst_tm_nn_abs_diff"] for c in cases)
     gaps = [p["tm_scale_gap_c"] for c in cases for p in c["primers"] if "tm_scale_gap_c" in p]
     doc = {
-        "schema": "rea-lab.mutagenesis-golden", "schema_version": "1.0.0",
+        "schema": "localbench.mutagenesis-golden", "schema_version": "1.0.0",
         "oracle": (f"Biopython {BIO_VERSION} Bio.SeqUtils.MeltingTemp.Tm_NN(DNA_NN3, saltcorr=5) on the "
                    "reported annealed arm, Bio.Seq.reverse_complement on the reverse primer's top-strand "
                    "window, and Bio.Seq.translate(table=1) on the codon before and after the edit"),

@@ -6,9 +6,9 @@ KEYWORDS    synthetic.
 SOURCE      synthetic DNA construct
   ORGANISM  synthetic DNA construct
 REFERENCE   1  (bases 1 to 60)
-  AUTHORS   REA-Lab tests
+  AUTHORS   LocalBench tests
   TITLE     Synthetic fixture
-COMMENT     Hand-written fixture for REA-Lab import/export tests.
+COMMENT     Hand-written fixture for LocalBench import/export tests.
 DBLINK      none
 FEATURES             Location/Qualifiers
      misc_feature    3..12

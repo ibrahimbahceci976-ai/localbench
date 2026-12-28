@@ -103,7 +103,7 @@ def post_json(base_url, path, body):
 
 
 def _result(accessions="NM_999999.1 XX999999.2 P04637", record="accession_genbank.gb"):
-    from rea.native import accession
+    from localbench.native import accession
     text = (FIXTURES / record).read_text(encoding="utf-8") if record else ""
     return accession.TOOL.run({"accessions": accessions}, {"record": text} if text else {})
 
@@ -146,7 +146,9 @@ def test_the_panel_fetches_nothing_from_a_provider_and_keeps_no_accession_patter
 def test_accession_view_is_routed_styled_and_wired_to_inventory():
     app = (STATIC / "app.js").read_text(encoding="utf-8")
     assert 'S.view === "accession" && typeof renderAccession === "function"' in app
-    assert 'data-nav="accession"' in app and ">Accession<" in app
+    # A workspace, not a bench tool: it takes the identifiers typed on its own screen rather than acting
+    # on the open document, so it is reached from the launcher.
+    assert 'data-nav="accession"' in app and "Accession denetimi" in app
     assert 'else if (where === "accession")' in app
     assert 'typeof accessionCommands === "function" ? accessionCommands() : []' in app
     css = (STATIC / "app.css").read_text(encoding="utf-8")
@@ -160,7 +162,7 @@ def test_accession_view_is_routed_styled_and_wired_to_inventory():
 
 @needs_node
 def test_js_limits_and_choices_mirror_the_engine():
-    from rea.native import accession
+    from localbench.native import accession
     data = run_js("""
       out.limits = {accessions: AC_MAX_ACCESSIONS, length: AC_MAX_ACCESSION_LENGTH,
                     chars: AC_MAX_RECORD_CHARS, records: AC_MAX_RECORDS, seq: AC_MAX_SEQUENCE_LENGTH};
@@ -190,8 +192,8 @@ def test_js_limits_and_choices_mirror_the_engine():
 
 @needs_node
 def test_the_panel_publishes_one_limit_per_engine_limitation():
-    from rea import evidence
-    from rea.native import accession
+    from localbench import evidence
+    from localbench.native import accession
     out = run_js("out.limits = AC_LIMITS.slice(); out.refs = AC_REFS.slice();")["out"]
     assert len(out["limits"]) == len(evidence.NATIVE_LIMITATIONS["native.accession"]) == 7
     joined = " ".join(out["limits"])
@@ -210,7 +212,7 @@ def test_the_panel_publishes_one_limit_per_engine_limitation():
 # --------------------------------------------------------------- pure helpers & validation guards
 @needs_node
 def test_the_accession_list_is_split_the_way_the_engine_splits_it():
-    from rea.native import accession
+    from localbench.native import accession
     text = "NM_000546.6, P04637;1TUP\n  L09137  \n"
     data = run_js(f"""
       out.split = acSplit({json.dumps(text)});
@@ -226,7 +228,7 @@ def test_the_accession_list_is_split_the_way_the_engine_splits_it():
 
 @needs_node
 def test_free_text_scanning_only_nominates_and_never_decides():
-    from rea.native import accession
+    from localbench.native import accession
     data = run_js("""
       out.found = acScanText("pSYN-1 klonu, kaynak NM_000546.6 ve P04637 (bkz. 1TUP), 2026 defteri");
       out.plain = acScanText("yalnız düz bir cümle");
@@ -459,7 +461,7 @@ def test_only_the_three_preferences_reach_local_storage():
 
 @needs_node
 def test_settings_are_read_back_through_the_same_whitelist():
-    seed = {"rea-lab-accession-v1": json.dumps({"database": "pdb", "fetch_format": "cif",
+    seed = {"localbench-accession-v1": json.dumps({"database": "pdb", "fetch_format": "cif",
                                                 "strict_version": False,
                                                 "accessions": "NM_KACAK1.1",
                                                 "record": ">kacak\nACGT", "nonsense": 1})}
@@ -556,7 +558,7 @@ def test_the_formats_endpoint_serves_the_engine_rules_and_no_address(base):
     s, ct, body = get(base + "/api/native/accession/formats")
     assert s == 200 and "json" in ct
     doc = json.loads(body)
-    from rea.native import accession
+    from localbench.native import accession
     assert doc["network"] == "none"
     assert [f["key"] for f in doc["formats"]] == [p[0] for p in accession.PATTERNS]
     assert doc["databases"] == list(accession.DATABASES)

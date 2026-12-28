@@ -1,4 +1,4 @@
-# REA Lab — UI Refinement Report (2026-11-20)
+# LocalBench — UI Refinement Report (2026-11-20)
 
 This pass refines the "Living Laboratory" UI; it does not rebuild it.
 
@@ -8,7 +8,7 @@ This pass refines the "Living Laboratory" UI; it does not rebuild it.
 * the previous version, in `applications/web/static/snapshots/living-lab-v1/`;
 * `classic.html` (still served at `/classic`).
 
-**Launch:** start `REA-Lab.bat`, then open http://127.0.0.1:8770. It runs locally only, makes no external or paid API calls and is not deployed publicly.
+**Launch:** start `LocalBench.bat`, then open http://127.0.0.1:8770. It runs locally only, makes no external or paid API calls and is not deployed publicly.
 
 ## What changed
 

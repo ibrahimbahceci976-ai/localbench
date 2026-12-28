@@ -3,8 +3,8 @@
 - **Durum:** Kabul (uygulandı, 25 Aralık 2026)
 - **Tarih:** 2026-12-25
 - **Paket:** P1-8 "Accession ile kayıt çekme"
-- **Etkilenen modüller:** `engine/rea/native/accession.py`, `engine/rea/native/registry.py`,
-  `engine/rea/native/examples_data.py`, `engine/rea/crosscheck.py`, `engine/rea/evidence.py`,
+- **Etkilenen modüller:** `engine/localbench/native/accession.py`, `engine/localbench/native/registry.py`,
+  `engine/localbench/native/examples_data.py`, `engine/localbench/crosscheck.py`, `engine/localbench/evidence.py`,
   `applications/web/server.py`, `applications/web/static/accession.js`, `app.js`, `app.css`,
   `index.html`, `inventory.js`, `tools/make_accession_fixtures.py`, `tools/make_accession_golden.py`,
   `references/golden/native/accession_records.json`, `tests/test_native_accession.py`,
@@ -13,19 +13,19 @@
 ## Bağlam
 
 İstenen özellik "accession numarası yaz, kaydı getir" idi: SnapGene ve Benchling'in NCBI/UniProt
-indirme kutusu. Bu, REA-Lab'in iki sabit kuralıyla doğrudan çatışıyor:
+indirme kutusu. Bu, LocalBench'in iki sabit kuralıyla doğrudan çatışıyor:
 
-1. **Dizi verisi makineden çıkmaz.** REA-Lab tamamen çevrimdışıdır; hiçbir araç dış ağ çağrısı yapmaz.
+1. **Dizi verisi makineden çıkmaz.** LocalBench tamamen çevrimdışıdır; hiçbir araç dış ağ çağrısı yapmaz.
    Bir accession numarası da veridir: hangi geni araştırdığınızı anlatır. "Yalnız kimlik gidiyor, dizi
    gitmiyor" savunulabilir bir sınır değil.
 2. **NCBI E-utilities kullanım politikası kimlik ister.** Program yoluyla erişim `tool=` ve `email=`
    parametrelerini bekler (NCBI 2024, Entrez Programming Utilities Help). Bu, kullanıcının e-posta
-   adresini her istekte dışarıya yazmak demektir. REA-Lab'in kişisel veri sınırı buna izin vermiyor.
+   adresini her istekte dışarıya yazmak demektir. LocalBench'in kişisel veri sınırı buna izin vermiyor.
    Parametreleri boş bırakmak da politikayı ihlal eder; yani "sessizce indirme" seçeneği yok.
 
 Üçüncü bir teknik gerçek: canlı indirme **tekrarlanabilir değildir**. Aynı accession yarın farklı bir
 sürüm döndürebilir; sonuç zarfı aynı girdiyle aynı çıktıyı vermez. Bu, projenin kanıt zinciri
-(`rea-lab.evidence`, golden dosyaları, çapraz denetim) iddiasını kökünden bozar.
+(`localbench.evidence`, golden dosyaları, çapraz denetim) iddiasını kökünden bozar.
 
 ## Karar
 
@@ -38,7 +38,7 @@ Araç ağa çıkmaz. `native.accession` üç iş yapar:
    belirsiz olarak işaretlenir, tek bir veri tabanına zorlanmaz.
 2. **Plan metni.** Her aday için resmî indirme adresi, `curl` komutu, dosya adı ve sağlayıcının kullanım
    politikası **metin olarak** üretilir. Panel bu adresi hem düz metin hem `rel="noopener noreferrer"`
-   bağlantı olarak basar. İsteği yapan, tıklayan kullanıcıdır; REA-Lab değil.
+   bağlantı olarak basar. İsteği yapan, tıklayan kullanıcıdır; LocalBench değil.
 3. **Kullanıcının kendi indirdiği kaydın denetimi.** Kullanıcı dosyayı kendi tarayıcısıyla indirip
    panele bırakır. Araç dosyayı ayrıştırır (GenBank, FASTA, UniProt düz dosyası, PDB/mmCIF başlığı),
    accession'ı istekle karşılaştırır, sürüm uyuşmazlığını bildirir, dosyanın **kendi iddialarını**

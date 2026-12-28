@@ -11,18 +11,18 @@ import pytest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
 
-from rea import crosscheck, evidence  # noqa: E402
-from rea.jobs import JobManager  # noqa: E402
-from rea.native import codon, examples_data, registry  # noqa: E402
-from rea.native.base import ToolError  # noqa: E402
-from rea.state import State  # noqa: E402
+from localbench import crosscheck, evidence  # noqa: E402
+from localbench.jobs import JobManager  # noqa: E402
+from localbench.native import codon, examples_data, registry  # noqa: E402
+from localbench.native.base import ToolError  # noqa: E402
+from localbench.state import State  # noqa: E402
 
 
 def test_codon_is_registered_and_documented():
     assert "native.codon" in registry.ids()
     assert registry.ids() == sorted(registry.ids())
     spec = registry.describe("native.codon")
-    assert spec["backend"] == "python:rea.native.codon"
+    assert spec["backend"] == "python:localbench.native.codon"
     assert "10.1093/nar/15.3.1281" in " ".join(spec["references"])
     assert "10.1093/bioinformatics/btaa558" in " ".join(spec["references"])
     assert "native.codon" in evidence.NATIVE_LIMITATIONS
@@ -293,8 +293,8 @@ root = pathlib.Path(sys.argv[1])
 sys.path.insert(0, str(root / "engine"))
 sys.path.insert(0, str(root / "applications" / "web"))
 import server
-from rea.native import codon, orf, registry
-from rea.native.base import ToolError
+from localbench.native import codon, orf, registry
+from localbench.native.base import ToolError
 hosts_info = server.native_codon_hosts()
 prep_code = run_code = None
 try:

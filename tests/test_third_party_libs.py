@@ -2,7 +2,7 @@
 
 Every check builds its own synthetic input (seeded, never real data) and compares the library result with an
 independent expectation: a regex scan, a known construct, a round trip. These prove the libraries are installed and
-behave as documented; they are NOT a scientific validation of REA-Lab. Each test is skipped when its library is
+behave as documented; they are NOT a scientific validation of LocalBench. Each test is skipped when its library is
 missing, so the core suite stays standard-library only.
 """
 from __future__ import annotations

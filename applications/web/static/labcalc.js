@@ -1,4 +1,4 @@
-/* REA-Lab laboratuvar hesapları ("Hesaplar" görünümü).
+/* LocalBench laboratuvar hesapları ("Hesaplar" görünümü).
 
    Niçin bu panel hesabı kendisi yapıyor:
      Diğer panellerin kuralı "motor hesaplar, panel gösterir"dir; çünkü orada bir biyolojik model vardır
@@ -14,7 +14,7 @@
 
    Ağ kullanmaz, iş kuyruğuna girmez, çevrimdışı çalışır. */
 
-const LC_KEY = "rea-lab-calc-v1";
+const LC_KEY = "localbench-calc-v1";
 
 /* ---------------------------------------------------------------- sabitler ve kaynakları */
 const LC_CONST = {

@@ -7,6 +7,6 @@
   "status": "validated externally against Primer3 2.6.1 (see project reports)",
   "location": "D:\\Claude\\claude-code\\bitirme\\sequencelab-validation\\sequencelab",
   "entry_point": "sequencelab.design_primers",
-  "integration": "planned — expose through the REA-Lab registry/job engine; the SequenceLab project and its Abliteration baseline stay untouched and authoritative",
+  "integration": "planned — expose through the LocalBench registry/job engine; the SequenceLab project and its Abliteration baseline stay untouched and authoritative",
   "abliteration_baseline_sha256": "4bf6680b8dca485064deea271dad42a6f8a31dc020a882550edaf5be16eeeb95"
 }

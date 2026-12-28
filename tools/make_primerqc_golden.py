@@ -6,7 +6,7 @@ Two oracles are recorded per case:
   * Biopython ``Tm_NN`` (BSD-like), evaluated at two strand concentrations so the two-state equation can be
     solved for the helix dH and dS exactly. This is the *primary* oracle and the one the engine must match:
     every reported structure's helix dH/dS has to agree to ~1e-6. native.primerqc also runs this check at
-    runtime (engine/rea/crosscheck.py), so the frozen values here only let the suite judge the tool on a
+    runtime (engine/localbench/crosscheck.py), so the frozen values here only let the suite judge the tool on a
     machine where Biopython is missing.
   * primer3-py ``calc_hairpin`` / ``calc_heterodimer`` / ``calc_homodimer``, recorded as a *secondary*
     oracle with a deliberately different model. primer3's ntthal also stacks dangling ends, bridges single
@@ -38,7 +38,7 @@ sys.path.insert(0, str(ROOT / "engine"))
 from Bio import __version__ as BIO_VERSION          # noqa: E402
 from Bio.SeqUtils import MeltingTemp as mt          # noqa: E402
 
-from rea.native import primerqc                      # noqa: E402
+from localbench.native import primerqc                      # noqa: E402
 
 try:
     import primer3
@@ -183,7 +183,7 @@ def main() -> None:
     part_dev = [round(c["engine_dg_kcal"] - c["primer3_dg_kcal"], 4) for c in part_dim]
 
     doc = {
-        "schema": "rea-lab.primerqc-golden", "schema_version": "1.0.0",
+        "schema": "localbench.primerqc-golden", "schema_version": "1.0.0",
         "oracle": (f"Biopython {BIO_VERSION} Bio.SeqUtils.MeltingTemp.Tm_NN(DNA_NN3, saltcorr=5) at two strand "
                    "concentrations, solved for helix dH and dS"),
         "oracle2": (f"primer3-py {P3_VERSION} calc_hairpin / calc_heterodimer / calc_homodimer "

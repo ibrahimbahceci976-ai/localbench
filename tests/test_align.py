@@ -1,4 +1,4 @@
-"""rea.native.align: the affine-gap Gotoh aligner, against Biopython and against its own invariants.
+"""localbench.native.align: the affine-gap Gotoh aligner, against Biopython and against its own invariants.
 
 ``Bio.Align.PairwiseAligner`` is the oracle for the *score*, which is the one quantity a second implementation
 can confirm exactly: with the same match/mismatch and the same affine gap model, the optimal score is a number
@@ -14,7 +14,7 @@ import random
 
 import pytest
 
-from rea.native import align
+from localbench.native import align
 
 
 def bio_score(query, target, mode, match, mismatch, gap_open, gap_extend):

@@ -6,7 +6,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
-from rea.jobs import JobManager  # noqa: E402
+from localbench.jobs import JobManager  # noqa: E402
 
 _JM = JobManager(workers=1)
 TOOL = None

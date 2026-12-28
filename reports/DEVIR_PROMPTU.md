@@ -1,4 +1,4 @@
-# Devir promptu — REA-Lab'in bağımsız denetimi ve yayına hazırlığı
+# Devir promptu — LocalBench'in bağımsız denetimi ve yayına hazırlığı
 
 Bu dosyanın altındaki **"Prompt"** bölümü olduğu gibi kopyalanıp başka bir Claude Code oturumuna (tercihen en
 yüksek model) yapıştırılmak içindir. Oturumun hiçbir geçmişi olmadığı varsayılır; prompt kendi başına yeter.
@@ -22,13 +22,13 @@ yüksek model) yapıştırılmak içindir. Oturumun hiçbir geçmişi olmadığ�
 ## Prompt
 
 ```
-Sen REA-Lab adlı bitirme projesini bağımsız olarak denetleyeceksin. Amaç: projeyi herkese açık yayına
+Sen LocalBench adlı bitirme projesini bağımsız olarak denetleyeceksin. Amaç: projeyi herkese açık yayına
 (public GitHub) çıkarmadan önce, iddia edilen her şeyin gerçekten doğru olduğunu kendi ellerinle
 doğrulamak ve yalan ya da abartı varsa bulmak. Benim için "geçti" demen değil, denemen önemli.
 
 ## Proje nedir
 
-REA-Lab tamamen çevrimdışı çalışan bir moleküler biyoloji çalışma tezgâhıdır: plazmit haritası,
+LocalBench tamamen çevrimdışı çalışan bir moleküler biyoloji çalışma tezgâhıdır: plazmit haritası,
 restriksiyon haritası ve sanal jel, kesim-ligasyon klonlama, Gibson ve Golden Gate kurgusu, in-silico PCR,
 primer tasarımı ve primer kalite denetimi, bölgeye yönelik mutagenez, kodon optimizasyonu, ORF bulma,
 Sanger (.ab1) izi okuma, çoklu dizi hizalaması, korunum skoru, yapı süperpozisyonu, yerel BLAST arayüzü,
@@ -41,7 +41,7 @@ taşıyan makine okunur bir "kanıt kartı" döner. Denetlemen gereken asıl şe
 
 ## Yer ve ortam (Windows)
 
-* Depo: D:\Claude\claude-code\bitirme\REA-Lab
+* Depo: D:\Claude\claude-code\bitirme\LocalBench
 * Dal: gece/2026-12-25-primer-qc  (main dalına DOKUNMA, merge etme, push etme)
 * Sanal ortam: .venv (Python 3.11; Biopython 1.85, pydna 5.5.7, primer3-py 2.4.0, DNA Chisel 3.2.16)
 * İkinci ortam: .venv-oc (Python 3.13; OpenCloning 3.0.0)
@@ -64,7 +64,7 @@ taşıyan makine okunur bir "kanıt kartı" döner. Denetlemen gereken asıl şe
 
 ### A. Tabanı kur ve her şeyi çalıştır
 
-* `.venv\Scripts\python.exe -m pytest -q` (beklenen: 1340 passed, ~4 dakika). Sayı tutmuyorsa farkı açıkla.
+* `.venv\Scripts\python.exe -m pytest -q` (beklenen: 1378 passed, 4–7 dakika). Sayı tutmuyorsa farkı açıkla.
 * Testlerden kaçının atlandığını (skip) ve nedenini listele.
 * `node --check` ile applications/web/static altındaki her .js dosyasını söz dizimi denetiminden geçir.
 
@@ -80,11 +80,11 @@ Aşağıdaki her madde için kendi bağımsız doğrulamanı yap; kodun ne dedi�
    durum bulursan bu KRİTİK bulgudur.
 2. **Sayılar doğru mu?** `.venv\Scripts\python.exe -X utf8 tools/make_poster_pack.py` çalıştır ve
    reports/poster/ altındaki tabloyu, README.md'deki sayılarla ve kendi saydıklarınla karşılaştır
-   (15 araç, 843 dondurulmuş beklenti, 14 altın dosya, 1340 test, 23 EMBOSS durumu, 13/15 canlı çapraz
+   (15 araç, 844 dondurulmuş beklenti, 13 altın dosya, 1378 test, 23 EMBOSS durumu, 13/15 canlı çapraz
    denetim). Bir sayı şişirilmişse bul.
 3. **Bağımsız referanslar gerçekten çalışıyor mu?** En az üç araçta (örneğin native.primer,
    native.pcr, native.sanger) referansı kendin çağır (Biopython MeltingTemp.Tm_NN, pydna Anneal/pcr,
-   Bio.SeqIO 'abi') ve REA-Lab'in verdiği sonuçla karşılaştır. Toleransların (0,05 °C gibi) gerçekten
+   Bio.SeqIO 'abi') ve LocalBench'in verdiği sonuçla karşılaştır. Toleransların (0,05 °C gibi) gerçekten
    tutup tutmadığına bak.
 4. **Altın dosyalar gerçek mi?** references/golden/native altındaki dosyalardan ikisini seç, içindeki
    beklentilerin bugünkü kütüphane sürümüyle hâlâ üretilebildiğini doğrula (dosyalar üreten betikler

@@ -1,6 +1,6 @@
 """Create examples/ (demo data sets for the academic review) and record the ACTUAL results of each file.
 
-Every expected value in examples/EXPECTED.json comes from running the file through the REA-Lab engine
+Every expected value in examples/EXPECTED.json comes from running the file through the LocalBench engine
 (EMBOSS 6.6.0 reference backend) or through EMBOSS revseq/transeq; nothing is typed in by hand.
 Run: .venv/Scripts/python.exe -I tools/make_examples.py
 """
@@ -14,8 +14,8 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
 sys.path.insert(0, str(ROOT / "validation"))
-from rea import parsers  # noqa: E402
-from rea.jobs import JobManager  # noqa: E402
+from localbench import parsers  # noqa: E402
+from localbench.jobs import JobManager  # noqa: E402
 from ui_transforms_xcheck import emboss_run  # noqa: E402
 
 EX = ROOT / "examples"

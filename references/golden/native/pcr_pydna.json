@@ -1,5 +1,5 @@
 {
-  "schema": "rea-lab.pcr-golden",
+  "schema": "localbench.pcr-golden",
   "schema_version": 1,
   "oracle": {
     "name": "pydna",

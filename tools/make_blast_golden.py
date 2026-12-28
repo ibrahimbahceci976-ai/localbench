@@ -18,8 +18,8 @@ this file freezes:
   * Not a claim: that BLAST found every real similarity, or that these E-values mean anything outside this
     three-sequence database. E-values scale with database size; bit scores do not.
 
-Running this needs a local NCBI BLAST+ (public domain, not shipped with REA-Lab). Every sequence is
-synthetic (seeded RNG inside rea.native.examples_data), so no third-party sequence is redistributed.
+Running this needs a local NCBI BLAST+ (public domain, not shipped with LocalBench). Every sequence is
+synthetic (seeded RNG inside localbench.native.examples_data), so no third-party sequence is redistributed.
 """
 from __future__ import annotations
 
@@ -33,8 +33,8 @@ sys.path.insert(0, str(ROOT / "engine"))
 import Bio                                              # noqa: E402
 from Bio.Seq import Seq                                 # noqa: E402
 
-from rea.backends import blast as backend               # noqa: E402
-from rea.native import blast, examples_data             # noqa: E402
+from localbench.backends import blast as backend               # noqa: E402
+from localbench.native import blast, examples_data             # noqa: E402
 
 OUT = ROOT / "references" / "golden" / "native" / "blast_recount.json"
 
@@ -182,7 +182,7 @@ def main() -> None:
         })
 
     doc = {
-        "schema": "rea-lab.blast-golden",
+        "schema": "localbench.blast-golden",
         "schema_version": 1,
         "blast_version": backend.version("blastn"),
         "oracle": {"name": "Biopython", "version": Bio.__version__,

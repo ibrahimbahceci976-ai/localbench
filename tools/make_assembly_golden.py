@@ -23,7 +23,7 @@ What the comparison pins and what it does not:
   * Not a claim: neither side models efficiency, molar ratio, ligase fidelity or transformation. "Possible"
     means the sequences fit. The published T4 fidelity matrices (Potapov et al. 2018) are NOT bundled.
 
-Every fragment here is synthetic (seeded RNG inside rea.native.examples_data, or written here), so no
+Every fragment here is synthetic (seeded RNG inside localbench.native.examples_data, or written here), so no
 third-party sequence is redistributed.
 """
 from __future__ import annotations
@@ -41,8 +41,8 @@ from Bio.Restriction import RestrictionBatch          # noqa: E402
 from pydna.assembly2 import gibson_assembly, golden_gate_assembly   # noqa: E402
 from pydna.dseqrecord import Dseqrecord              # noqa: E402
 
-from rea.native import assembly, examples_data       # noqa: E402
-from rea.native import restriction as rx             # noqa: E402
+from localbench.native import assembly, examples_data       # noqa: E402
+from localbench.native import restriction as rx             # noqa: E402
 
 OUT = ROOT / "references" / "golden" / "native" / "assembly_pydna.json"
 
@@ -198,7 +198,7 @@ def main() -> None:
                                     "compared": "assembly count, lengths and rotation-independent hashes"}})
 
     doc = {
-        "schema": "rea-lab.assembly-golden",
+        "schema": "localbench.assembly-golden",
         "schema_version": 1,
         "oracle": {"name": "pydna", "version": pydna.__version__,
                    "call": ("pydna.assembly2.gibson_assembly / golden_gate_assembly "

@@ -1,4 +1,4 @@
-/* REA-Lab yerel envanter görünümü (var/state.db üzerinde).
+/* LocalBench yerel envanter görünümü (var/state.db üzerinde).
    Kayıtlı plazmit, primer, DNA/protein dizileri, dizili artefaktlar ve tamamlanmış iş girdileri:
      GET  /api/inventory                  listeleme, arama (?q=), tür filtresi (?kind=)
      GET  /api/inventory/<id>             kayıtlı öğenin tam dizisi + FASTA
@@ -9,7 +9,7 @@
    Gizlilik: localStorage'a yalnız etkin filtre seçimi yazılır; DNA/primer/protein dizileri asla yazılmaz.
    Tamamı çevrimdışı çalışır, dış ağ isteği yoktur. */
 
-const INV_KEY = "rea-lab-inventory-v1";
+const INV_KEY = "localbench-inventory-v1";
 const INV_KINDS = [
   { id: "all", label: "Tümü" },
   { id: "plasmid", label: "Plazmit" },

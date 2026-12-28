@@ -1,4 +1,4 @@
-/* REA Lab — Living Laboratory UI (vanilla JS, no build step, no network beyond 127.0.0.1).
+/* LocalBench — Living Laboratory UI (vanilla JS, no build step, no network beyond 127.0.0.1).
    One state object, one execution API (/api/jobs) shared by Guided and Expert modes.
    Scientific numbers shown here come from EMBOSS jobs; client-side helpers (seqtools.js) only do
    counting, reverse complement and translation, and are labelled as such. */
@@ -45,22 +45,61 @@ const ICON = {
   trim: ic('<circle cx="4" cy="4.5" r="2" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="4" cy="11.5" r="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.6 5.6 14 12M5.6 10.4 14 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>'),
   tf: ic('<path d="M3 5h9.5M10 2.5 12.5 5 10 7.5M13 11H3.5M6 8.5 3.5 11 6 13.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>'),
   pin: ic('<rect x="2" y="2.5" width="5" height="4.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="9" width="5" height="4.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M7 4.7c3 0 4.5 1.2 4.5 4.3" fill="none" stroke="currentColor" stroke-width="1.2"/>'),
+  map: ic('<circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 2.4v1.8M13.6 8h-1.8M8 13.6v-1.8M2.4 8h1.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>'),
+  pcr: ic('<path d="M2.5 5h11M11 2.8 13.5 5 11 7.2" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.5 11h-11M5 8.8 2.5 11 5 13.2" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>'),
+  mut: ic('<path d="M2.6 13.4l.5-2.2 7.6-7.6 1.7 1.7-7.6 7.6z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M10.7 3.6 12.2 2.1l1.7 1.7-1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>'),
+  pqc: ic('<path d="M2 11.5h12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M4 11.5V8.5M7 11.5V5.5M10 11.5V8.5M13 11.5V6.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>'),
+  codon: ic('<rect x="1.8" y="5.6" width="3.6" height="4.8" rx=".8" fill="none" stroke="currentColor" stroke-width="1.25"/><rect x="6.2" y="5.6" width="3.6" height="4.8" rx=".8" fill="none" stroke="currentColor" stroke-width="1.25"/><rect x="10.6" y="5.6" width="3.6" height="4.8" rx=".8" fill="none" stroke="currentColor" stroke-width="1.25"/>'),
+  blast: ic('<circle cx="7" cy="7" r="4.4" fill="none" stroke="currentColor" stroke-width="1.35"/><path d="M10.3 10.3 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>'),
+  sanger: ic('<path d="M2 12.4 4.4 6.6 6.4 10 8.8 3.6l2 5.4L12.6 6.4 14 8.8" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>'),
 };
 
 /* ---------------------------------------------------------------- state */
-const KEY = "rea-lab-v2";
+const KEY = "localbench-v2";
 function defaults() {
   return { v: 2, mode: "guided", view: "launcher", docs: {}, order: [], active: null, sel: null, caret: 0, anchor: null,
     density: "m", colors: "class", showTracks: true, jobs: [], params: {}, tool: "emboss.pepstats", inspTab: "sel",
     canvas: { open: false, ratio: 0.56, items: [], links: [], pan: { x: 30, y: 64 } }, pane: "wb", resultsAll: false };
 }
-const S = Object.assign(defaults(), (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })());
+/* Privacy rule (README "Gizlilik kuralı"): lasting storage holds view preferences and nothing else.
+   Everything that carries somebody's data stays in memory for this visit only — the documents and their
+   edit history (both hold `seq`), the tool parameters (`native.mutagenesis` takes DNA in `new_bases`),
+   the job list and the canvas items (they name documents). An earlier build wrote the whole state here;
+   those fields are dropped and the record is written back at once, so a sequence left by that build
+   cannot survive this load. tests/test_app_storage.py enforces every line of this. */
+const PREF_KEYS = ["v", "mode", "density", "colors", "showTracks", "tool", "inspTab", "pane", "resultsAll"];
+const PREF_CANVAS = ["open", "ratio", "pan"];
+function prefsOf(st) {
+  const out = {};
+  for (const k of PREF_KEYS) out[k] = st[k];
+  out.canvas = {};
+  for (const k of PREF_CANVAS) out.canvas[k] = st.canvas[k];
+  return out;
+}
+const S = defaults();
+(() => {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* unreadable: defaults */ }
+  if (!saved || typeof saved !== "object" || Array.isArray(saved)) return;
+  let foreign = false;
+  for (const [k, v] of Object.entries(saved)) {
+    if (k === "canvas") {
+      if (!v || typeof v !== "object") { foreign = true; continue; }
+      for (const [ck, cv] of Object.entries(v)) {
+        if (PREF_CANVAS.includes(ck)) S.canvas[ck] = cv; else foreign = true;
+      }
+    } else if (PREF_KEYS.includes(k)) S[k] = v;
+    else foreign = true;                // a document, a parameter or a job from an older build
+  }
+  if (!S.canvas.pan || typeof S.canvas.pan !== "object") S.canvas.pan = defaults().canvas.pan;
+  if (foreign) { try { localStorage.setItem(KEY, JSON.stringify(prefsOf(S))); } catch (e) { /* storage full */ } }
+})();
 let saveT = null, saveWarned = false;
 function save() {
   clearTimeout(saveT);
   saveT = setTimeout(() => {
-    try { localStorage.setItem(KEY, JSON.stringify(S)); }
-    catch (e) { if (!saveWarned) { saveWarned = true; toast("Tarayıcı depolaması dolu: çalışma durumu kaydedilemedi."); } }
+    try { localStorage.setItem(KEY, JSON.stringify(prefsOf(S))); }
+    catch (e) { if (!saveWarned) { saveWarned = true; toast("Tarayıcı depolaması dolu: görünüm tercihleri kaydedilemedi."); } }
   }, 120);
 }
 let TOOLS = [], EXAMPLES = {}, JD = {}, TRACKS = {}, RTAB = {};
@@ -264,28 +303,17 @@ function renderRail() {
   const rail = $("#rail");
   rail.classList.remove("menu-open");
   rail.innerHTML = `
-    <button class="brand" id="go-home" aria-label="REA Lab başlangıç"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#233A40"/><path d="M7 5c0 5 10 9 10 14M17 5c0 5-10 9-10 14" stroke="#75A99F" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M8.6 8.5h6.8M8.6 15.5h6.8" stroke="#8B9AC4" stroke-width="1.6" stroke-linecap="round"/></svg>
-      <b>REA Lab</b><span>Herkes İçin Biyoinformatik</span></button>
+    <button class="brand" id="go-home" aria-label="LocalBench başlangıç"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#233A40"/><path d="M7 5c0 5 10 9 10 14M17 5c0 5-10 9-10 14" stroke="#75A99F" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M8.6 8.5h6.8M8.6 15.5h6.8" stroke="#8B9AC4" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <b>LocalBench</b><span>Herkes İçin Biyoinformatik</span></button>
     <div class="rail-menu" id="rail-menu">
+    <!-- The rail carries places, never tools. A tool acts on the document that is open, so it belongs on the
+         bench next to that document (see instruments()); a workspace that brings its own input is reached
+         from the launcher. Keeping all three in one flat row is what made this bar eighteen items wide. -->
     <nav aria-label="Ana gezinme">
       <button data-nav="launcher" ${S.view === "launcher" ? 'aria-current="page"' : ""}>Başlangıç</button>
-      <button data-nav="workbench" ${S.view === "workbench" && (S.pane !== "cv" || !narrow) ? 'aria-current="page"' : ""} ${d ? "" : "disabled"}>Tezgâh</button>
+      <button data-nav="workbench" ${(S.view === "workbench" && (S.pane !== "cv" || !narrow)) || TOOL_VIEWS.has(S.view) ? 'aria-current="page"' : ""} ${d ? "" : "disabled"}>Tezgâh</button>
       ${cvBtn}
-      ${typeof renderPlasmid === "function" ? `<button data-nav="map" ${S.view === "map" ? 'aria-current="page"' : ""}>Harita</button>` : ""}
-      ${typeof renderCloning === "function" ? `<button data-nav="cloning" ${S.view === "cloning" ? 'aria-current="page"' : ""}>Klonlama</button>` : ""}
-      ${typeof renderNative === "function" ? `<button data-nav="native" ${S.view === "native" ? 'aria-current="page"' : ""}>Yapı & hizalama</button>` : ""}
-      ${typeof renderProtocol === "function" ? `<button data-nav="protocol" ${S.view === "protocol" ? 'aria-current="page"' : ""}>Protokol</button>` : ""}
-      ${typeof renderCompare === "function" ? `<button data-nav="compare" ${S.view === "compare" ? 'aria-current="page"' : ""}>Karşılaştır</button>` : ""}
-      ${typeof renderLabCalc === "function" ? `<button data-nav="calc" ${S.view === "calc" ? 'aria-current="page"' : ""}>Hesaplar</button>` : ""}
       ${typeof renderInventory === "function" ? `<button data-nav="inventory" ${S.view === "inventory" ? 'aria-current="page"' : ""}>Envanter</button>` : ""}
-      ${typeof renderCodon === "function" ? `<button data-nav="codon" ${S.view === "codon" ? 'aria-current="page"' : ""}>Kodon</button>` : ""}
-      ${typeof renderPrimerqc === "function" ? `<button data-nav="primerqc" ${S.view === "primerqc" ? 'aria-current="page"' : ""}>Primer QC</button>` : ""}
-      ${typeof renderMutagenesis === "function" ? `<button data-nav="mutagenesis" ${S.view === "mutagenesis" ? 'aria-current="page"' : ""}>Mutagenez</button>` : ""}
-      ${typeof renderSanger === "function" ? `<button data-nav="sanger" ${S.view === "sanger" ? 'aria-current="page"' : ""}>Sanger</button>` : ""}
-      ${typeof renderAssembly === "function" ? `<button data-nav="assembly" ${S.view === "assembly" ? 'aria-current="page"' : ""}>PCR / Kurgu</button>` : ""}
-      ${typeof renderMsa === "function" ? `<button data-nav="msa" ${S.view === "msa" ? 'aria-current="page"' : ""}>Hizalama</button>` : ""}
-      ${typeof renderBlast === "function" ? `<button data-nav="blast" ${S.view === "blast" ? 'aria-current="page"' : ""}>BLAST</button>` : ""}
-      ${typeof renderAccession === "function" ? `<button data-nav="accession" ${S.view === "accession" ? 'aria-current="page"' : ""}>Accession</button>` : ""}
     </nav>
     ${opts ? `<select class="doc-switch hide-s" id="doc-switch" aria-label="Etkin belge">${opts}</select>` : ""}
     <span class="grow"></span>
@@ -371,7 +399,7 @@ function launcher() {
   const ex = Object.entries(EXAMPLES).filter(([, e]) => e.starter).map(([k, e]) => [k, e.label, exSub(e)]);
   return `<div class="hero" id="hero">
     <div class="hero-in">
-      <div class="hero-mark">${LOGO}<span>REA Lab</span></div>
+      <div class="hero-mark">${LOGO}<span>LocalBench</span></div>
       <h1>Bugün neyi keşfetmek istersin?</h1>
       <p class="hero-sub"><b>Herkes İçin Biyoinformatik.</b> Bir protein ya da DNA dizisi bırak — dizin tezgâhın ortasına yerleşir, araçlar doğrudan onun üzerinde çalışır.</p>
       <div class="composer" id="composer">
@@ -392,6 +420,18 @@ function launcher() {
       ${typeof openNative === "function" ? `<div class="starters"><span class="muted">yapı ve hizalama araçları</span>
         <button class="pill" data-native="native.superpose">Yapı süperpozisyonu <span>iki PDB/mmCIF · RMSD</span></button>
         <button class="pill" data-native="native.conservation">Protein korunumu <span>hizalı FASTA · AMAS</span></button></div>` : ""}
+      ${(() => {
+        /* Workspaces, not instruments: each one takes the input it is given on its own screen rather than
+           acting on the document that happens to be open, so none of them belongs on the bench. Written out
+           one by one, in the file's own idiom, so the markup stays greppable. */
+        const ws = [
+          typeof renderCloning === "function" ? `<button class="pill" data-nav="cloning">Kes-yapıştır klonlama <span>vektör + insert · enzim seçimi</span></button>` : "",
+          typeof renderCompare === "function" ? `<button class="pill" data-nav="compare">Karşılaştır <span>iki sonucu yan yana koy</span></button>` : "",
+          typeof renderAccession === "function" ? `<button class="pill" data-nav="accession">Accession denetimi <span>kayıt kimliklerini doğrula</span></button>` : "",
+          typeof renderLabCalc === "function" ? `<button class="pill" data-nav="calc">Laboratuvar hesapları <span>molarite · seyreltme · karışım</span></button>` : "",
+        ].join("");
+        return ws ? `<div class="starters"><span class="muted">kendi girdisiyle çalışan alanlar</span>${ws}</div>` : "";
+      })()}
       ${typeof openProtocol === "function" ? `<div class="starters"><span class="muted">adım adım protokol</span>
         <button class="pill" data-protocol="pack">Uygulamayı sına <span>kayıtlı değerlerle karşılaştırmalı koşu</span></button>
         <button class="pill" data-protocol="text">Aynı adımları kendi dizimde koştur <span>aynı motor · karşılaştırma yok</span></button></div>` : ""}
@@ -505,15 +545,38 @@ function renderHead() {
   $("#pin-doc").onclick = e => pinSeq(null, e.currentTarget);
   $("#dl-fasta").onclick = () => download(`${d.name}_v${d.ver}.fasta`, fastaOf(d, null), "text/plain");
 }
+/* Views a bench tool opens. They are not places of their own: you are still working on the document that is
+   open, with one instrument in focus, so the rail keeps "Tezgâh" marked while you are in one and clicking it
+   brings the sequence back. Kept beside instruments() because the two must name the same views;
+   tests/test_bench_layout.py fails if they drift apart. */
+const TOOL_VIEWS = new Set(["map", "assembly", "mutagenesis", "primerqc", "codon", "sanger", "msa", "blast"]);
+
+/* The bench carries every tool that acts on the document that is open, and only those: a tool whose `off`
+   is set never reaches the toolbar (see renderEdBar), so a protein document shows no plasmid map and a DNA
+   document shows no pepstats. Tools that bring their own input instead — restriction-ligation cloning, the
+   structure/conservation pair, the accession audit, the lab calculators — are not instruments; they are
+   workspaces and live on the launcher. `has()` keeps a tool out of the toolbar when its panel was not
+   loaded, which is how the app already guards every optional view. */
 function instruments(d) {
-  const prot = d.type === "protein", noProt = "Protein aracı — DNA için desteklenmiyor";
+  const prot = d.type === "protein", dna = d.type === "dna";
+  const noProt = "Protein aracı — DNA için desteklenmiyor", noDna = "DNA aracı — protein için desteklenmiyor";
+  // A panel that was not loaded is not a tool: say so instead of offering a button that does nothing.
+  const panel = (fn, why) => (typeof window[fn] === "function" ? null : why);
   return [
     { id: "prof", icon: ICON.prof, label: "Profil", k: "", off: prot ? null : noProt, tip: "Fizikokimyasal profil (pepstats)", run: () => runAnalysis("emboss.pepstats", S.sel) },
     { id: "pi", icon: ICON.pi, label: "pI", k: "", off: prot ? null : noProt, tip: "İzoelektrik nokta (iep)", run: () => runAnalysis("emboss.iep", S.sel) },
     { id: "scan", icon: ICON.scan, label: "Tara", k: "S", off: prot ? null : noProt, tip: "Hidropati ve kalıntı sınıfları (pepinfo)", run: () => startOp("scan", !S.sel) },
-    { id: "align", icon: ICON.align, label: "Hizala", k: "A", tip: "Başka bir diziyle hizala (needle / water)", run: () => startOp("align", !S.sel) },
-    { id: "trim", icon: ICON.trim, label: "Kırp", k: "T", tip: "Uçlardan ya da seçimden kırp — canlı önizleme", run: () => startOp("slice") },
+    { id: "map", icon: ICON.map, label: "Harita", k: "", off: panel("renderPlasmid", "Harita paneli yüklenmedi") || (dna ? null : noDna), tip: "Plazmit haritası, restriksiyon bölgeleri ve sanal jel", run: () => nav("map") },
+    { id: "pcr", icon: ICON.pcr, label: "PCR / Kurgu", k: "", off: panel("renderAssembly", "Kurgu paneli yüklenmedi") || (dna ? null : noDna), tip: "In-siliko PCR, Gibson ve Golden Gate", run: () => nav("assembly") },
+    { id: "mut", icon: ICON.mut, label: "Mutagenez", k: "", off: panel("renderMutagenesis", "Mutagenez paneli yüklenmedi") || (dna ? null : noDna), tip: "Bölgeye yönelik mutagenez ve primer tasarımı", run: () => nav("mutagenesis") },
+    { id: "pqc", icon: ICON.pqc, label: "Primer QC", k: "", off: panel("renderPrimerqc", "Primer QC paneli yüklenmedi") || (dna ? null : noDna), tip: "Saç tokası, dimer ve Tm denetimi", run: () => nav("primerqc") },
+    { id: "codon", icon: ICON.codon, label: "Kodon", k: "", off: panel("renderCodon", "Kodon paneli yüklenmedi") || (dna ? null : noDna), tip: "Konağa göre kodon optimizasyonu", run: () => nav("codon") },
+    { id: "sanger", icon: ICON.sanger, label: "Sanger", k: "", off: panel("renderSanger", "Sanger paneli yüklenmedi") || (dna ? null : noDna), tip: ".ab1 izini oku ve bu diziyle karşılaştır", run: () => nav("sanger") },
+    { id: "align", icon: ICON.align, label: "İkili hizala", k: "A", tip: "Başka bir diziyle hizala (needle / water)", run: () => startOp("align", !S.sel) },
+    { id: "msa", icon: ICON.align, label: "Çoklu hizala", k: "", off: panel("renderMsa", "Hizalama paneli yüklenmedi"), tip: "Çoklu dizi hizalaması ve korunum", run: () => nav("msa") },
+    { id: "blast", icon: ICON.blast, label: "BLAST", k: "", off: panel("renderBlast", "BLAST paneli yüklenmedi"), tip: "Yerel BLAST araması", run: () => nav("blast") },
     { id: "tf", icon: ICON.tf, label: "Dönüştür", k: "X", off: prot ? "Ters tamamlayıcı / çeviri yalnızca DNA içindir" : null, tip: "Ters tamamlayıcı / çeviri", run: () => startOp("transform", !S.sel) },
+    { id: "trim", icon: ICON.trim, label: "Kırp", k: "T", tip: "Uçlardan ya da seçimden kırp — canlı önizleme", run: () => startOp("slice") },
     { id: "pin", icon: ICON.pin, label: "Kanvas", k: "P", tip: "Hedefi Araştırma Kanvası'na ekle", run: () => pinSeq(S.sel) },
   ];
 }
@@ -521,7 +584,7 @@ function renderEdBar() {
   const d = doc(), el = $("#edbar"); if (!el) return;
   const X = S.mode === "expert";
   const trOk = !!tracksFor(d);
-  const ins = instruments(d).filter(i => !(X && i.off));
+  const ins = instruments(d).filter(i => !i.off);   // the bench shows what applies now, in both modes
   el.innerHTML = `
     <div class="instr" role="toolbar" aria-label="Araçlar">${ins.map(i => `<button class="ins" data-ins="${i.id}" ${i.off ? `aria-disabled="true"` : ""} title="${esc(i.off ? "Desteklenmiyor: " + i.off : i.tip + (i.k ? ` (${i.k})` : ""))}">${i.icon}<span>${esc(i.label)}</span>${X && i.k ? `<kbd>${i.k}</kbd>` : ""}</button>`).join("")}</div>
     <span class="target" id="target"></span>
@@ -1624,4 +1687,4 @@ async function init() {
   for (const d of Object.values(S.docs)) if (d.trackJob) { const ref = S.jobs.find(j => j.id === d.trackJob.jobId); if (ref && JD[ref.id]?.status === "done") buildTracks(ref); }
   render(); poll();
 }
-init().catch(e => { $("#shell").innerHTML = `<div style="padding:30px" class="err">REA Lab sunucusuna ulaşılamadı: ${esc(e.message)}</div>`; });
+init().catch(e => { $("#shell").innerHTML = `<div style="padding:30px" class="err">LocalBench sunucusuna ulaşılamadı: ${esc(e.message)}</div>`; });

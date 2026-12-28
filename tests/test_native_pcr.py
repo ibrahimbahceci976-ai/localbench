@@ -19,10 +19,10 @@ import json
 
 import pytest
 
-from rea import crosscheck, evidence
-from rea.fsutil import ROOT
-from rea.native import examples_data, pcr
-from rea.native.base import ToolError
+from localbench import crosscheck, evidence
+from localbench.fsutil import ROOT
+from localbench.native import examples_data, pcr
+from localbench.native.base import ToolError
 
 GOLDEN = ROOT / "references" / "golden" / "native" / "pcr_pydna.json"
 BASE = {"template_circular": False, "min_anneal": 15, "max_product": 10000}
@@ -305,7 +305,7 @@ def test_the_result_carries_the_documented_keys_files_table_and_evidence(vector)
 
 def test_the_spec_declares_the_golden_and_the_honest_status():
     spec = pcr.TOOL.spec
-    assert spec.id == "native.pcr" and spec.backend == "python:rea.native.pcr"
+    assert spec.id == "native.pcr" and spec.backend == "python:localbench.native.pcr"
     assert {p.name for p in spec.params} == {"template", "primers", "template_circular", "min_anneal",
                                             "max_product", "na_mm", "dnac1_nm", "dnac2_nm"}
     assert (ROOT / pcr.TOOL.validation["golden"]).exists()
@@ -333,7 +333,7 @@ def test_the_frozen_pydna_golden_still_describes_this_engine():
     answer. pydna is not imported: the recorded oracle numbers are the comparison, which is what makes this
     test meaningful on a machine without pydna."""
     doc = json.loads(GOLDEN.read_text(encoding="utf-8"))
-    assert doc["schema"] == "rea-lab.pcr-golden" and doc["schema_version"] == 1
+    assert doc["schema"] == "localbench.pcr-golden" and doc["schema_version"] == 1
     assert doc["oracle"]["name"] == "pydna" and doc["summary"]["disagreements"] == []
     assert doc["summary"]["cases"] == len(doc["cases"]) >= 7
     assert doc["summary"]["engine_version"] == pcr.TOOL.spec.version

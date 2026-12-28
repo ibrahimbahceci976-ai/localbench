@@ -1,5 +1,5 @@
 {
- "schema": "rea-lab.examples",
+ "schema": "localbench.examples",
  "schema_version": "1.0.0",
  "note": "Örnek veri kataloğu. Yeni örnek eklemek için: dosyayı examples/ altına koy, buraya bir kayıt ekle. Motor, sunucu ve arayüzde başka hiçbir yer değişmez. Dosyalar tools/make_examples.py tarafından üretilir; beklenen değerler examples/EXPECTED.json içindedir.",
  "examples": [

@@ -3,7 +3,7 @@
 `sources/emboss/` is git-ignored, so a fresh clone, a second machine or the portable build has only the
 committed spec cache in `library/registry/`. Before the fix `Catalog._build` hashed the missing .acd file,
 so `Catalog.all()` raised FileNotFoundError, `GET /api/tools` answered 500 and the whole UI — including the
-file preview, which needs no EMBOSS at all — refused to start with "REA Lab sunucusuna ulaşılamadı".
+file preview, which needs no EMBOSS at all — refused to start with "LocalBench sunucusuna ulaşılamadı".
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import urllib.request
 
 import pytest
 
-from rea.registry import catalog as C
+from localbench.registry import catalog as C
 
 
 @pytest.fixture

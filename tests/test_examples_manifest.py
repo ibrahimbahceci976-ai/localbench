@@ -1,4 +1,4 @@
-"""examples/manifest.json: the one catalogue of example data sets (rea.examples).
+"""examples/manifest.json: the one catalogue of example data sets (localbench.examples).
 
 Adding an example must stay a two-step job (file + one manifest record), so these tests check the
 manifest against the files on disk instead of against a list repeated here.
@@ -9,8 +9,8 @@ import json
 
 import pytest
 
-from rea import examples as ex
-from rea import seqio
+from localbench import examples as ex
+from localbench import seqio
 
 CAT = ex.load()
 # the interface opens these three by name (app.js launcher and the "add a sequence" menu); renaming one

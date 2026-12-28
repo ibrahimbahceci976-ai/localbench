@@ -9,14 +9,14 @@ import urllib.request
 
 import pytest
 
-from rea import evidence
-from rea.jobs import JobManager
-from rea.native import examples_data, registry
-from rea.native.base import RESULT_SCHEMA, NativeTool, ToolError
-from rea.registry.catalog import Catalog
-from rea.registry.schema import INPUT_TYPES
-from rea.scheduler import ResourceExhausted, ResourceGate
-from rea.state import State
+from localbench import evidence
+from localbench.jobs import JobManager
+from localbench.native import examples_data, registry
+from localbench.native.base import RESULT_SCHEMA, NativeTool, ToolError
+from localbench.registry.catalog import Catalog
+from localbench.registry.schema import INPUT_TYPES
+from localbench.scheduler import ResourceExhausted, ResourceGate
+from localbench.state import State
 
 EX = examples_data.structure_examples()
 
@@ -38,7 +38,7 @@ def test_registry_and_catalogue():
     assert [s.id for s in c.all()] == ["emboss.pepstats", "emboss.iep", "emboss.pepinfo", "emboss.needle",
                                        "emboss.water"]           # EMBOSS list (current UI) unchanged
     assert [s.id for s in c.native()] == registry.ids()
-    assert c.get("native.superpose").backend == "python:rea.native.superpose"
+    assert c.get("native.superpose").backend == "python:localbench.native.superpose"
     d = registry.describe("native.conservation")
     assert d["validation"]["oracle"].startswith("Jalview") and d["references"] and d["interface"]["inputs"] == ["alignment"]
     with pytest.raises(KeyError):

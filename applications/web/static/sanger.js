@@ -1,4 +1,4 @@
-/* REA-Lab — offline Sanger (.ab1) trace reading view ("Sanger").
+/* LocalBench — offline Sanger (.ab1) trace reading view ("Sanger").
 
    Who computes what:
      - The ABIF file is parsed, quality-trimmed (Mott), oriented, aligned against the reference and compared
@@ -15,7 +15,7 @@
    sgPeakProfile, sgChromatogram, sgBase64FromBytes, sangerCommands) are tested in node:
    tests/test_sanger_panel.py. */
 
-const SG_KEY = "rea-lab-sanger-v1";
+const SG_KEY = "localbench-sanger-v1";
 const SG_SETTING_KEYS = ["orientation", "trim_cutoff", "trim_min_len", "min_variant_qv",
                          "secondary_peak_ratio", "match", "mismatch", "gap_open", "gap_extend"];
 const SG_MAX_TRACE_BYTES = 8000000;       // mirrors sanger.MAX_TRACE_BYTES
@@ -90,6 +90,8 @@ const SG = Object.assign({
 const SGX = {
   busy: false,
   saving: false,
+  ev: null,      // the run's evidence record, shown inline by verifStrip()
+  evErr: null,
   runSeq: 0,
   err: null,
   res: null,
@@ -235,7 +237,7 @@ function sgSummary(res) {
   if (!res) return "";
   const t = res.trace || {}, q = res.quality || {}, tr = res.trim || {}, rd = res.read || {};
   const lines = [
-    `REA-Lab — Sanger iz okuması: ${t.sample || "örnek adı yok"} (${t.model || "cihaz bilinmiyor"})`,
+    `LocalBench — Sanger iz okuması: ${t.sample || "örnek adı yok"} (${t.model || "cihaz bilinmiyor"})`,
     `Dosya: ${sgBytes(t.bytes)}, ABIF ${t.abif_version}, ${t.points} nokta, sha256 ${(t.sha256 || "").slice(0, 16)}…`,
     `Kalite: ortalama Q${sgNum(q.mean_qv, 2)}, medyan Q${sgNum(q.median_qv, 0)}, Q20 %${sgNum(q.q20_percent, 1)}, Q30 %${sgNum(q.q30_percent, 1)}`,
     `Kırpma (Mott, kesme ${sgNum(tr.cutoff)}): ${tr.start}–${tr.end} (${tr.length_nt} nt), pencere ortalaması Q${sgNum(tr.mean_qv, 2)}`,
@@ -388,7 +390,7 @@ async function sgReadFile(file) {
     SGX.traceName = file.name || "iz.ab1";
     SGX.traceBytes = bytes.length;
     SGX.traceDemo = false;
-    SGX.res = null; SGX.job = null; SGX.key = ""; SGX.win = 0;
+    SGX.res = null; SGX.ev = null; SGX.evErr = null; SGX.job = null; SGX.key = ""; SGX.win = 0;
     SGX.runSeq += 1;
   } catch (e) {
     SGX.err = { field: "trace", message: "Dosya okunamadı: " + (e.message || e) };
@@ -413,7 +415,7 @@ async function sgLoadExample(which) {
     SGX.reference = ex.inputs.reference || "";
     SGX.refName = ex.inputs.reference ? "sentetik referans (DEMO)" : "";
     if (ex.params) for (const k of SG_SETTING_KEYS) if (k in ex.params) SG[k] = ex.params[k];
-    SGX.res = null; SGX.job = null; SGX.key = ""; SGX.win = 0; SGX.err = null;
+    SGX.res = null; SGX.ev = null; SGX.evErr = null; SGX.job = null; SGX.key = ""; SGX.win = 0; SGX.err = null;
     SGX.runSeq += 1;
     sgSave();
     toast("Sentetik iz yüklendi. Yapay veri; biyolojik sonuç değildir.");
@@ -447,7 +449,7 @@ function sgPullWorkbench() {
   if (!d || d.type !== "dna" || !(d.seq || "").length) { toast("Tezgâhta uygun DNA belgesi yok."); return; }
   SGX.reference = `>${(d.name || "referans").replace(/\s+/g, "_")}\n${d.seq}`;
   SGX.refName = "tezgâh: " + (d.name || "referans");
-  SGX.res = null; SGX.job = null; SGX.key = "";
+  SGX.res = null; SGX.ev = null; SGX.evErr = null; SGX.job = null; SGX.key = "";
   if (S.view === "sanger") renderSanger();
 }
 
@@ -460,7 +462,7 @@ async function sgPullInventory(id) {
     if (!fasta) { toast("Kayıtta dizi yok."); return; }
     SGX.reference = fasta;
     SGX.refName = "envanter: " + name;
-    SGX.res = null; SGX.job = null; SGX.key = "";
+    SGX.res = null; SGX.ev = null; SGX.evErr = null; SGX.job = null; SGX.key = "";
   } catch (e) {
     toast("Envanterden okunamadı: " + (e.message || e));
   } finally {
@@ -508,13 +510,15 @@ async function sgRun() {
       );
     }
     SGX.res = j.results;
+    SGX.ev = j.evidence || null;
+    SGX.evErr = j.evidence_error || null;
     SGX.job = j.id;
     SGX.key = sgCurrentKey();
     SGX.win = 0;
     SGX.err = null;
   } catch (e) {
     if (seq !== SGX.runSeq) return;
-    SGX.res = null;
+    SGX.res = null; SGX.ev = null; SGX.evErr = null;
     SGX.job = null;
     SGX.key = "";
     SGX.err = { message: e.message || String(e), field: e.field || null };
@@ -642,6 +646,8 @@ function renderSanger() {
         </div>
       </div>
 
+      ${verifStrip(SGX.job, SGX.ev, SGX.evErr)}
+
       ${(r.advisories || []).length ? `<div class="warns" role="status"><ul class="pm-lims">
         ${r.advisories.map(a => `<li>${sgEsc(a)}</li>`).join("")}</ul></div>` : ""}
       ${(r.file_warnings || []).length ? `<div class="warns" role="note"><b>Dosya notları:</b><ul class="pm-lims">
@@ -749,7 +755,6 @@ function renderSanger() {
         <a class="btn ghost sm" href="/api/jobs/${sgEsc(encodeURIComponent(SGX.job || ""))}/file/alignment.txt" download>Hizalama ve farklar (TXT)</a>
         <a class="btn ghost sm" href="/api/jobs/${sgEsc(encodeURIComponent(SGX.job || ""))}/export/csv" download>Fark tablosu (CSV)</a>
         <a class="btn ghost sm" href="/api/jobs/${sgEsc(encodeURIComponent(SGX.job || ""))}/export/json" download>Sonuç (JSON)</a>
-        <a class="btn ghost sm" href="/api/jobs/${sgEsc(encodeURIComponent(SGX.job || ""))}/evidence" download>Kanıt kaydı</a>
         <a class="btn ghost sm" href="/api/jobs/${sgEsc(encodeURIComponent(SGX.job || ""))}/report" target="_blank" rel="noopener">Koşu raporu</a>
         <span class="muted mono">iş ${sgEsc(SGX.job)}</span>
       </div>`;
@@ -873,7 +878,7 @@ function renderSanger() {
   });
   on("#sg-clear", "onclick", () => {
     SGX.trace = ""; SGX.traceName = ""; SGX.traceBytes = 0; SGX.traceDemo = false;
-    SGX.res = null; SGX.job = null; SGX.key = ""; SGX.err = null; SGX.runSeq += 1;
+    SGX.res = null; SGX.ev = null; SGX.evErr = null; SGX.job = null; SGX.key = ""; SGX.err = null; SGX.runSeq += 1;
     renderSanger();
   });
   on("#sg-ex", "onclick", () => sgLoadExample("reference"));

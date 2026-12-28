@@ -89,7 +89,7 @@ def post_json(base_url, path, body):
 
 
 def _msa_result(which="protein"):
-    from rea.native import examples_data, msa
+    from localbench.native import examples_data, msa
     text = examples_data.msa_protein_fasta() if which == "protein" else examples_data.msa_dna_fasta()
     params = {"seq_type": "auto"} if which == "protein" else {"seq_type": "dna", "match": 5, "mismatch": -4,
                                                               "gap_open": -10, "gap_extend": -1}
@@ -109,7 +109,7 @@ def test_msa_module_is_served_in_static_and_loaded_before_app(base):
 
 
 def test_panel_aligns_nothing_itself_and_cites_verified_sources():
-    from rea import evidence
+    from localbench import evidence
     js = (STATIC / "msa.js").read_text(encoding="utf-8")
     assert 'tool: "native.msa"' in js and 'fetch("/api/jobs"' in js
     assert "/api/native/examples" in js and "/api/inventory" in js
@@ -131,8 +131,8 @@ def test_panel_aligns_nothing_itself_and_cites_verified_sources():
 
 @needs_node
 def test_the_panel_publishes_one_limit_per_engine_limitation():
-    from rea import evidence
-    from rea.native import msa
+    from localbench import evidence
+    from localbench.native import msa
     out = run_js("out.limits = MS_LIMITS.slice(); out.refs = MS_REFS.slice();")["out"]
     assert len(out["limits"]) == len(evidence.NATIVE_LIMITATIONS["native.msa"]) == 6
     joined = " ".join(out["limits"])
@@ -149,7 +149,13 @@ def test_the_panel_publishes_one_limit_per_engine_limitation():
 def test_msa_view_is_routed_styled_and_wired_to_inventory():
     app = (STATIC / "app.js").read_text(encoding="utf-8")
     assert 'S.view === "msa" && typeof renderMsa === "function"' in app
-    assert 'data-nav="msa"' in app and ">Hizalama<" in app
+    # Reached from the bench, not from the rail: this tool acts on the document that is open, so it is
+    # listed by instruments() and its button carries data-ins, not data-nav. Still one click, and the
+    # route itself is unchanged.
+    assert 'id: "msa"' in app and 'nav("msa")' in app and 'where === "msa"' in app
+    # "Hizalama" alone was ambiguous: the bench also carries pairwise needle/water. The two are now named
+    # apart, and neither may quietly take the other's label back.
+    assert 'label: "Çoklu hizala"' in app and 'label: "İkili hizala"' in app
     assert 'else if (where === "msa")' in app
     assert 'typeof msaCommands === "function" ? msaCommands() : []' in app
     css = (STATIC / "app.css").read_text(encoding="utf-8")
@@ -162,7 +168,7 @@ def test_msa_view_is_routed_styled_and_wired_to_inventory():
 
 @needs_node
 def test_js_limits_mirror_the_engine_limits():
-    from rea.native import msa
+    from localbench.native import msa
     data = run_js("""
       out.limits = {minSeq: MS_MIN_SEQ, maxSeq: MS_MAX_SEQ, maxLen: MS_MAX_LEN,
                     maxCells: MS_MAX_CELLS, maxTotal: MS_MAX_TOTAL_CELLS};
@@ -186,7 +192,7 @@ def test_js_limits_mirror_the_engine_limits():
 
 @needs_node
 def test_pasted_text_becomes_fasta_the_engine_parses_the_same_way():
-    from rea.native import msa
+    from localbench.native import msa
     data = run_js("""
       out.bare = msFasta("ACGTACGTAC\\nACGTACGTAG\\n");
       out.header = msFasta(">a desc burada\\nACGT\\nACGT\\n>b ikinci kayit\\nACGTACGA\\n");
@@ -214,8 +220,8 @@ def test_pasted_text_becomes_fasta_the_engine_parses_the_same_way():
 @needs_node
 def test_js_validators_mirror_the_engine_refusals():
     """Every refusal the browser shows must be one the engine would also make, and with the same field."""
-    from rea.native import msa
-    from rea.native.base import ToolError
+    from localbench.native import msa
+    from localbench.native.base import ToolError
     good = ">a\nMKTAYIAKQRQISFVKSH\n>b\nMKTAYIAKQRQISFVKSY\n"
     cases = [
         ("boş", {"sequences": ""}, "sequences"),
@@ -279,7 +285,7 @@ def test_an_oversized_set_is_refused_in_the_browser_before_a_job_is_posted():
 def test_the_panel_body_is_exactly_what_the_engine_accepts(base):
     """The params the browser validator produces are posted unchanged and must run: a key the engine does
     not know is rejected by /api/jobs, so this catches a drift between panel and spec."""
-    from rea.native import examples_data
+    from localbench.native import examples_data
     data = run_js("""
       out.v = msValidateParams(Object.assign({}, MS, {sequences: DATA.seqs, distance: "alignment"}));
     """, data={"seqs": examples_data.msa_protein_fasta()})
@@ -340,7 +346,7 @@ def test_result_formatting_uses_only_engine_numbers():
 
 @needs_node
 def test_every_risk_the_engine_raises_is_shown_with_its_own_sentence():
-    from rea.native import examples_data, msa
+    from localbench.native import examples_data, msa
     prot = examples_data.msa_protein_family()
     text = "".join(f">{n}\n{s}\n" for n, s in prot[:2]) + f">{prot[2][0]}_yarim\n{prot[2][1][:60]}\n"
     res = msa.TOOL.run({"seq_type": "auto"}, {"sequences": text})
@@ -401,7 +407,7 @@ def test_only_alignment_preferences_reach_local_storage():
 
 @needs_node
 def test_settings_are_read_back_through_the_same_whitelist():
-    seed = {"rea-lab-msa-v1": json.dumps({"matrix": "BLOSUM45", "distance": "alignment", "block": 100,
+    seed = {"localbench-msa-v1": json.dumps({"matrix": "BLOSUM45", "distance": "alignment", "block": 100,
                                           "sequences": ">kacak\nACGTACGTACGT", "nonsense": 1})}
     data = run_js("out.ms = {matrix: MS.matrix, distance: MS.distance, block: MS.block, "
                   "sequences: MS.sequences, nonsense: MS.nonsense === undefined ? null : MS.nonsense};",
@@ -431,7 +437,7 @@ def test_a_second_submit_is_ignored_while_a_job_runs():
 
 @needs_node
 def test_the_run_key_changes_with_every_parameter_the_engine_reads():
-    from rea.native import examples_data
+    from localbench.native import examples_data
     data = run_js("""
       MS.sequences = DATA.seqs;
       out.base = msCurrentKey();
@@ -472,7 +478,7 @@ def test_the_alignment_is_handed_to_the_conservation_tool_without_being_touched(
       out.alignment = NT.inputs["native.conservation"].alignment;
       out.keptWindow = NT.inputs["native.conservation"].window;
       out.saved = saved;
-      out.store = JSON.stringify(localStorage.getItem("rea-lab-native-v1"));
+      out.store = JSON.stringify(localStorage.getItem("localbench-native-v1"));
       MSX.res = null;
       msSendToConservation();
       out.toasts = globalThis.__toasts || [];
@@ -520,3 +526,54 @@ def test_the_command_palette_offers_the_view_and_says_why_an_entry_is_off():
     offs = [c["off"] for c in cmds if c["off"]]
     assert len(offs) == 2                                  # no workbench document, no result yet
     assert any("tezgâh" in o for o in offs) and any("hizalama yok" in o for o in offs)
+
+
+# ------------------------------------------------- privacy: the native panel keeps inputs out of storage
+NT_SECRET = ">hasta_ornegi_12345 gizli klinik dizi\nMKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQ\n>b\nMKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQ\n"
+
+
+@needs_node
+def test_the_native_panel_writes_no_input_text_to_lasting_storage():
+    """Alignments and structures are somebody's data: only the tool choice and its parameters are kept."""
+    res = run_js(f"""
+      NT.tool = "native.conservation";
+      NT.params["native.conservation"] = {{ window: 20 }};
+      NT.inputs["native.conservation"] = {{ alignment: {json.dumps(NT_SECRET)} }};
+      NT.names["native.conservation"] = {{ alignment: "hasta_ornegi_12345.fasta" }};
+      NT.jobs = [{{ id: "job-7", tool: "native.conservation", name: "hasta_ornegi_12345.fasta" }}];
+      ntSave();
+      out.raw = localStorage.getItem("localbench-native-v1");
+      out.memory = NT.inputs["native.conservation"].alignment;
+    """, files=("nativetools.js",))
+    o = res["out"]
+    assert o["memory"] == NT_SECRET                       # still usable for this visit
+    raw = o["raw"]
+    assert raw is not None
+    assert "MKTAYIAKQRQ" not in raw                        # no sequence
+    assert "hasta_ornegi_12345" not in raw                 # no input name either
+    assert "job-7" not in raw
+    stored = json.loads(raw)
+    assert set(stored) == {"tool", "params"}
+    assert stored["tool"] == "native.conservation"
+    assert stored["params"]["native.conservation"]["window"] == 20   # parameters do survive
+    assert "MKTAYIAKQRQ" not in json.dumps(res["store"])
+
+
+@needs_node
+def test_input_text_left_by_an_older_build_is_removed_from_storage_on_load():
+    """Older builds stored up to 1.5 M characters of input text here; loading must delete it."""
+    legacy = {"tool": "native.conservation", "params": {"native.conservation": {"window": 20}},
+              "inputs": {"native.conservation": {"alignment": NT_SECRET}},
+              "names": {"native.conservation": {"alignment": "hasta_ornegi_12345.fasta"}},
+              "jobs": [{"id": "job-7"}], "current": {"native.conservation": "job-7"}}
+    res = run_js(
+        'out.raw = localStorage.getItem("localbench-native-v1");'
+        'out.inputs = JSON.stringify(NT.inputs); out.tool = NT.tool;',
+        seed_local={"localbench-native-v1": json.dumps(legacy)}, files=("nativetools.js",),
+    )
+    o = res["out"]
+    assert "MKTAYIAKQRQ" not in o["raw"] and "hasta_ornegi_12345" not in o["raw"]
+    assert set(json.loads(o["raw"])) == {"tool", "params"}
+    assert o["tool"] == "native.conservation"             # the preference survived the purge
+    assert o["inputs"] == "{}"                            # and the text was not loaded into memory
+    assert "MKTAYIAKQRQ" not in json.dumps(res["store"])

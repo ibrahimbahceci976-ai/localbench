@@ -23,7 +23,7 @@ references/emboss-6.6.0/
 references/emboss-build/
 references/emboss-xcheck/
 vendor/*.zip
-# NCBI BLAST+ kamu malıdır ama REA-Lab ile dağıtılmaz: native.blast'ın baktığı yerel kurulum yolu
+# NCBI BLAST+ kamu malıdır ama LocalBench ile dağıtılmaz: native.blast'ın baktığı yerel kurulum yolu
 # (alternatifi REA_BLAST_PREFIX ortam değişkeni). İkili dosyalar depoya girmez.
 references/ncbi-blast/
 
@@ -32,7 +32,7 @@ references/ncbi-blast/
 # İnsan tarafından okunan kopyası library/FINDINGS.md, yedeği tools/backup.py ile alınır.
 # var/ git'in hiç izlemediği bir yol: dal değiştirince veri tabanı ezilmesin diye DB buraya taşındı
 # (git, yok sayılan ama başka dalda izlenen dosyayı uyarmadan ezer). research/state.db eski konum,
-# eski dallarda hâlâ izleniyor; ilk açılışta var/state.db'ye kopyalanır (engine/rea/state.py).
+# eski dallarda hâlâ izleniyor; ilk açılışta var/state.db'ye kopyalanır (engine/localbench/state.py).
 var/
 research/state.db
 research/state.db-wal

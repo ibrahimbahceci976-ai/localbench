@@ -1,17 +1,17 @@
 {
-  "name": "REA-Lab",
+  "name": "LocalBench",
   "vision": "Herkes İçin Biyoinformatik — Bioinformatics for Everyone",
   "created": "2026-11-18",
   "platform": {"os": "Windows 10 Pro 19045", "cpu": "Intel i7-4702HQ (4C/8T)", "ram_gb": 16, "gpu_used": false},
   "python": "3.11.9 (project venv .venv, runtime: standard library only; dev: pytest)",
   "components": {
-    "source_manager": "engine/rea/sources.py",
-    "research_engine": "engine/rea/research/ (abliteration.py, bundle.py)",
+    "source_manager": "engine/localbench/sources.py",
+    "research_engine": "engine/localbench/research/ (abliteration.py, bundle.py)",
     "validation_engine": "validation/, tests/",
-    "tool_registry": "engine/rea/registry/ (schema.py, acd.py, galaxy.py, catalog.py) -> library/registry/",
-    "application_engine": "engine/rea/jobs.py + engine/rea/backends/emboss.py",
+    "tool_registry": "engine/localbench/registry/ (schema.py, acd.py, galaxy.py, catalog.py) -> library/registry/",
+    "application_engine": "engine/localbench/jobs.py + engine/localbench/backends/emboss.py",
     "research_library": "library/, var/state.db",
-    "checkpoint_manager": "engine/rea/checkpoint.py, checkpoints/, PROJECT_STATUS.md",
+    "checkpoint_manager": "engine/localbench/checkpoint.py, checkpoints/, PROJECT_STATUS.md",
     "user_interface": "applications/web/ (Guided + Expert, one API)"
   },
   "tools": ["emboss.pepstats", "emboss.iep", "emboss.pepinfo", "emboss.needle", "emboss.water"],

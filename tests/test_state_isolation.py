@@ -14,7 +14,7 @@ import sys
 
 import pytest
 
-from rea.state import DB_PATH, LEGACY_DB_PATH, State, adopt_legacy_db, default_db_path
+from localbench.state import DB_PATH, LEGACY_DB_PATH, State, adopt_legacy_db, default_db_path
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -96,8 +96,8 @@ def test_a_fresh_state_at_the_default_path_adopts_the_legacy_file(tmp_path, monk
     legacy, new = tmp_path / "research" / "state.db", tmp_path / "var" / "state.db"
     _legacy_db(legacy, "older row")
     monkeypatch.delenv("REA_STATE_DB", raising=False)
-    monkeypatch.setattr("rea.state.DB_PATH", new)
-    monkeypatch.setattr("rea.state.LEGACY_DB_PATH", legacy)
+    monkeypatch.setattr("localbench.state.DB_PATH", new)
+    monkeypatch.setattr("localbench.state.LEGACY_DB_PATH", legacy)
 
     assert [e["message"] for e in State().events()] == ["older row"]
 
@@ -138,14 +138,14 @@ def test_an_interrupted_backup_leaves_target_absent_so_the_next_start_retries(tm
         conn = real_connect(path, *a, **k)
         return _FailingBackupConn(conn) if pathlib.Path(path) == legacy else conn
 
-    monkeypatch.setattr("rea.state.sqlite3.connect", fake_connect)
+    monkeypatch.setattr("localbench.state.sqlite3.connect", fake_connect)
     with pytest.raises(sqlite3.OperationalError, match="simulated disk full"):
         adopt_legacy_db(new, legacy)
     assert not new.exists(), "partial copy must never be published as var/state.db"
     assert list(new.parent.glob("*.tmp.*")) == []
 
     # Next start with normal sqlite3.connect must retry and preserve all legacy rows.
-    monkeypatch.setattr("rea.state.sqlite3.connect", real_connect)
+    monkeypatch.setattr("localbench.state.sqlite3.connect", real_connect)
     assert adopt_legacy_db(new, legacy) is True
     assert [e["message"] for e in State(new).events()] == ["must survive interrupted first copy"]
 

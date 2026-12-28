@@ -19,7 +19,7 @@ import Bio  # noqa: E402
 from Bio.Restriction import RestrictionBatch  # noqa: E402
 from Bio.Seq import Seq  # noqa: E402
 
-from rea.native import restriction as rx  # noqa: E402
+from localbench.native import restriction as rx  # noqa: E402
 
 OUT = ROOT / "references" / "golden" / "native" / "restriction_biopython.json"
 SEED = 20261222
@@ -53,7 +53,7 @@ def main() -> int:
             for circular in (False, True):
                 cases.append({"enzyme": name, "sequence": key, "circular": circular,
                               "cuts": sorted(enz.search(Seq(seq), linear=not circular))})
-    payload = {"schema": "rea-lab.restriction-golden", "schema_version": "1.0.0",
+    payload = {"schema": "localbench.restriction-golden", "schema_version": "1.0.0",
                "oracle": f"Biopython {Bio.__version__} Bio.Restriction",
                "generator": "tools/make_restriction_golden.py", "seed": SEED,
                "note": "Cut positions are 1-based positions of the base immediately 3' of the top-strand cut, "

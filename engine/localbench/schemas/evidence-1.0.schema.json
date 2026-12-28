@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ibrahimbahceci976-ai/localbench/schemas/evidence-1.0.schema.json",
+  "title": "LocalBench evidence record 1.0",
+  "description": "One analysis result with its tool, input hash, parameters, units, warnings, limitations, verification state and provenance. Python mirror: engine/localbench/evidence.py (validate). A check counts only when executed.",
+  "type": "object",
+  "required": ["schema", "schema_version", "evidence_id", "tool", "input", "parameters", "results", "warnings", "limitations", "verification", "provenance"],
+  "properties": {
+    "schema": {"const": "localbench.evidence"},
+    "schema_version": {"type": "string", "pattern": "^1[.]"},
+    "evidence_id": {"type": "string", "pattern": "^ev-[0-9a-f]{20}$", "description": "sha256 of tool+input+parameters+results+verification (no timestamps)"},
+    "tool": {"type": "object", "required": ["id", "version", "engine"],
+             "properties": {"id": {"type": "string"}, "version": {"type": "string"}, "engine": {"type": "string"}, "argv": {"type": ["array", "null"]}}},
+    "input": {"type": "object", "additionalProperties": {"type": "object", "properties": {"sha256": {"type": ["string", "null"]}, "records": {"type": "integer"}, "residues": {"type": "integer"}}}},
+    "parameters": {"type": "object"},
+    "results": {"type": "array", "items": {"type": "object", "required": ["name", "value", "unit"],
+                "properties": {"name": {"type": "string"}, "unit": {"type": ["string", "null"]}, "subject": {"type": "string"}}}},
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "unknowns": {"type": "array", "items": {"type": "string"}},
+    "verification": {"type": "object", "required": ["status", "checks"],
+      "properties": {
+        "status": {"enum": ["cross-checked", "disagreement", "reference-only", "not-run"]},
+        "checks": {"type": "array", "items": {"type": "object", "required": ["name", "executed"],
+                   "properties": {"executed": {"type": "boolean"}, "agree": {"type": ["boolean", "null"]}, "reference": {"type": ["string", "null"]},
+                                  "tolerance": {"type": "string"}, "reason": {"type": "string"}}}},
+        "release_validation": {"type": "object", "description": "Context only; never changes status."}}},
+    "provenance": {"type": "object"}
+  }
+}

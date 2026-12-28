@@ -17,8 +17,8 @@ import tracemalloc
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
-from rea import crosscheck, evidence, formats, project  # noqa: E402
-from rea.adapters import opencloning  # noqa: E402
+from localbench import crosscheck, evidence, formats, project  # noqa: E402
+from localbench.adapters import opencloning  # noqa: E402
 
 
 def timed(fn, reps=3):

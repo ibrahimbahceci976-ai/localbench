@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT / "engine"))
 from Bio import __version__ as BIO_VERSION          # noqa: E402
 from Bio.SeqUtils import MeltingTemp as mt          # noqa: E402
 
-from rea.native import primer                       # noqa: E402
+from localbench.native import primer                       # noqa: E402
 
 try:
     import primer3
@@ -81,7 +81,7 @@ def main() -> None:
                       "primer3_tm_c": None if p3_tm is None else round(p3_tm, 4),
                       "engine_tm_c": engine["tm_c"]})
     doc = {
-        "schema": "rea-lab.primer-golden", "schema_version": "1.0.0",
+        "schema": "localbench.primer-golden", "schema_version": "1.0.0",
         "oracle": f"Biopython {BIO_VERSION} Bio.SeqUtils.MeltingTemp.Tm_NN(DNA_NN3, saltcorr=5)",
         "oracle2": (f"primer3-py {P3_VERSION} primer3.calc_tm (tm_method='santalucia', "
                     "salt_corrections_method='santalucia'; mv_conc=na_mm, dv_conc=0, dntp_conc=0, "

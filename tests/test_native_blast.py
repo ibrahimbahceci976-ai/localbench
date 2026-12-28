@@ -35,11 +35,11 @@ import json
 
 import pytest
 
-from rea import crosscheck, evidence
-from rea.backends import blast as backend
-from rea.fsutil import ROOT
-from rea.native import blast
-from rea.native.base import ToolError
+from localbench import crosscheck, evidence
+from localbench.backends import blast as backend
+from localbench.fsutil import ROOT
+from localbench.native import blast
+from localbench.native.base import ToolError
 
 GOLDEN = ROOT / "references" / "golden" / "native" / "blast_recount.json"
 
@@ -48,7 +48,7 @@ needs_blast = pytest.mark.skipif(not has_blast, reason="no local NCBI BLAST+ (bl
 
 
 def examples(kind="nucleotide"):
-    from rea.native import examples_data
+    from localbench.native import examples_data
     if kind == "protein":
         return {"query": examples_data.blast_protein_query_fasta(),
                 "subject": examples_data.blast_protein_subject_fasta()}
@@ -552,7 +552,7 @@ def test_the_job_level_dispatch_reaches_the_blast_oracle():
 def test_the_golden_is_internally_consistent_without_blast_or_biopython():
     """Replayable everywhere: the engine's recount and the Biopython oracle's recount must match per hit."""
     doc = json.loads(GOLDEN.read_text(encoding="utf-8"))
-    assert doc["schema"] == "rea-lab.blast-golden" and doc["schema_version"] == 1
+    assert doc["schema"] == "localbench.blast-golden" and doc["schema_version"] == 1
     assert doc["oracle"]["name"] == "Biopython" and "reverse_complement" in doc["oracle"]["call"]
     assert doc["summary"]["disagreements"] == []
     assert doc["summary"]["engine_version"] == blast.TOOL.spec.version

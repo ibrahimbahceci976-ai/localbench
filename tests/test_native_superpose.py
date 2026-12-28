@@ -6,10 +6,10 @@ import random
 
 import pytest
 
-from rea.fsutil import ROOT
-from rea.native import examples_data, superpose as sp
-from rea.native.base import ToolError
-from rea.native.linalg import jacobi_eigh
+from localbench.fsutil import ROOT
+from localbench.native import examples_data, superpose as sp
+from localbench.native.base import ToolError
+from localbench.native.linalg import jacobi_eigh
 
 GOLDEN = json.loads((ROOT / "references" / "golden" / "native" / "superpose_pymol.json").read_text(encoding="utf-8"))
 CASES = GOLDEN["coordinate_cases"]
@@ -50,7 +50,7 @@ def _check(case, py, cutoff):
 
 @pytest.mark.parametrize("case", CASES, ids=[c["name"] for c in CASES])
 def test_matches_pymol_fit(case):
-    # PyMOL 3.1.0 cmd.fit truncates the cutoff to an integer (ExecutiveFit(..., int cutoff, ...)); REA-Lab keeps the
+    # PyMOL 3.1.0 cmd.fit truncates the cutoff to an integer (ExecutiveFit(..., int cutoff, ...)); LocalBench keeps the
     # float like cmd.align, so the fit oracle is compared at PyMOL's effective cutoff.
     _check(case, case["pymol"], case["pymol"]["effective_cutoff"])
 

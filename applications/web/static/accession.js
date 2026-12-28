@@ -1,4 +1,4 @@
-/* REA-Lab — accession desk ("Accession"): format check, download plan, record verification.
+/* LocalBench — accession desk ("Accession"): format check, download plan, record verification.
 
    Who computes what:
      - Nothing is downloaded, here or in the engine. This panel never issues a request to NCBI, UniProt
@@ -28,16 +28,16 @@
    acDatabaseLabel, acPlanLines, acSummary, accessionCommands) are tested in node:
    tests/test_accession_panel.py. */
 
-const AC_KEY = "rea-lab-accession-v1";
+const AC_KEY = "localbench-accession-v1";
 const AC_SETTING_KEYS = ["database", "fetch_format", "strict_version"];
-// These mirror rea.native.accession (MAX_ACCESSIONS, MAX_ACCESSION_LENGTH, MAX_RECORD_CHARS,
+// These mirror localbench.native.accession (MAX_ACCESSIONS, MAX_ACCESSION_LENGTH, MAX_RECORD_CHARS,
 // MAX_RECORDS, MAX_SEQUENCE_LENGTH); tests/test_accession_panel.py asserts they stay in step.
 const AC_MAX_ACCESSIONS = 50;
 const AC_MAX_ACCESSION_LENGTH = 40;
 const AC_MAX_RECORD_CHARS = 8000000;
 const AC_MAX_RECORDS = 200;
 const AC_MAX_SEQUENCE_LENGTH = 2000000;
-// rea.native.accession DATABASES and FETCH_FORMATS, in the engine's order
+// localbench.native.accession DATABASES and FETCH_FORMATS, in the engine's order
 const AC_DATABASES = ["auto", "refseq-nucleotide", "refseq-protein", "insdc-nucleotide",
                       "insdc-protein", "uniprot", "pdb"];
 const AC_FETCH_FORMATS = ["auto", "genbank", "fasta", "uniprot-text", "pdb", "cif"];
@@ -174,7 +174,7 @@ function acSave() {
 }
 
 /* ---------------------------------------------------------------- pure helpers */
-/* Same split as rea.native.accession.split_accessions: whitespace, comma or semicolon, user's order and
+/* Same split as localbench.native.accession.split_accessions: whitespace, comma or semicolon, user's order and
    spelling kept. Counting only; nothing is validated here. */
 function acSplit(text) {
   const t = String(text == null ? "" : text).trim();
@@ -291,7 +291,7 @@ function acSummary(res) {
   const s = r.summary || {};
   const c = r.conditions || {};
   const lines = [];
-  lines.push("REA-Lab — accession denetimi");
+  lines.push("LocalBench — accession denetimi");
   lines.push(`İstenen: ${s.n_requested || 0} · geçerli: ${s.n_valid || 0} · tanınmayan: ${s.n_unrecognised || 0} · belirsiz: ${s.n_ambiguous || 0}`);
   lines.push(`Veri tabanı seçimi: ${c.database || "auto"} · indirme biçimi: ${c.fetch_format || "auto"} · katı sürüm: ${c.strict_version ? "açık" : "kapalı"}`);
   lines.push(`Ağ: ${r.network || "yok"}`);
@@ -378,7 +378,7 @@ async function acLoadExample(which) {
       for (const k of AC_SETTING_KEYS) if (k in ex.params) AC[k] = ex.params[k];
     }
     ACX.runSeq += 1;
-    ACX.res = null;
+    ACX.res = null; ACX.ev = null; ACX.evErr = null;
     ACX.job = null;
     ACX.key = "";
     ACX.err = null;
@@ -477,13 +477,15 @@ async function acRun() {
       );
     }
     ACX.res = j.results;
+    ACX.ev = j.evidence || null;
+    ACX.evErr = j.evidence_error || null;
     ACX.job = j.id;
     ACX.key = v.accessions + "\u0000" + v.record + "\u0000" + JSON.stringify(v.params);
     ACX.err = null;
     ACX.open = (j.results.records || []).length ? 0 : null;
   } catch (e) {
     if (seq !== ACX.runSeq) return;
-    ACX.res = null;
+    ACX.res = null; ACX.ev = null; ACX.evErr = null;
     ACX.job = null;
     ACX.key = "";
     ACX.err = { message: e.message || String(e), field: e.field || null };
@@ -630,6 +632,8 @@ function renderAccession() {
           <span class="badge info">ağ: yok</span>
         </div>
       </div>
+      ${verifStrip(ACX.job, ACX.ev, ACX.evErr)}
+
 
       <div class="pq-sec">
         <h4>Kimlik denetimi</h4>
@@ -677,7 +681,6 @@ function renderAccession() {
         <a class="btn ghost sm" href="/api/jobs/${acEsc(encodeURIComponent(ACX.job || ""))}/file/fetch_plan.txt" download>İndirme planı (TXT)</a>
         ${(r.records || []).length ? `<a class="btn ghost sm" href="/api/jobs/${acEsc(encodeURIComponent(ACX.job || ""))}/file/records.fasta" download>Kayıt dizileri (FASTA)</a>` : ""}
         <a class="btn ghost sm" href="/api/jobs/${acEsc(encodeURIComponent(ACX.job || ""))}/export/json" download>Sonuç (JSON)</a>
-        <a class="btn ghost sm" href="/api/jobs/${acEsc(encodeURIComponent(ACX.job || ""))}/evidence" download>Kanıt kaydı</a>
         <a class="btn ghost sm" href="/api/jobs/${acEsc(encodeURIComponent(ACX.job || ""))}/report" target="_blank" rel="noopener">Koşu raporu</a>
         <span class="muted mono">iş ${acEsc(ACX.job)}</span>
       </div>`;
@@ -692,7 +695,7 @@ function renderAccession() {
   el.innerHTML = `<div class="nt">
     <h2 class="nt-task">Accession ile kayıt çekme (ağ çağrısı yapılmadan)</h2>
     <p class="nt-lead"><b>Accession biçimini denetler, sahibi veri tabanını adlandırır, resmî indirme adresini ve komutunu metin olarak yazar; indirdiğiniz kaydı accession, sürüm ve kendi sağlama değerleriyle doğrular.</b>
-      REA-Lab kaydı <b>indirmez</b>: ne bu panel ne de motor NCBI, UniProt ya da RCSB'ye bağlanır. Dizi verisi bu makineden çıkmaz ve NCBI'nin istediği <code>tool=</code>/<code>email=</code> çifti bilerek boş bırakılır — kaydı kendi kimliğinizle siz indirirsiniz.</p>
+      LocalBench kaydı <b>indirmez</b>: ne bu panel ne de motor NCBI, UniProt ya da RCSB'ye bağlanır. Dizi verisi bu makineden çıkmaz ve NCBI'nin istediği <code>tool=</code>/<code>email=</code> çifti bilerek boş bırakılır — kaydı kendi kimliğinizle siz indirirsiniz.</p>
     ${st.formats ? `<p class="muted">Tanınan biçim kuralları: <b>${acEsc((st.formats || []).length)}</b> desen · FASTA ön ekleri: <b>${acEsc((st.prefixes || []).length)}</b> · ağ: <b>${acEsc(st.network || "yok")}</b></p>`
       : (ACX.status === null ? `<p class="muted">Biçim kuralları yükleniyor…</p>` : `<p class="muted">Biçim kuralları alınamadı; denetim yine de motorda yapılır.</p>`)}
     <div class="nt-cols">
@@ -788,7 +791,7 @@ function renderAccession() {
       }
       AC.record = t;
       ACX.runSeq += 1;
-      ACX.res = null;
+      ACX.res = null; ACX.ev = null; ACX.evErr = null;
       ACX.job = null;
       ACX.key = "";
       ACX.open = null;
@@ -800,7 +803,7 @@ function renderAccession() {
     AC.accessions = "";
     AC.record = "";
     ACX.runSeq += 1;
-    ACX.res = null;
+    ACX.res = null; ACX.ev = null; ACX.evErr = null;
     ACX.job = null;
     ACX.key = "";
     ACX.err = null;

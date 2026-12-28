@@ -25,7 +25,7 @@
       "status": "paused",
       "ts": "2026-11-17T21:48:34+00:00",
       "note": "dry-run request prepared; NOT sent — needs API key, paid_calls_enabled and user budget approval",
-      "request": "D:\\Claude\\claude-code\\bitirme\\REA-Lab\\research\\emboss.water\\calls\\001.request.json"
+      "request": "D:\\Claude\\claude-code\\bitirme\\LocalBench\\research\\emboss.water\\calls\\001.request.json"
     },
     "baseline_generated": {
       "status": "blocked",

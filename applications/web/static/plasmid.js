@@ -1,10 +1,10 @@
-/* REA Lab — sequence map view (plasmid / linear map of the active document).
+/* LocalBench — sequence map view (plasmid / linear map of the active document).
 
    Who computes what:
-     - REA Lab computes every annotation that reaches the screen. The viewer is handed enzymes: [] and
+     - LocalBench computes every annotation that reaches the screen. The viewer is handed enzymes: [] and
        translations: [], so SeqViz never computes cut sites or reading frames of its own; those come from the
        engine (restriction digest, ORF finder) with a job record behind them.
-     - Features come from the document itself (GenBank / SnapGene import, engine/rea/formats.py). A feature
+     - Features come from the document itself (GenBank / SnapGene import, engine/localbench/formats.py). A feature
        whose location cannot be drawn honestly - a join of several segments, a fuzzy end - is NOT drawn as a
        block: it is listed under the map with its raw location and the reason.
      - No sequence leaves this computer: the map is drawn by the locally vendored bundle, through
@@ -25,7 +25,7 @@
    (drawSeqMap, drawSeqEditor). All logic sits in pure helpers (pmParseLoc, pmSpan, pmLabel, pmAnnotations,
    pmSeqVizProps, pmOveData, pmStats, pmDemo) which are tested in node: tests/test_plasmid_map.py. */
 
-const PM_KEY = "rea-lab-map-v1";
+const PM_KEY = "localbench-map-v1";
 const PM = Object.assign({ shape: "circular" },
   (() => { try { return JSON.parse(localStorage.getItem(PM_KEY)) || {}; } catch (e) { return {}; } })());
 // not persisted
@@ -59,7 +59,7 @@ function pmSave() { try { localStorage.setItem(PM_KEY, JSON.stringify({ shape: P
 function pmColor(key) { return PM_COLORS[key] || "#A9A9B8"; }
 
 /* ---------------------------------------------------------------- locations (pure) */
-/* Same rules as engine/rea/formats.py::_parse_location, so a location parsed here and one parsed by the
+/* Same rules as engine/localbench/formats.py::_parse_location, so a location parsed here and one parsed by the
    server describe the same span. Whitespace is not removed, exactly as on the server side. */
 function pmParseLoc(raw) {
   const loc = String(raw == null ? "" : raw);
@@ -150,7 +150,7 @@ function pmOveData(d) {
     if (key === "source") return;
     const s = pmSpan(f && f.location, len, !!(d && d.circular));
     if (!s.ok) return;
-    features.push({ id: "rea-f" + i, name: pmLabel(f), type: key, color: pmColor(key),
+    features.push({ id: "lb-f" + i, name: pmLabel(f), type: key, color: pmColor(key),
       start: s.start, end: s.end - 1,                       // OVE ends are inclusive
       forward: s.direction !== -1, strand: s.direction === -1 ? -1 : 1 });
   });
@@ -167,7 +167,7 @@ function pmStats(d) {
 }
 
 /* ---------------------------------------------------------------- synthetic example (pure) */
-/* REA Lab generates both the sequence and the coordinates here. The names are plain labels on coordinates,
+/* LocalBench generates both the sequence and the coordinates here. The names are plain labels on coordinates,
    not biological claims: this is a drawing example, not a real plasmid. */
 function pmDemo() {
   let x = 20261222, seq = "";
@@ -176,7 +176,7 @@ function pmDemo() {
   const feat = (key, raw, label) => ({ key, location: pmParseLoc(raw), qualifiers: [["label", label]] });
   return {
     name: "sentetik-ornek-plazmit",
-    desc: "Sentetik çizim örneği: dizi ve koordinatlar REA Lab tarafından üretildi, biyolojik anlamı yoktur.",
+    desc: "Sentetik çizim örneği: dizi ve koordinatlar LocalBench tarafından üretildi, biyolojik anlamı yoktur.",
     seq, type: "dna", circular: true,
     features: [
       feat("source", "1..3000", "sentetik kayıt"),

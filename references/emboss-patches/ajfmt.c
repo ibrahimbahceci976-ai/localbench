@@ -79,7 +79,7 @@
 
 #define EVF_BUF 128
 
-/* REA-Lab patch 0001: Windows x64 passes va_list by value (plain pointer); use va_list* there. */
+/* LocalBench patch 0001: Windows x64 passes va_list by value (plain pointer); use va_list* there. */
 #if ((defined(__x86_64__) || defined(__amd64__) || defined(__EM64T__)) && \
      !defined(__CYGWIN__) && !defined(_WIN32)) ||  \
     defined(__PPC__) && defined(_CALL_SYSV)

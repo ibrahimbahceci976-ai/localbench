@@ -4355,7 +4355,7 @@
  "generator": "tools/make_restriction_golden.py",
  "note": "Cut positions are 1-based positions of the base immediately 3' of the top-strand cut, as returned by Bio.Restriction.search(). Sequences are random with planted sites.",
  "oracle": "Biopython 1.85 Bio.Restriction",
- "schema": "rea-lab.restriction-golden",
+ "schema": "localbench.restriction-golden",
  "schema_version": "1.0.0",
  "seed": 20261222,
  "sequences": {

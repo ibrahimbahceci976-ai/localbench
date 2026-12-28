@@ -8,9 +8,9 @@ import urllib.request
 
 import pytest
 
-from rea import formats as F
-from rea import structure as ST
-from rea.backends import emboss as E
+from localbench import formats as F
+from localbench import structure as ST
+from localbench.backends import emboss as E
 
 FIX = pathlib.Path(__file__).parent / "fixtures"
 ROOT = pathlib.Path(__file__).resolve().parents[1]

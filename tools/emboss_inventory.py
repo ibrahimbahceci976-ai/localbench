@@ -6,8 +6,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
-from rea.fsutil import atomic_write_json, atomic_write_text  # noqa: E402
-from rea.registry.acd import parse_acd  # noqa: E402
+from localbench.fsutil import atomic_write_json, atomic_write_text  # noqa: E402
+from localbench.registry.acd import parse_acd  # noqa: E402
 
 S = ROOT / "sources" / "emboss" / "EMBOSS-6.6.0" / "emboss"
 NUC = ROOT / "sources" / "emboss" / "EMBOSS-6.6.0" / "nucleus"

@@ -1,4 +1,4 @@
-"""library/protocols/*.json: ordered runs over the ONE job engine (rea.protocols + the HTTP routes).
+"""library/protocols/*.json: ordered runs over the ONE job engine (localbench.protocols + the HTTP routes).
 
 Two things are checked here. First, that the pack on disk is consistent with the example catalogue and
 still matches the expectation file it was generated from - a pack that quietly went stale would turn the
@@ -16,10 +16,10 @@ import urllib.request
 
 import pytest
 
-from rea import examples as ex
-from rea import protocols as pr
-from rea.backends import emboss as E
-from rea.fsutil import ROOT
+from localbench import examples as ex
+from localbench import protocols as pr
+from localbench.backends import emboss as E
+from localbench.fsutil import ROOT
 
 PACK_ID = "referans"
 EXPECTED = ROOT / "examples" / "EXPECTED.json"
@@ -487,7 +487,7 @@ this.out = {
   tally1: {c: tally1.completed, t: tally1.total},
   tally0: {c: tally0.completed, t: tally0.total},
   lstoreKeys: Object.keys(lstore),
-  sstoreHasCheck: !!sstore['rea-lab-protocol-checks-v1'],
+  sstoreHasCheck: !!sstore['localbench-protocol-checks-v1'],
 };
 """.replace("__WETLAB__", json.dumps(wetlab_pack, ensure_ascii=False))
     runner = f"""
@@ -524,7 +524,7 @@ console.log(JSON.stringify(ctx.out));
     assert out["escapedTitle"] is True
     assert out["tally1"]["c"] == 1 and out["tally1"]["t"] == len(wetlab_pack["steps"])
     assert out["tally0"]["c"] == 0
-    assert "rea-lab-protocol-checks-v1" not in out["lstoreKeys"]
+    assert "localbench-protocol-checks-v1" not in out["lstoreKeys"]
 
 def test_wetlab_durations_and_verified_sources():
     wetlab_ids = [p["id"] for p in pr.catalogue() if p.get("pack_type") == "wetlab"]

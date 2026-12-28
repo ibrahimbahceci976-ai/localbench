@@ -1,4 +1,4 @@
-# REA-Lab testleri. İki iş:
+# LocalBench testleri. İki iş:
 #   testler         — EMBOSS olmadan, saf Python. Hızlı; EMBOSS'a bağlı testler kendiliğinden atlanır.
 #   emboss-referans — EMBOSS 6.6.0'ı Windows'taki ile AYNI resmî kaynaktan (sha256 doğrulanır) ve aynı configure
 #                     seçenekleriyle derler, sonra tüm takımı çalıştırır. Golden karşılaştırmaları bu işte koşar.

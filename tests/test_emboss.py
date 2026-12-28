@@ -7,10 +7,10 @@ import urllib.request
 
 import pytest
 
-from rea import parsers
-from rea.backends import emboss as E
-from rea.fsutil import ROOT
-from rea.jobs import JobManager
+from localbench import parsers
+from localbench.backends import emboss as E
+from localbench.fsutil import ROOT
+from localbench.jobs import JobManager
 
 GOLD = ROOT / "references" / "golden" / "emboss"
 JSON = {"Content-Type": "application/json"}   # the server refuses any other type on a state-changing request

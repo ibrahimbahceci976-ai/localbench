@@ -5,7 +5,7 @@ Usage: .venv\\Scripts\\python.exe tools\\make_sanger_golden.py
 Three oracles per case, all from Biopython (BSD-like; no GPL is imported here):
 
   * ``Bio.SeqIO`` ``abi`` — an independent ABIF parser. Its base calls and per-base Phred values must equal
-    what ``rea.abif`` reads from the same bytes, exactly.
+    what ``localbench.abif`` reads from the same bytes, exactly.
   * ``Bio.SeqIO`` ``abi-trim`` — Biopython's own Mott trim. It is expected to return *this* engine's window
     minus its final base (``Bio/SeqIO/AbiIO.py`` starts its cumulative score at zero and then slices up to,
     not including, the argmax), so the frozen file records both lengths and the expected 1-base difference.
@@ -18,7 +18,7 @@ The reference sequences are synthetic (seeded RNG) or built here by editing the 
 substitution / insertion / deletion has a known answer. Two real instrument traces are used as *input bytes*
 only: tests/data/abi/3730.ab1 and 310.ab1 come from the Biopython test suite (Biopython licence, see
 tests/data/abi/SOURCE.txt). They are not redistributed in this file - only their SHA-256 and the numbers
-derived from them are frozen - and the demo trace the UI ships is written by rea.native.examples_data, so a
+derived from them are frozen - and the demo trace the UI ships is written by localbench.native.examples_data, so a
 machine without the test data can still check the synthetic cases.
 
 What this file is not: it is not a claim that the instrument's base calls are correct. Both sides read the
@@ -42,8 +42,8 @@ from Bio import __version__ as BIO_VERSION           # noqa: E402
 from Bio.Align import PairwiseAligner                # noqa: E402
 from Bio.Seq import Seq                              # noqa: E402
 
-from rea import abif                                 # noqa: E402
-from rea.native import examples_data, sanger         # noqa: E402
+from localbench import abif                                 # noqa: E402
+from localbench.native import examples_data, sanger         # noqa: E402
 
 REAL = ROOT / "tests" / "data" / "abi"
 COMPLEMENT = {"A": "T", "T": "A", "C": "G", "G": "C"}
@@ -214,7 +214,7 @@ def main() -> None:
                      if isinstance(v, bool) and not v]
     unverified = [f"{c['name']}.{k}" for c in cases for k, v in c["engine"]["verification"].items() if not v]
     doc = {
-        "schema": "rea-lab.sanger-golden", "schema_version": "1.0.0",
+        "schema": "localbench.sanger-golden", "schema_version": "1.0.0",
         "oracle": (f"Biopython {BIO_VERSION}: Bio.SeqIO 'abi' (base calls and Phred values), Bio.SeqIO "
                    "'abi-trim' (Mott trim) and Bio.Align.PairwiseAligner (same affine gap model, free query "
                    "end gaps)"),

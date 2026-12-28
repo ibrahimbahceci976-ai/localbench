@@ -1,7 +1,7 @@
-# REA-Lab — private academic demo image (Linux).
-# Build from the REA-Lab root:   docker build -f deployment/Dockerfile -t rea-lab .
-# Verify against the golden set: docker build -f deployment/Dockerfile --target verify -t rea-lab-verify .
-# Run (password required):       docker run -p 8770:8770 -e REA_DEMO_PASSWORD=... rea-lab
+# LocalBench — private academic demo image (Linux).
+# Build from the LocalBench root:   docker build -f deployment/Dockerfile -t localbench .
+# Verify against the golden set: docker build -f deployment/Dockerfile --target verify -t localbench-verify .
+# Run (password required):       docker run -p 8770:8770 -e REA_DEMO_PASSWORD=... localbench
 #
 # EMBOSS 6.6.0 is built from the SAME official tarball as the Windows reference (sha256 checked) with the SAME
 # configure options (static, no X/PNG/DB/Java). The Windows-only va_list patch (0001) is not needed on Linux.

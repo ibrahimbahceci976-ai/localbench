@@ -1,4 +1,4 @@
-"""rea.abif: the read-only ABIF (.ab1) reader, against Biopython and against deliberately broken files.
+"""localbench.abif: the read-only ABIF (.ab1) reader, against Biopython and against deliberately broken files.
 
 Two real instrument traces (tests/data/abi, from the Biopython test suite) are the oracle for "does this
 reader get the same answer as an independent parser". The synthetic trace written by examples_data is the
@@ -13,9 +13,9 @@ import struct
 
 import pytest
 
-from rea import abif
-from rea.fsutil import ROOT
-from rea.native import examples_data
+from localbench import abif
+from localbench.fsutil import ROOT
+from localbench.native import examples_data
 
 REAL = ROOT / "tests" / "data" / "abi"
 needs_real = pytest.mark.skipif(not (REAL / "3730.ab1").exists(), reason="real .ab1 test data not present")

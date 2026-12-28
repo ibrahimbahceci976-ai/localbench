@@ -3,10 +3,10 @@ import json
 
 import pytest
 
-from rea.fsutil import ROOT
-from rea.native import conservation as cv
-from rea.native.base import ToolError
-from rea.native.examples_data import ALIGNMENT
+from localbench.fsutil import ROOT
+from localbench.native import conservation as cv
+from localbench.native.base import ToolError
+from localbench.native.examples_data import ALIGNMENT
 
 GOLDEN = json.loads((ROOT / "references" / "golden" / "native" / "conservation_jalview.json").read_text(encoding="utf-8"))
 RESEARCH_TEN = ["identical", "hydrophobic-mix", "charged-mix", "gaps-below-cut", "gaps-above-cut", "lowercase",
