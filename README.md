@@ -11,6 +11,19 @@ kullanılmaz. Bu bir tercih değil, **mimarinin kuralıdır**: ağ çağrısı y
 > Biopython, pydna, Primer3, BLAST+) değiştirilmeden çalıştırılır ve sonuçları **her koşuda** bağımsız bir
 > referansa karşı yeniden ölçülür.
 
+![LocalBench tezgâhı: üst sırada dört yer, açık belgenin üstünde yalnız o belgeye uygulanabilen aletler, altta iki analiz sonucu](docs/img/tezgah.jpg)
+
+Açık belgenin üstündeki sıra, **o belgeye uygulanabilen** aletleri gösterir: protein açıkken plazmit
+haritası ekranda yoktur, DNA açıkken `pepstats` yoktur. Üst sıra yalnızca dört yer taşır —
+Başlangıç, Tezgâh, Kanvas, Envanter. Ayrımın nesi nereye ait olduğu [Arayüz](#arayüz) bölümünde.
+
+![İki sonucun kanıt kartı yan yana: soldaki "bağımsız kontrol: uyumlu", sağdaki "ikinci kontrol yok · yalnızca referans motor"](docs/img/kanit-karti.jpg)
+
+Her sonucun altında bir kanıt kartı vardır ve **ne kadarının doğrulandığını olduğu gibi söyler**. Yukarıda
+soldaki `pepstats` sonucu bağımsız bir motorla karşılaştırıldı ve uyuştu; sağdaki `iep` için karşılaştırılacak
+ikinci bir motor yok, kart da bunu "yalnızca referans motor" diye yazıyor. Doğrulanmamış bir sayı hiçbir
+yerde doğrulanmış gibi gösterilmez.
+
 ## Ölçülen durum
 
 | | |
