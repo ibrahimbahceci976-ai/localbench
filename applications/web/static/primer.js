@@ -135,6 +135,7 @@ function renderPrimer(d) {
       <div class="row dg-exp">
         <a class="btn ghost sm" href="/api/jobs/${esc(PRMX.job)}/export/csv" download>Primer tablosu (CSV)</a>
         <a class="btn ghost sm" href="/api/jobs/${esc(PRMX.job)}/export/json" download>Sonuç (JSON)</a>
+        ${typeof whyOpen === "function" ? `<button class="btn ghost sm" id="pr-why">Neden?</button>` : ""}
         <span class="muted mono">iş ${esc(PRMX.job)}</span>
       </div>
       <p class="muted pr-model">Model: ${esc(c.nn_table || "")} · ${esc(c.salt_model || "")}</p>`;
@@ -168,4 +169,6 @@ function renderPrimer(d) {
   if ($("#pr-fwd")) $("#pr-fwd").oninput = e => { PRM.fwd = e.target.value; prmSave(); };
   if ($("#pr-rev")) $("#pr-rev").oninput = e => { PRM.rev = e.target.value; prmSave(); };
   if ($("#pr-run")) $("#pr-run").onclick = () => prmRun();
+  /* The explainer is optional: if why.js is not loaded the button is not drawn and the panel is unchanged. */
+  if ($("#pr-why")) $("#pr-why").onclick = () => whyOpen(PRMX.job, "native.primer");
 }

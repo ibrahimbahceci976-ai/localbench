@@ -18,6 +18,9 @@ Guided and Expert modes are two views over ONE execution API:
   GET  /api/resources              job admission gate (CPU slots, memory budget)
   GET  /api/jobs/<id>/file/<name>  one input/output file recorded in the job (e.g. mobile_superposed.pdb)
   GET  /api/jobs/<id>/evidence     localbench.evidence record (with independent cross-checks where available)
+  GET  /api/ai/status              local model layer: endpoint, profile, hardware fit, is a model answering
+  POST /api/why                    {job_id, question} -> evidence-locked explanation of a primer job's card;
+                                   503 with a reason when no local model answers (the interface degrades)
   POST /api/files/preview          {name, data_b64} -> read-only file preview + field report (file never stored)
   POST /api/projects/validate      {project} -> normalised localbench.project JSON
   POST /api/opencloning/export     {project} -> {opencloning, report}
@@ -49,6 +52,7 @@ from localbench import crosscheck, evidence, formats, inventory, parsers, protoc
 from localbench import examples as example_sets  # noqa: E402
 from localbench import project as projects  # noqa: E402
 from localbench.adapters import opencloning  # noqa: E402
+from localbench.ai import connector as ai_connector, why as ai_why  # noqa: E402
 from localbench.backends import emboss as emboss_backend  # noqa: E402
 from localbench.checkpoint import Checkpoints  # noqa: E402
 from localbench.jobs import JobManager  # noqa: E402
@@ -83,7 +87,8 @@ STATIC = {"/static/app.css": ("app.css", "text/css"), "/static/app.js": ("app.js
           "/static/assembly.js": ("assembly.js", "text/javascript"),
           "/static/msa.js": ("msa.js", "text/javascript"),
           "/static/blast.js": ("blast.js", "text/javascript"),
-          "/static/accession.js": ("accession.js", "text/javascript")}
+          "/static/accession.js": ("accession.js", "text/javascript"),
+          "/static/why.js": ("why.js", "text/javascript")}
 # Content-Security-Policy for the HTML pages. Everything (script, style, font, fetch/XHR, image) may only come from this
 # server: even a vendored library that tries to reach Google Fonts, NCBI or a CORS proxy (SeqViz bundles such code)
 # is stopped by the browser. 'unsafe-eval' is required by Mol* (WebAssembly / new Function); the classic page keeps
@@ -376,6 +381,29 @@ def job_evidence(job: dict) -> dict:
     return rec
 
 
+def why_answer(body: dict) -> tuple[int, dict]:
+    """Explain one finished primer job's evidence card with the local model (Phase 3.3).
+
+    The card is built by the same job_evidence() the download button serves, so the assistant reads exactly
+    what the user can read. Nothing else is sent to the model: no sequence, no file, no other job.
+    """
+    try:
+        job = JOBS.get(str(body.get("job_id") or body.get("job") or ""))
+    except KeyError:
+        return 404, {"error": "not found"}
+    if job["tool"] not in ai_why.ALLOWED_TOOLS:
+        return 400, {"error": f"the 'Neden?' assistant answers for {', '.join(ai_why.ALLOWED_TOOLS)} only",
+                     "tool": job["tool"]}
+    if job["status"] != "done":
+        return 409, {"error": "job not finished"}
+    question = str(body.get("question") or ai_why.DEFAULT_QUESTION)
+    if question not in ai_why.QUESTIONS:
+        raise ValueError(f"question must be one of: {', '.join(ai_why.QUESTIONS)}")
+    out = ai_why.explain(job_evidence(job), question=question)
+    # 'unavailable' is a normal state, not a server fault: no model is running on this machine.
+    return (503 if out["status"] == "unavailable" else 200), out
+
+
 def run_protocol_step(pid: str, sid: str, body: dict) -> dict:
     """Run one protocol step as an ordinary job and, when the pack's own input was used, compare it.
 
@@ -629,6 +657,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, native_accession_formats())
             if path == "/api/resources":
                 return self._send(200, JOBS.gate.status())
+            if path == "/api/ai/status":
+                # never fails: the interface needs to know *why* the assistant is off, not just that it is
+                return self._send(200, {**ai_connector.status(), "tools": list(ai_why.ALLOWED_TOOLS),
+                                        "questions": ai_why.QUESTIONS})
             if path == "/api/examples":
                 return self._send(200, examples())
             if path == "/api/protocols":
@@ -782,6 +814,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(200, {"deleted": True, "id": m.group(1)})
                 except KeyError:
                     return self._send(404, {"error": "not found"})
+            if path == "/api/why":
+                code, out = why_answer(body)
+                return self._send(code, out)
             if path == "/api/files/preview":
                 data = base64.b64decode(body.get("data_b64") or "", validate=True)
                 return self._send(200, formats.read_file(str(body.get("name") or "file")[:200], data))

@@ -24,6 +24,15 @@ soldaki `pepstats` sonucu bağımsız bir motorla karşılaştırıldı ve uyuş
 ikinci bir motor yok, kart da bunu "yalnızca referans motor" diye yazıyor. Doğrulanmamış bir sayı hiçbir
 yerde doğrulanmış gibi gösterilmez.
 
+![Primer sonucunun yanında açılan "Neden?" çekmecesi: her cümlenin arkasında bir kanıt kimliği, kanıta dayanmayan cümle kırmızı gerekçesiyle düşürülmüş](docs/img/neden-asistani.gif)
+
+İsteğe bağlı olarak **yerel** bir dil modeli (Ollama / llama-server, 3B Q4, ücretli API yok) kanıt kartını
+okuyup açıklar. Model kaynak değil okuyucudur: her cümlenin arkasında dayandığı kanıt satırının kimliği
+durur, kanıta dayanmayan cümle gösterilmeden önce gerekçesiyle düşürülür. Yukarıdaki kayıtta model
+"3 bağımsız kontrol çalıştı" dedi ama hiçbir satıra atıf yapmadı; cümle ekrana çıkmadı. Ölçülen sonuçlar:
+[`validation/ai_eval/REPORT.md`](validation/ai_eval/REPORT.md). Model kurulu değilse çekmece tahmin
+üretmez; neyin eksik olduğunu ve nasıl kurulacağını yazıp kapanır. Katman yalnız `127.0.0.1` konuşur.
+
 ## Ölçülen durum
 
 | | |

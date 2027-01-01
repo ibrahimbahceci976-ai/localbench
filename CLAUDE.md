@@ -6,6 +6,8 @@ Yerel çalışan, CPU-only protein biyoinformatiği platformu (bitirme projesi).
 - `engine/localbench`: işler (`jobs.py`), arka uç (`backends/emboss.py`), kayıt defteri (`registry/`), araştırma (`research/`), CLI (`cli.py`)
 - `engine/localbench`: dosya okuma + alan raporu (`formats.py`), yapı meta verisi (`structure.py`), kanıt kaydı (`evidence.py`, `schemas/`), ikinci referans (`crosscheck.py`), proje (`project.py`), OpenCloning (`adapters/opencloning.py`)
 - `applications/web`: web sunucusu (Rehberli + Uzman, tek API), yalnızca 127.0.0.1
+- `engine/localbench/ai`: yerel dil modeli katmanı — OpenAI-uyumlu bağlayıcı (`connector.py`, yalnız loopback) ve
+  kanıt kilitli "Neden?" açıklayıcısı (`why.py`). Model kaynak değil, kanıt kartının okuyucusudur.
 - `references/golden`: doğrulama için golden çıktılar; `validation/`: karşılaştırma/benchmark
 
 ## Komutlar
@@ -16,6 +18,7 @@ Yerel çalışan, CPU-only protein biyoinformatiği platformu (bitirme projesi).
 - CI: `.github/workflows/testler.yml` — her PR'da iki iş: EMBOSS'suz (hızlı, EMBOSS testleri atlanır) ve EMBOSS 6.6.0 resmî kaynaktan derlenerek (golden karşılaştırmaları burada koşar). OpenCloning/pLannotate testleri CI'da atlanır.
 - Tam taşınabilir paket (her bileşen dahil, hedef makinede kurulum gerekmez): `.venv\Scripts\python.exe tools/build_full_portable.py` → `exports/LocalBench_tasinabilir_tam.zip`; paketteki `Bilesen-Kontrol.bat` = `tools/portable_check.py` (her bileşeni çalıştırıp bağımsız beklentiyle karşılaştırır)
 - Yerel araçlar (`engine/localbench/native`, standart kütüphane): `native.superpose` (PyMOL 3.1.0 oracle), `native.conservation` (Jalview 2.11.5.3 oracle); golden: `references/golden/native`, rapor: `reports/NATIVE_TOOLS.md`. Golden dosyalar sessizce yeniden üretilmez. Arayüz: `applications/web/static/nativetools.js`; Başlangıç'taki "yapı ve hizalama araçları" kısayollarından açılır (açık belgeye bakmaz, kendi dosyalarını alır).
+- Yerel dil modeli katmanı (isteğe bağlı, `config/ai.json`): Ollama kurulur, `ollama pull qwen2.5:3b-instruct-q4_K_M` ile profil modeli indirilir (`OLLAMA_MODELS` ile model dizini taşınabilir). Durum: `GET /api/ai/status`. Eval: `.venv\Scripts\python.exe tools/run_ai_eval.py` → `validation/ai_eval/results.json` + `REPORT.md` (model yoksa uydurmadan exit 2). Katman yalnızca loopback'e çıkar, `Authorization` başlığı göndermez ve ortam değişkeni okumaz; bunlar `tests/test_ai_connector.py` ile sınanır.
 - Çalıştır: `.venv\Scripts\python.exe applications/web/server.py` → http://127.0.0.1:8770
 - CLI: `PYTHONPATH=engine`, sonra `python -m localbench.cli status`
 - EMBOSS ikilileri repoda yok; derleme: `tools/msys.ps1 "bash tools/build_emboss.sh"`

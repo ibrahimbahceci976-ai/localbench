@@ -1121,3 +1121,27 @@ a.btn{text-decoration:none}
 .verif-det summary{cursor:pointer;color:var(--ink-2)}
 .verif-det .kv{display:grid;grid-template-columns:104px 1fr;gap:3px 10px;margin:8px 0 0}
 .verif-det .kv dd{margin:0;text-align:left;word-break:break-word}
+
+/* ---- "Neden?" drawer (why.js): a local model reads one evidence card; nothing here is a result ---- */
+.why-drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,94vw);z-index:60;background:var(--paper);
+  border-left:1px solid var(--line-2);box-shadow:-18px 0 42px -30px rgba(35,58,64,.5);padding:14px 16px 20px;
+  overflow:auto;display:flex;flex-direction:column;gap:8px}
+.why-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.why-head h3{margin:0;font-size:13px}
+.why-sub{font-size:11.5px;margin:0}
+.why-qs{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.why-qs .btn.on{border-color:var(--ink);color:var(--ink);font-weight:600}
+.why-body{font-size:12.5px;line-height:1.5}
+.why-seg{margin:0 0 9px}
+.why-cites{white-space:nowrap}
+.why-cite{display:inline-block;font:10.5px var(--mono);border:1px solid var(--line-2);border-radius:4px;
+  padding:0 4px;margin-left:3px;color:var(--ink-2);background:var(--porcelain);cursor:help}
+.why-none{color:var(--danger)}
+.why-off,.why-wait{background:var(--porcelain);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.why-off p,.why-wait p{margin:0 0 6px}
+.why-detail{font-size:11px;word-break:break-word}
+.why-drop summary,.why-claims summary{cursor:pointer;color:var(--ink-2);font-size:11.5px}
+.why-drop ul,.why-claims ul{margin:6px 0 0;padding-left:16px}
+.why-drop li,.why-claims li{margin:0 0 4px;font-size:11.5px}
+.why-drop-why{color:var(--danger);font-weight:600}
+.why-meta{font-size:11px;margin:10px 0 6px;border-top:1px solid var(--line);padding-top:7px}

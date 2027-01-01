@@ -560,6 +560,7 @@ function renderPrimerqc() {
         <a class="btn ghost sm" href="/api/jobs/${pqEsc(encodeURIComponent(PQX.job || ""))}/export/csv" download>Primer tablosu (CSV)</a>
         <a class="btn ghost sm" href="/api/jobs/${pqEsc(encodeURIComponent(PQX.job || ""))}/export/json" download>Sonuç (JSON)</a>
         <a class="btn ghost sm" href="/api/jobs/${pqEsc(encodeURIComponent(PQX.job || ""))}/report" target="_blank" rel="noopener">Koşu raporu</a>
+        ${typeof whyOpen === "function" ? `<button type="button" class="btn ghost sm" id="pq-why">Neden?</button>` : ""}
         <span class="muted mono">iş ${pqEsc(PQX.job)}</span>
       </div>`;
   } else {
@@ -678,6 +679,8 @@ function renderPrimerqc() {
   numIn("#pq-stem", "min_stem_bp");
   numIn("#pq-loop", "min_loop_nt");
   on("#pq-run", "onclick", () => pqRun());
+  /* optional: why.js draws the drawer, and without it the button is not rendered at all */
+  on("#pq-why", "onclick", () => whyOpen(PQX.job, "native.primerqc"));
   on("#pq-ex", "onclick", () => pqLoadExample("problem"));
   on("#pq-ex-clean", "onclick", () => pqLoadExample("clean"));
   on("#pq-pr", "onclick", () => pqPullPrimerPanel());
