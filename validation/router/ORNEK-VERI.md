@@ -253,6 +253,25 @@ aldıktan ve makine boşaldıktan sonra aynı iş yöneticisi (`server.JOBS` + `
    etiket korundu ve cümle sınır olarak işaretlendi. İki seçenek: böyle kalsın (modelin "iki dizi" ipucunu
    öğrenmesi istenir) ya da cümle "ortak en uzun benzer parça" gibi sadeleştirilsin. **Senin kararın.**
 
+## İnce ayar sonrası ölçüm nasıl raporlanacak (Şef, 2 Oca 2027 — tasarım notu)
+
+İnce ayarın kazancı tek bir sayıya sıkıştırılmayacak, çünkü kazancın bir kısmı modelden değil **çevreden**
+gelir: sistem istemi, araç listesinin biçimi, çıktı şeması, `ARAÇ YOK` kuralı. Rapor bu yüzden en az üç kol
+tutacak, toplanmayacak (bugünkü `validation/ai_eval/REPORT.md`'nin "kural kolu / model kolu" ayrımıyla aynı
+mantık):
+
+| Kol | Ne ölçer |
+|---|---|
+| Ham model + bizim istem/şemamız | ince ayarsız modelin, yalnız harness'la ne kadarını başardığı |
+| İnce ayarlı model + aynı istem/şema | eğitimin üstüne kattığı |
+| Fark | eğitimin **net** katkısı (harness payı düşülmüş) |
+
+Dayanağı dışarıdan bir gözlem: Şef'in aktardığına göre PewDiePie'nin Ajax Router kartında
+(`huggingface.co/pewdsiepie/Ajax-Router`) Qwen3.5 0.8B + LoRA (r=16, 509 adım) 48 istekte 46 doğru veriyor ve
+**kazancın yarısı harness'tan** geliyor. Bu rakamlar burada doğrulanmadı, bizim ölçümümüz değildir; yalnız
+raporun neden üç kollu tasarlandığını açıklar. Bu gece yalnız **ham modeller** ölçülüyor (02:00 penceresi),
+yani ilk kolun temel çizgisi; ince ayar ve ikinci kol, set onay aldıktan sonra.
+
 ## Açık kalan (bu dalda bilerek yapılmadı)
 
 - `rows` görevinin kayıtları (gerçek kart gerektirir, makine boşalınca).
