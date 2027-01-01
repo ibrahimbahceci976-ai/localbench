@@ -22,7 +22,7 @@
 | **Sanger izi (.ab1)** | Baz okuma, kalite ve referansa hizalama | base calls and per-base qualities equal to Biopython 1.85 Bio.SeqIO 'abi' on two real instrument traces | ✓ | `sanger_biopython.json`<br>9 kayıt | `test_native_sanger.py`<br>32 test |
 | **Yapı süperpozisyonu** | RMSD ve döndürme matrisi | PyMOL open-source 3.1.0 _cmd.pyd executed headless | ✓ | `superpose_pymol.json`<br>115 kayıt | `test_native_superpose.py`<br>145 test |
 
-Toplam dondurulmuş beklenti: **844** (13 dosyada; ligasyon ve restriksiyon aynı dosyayı paylaşır, bir kez sayıldı). Bu dosyalara bağlı test: **692**, tam paket: **1548**.
+Toplam dondurulmuş beklenti: **844** (13 dosyada; ligasyon ve restriksiyon aynı dosyayı paylaşır, bir kez sayıldı). Bu dosyalara bağlı test: **692**, tam paket: **1553**.
 
 **Her koşuda** sütunu: 13/15 araçta bağımsız motor her iş için yeniden çalışır ve sonucu kanıt kartına yazılır. Kalan ikisinde (restriksiyon, korunum) karşılaştırma yalnız dondurulmuş beklenti dosyasında durur; o işlerin kartı `cross-checked` değil `reference-only` der. Kart bunu gizlemez.
 

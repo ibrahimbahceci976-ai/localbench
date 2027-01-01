@@ -52,7 +52,7 @@ konuşur, yönlendirme izlemez ve `-cloud` etiketli (makine dışında cevaplana
 | EMBOSS geçiş araçları | **5** (`pepstats`, `iep`, `pepinfo`, `needle`, `water`) |
 | Dondurulmuş beklenti (golden) | **844**, 13 dosyada |
 | EMBOSS karşılaştırma durumu | **23** |
-| Otomatik test | **1548** (`tools/make_poster_pack.py`, 1 Oca 2027) |
+| Otomatik test | **1553** (`tools/make_poster_pack.py`, 1 Oca 2027) |
 | Her işte bağımsız motorla karşılaştırılan araç | **13 / 15** |
 | Dış ağ çağrısı | **0** |
 
@@ -164,7 +164,7 @@ Paket üretimi, içine kişisel veri veya lisansı belirsiz veri tabanı sızmad
 ## Test
 
 ```powershell
-.venv\Scripts\python.exe -m pytest          # 1548 test, 4–7 dakika (makine yüküne göre)
+.venv\Scripts\python.exe -m pytest          # 1553 test, 4–7 dakika (makine yüküne göre)
 .venv\Scripts\python.exe -m pytest tests/test_native_primer.py -q
 ```
 
@@ -180,7 +180,7 @@ engeller.
 | `engine/localbench` | Motor: iş yöneticisi, araç kaydı, kanıt kartı, çapraz denetim, CLI |
 | `engine/localbench/native` | Kendi 15 aracımız (`base.py` araç sözleşmesini tanımlar) |
 | `applications/web` | Sunucu (yalnız stdlib) ve arayüz |
-| `tests` | 1548 pytest testi |
+| `tests` | 1553 pytest testi |
 | `references/golden` | Dondurulmuş beklentiler (altın çıktılar) |
 | `reports/poster` | Depodan ölçülen doğruluk tablosu ve kanıt zinciri |
 | `library/adr` | Mimari karar kayıtları (neden böyle yapıldı) |

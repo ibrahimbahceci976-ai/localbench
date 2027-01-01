@@ -165,9 +165,16 @@ async function whyOpen(jobId, tool) {
   if (!WHYX.open || WHYX.seq !== seq || WHYX.job !== jobId) return;
   whyRender();
   whyAsk();
-  whyStatus(true).then(() => {
-    if (WHYX.open && WHYX.job === jobId) { whyRender(); }
-  });
+  whyStatus(true).then(() => whyProbeDone(jobId));
+}
+/* What the late probe learns (`available`, `reason`) only words the note shown when there is *no* answer. A
+   redraw replaces the whole drawer, so it would close an opened "Kartın bütün kanıt satırları" list and throw
+   the keyboard focus out of the drawer -- about two seconds after the reader started reading, with no server
+   listening. So a drawer that already shows an answer is left exactly as it is. */
+function whyProbeDone(jobId) {
+  if (!WHYX.open || WHYX.job !== jobId) return;
+  if (WHYX.out) return;                                       /* an answer is on screen: nothing to re-word */
+  whyRender();
 }
 /* "Yeniden dene": re-read the status and ask again. The panel tells the reader to start a model server, so it
    owes them a way to act on that without reloading the page. */
@@ -178,7 +185,7 @@ async function whyRetry() {
   if (!WHYX.open || WHYX.job !== job) return;
   whyRender();
   whyAsk();
-  whyStatus(true).then(() => { if (WHYX.open && WHYX.job === job) { whyRender(); } });
+  whyStatus(true).then(() => whyProbeDone(job));
 }
 function whyClose() {
   if (WHYX.ctrl) { try { WHYX.ctrl.abort(); } catch (e) { /* already gone */ } }

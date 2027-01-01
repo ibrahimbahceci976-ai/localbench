@@ -17,7 +17,7 @@ Bu klasördeki her sayı depodan ölçülerek yazıldı. Poster değişecekse ö
 
 - **15** kendi aracımız, her biri bağımsız bir açık kaynak referansa karşı ölçülüyor
 - **844** dondurulmuş beklenti (13 dosyada)
-- **1548** otomatik test (araç dosyalarına bağlı olan: 692)
+- **1553** otomatik test (araç dosyalarına bağlı olan: 692)
 - **23** EMBOSS karşılaştırma durumu (5 araçta, resmî 6.6.0 ikililerinin kendi çıktısına karşı)
 - **0** dış ağ çağrısı: platform çevrimdışı çalışır, dizi hiçbir yere gönderilmez
 

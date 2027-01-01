@@ -359,6 +359,61 @@ def test_the_first_question_does_not_wait_for_the_model_server_to_be_probed():
 
 
 @needs_node
+def test_the_late_probe_does_not_redraw_a_drawer_that_already_shows_an_answer():
+    """Fourth review, minor: with no server listening the probe answers ~2 s after the reader got the answer,
+    and the redraw it triggered replaced the whole drawer -- closing an opened "Kartın bütün kanıt satırları"
+    list and moving the keyboard focus out of it. The probe only words the note shown when there is *no*
+    answer, so it redraws then and only then."""
+    counting_host = """
+      function $(){return null} function $$(){return []}
+      function esc(s){return String(s)} function trMsg(s){return s}
+      var WRITES=0;
+      var WHYHOST={querySelectorAll:function(){return []},appendChild:function(){}};
+      Object.defineProperty(WHYHOST,'innerHTML',{get:function(){return this._h||""},
+        set:function(v){this._h=v;WRITES++}});
+      var document={getElementById:function(){return WHYHOST},createElement:function(){return WHYHOST},
+                    body:{appendChild:function(){}}};
+      function AbortController(){this.signal={aborted:false};this.abort=function(){this.signal.aborted=true}}
+      var CALLS=[]; var PROBE={res:null};
+      function reply(data,code){return {status:code||200,ok:(code||200)<400,statusText:"",
+                                        json:function(){return Promise.resolve(data)}}}
+      function fetch(url,opts){var e={job:JSON.parse(opts.body).job_id,res:null};CALLS.push(e);
+        return new Promise(function(res){e.res=res})}
+      function api(u){if(String(u).indexOf('probe=0')>=0){
+          return Promise.resolve({enabled:true,available:null,probed:false})}
+        return new Promise(function(r){PROBE.res=r})}
+      function tick(){return new Promise(function(r){setTimeout(r,0)})}
+    """
+    out = run_js("""
+      this.out={};
+      var O=this.out;
+      (async function(){
+        whyOpen('job-A','native.primer'); await tick();
+        CALLS[0].res(reply({status:'ok',source:'rule',kept:1,dropped:0,evidence_id:'ev-a',claims:[],
+                            segments:[{text:'tm_c = 54.55 °C',kept:true,citations:['R1']}]}));
+        await tick(); await tick();
+        O.before=WRITES; O.answered=WHYHOST.innerHTML.indexOf('54.55')>=0;
+        PROBE.res({enabled:true,available:false,probed:true,reason:'not_running'});
+        await tick(); await tick();
+        O.after=WRITES; O.still=WHYHOST.innerHTML.indexOf('54.55')>=0;
+
+        /* same drawer, nothing on screen yet: here the probe is the only thing that can word the note */
+        whyOpen('job-B','native.primer'); await tick();
+        var w=WRITES;
+        CALLS[1].res(reply({status:'unavailable',reason:'not_running'},503));
+        await tick(); await tick();
+        var w2=WRITES;
+        PROBE.res({enabled:true,available:false,probed:true,reason:'not_running'});
+        await tick(); await tick();
+        O.redrew_without_answer=(WRITES>w2) && (w2>w);
+      })()""", prelude=counting_host)
+    assert out["answered"] is True
+    assert out["after"] == out["before"]       # the reader's drawer was left exactly as it was
+    assert out["still"] is True
+    assert out["redrew_without_answer"] is True
+
+
+@needs_node
 def test_a_rule_answer_is_shown_whole_and_not_cut_at_the_fourth_row():
     """Z1: the model arm's cap was cutting the rule answer, so a pair planted with defects looked clean."""
     rows = ("[{text:'W SATIRI 1',kept:true,citations:['W1']},{text:'W SATIRI 2',kept:true,citations:['W2']},"
