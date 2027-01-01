@@ -44,7 +44,19 @@ and ``U`` are what the job did not determine -- so they are answered by a rule o
 free-text arm, where a rule cannot know which rows are meant, and ``validation/ai_eval`` scores the two arms
 separately so the difference stays visible instead of being averaged away. The run after the change: the rule
 arm answers all six fixed-question cases (6/6, 0 s), the same six asked of the model score 2/6 -- and those two
-are the worked example inside the prompt itself.
+are the worked example inside the prompt itself. The 6/6 is a consistency check, not a hit rate: the expected
+rows of those six cases *are* the rows the rule selects by definition, so the arm cannot fail that exam. What it
+does measure is that the selection is the same on every run and on every machine.
+
+The rule arm shows the whole answer, not the first four rows
+------------------------------------------------------------
+``MAX_SELECTED`` exists because a model handed the whole card back as its "selection"; a rule has no such
+failure mode. The third review found the cap cutting the rule arm instead: on the deliberately problematic
+primer pair, "Bu sonuç ne anlatıyor?" showed rows 1-4 of 14, all of them the forward primer, so the reverse
+primer, the cross-dimer, the 13.74 °C Tm gap between the pair and every warning fell off the answer -- a pair
+planted with defects looked clean. So the cap is now the model arm's alone, and the rule arm for "neden" opens
+with the card's warning rows before its result rows: what went wrong is the part of "what does this say" that a
+reader must not have to scroll for.
 
 The three layers
 ----------------
@@ -92,7 +104,9 @@ MAX_UNKNOWNS = 2
 # card whose first limitation was cut at "K+ a …", losing the part about magnesium raising the melting
 # temperature; the answer to "neyi ölçmüyor?" must not be a truncated sentence.
 MAX_CITATIONS_PER_CLAIM = 3      # one sentence leaning on the whole card would whitelist every number in it
-MAX_SELECTED = 4                 # ids the answer may use; a model that lists the whole card is cut, not obeyed
+MAX_SELECTED = 4                 # ids the *model* may use; one that lists the whole card is cut, not obeyed.
+# The rule arm is not capped (select_by_rule): it selects by claim kind, so there is no "lists everything"
+# failure mode to guard against, and the cap was hiding the very rows a problematic card needs to show.
 # An id list is a handful of tokens. The old free-text contract needed 160 and often spent them all; this one
 # needs a line. The cap is what stops a model that ignores the format and starts writing an essay.
 MAX_ANSWER_TOKENS = 32
@@ -285,8 +299,12 @@ def select(reply: str, card_claims: list) -> dict:
 # results are results, V1 is the verification verdict, L and U are what the card does not know -- so the
 # selection is a rule over claim kinds, deterministic, instant, and the same on every machine. The model stays
 # for free-text questions, where a rule cannot know which rows are meant.
+#
+# The order of the kinds is the order of the answer, and for "neden" the warnings come first on purpose: the
+# third review ran the deliberately problematic primer pair and saw four forward-primer result rows and not one
+# of the three warnings, so a pair planted with a hairpin and a 3'-end cross-dimer read as if nothing was wrong.
 RULE_KINDS = {
-    "neden": ("result",),
+    "neden": ("warning", "result"),
     "guven": ("verification",),
     "eksik": ("limitation", "unknown"),
 }
@@ -295,16 +313,16 @@ RULE_KINDS = {
 def select_by_rule(card_claims: list, question_key: str = DEFAULT_QUESTION) -> dict:
     """Pick the claim ids one of the interface's fixed questions asks for. No model, no network.
 
-    Returns the same shape as ``select``: ids past ``MAX_SELECTED`` are reported as ``over_limit`` rather than
-    hidden, so the panel can say that the card holds more rows than the answer shows.
+    Returns the same shape as ``select`` and **never** fills ``over_limit``: a rule cannot hand back the whole
+    card as its selection, which is what ``MAX_SELECTED`` guards the model arm against, so capping the rule arm
+    only lost rows. The answer is ordered by ``RULE_KINDS`` first (warnings before results for "neden") and by
+    card order inside one kind.
     """
     kinds = RULE_KINDS.get(question_key)
     if kinds is None:
         raise ValueError(f"no rule for question {question_key!r}; rules exist for: {', '.join(RULE_KINDS)}")
-    found = [c["id"] for c in card_claims if c["kind"] in kinds]
-    selected, over = found[:MAX_SELECTED], found[MAX_SELECTED:]
-    return {"status": "ok" if selected else "no_evidence", "selected": selected, "unknown": [],
-            "over_limit": over}
+    found = [c["id"] for kind in kinds for c in card_claims if c["kind"] == kind]
+    return {"status": "ok" if found else "no_evidence", "selected": found, "unknown": [], "over_limit": []}
 
 
 # ---------------------------------------------------------------- answer checking

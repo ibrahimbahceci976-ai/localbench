@@ -394,15 +394,18 @@ def why_answer(body: dict) -> tuple[int, dict]:
     try:
         job = JOBS.get(str(body.get("job_id") or body.get("job") or ""))
     except KeyError:
-        return 404, {"error": "not found"}
+        return 404, {"error": "not found", "reason": "job_not_found"}
+    # Each 400 carries its own reason: the panel maps a bare 400 to "this tool is not supported", which was the
+    # wrong sentence for a bad question key (third review, minor finding).
     if job["tool"] not in ai_why.ALLOWED_TOOLS:
         return 400, {"error": f"the 'Neden?' assistant answers for {', '.join(ai_why.ALLOWED_TOOLS)} only",
-                     "tool": job["tool"]}
+                     "reason": "tool_not_allowed", "tool": job["tool"]}
     if job["status"] != "done":
-        return 409, {"error": "job not finished"}
+        return 409, {"error": "job not finished", "reason": "job_not_finished"}
     question = str(body.get("question") or ai_why.DEFAULT_QUESTION)
     if question not in ai_why.QUESTIONS:
-        raise ValueError(f"question must be one of: {', '.join(ai_why.QUESTIONS)}")
+        return 400, {"error": f"question must be one of: {', '.join(ai_why.QUESTIONS)}",
+                     "reason": "bad_question", "question": question}
     # include_raw stays off: the model's own reply is an id list, it is not rendered by anything, and a field in
     # this response is a field that ends up on a screen. validation/ai_eval asks for it, the interface does not.
     out = ai_why.explain(job_evidence(job), question=question)
@@ -664,8 +667,13 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/resources":
                 return self._send(200, JOBS.gate.status())
             if path == "/api/ai/status":
-                # never fails: the interface needs to know *why* the assistant is off, not just that it is
-                return self._send(200, {**ai_connector.status(), "tools": list(ai_why.ALLOWED_TOOLS),
+                # never fails: the interface needs to know *why* the assistant is off, not just that it is.
+                # ?probe=0 answers from config alone, without trying to reach the model server: the "Neden?"
+                # panel reads that one before its first question, because a rule answer needs no server and
+                # must not wait ~2 s for a connection that will be refused (third review, minor finding).
+                probe = parse_qs(urlparse(self.path).query).get("probe", ["1"])[0] not in ("0", "false", "no")
+                return self._send(200, {**ai_connector.status(probe=probe),
+                                        "tools": list(ai_why.ALLOWED_TOOLS),
                                         "questions": ai_why.QUESTIONS,
                                         # the three buttons answer from the card by rule: they work whether or
                                         # not a model server is running, so the panel must not gate them on it

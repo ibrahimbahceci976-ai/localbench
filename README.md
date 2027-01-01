@@ -24,19 +24,25 @@ soldaki `pepstats` sonucu bağımsız bir motorla karşılaştırıldı ve uyuş
 ikinci bir motor yok, kart da bunu "yalnızca referans motor" diye yazıyor. Doğrulanmamış bir sayı hiçbir
 yerde doğrulanmış gibi gösterilmez.
 
-![Primer sonucunun yanında açılan "Neden?" çekmecesi: modelin seçtiği dört kanıt satırı kimlikleriyle (R1–R4) birebir kartın metniyle listelenmiş](docs/img/neden-asistani.png)
+![Primer sonucunun yanında açılan "Neden?" çekmecesi: üç hazır sorudan ilki seçili, kuralın seçtiği altı kanıt satırı kimlikleriyle (R1–R6) birebir kartın metniyle listelenmiş, altta "kartın yapısından seçildi (model kullanılmadı) · 6 kanıt satırı gösterildi, 0 gösterilmedi"](docs/img/neden-asistani.png)
 
-İsteğe bağlı olarak **yerel** bir dil modeli (Ollama / llama-server, 3B Q4, ücretli API yok) kanıt kartının
-hangi satırlarının soruyu cevapladığını işaretler. Model **cümle yazmaz**: yalnız kanıt satırı kimliği seçer
-(`R1, V1…`), ekranda görünen satırları kod karttan birebir kopyalar. Bu yüzden uydurulmuş bir sayı, birim ya
-da yargı ekrana yapısal olarak çıkamaz. Geriye kalan yanılma payı **seçimdedir**: model soruyla ilgisiz ama
-gerçek bir satırı gösterebilir (ölçümde 4 vaka) ya da cevabı kartta dururken "KANIT YOK" diyebilir (1 vaka) —
-bu makinede serbest metin sorularında ölçülen sonuç **7 / 12**'dir. Arayüzdeki üç hazır soru bu yüzden modele
-hiç sorulmaz; satırları kartın yapısından kuralla seçilir (**6 / 6**, 0 s). Aynı üç soru modele sorulsaydı
-**2 / 6** idi ve geçen iki vaka prompt'un içindeki çözülmüş örneğin kendisiydi. Ölçülen sonuçlar:
-[`validation/ai_eval/REPORT.md`](validation/ai_eval/REPORT.md). Model kurulu değilse çekmece tahmin
-üretmez; neyin eksik olduğunu ve nasıl kurulacağını yazıp kapanır. Katman yalnız `127.0.0.1` konuşur,
-yönlendirme izlemez ve `-cloud` etiketli (makine dışında cevaplanan) model adlarını reddeder.
+Her sonucun yanında bir **"Neden?"** çekmecesi açılır ve kartın hangi satırlarının soruyu cevapladığını
+gösterir. Arayüzdeki üç hazır soru (*bu sonuç ne anlatıyor · ne kadar güvenilir · neyi ölçmüyor*) **modele
+hiç sorulmaz**: satırları kartın yapısından kuralla seçilir, cevap 0 s'de gelir ve model kurulu olmasa da
+çalışır. Çekmece cevabı kesmez — soruya düşen satırların hepsini gösterir. Ölçümdeki **6 / 6** bir isabet
+oranı değildir: kural, beklenen satırları tanımı gereği seçer; sayı yalnız kuralın beklenen listeyle
+tutarlı kaldığını gösteren bir **tutarlılık testidir**.
+
+İsteğe bağlı **yerel** bir dil modeli (Ollama / llama-server, 3B Q4, ücretli API yok) kartın satırlarını
+serbest metin sorularında da seçebilir; bu kol bugün **yalnız ölçümde** koşar, arayüzde ve `/api/why`'de
+serbest soru yoktur. Model **cümle yazmaz**: yalnız kanıt satırı kimliği seçer (`R1, V1…`), ekranda görünen
+satırları kod karttan birebir kopyalar. Bu yüzden uydurulmuş bir sayı, birim ya da yargı ekrana yapısal
+olarak çıkamaz. Geriye kalan yanılma payı **seçimdedir**: model soruyla ilgisiz ama gerçek bir satırı
+gösterebilir (ölçümde 4 vaka) ya da cevabı kartta dururken "KANIT YOK" diyebilir (1 vaka) — bu makinede
+serbest metin sorularında ölçülen sonuç **7 / 12**'dir. Aynı üç hazır soru modele sorulsaydı **2 / 6** idi
+ve geçen iki vaka prompt'un içindeki çözülmüş örneğin kendisiydi; kural kolu bu yüzden var. Ölçülen
+sonuçlar: [`validation/ai_eval/REPORT.md`](validation/ai_eval/REPORT.md). Katman yalnız `127.0.0.1`
+konuşur, yönlendirme izlemez ve `-cloud` etiketli (makine dışında cevaplanan) model adlarını reddeder.
 
 ## Ölçülen durum
 

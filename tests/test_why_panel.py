@@ -316,18 +316,82 @@ def test_an_http_failure_is_mapped_to_a_fixed_sentence_instead_of_the_servers_bo
       var O=this.out;
       O.codes=[whyHttpReason(404,{}),whyHttpReason(409,{}),whyHttpReason(400,{}),
                whyHttpReason(500,{error:'Traceback ... KeyError'}),
-               whyHttpReason(400,{reason:'tool_not_allowed'})];
+               whyHttpReason(400,{reason:'tool_not_allowed'}),
+               whyHttpReason(400,{reason:'bad_question'})];
       O.texts=O.codes.map(whyReasonText);
       WHYX.status={available:true,enabled:true}; WHYX.open=true; WHYX.busy=false; WHYX.out=null;
       WHYX.err={reason:'server_error'};
       O.body=whyBody();""", prelude=DRAWER)
-    assert out["codes"] == ["job_not_found", "job_not_finished", "tool_not_allowed", "server_error",
-                            "tool_not_allowed"]
+    # Third review, minor: a bare 400 used to be shown as "this tool is not supported" whatever it was about.
+    # The server names the reason now; an unnamed 400 gets the neutral sentence instead of the wrong one.
+    assert out["codes"] == ["job_not_found", "job_not_finished", "server_error", "server_error",
+                            "tool_not_allowed", "bad_question"]
     assert all(t and "(" not in t for t in out["texts"])         # every one of them has its own sentence
     assert "Traceback" not in out["body"] and "sunucu günlüğünde" in out["body"]
 
 
+@needs_node
+def test_the_first_question_does_not_wait_for_the_model_server_to_be_probed():
+    """Third review, minor: with no server listening the probe costs ~2 s, and the reader waited it out for an
+    answer the card already held. The question now goes out after the *unprobed* configuration; the probe, which
+    only words the note at the bottom, is still in flight while the answer is rendered."""
+    probe_never_answers = DRAWER + """
+      var APIS=[]; var PROBE={res:null};
+      function api(u){APIS.push(String(u));
+        if(String(u).indexOf('probe=0')>=0){return Promise.resolve({enabled:true,available:null,probed:false})}
+        return new Promise(function(r){PROBE.res=r});}
+    """
+    out = run_js("""
+      this.out={};
+      var O=this.out;
+      (async function(){
+        whyOpen('job-A','native.primerqc'); await tick();
+        O.apis=APIS.slice(); O.calls=CALLS.length;
+        CALLS[0].res(reply({status:'ok',source:'rule',kept:1,dropped:0,evidence_id:'ev-a',
+                            segments:[{text:'çift Tm farkı 13.74 °C',kept:true,citations:['W3']}]}));
+        await tick(); await tick();
+        O.html=WHYHOST.innerHTML; O.probe_outstanding=(PROBE.res!==null);
+      })()""", prelude=probe_never_answers)
+    assert out["apis"] == ["/api/ai/status?probe=0", "/api/ai/status"]
+    assert out["calls"] == 1                                 # asked, not queued behind the probe
+    assert out["probe_outstanding"] is True                  # the answer is on screen while it is still open
+    assert "13.74" in out["html"] and "model kullanılmadı" in out["html"]
+
+
+@needs_node
+def test_a_rule_answer_is_shown_whole_and_not_cut_at_the_fourth_row():
+    """Z1: the model arm's cap was cutting the rule answer, so a pair planted with defects looked clean."""
+    rows = ("[{text:'W SATIRI 1',kept:true,citations:['W1']},{text:'W SATIRI 2',kept:true,citations:['W2']},"
+            "{text:'W SATIRI 3',kept:true,citations:['W3']}]"
+            ".concat(Array.from({length:14},function(_,i){"
+            "return {text:'R SATIRI '+(i+1),kept:true,citations:['R'+(i+1)]}}))")
+    out = run_js("""
+      WHYX.status={available:false,enabled:true,reason:'not_running'}; WHYX.open=true; WHYX.busy=false;
+      WHYX.out={status:'ok',source:'rule',kept:17,dropped:0,evidence_id:'ev-0123456789ab',claims:[],
+        segments:""" + rows + """};
+      this.out={body:whyBody()};""", prelude=DRAWER)
+    body = out["body"]
+    assert body.count("why-seg") == 17 and "W SATIRI 3" in body and "R SATIRI 14" in body
+    assert "satır gösterilmedi</summary>" not in body       # nothing was dropped, so nothing is hidden
+    assert "17 kanıt satırı gösterildi, 0 gösterilmedi" in body
+
+
 # --------------------------------------------------------------- GET /api/ai/status
+def test_the_unprobed_status_answers_from_the_configuration_without_touching_the_model_server(base):
+    """?probe=0 is the panel's pre-question read: configuration only, no connection attempt, so 'available' is
+    None -- "not asked", which is not the same answer as "no"."""
+    s, _, body = get(base + "/api/ai/status?probe=0")
+    assert s == 200
+    st = json.loads(body)
+    assert st["probed"] is False
+    assert set(st["rule_questions"]) == {"neden", "guven", "eksik"}
+    if st["enabled"]:
+        assert st["available"] is None and st["reason"] is None
+        assert "127.0.0.1" in json.dumps(st.get("endpoint") or {})
+    else:
+        assert st["available"] is False and st["reason"]    # a configuration refusal is still a final answer
+
+
 def test_ai_status_always_answers_with_a_reason_the_interface_can_show(base):
     s, _, body = get(base + "/api/ai/status")
     assert s == 200
@@ -370,7 +434,11 @@ def test_each_fixed_question_points_at_the_kind_of_row_it_asks_about(base):
             pytest.skip("the AI layer is switched off in this checkout's config/ai.json")
         seen[q] = [s["citations"][0] for s in out["segments"] if s["kept"]]
     assert seen["guven"] == ["V1"]
-    assert seen["neden"] and all(c.startswith("R") for c in seen["neden"])
+    # Z1: "neden" opens with the card's warnings, if it has any, and then its result rows -- and none of them is
+    # cut off: the answer is the whole selection, not its first four lines.
+    assert seen["neden"] and all(c[0] in "WR" for c in seen["neden"])
+    assert [c for c in seen["neden"] if c.startswith("R")]
+    assert seen["neden"] == sorted(seen["neden"], key=lambda c: (c[0] != "W", seen["neden"].index(c)))
     assert seen["eksik"] and all(c[0] in "LU" for c in seen["eksik"])
 
 
@@ -393,13 +461,16 @@ def test_a_card_from_another_tool_is_refused_not_explained(base):
     server.JOBS.wait(job["id"])
     code, out = post(base, "/api/why", {"job_id": job["id"]})
     assert code == 400 and out["tool"] == "native.orf" and "native.primer" in out["error"]
+    assert out["reason"] == "tool_not_allowed"
 
 
 def test_an_unknown_job_and_an_unknown_question_are_plain_client_errors(base):
-    assert post(base, "/api/why", {"job_id": "job-does-not-exist"})[0] == 404
+    """Each one names its own reason: a bare 400 was shown to the reader as "this tool is not supported"."""
+    code, out = post(base, "/api/why", {"job_id": "job-does-not-exist"})
+    assert code == 404 and out["reason"] == "job_not_found"
     jid = primer_job(base)
     code, out = post(base, "/api/why", {"job_id": jid, "question": "serbest soru"})
-    assert code == 400 and "question must be one of" in out["error"]
+    assert code == 400 and "question must be one of" in out["error"] and out["reason"] == "bad_question"
 
 
 def test_the_assistant_is_reachable_only_from_this_machine(base):

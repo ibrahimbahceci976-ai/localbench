@@ -338,30 +338,43 @@ class LocalModel:
                 "finish_reason": choices[0].get("finish_reason"), "usage": out.get("usage") or {}}
 
 
-def status(endpoint: Optional[str] = None, profile: Optional[str] = None, cfg: Optional[dict] = None) -> dict:
+def status(endpoint: Optional[str] = None, profile: Optional[str] = None, cfg: Optional[dict] = None,
+           probe: bool = True) -> dict:
     """Assistant status for the interface: configuration, hardware fit and whether a model answers.
 
     Never raises. ``enabled`` false means the interface hides or disables the assistant; everything else in the
     dict is there to tell the user *why*, so the feature degrades with an explanation instead of a blank panel.
+
+    ``probe=False`` answers from ``config/ai.json`` alone and never opens a socket: ``available`` is then
+    ``None`` and ``probed`` is false, meaning "not asked", not "no". That is what the "Neden?" panel reads
+    before its first question, because the three fixed questions are answered from the card by rule and must not
+    wait for a connection attempt -- with no server listening, the probe costs about two seconds, which the
+    third review measured as the panel's first-answer delay.
     """
     cfg = cfg if cfg is not None else load_config()
     hw = hardware_profile()
     try:
         ep, pr = endpoint_config(endpoint, cfg), profile_config(profile, cfg)
     except AIError as e:
-        return {"enabled": False, "available": False, "reason": e.reason, "message": e.message,
+        # A configuration answer: no server was asked, and none needs to be. 'probed' is false all the same,
+        # because it states one thing only -- whether the model server was contacted.
+        return {"enabled": False, "available": False, "probed": False, "reason": e.reason, "message": e.message,
                 "hardware": hw, "profiles": cfg.get("profiles", [])}
     if not cfg.get("enabled", True):
-        return {"enabled": False, "available": False, "reason": "disabled",
+        return {"enabled": False, "available": False, "probed": False, "reason": "disabled",
                 "message": "the local AI layer is switched off in config/ai.json", "hardware": hw,
                 "endpoint": ep, "profile": pr, "profiles": cfg.get("profiles", [])}
+    if not probe:
+        return {"enabled": True, "available": None, "probed": False, "reason": None, "message": None,
+                "hardware": hw, "fit": profile_fits(pr, hw), "endpoint": ep, "profile": pr,
+                "model": pr.get("model"), "profiles": cfg.get("profiles", [])}
     try:
         m = LocalModel.from_config(endpoint, profile, cfg)
     except (AIError, ValueError) as e:
         reason = getattr(e, "reason", "not_configured")
-        return {"enabled": True, "available": False, "reason": reason, "message": str(e), "hardware": hw,
-                "endpoint": ep, "profile": pr, "profiles": cfg.get("profiles", [])}
+        return {"enabled": True, "available": False, "probed": False, "reason": reason, "message": str(e),
+                "hardware": hw, "endpoint": ep, "profile": pr, "profiles": cfg.get("profiles", [])}
     st = m.status()
-    st.update({"enabled": True, "hardware": hw, "fit": profile_fits(pr, hw), "profile": pr, "endpoint": ep,
-               "profiles": cfg.get("profiles", [])})
+    st.update({"enabled": True, "probed": True, "hardware": hw, "fit": profile_fits(pr, hw), "profile": pr,
+               "endpoint": ep, "profiles": cfg.get("profiles", [])})
     return st

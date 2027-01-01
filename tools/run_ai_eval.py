@@ -10,10 +10,13 @@ araçlarla (native.primer, native.primerqc) yeniden üretilir; sette saklı bir 
 Modelin çıktısı bir kanıt kimliği listesidir; gösterilen satırları kod kartın kendisinden yazar. Bu yüzden
 ölçülen şey *seçim*tir: model doğru satırı mı gösteriyor, gösterecek satır yokken susuyor mu.
 
-İki kol ayrı ölçülür ve ayrı raporlanır:
-  * **kural kolu** — arayüzdeki üç hazır soru (`why.RULE_KINDS`). Satırlar kartın yapısından seçilir, model
-    hiç çağrılmaz; sonuç deterministiktir ve süresi sıfırdır.
-  * **model kolu** — serbest metin soruları. Sorulan tek kol budur; ürün davranışı bu iki kolun toplamıdır.
+İki kol ayrı ölçülür ve ayrı raporlanır; toplanmaları anlamlı değildir:
+  * **kural kolu = ürün.** Arayüzdeki üç hazır soru (`why.RULE_KINDS`). Satırlar kartın yapısından seçilir,
+    model hiç çağrılmaz; sonuç deterministiktir ve süresi sıfırdır. Kullanıcının bugün gördüğü davranış yalnız
+    budur. Bu koldaki tam puan tanım gereğidir (beklenen satırlar kuralın seçtiği satır türünün kendisidir),
+    yani bir isabet ölçüsü değil tutarlılık testidir.
+  * **model kolu = araştırma ölçümü.** Serbest metin soruları. Ne arayüzde ne `/api/why` içinde serbest soru
+    vardır, yani bu vakalara üründen ulaşılamaz; ölçüm bir sonraki fazın kararı için koşulur.
   * **karşılaştırma** — aynı üç hazır soru `force_model=True` ile modele de sorulur. Bu satırlar ürün
     davranışı değildir ve toplamlara katılmaz; kural kolunun neden eklendiğini gösteren ölçümdür
     (`--no-baseline` ile atlanır).
@@ -53,8 +56,9 @@ ARM_LABELS = {"rule": "Kural kolu", "model": "Model kolu",
               "model_baseline": "Hazır sorular modele sorulsaydı"}
 # Gösterilmeyen satırların sebepleri. `over_limit` bir eksiklik değil, cevabın MAX_SELECTED satırda kesilmesidir;
 # ikinci inceleme bu sayının raporda "kartta bulunmadığı için gösterilmedi" diye etiketlendiğini bulmuştu.
+# Üçüncü incelemeden sonra bu sınır yalnız model kolundadır: kural kolu seçtiği satırların tamamını gösterir.
 DROP_LABELS = {
-    "over_limit": "4 satır sınırı yüzünden kesildi (satır kartta var)",
+    "over_limit": "4 satır sınırı yüzünden kesildi — yalnız model kolunda (satır kartta var)",
     "unknown_citation": "model kartta olmayan bir kimlik verdi (kilit attı)",
     "verdict_not_in_evidence": "kartta olmayan bir yargı sözcüğü",
     "number_word_not_in_evidence": "kartta olmayan bir sayı",
@@ -230,11 +234,15 @@ def report(res: dict) -> str:
         f"- Donanım: {hw.get('cpu_count')} çekirdek · {hw.get('ram_gb')} GB RAM · yalnız CPU"
         f" ({hw.get('processor') or hw.get('machine')})", "",
         "## Sonuç", "",
-        "Sütunlar ürünün iki kolunu ayrı gösterir: **kural kolu** arayüzdeki üç hazır soruyu kartın yapısından",
-        "cevaplar (model hiç çağrılmaz), **model kolu** serbest metin sorularını modele sorar. \"Toplam\" ikisinin",
-        "birliğidir, yani kullanıcının gördüğü davranıştır. Hazır soruların modele sorulmuş hâli toplamın dışında,",
-        "aşağıdaki karşılaştırma bölümündedir.", "",
-        "| Ölçüt | Toplam | " + " | ".join(ARM_LABELS[a] for a in shipped_arms) + " |",
+        "Sütunlar iki ayrı şeyi gösterir, toplanmaları anlamlı değildir:", "",
+        "- **Kural kolu = ürün.** Arayüzdeki üç hazır soru kartın yapısından cevaplanır; model hiç çağrılmaz.",
+        "  Kullanıcının bugün gördüğü davranış yalnız budur.",
+        "- **Model kolu = araştırma ölçümü.** Serbest metin sorularıdır; arayüzde de `/api/why` içinde de serbest",
+        "  soru yoktur, yani bu 12 vakaya üründen ulaşılamaz. Modelin satır seçmeyi ne kadar becerdiğini ölçer,",
+        "  bir sonraki fazın (serbest soru) kararına dayanak olsun diye koşulur.",
+        "- **\"Toplam (iki kol)\"** yalnız iki kolun aritmetik birliğidir, bir ürün rakamı değildir.", "",
+        "Hazır soruların modele sorulmuş hâli toplamın tamamen dışında, aşağıdaki karşılaştırma bölümündedir.", "",
+        "| Ölçüt | Toplam (iki kol) | " + " | ".join(ARM_LABELS[a] for a in shipped_arms) + " |",
         "| --- | --- |" + " --- |" * len(shipped_arms),
     ] + [
         row(label, key) for label, key in (
@@ -316,9 +324,13 @@ def report(res: dict) -> str:
                   f"- Karar: {r['note']}", ""]
     lines += ["", "## Okuma notu", "",
               "**İki kol ayrı şeylerdir.** Kural kolunda model hiç çağrılmaz: satırlar kartın yapısından seçilir,",
-              "sonuç her koşuda aynıdır ve süre sıfırdır. O kolun sayıları modelin başarısı değil, kuralın doğru",
-              "satır türünü gösterip göstermediğidir. Model kolu yalnız serbest metin sorularıdır. Ürünün",
-              "davranışı ikisinin toplamıdır; hazır soruların modele sorulmuş hâli karşılaştırma bölümündedir.", "",
+              "sonuç her koşuda aynıdır ve süre sıfırdır. Ürün bugün yalnız bu koldur; model kolunun serbest",
+              "soruları arayüzde yoktur, yani kullanıcı o 12 vakayı hiç görmez. İki sayı toplanmaz, ayrı okunur.", "",
+              "**Kural kolunun tam puanı tanım gereğidir.** Hazır soruların beklenen satırları, kuralın seçtiği",
+              "satır türünün kendisidir; kural bu sınavdan kalamaz. Bu yüzden o kolun sayısı bir isabet ölçüsü",
+              "değil **tutarlılık testidir**: seçimin her koşuda ve her makinede aynı çıktığını, kartın ilgili",
+              "satır türünün tamamını gösterdiğini ve hiçbir satırın kesilmediğini doğrular. Eksik satır bu sınavda",
+              "görünmez: beklenen listeden fazlasını göstermek kalma sebebi değildir.", "",
               "**Bu sayılar neyi ölçer.** Modelin çıktısı bir kanıt kimliği listesidir; gösterilen satırları kod",
               "kartın kendisinden kopyalar. Bu yüzden \"gösterilen satır kartta var\" ve \"sayı kartta geçiyor\"",
               "bu sürümde ölçüm değil, yapısal sonuçtur — ölçülen şey modelin **doğru satırı seçip seçmediği**",

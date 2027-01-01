@@ -495,7 +495,8 @@ def test_the_three_fixed_questions_are_answered_from_the_card_without_any_model(
     eksik = why.explain(card, question="eksik")
     assert eksik["status"] == "ok" and all(c[0] in "LU" for c in eksik["citations"])
     neden = why.explain(card, question="neden")
-    assert neden["status"] == "ok" and all(c.startswith("R") for c in neden["citations"])
+    assert neden["status"] == "ok" and all(c[0] in "WR" for c in neden["citations"])
+    assert [c for c in neden["citations"] if c.startswith("R")], "the measured values must be in the answer"
 
 
 def test_the_rule_arm_never_touches_the_model_even_when_one_is_handed_in():
@@ -514,13 +515,47 @@ def test_a_card_without_the_rows_a_question_asks_for_says_so_rather_than_guessin
 
 
 def test_rows_past_the_cap_are_reported_as_a_cap_and_not_as_missing_rows():
-    """Y3: 12 rows the card held were counted as rows it did not have."""
+    """Y3: 12 rows the card held were counted as rows it did not have. The cap is the model arm's."""
     card = primer_card("native.primerqc")
-    out = why.explain(card, question="neden")
+    ids = [c["id"] for c in why.claims(card) if c["kind"] == "result"]
+    assert len(ids) > why.MAX_SELECTED
+    out = why.explain(card, model=FakeModel(", ".join(ids)), force_model=True)
     assert out["kept"] == why.MAX_SELECTED
     over = [s for s in out["segments"] if not s["kept"]]
     assert over and all(s["problems"][0].startswith("over_limit:") for s in over)
     assert not any("unknown_citation" in p for s in out["segments"] for p in s["problems"])
+
+
+def test_the_rule_arm_is_not_capped_and_keeps_the_problematic_pairs_own_findings():
+    """Z1: the cap cut "Bu sonuç ne anlatıyor?" to rows 1-4 of 14, all of them the forward primer, so the
+    problematic example pair -- a planted hairpin, a planted 3'-end cross-dimer, a 13.74 °C Tm gap -- read as
+    if nothing were wrong. The cap guards the model against handing back the whole card; a rule cannot do that.
+    """
+    from localbench.native.examples_data import primerqc_demo_fasta
+
+    from localbench.native import registry as native
+    t = native.get("native.primerqc")
+    result = t.run({}, {"primers": primerqc_demo_fasta()})
+    payload = {"results": result}
+    job = {"id": "job-why-problem", "tool": "native.primerqc", "mode": "expert", "status": "done",
+           "created": "2027-01-01T10:00:00", "finished": "2027-01-01T10:00:01", "runtime_s": 0.02,
+           "backend": "python:localbench.native.primerqc", "warnings": result["warnings"],
+           "config": {"config_hash": "cfg-why-problem", "version": t.spec.version, "params": {},
+                      "inputs_sha256": {"primers": "d" * 64}}}
+    card = evidence.from_native_job(job, payload, {"primers": primerqc_demo_fasta()})
+    cl = why.claims(card)
+    warnings = [c["id"] for c in cl if c["kind"] == "warning"]
+    results = [c["id"] for c in cl if c["kind"] == "result"]
+    assert warnings and len(results) > why.MAX_SELECTED, "the problematic example must carry warnings"
+
+    out = why.explain(card, question="neden")
+    assert out["source"] == "rule" and out["dropped"] == 0
+    assert out["citations"] == warnings + results          # every row, warnings first
+    assert not any(s["problems"] for s in out["segments"])
+    # the reverse primer and the pair's own rows are in the answer, not cut off below the fourth line
+    shown = " | ".join(s["text"] + " " + (s.get("subject") or "") for s in out["segments"])
+    assert "ornek_qc_rev" in shown and "pair_tm_diff_c" in shown
+    assert any("cross_dimer" in s["text"] for s in out["segments"])
 
 
 def test_an_unknown_question_key_has_no_rule_and_says_which_ones_do():

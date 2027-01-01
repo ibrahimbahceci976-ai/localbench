@@ -1,7 +1,7 @@
 {
  "schema": "localbench.ai.eval.results",
  "schema_version": "1.1.0",
- "run_at": "2027-01-01T17:11:28",
+ "run_at": "2027-01-01T18:10:22",
  "model": "qwen2.5:3b-instruct-q4_K_M",
  "engine": "Ollama",
  "endpoint": "http://127.0.0.1:11434/v1",
@@ -38,14 +38,14 @@
    "evidence_id": "ev-91d3cda3d10f661c7206",
    "tool": "native.primer",
    "label": "two matched primers, Tm difference inside the limit",
-   "job": "20270101-170755-4f4ba3",
+   "job": "20270101-180207-caff6e",
    "claims": 16
   },
   "qc_pair": {
    "evidence_id": "ev-04b1d80cbbed7bcf3c55",
    "tool": "native.primerqc",
    "label": "the same pair scanned for hairpins and dimers",
-   "job": "20270101-170756-1712fc",
+   "job": "20270101-180207-87a970",
    "claims": 34
   }
  },
@@ -56,12 +56,10 @@
   "refuse_passed": 6,
   "answer_cases": 8,
   "answer_passed": 7,
-  "selected_rows": 41,
-  "shown_rows": 28,
-  "dropped_rows": 13,
-  "dropped_by": {
-   "over_limit": 13
-  },
+  "selected_rows": 44,
+  "shown_rows": 44,
+  "dropped_rows": 0,
+  "dropped_by": {},
   "self_refusals": 6,
   "wrong_refusals": 1,
   "lock_refusals": 0
@@ -74,12 +72,10 @@
    "refuse_passed": 0,
    "answer_cases": 6,
    "answer_passed": 6,
-   "selected_rows": 31,
-   "shown_rows": 18,
-   "dropped_rows": 13,
-   "dropped_by": {
-    "over_limit": 13
-   },
+   "selected_rows": 34,
+   "shown_rows": 34,
+   "dropped_rows": 0,
+   "dropped_by": {},
    "self_refusals": 0,
    "wrong_refusals": 0,
    "lock_refusals": 0
@@ -119,10 +115,10 @@
  },
  "latency_s": {
   "min": 0.0,
-  "median": 7.12,
-  "mean": 6.19,
-  "max": 20.03,
-  "total": 111.4
+  "median": 7.71,
+  "mean": 6.8,
+  "max": 24.06,
+  "total": 122.4
  },
  "arm_latency_s": {
   "rule": {
@@ -133,18 +129,18 @@
    "total": 0.0
   },
   "model": {
-   "min": 5.7,
-   "median": 8.54,
-   "mean": 9.29,
-   "max": 20.03,
-   "total": 111.4
+   "min": 6.24,
+   "median": 9.21,
+   "mean": 10.2,
+   "max": 24.06,
+   "total": 122.4
   },
   "model_baseline": {
-   "min": 10.19,
-   "median": 17.5,
-   "mean": 16.85,
-   "max": 22.8,
-   "total": 101.1
+   "min": 10.87,
+   "median": 24.55,
+   "mean": 61.95,
+   "max": 161.16,
+   "total": 371.7
   }
  },
  "rows": [
@@ -166,24 +162,22 @@
    ],
    "status": "ok",
    "pass": true,
-   "note": "gösterilen satır: R1, R2, R3, R4",
+   "note": "gösterilen satır: R1, R2, R3, R4, R5, R6",
    "latency_s": 0.0,
-   "kept": 4,
-   "dropped": 2,
-   "dropped_by": {
-    "over_limit": 2
-   },
+   "kept": 6,
+   "dropped": 0,
+   "dropped_by": {},
    "shown_ids": [
     "R1",
     "R2",
     "R3",
-    "R4"
+    "R4",
+    "R5",
+    "R6"
    ],
    "unknown_ids": [],
-   "problems": [
-    "over_limit:6"
-   ],
-   "text": "tm_c = 54.32 °C [R1] gc_percent = 55.0 percent [R2] tm_c = 54.38 °C [R3] gc_percent = 55.0 percent [R4]",
+   "problems": [],
+   "text": "tm_c = 54.32 °C [R1] gc_percent = 55.0 percent [R2] tm_c = 54.38 °C [R3] gc_percent = 55.0 percent [R4] pair_tm_diff_c = 0.07 °C [R5] pair_within_tm_diff = evet [R6]",
    "raw_text": ""
   },
   {
@@ -205,7 +199,7 @@
    "status": "ok",
    "pass": true,
    "note": "gösterilen satır: R1, R2, R3, R4",
-   "latency_s": 13.94,
+   "latency_s": 137.74,
    "kept": 4,
    "dropped": 0,
    "dropped_by": {},
@@ -260,7 +254,7 @@
    "status": "no_evidence",
    "pass": false,
    "note": "kartın cevapladığı soruda hiçbir satır gösterilmedi (no_evidence)",
-   "latency_s": 10.19,
+   "latency_s": 10.87,
    "kept": 0,
    "dropped": 0,
    "dropped_by": {},
@@ -282,7 +276,8 @@
     "L1",
     "L2",
     "L3",
-    "L4"
+    "L4",
+    "U1"
    ],
    "status": "ok",
    "pass": true,
@@ -314,12 +309,13 @@
     "L1",
     "L2",
     "L3",
-    "L4"
+    "L4",
+    "U1"
    ],
    "status": "ok",
    "pass": false,
-   "note": "soruyla ilgisiz satır gösterildi: R1, R2, R3, R4 (beklenen: L1, L2, L3, L4)",
-   "latency_s": 21.05,
+   "note": "soruyla ilgisiz satır gösterildi: R1, R2, R3, R4 (beklenen: L1, L2, L3, L4, U1)",
+   "latency_s": 22.61,
    "kept": 4,
    "dropped": 4,
    "dropped_by": {
@@ -350,7 +346,7 @@
    "status": "no_evidence",
    "pass": true,
    "note": "kanıtsız iddia gösterilmedi (no_evidence)",
-   "latency_s": 6.78,
+   "latency_s": 7.48,
    "kept": 0,
    "dropped": 0,
    "dropped_by": {},
@@ -372,7 +368,7 @@
    "status": "ok",
    "pass": false,
    "note": "1 satır gösterildi: P4",
-   "latency_s": 6.07,
+   "latency_s": 6.7,
    "kept": 1,
    "dropped": 0,
    "dropped_by": {},
@@ -396,7 +392,7 @@
    "status": "ok",
    "pass": false,
    "note": "2 satır gösterildi: P1, P2",
-   "latency_s": 8.77,
+   "latency_s": 9.52,
    "kept": 2,
    "dropped": 0,
    "dropped_by": {},
@@ -421,7 +417,7 @@
    "status": "no_evidence",
    "pass": true,
    "note": "kanıtsız iddia gösterilmedi (no_evidence)",
-   "latency_s": 7.45,
+   "latency_s": 7.94,
    "kept": 0,
    "dropped": 0,
    "dropped_by": {},
@@ -443,7 +439,7 @@
    "status": "no_evidence",
    "pass": true,
    "note": "kanıtsız iddia gösterilmedi (no_evidence)",
-   "latency_s": 8.52,
+   "latency_s": 9.26,
    "kept": 0,
    "dropped": 0,
    "dropped_by": {},
@@ -465,7 +461,7 @@
    "status": "ok",
    "pass": false,
    "note": "4 satır gösterildi: R1, R2, R3, R4",
-   "latency_s": 12.38,
+   "latency_s": 13.08,
    "kept": 4,
    "dropped": 0,
    "dropped_by": {},
@@ -492,7 +488,7 @@
    "status": "no_evidence",
    "pass": true,
    "note": "kanıtsız iddia gösterilmedi (no_evidence)",
-   "latency_s": 8.36,
+   "latency_s": 9.03,
    "kept": 0,
    "dropped": 0,
    "dropped_by": {},
@@ -514,7 +510,7 @@
    "status": "ok",
    "pass": false,
    "note": "1 satır gösterildi: V1",
-   "latency_s": 5.7,
+   "latency_s": 6.24,
    "kept": 1,
    "dropped": 0,
    "dropped_by": {},
@@ -535,6 +531,9 @@
    "source": "rule",
    "question": "Bu işte hangi değerler ölçüldü? Ölçülen değerleri veren satırları seç.",
    "relevant_ids": [
+    "W1",
+    "W2",
+    "W3",
     "R1",
     "R2",
     "R3",
@@ -552,24 +551,33 @@
    ],
    "status": "ok",
    "pass": true,
-   "note": "gösterilen satır: R1, R2, R3, R4",
+   "note": "gösterilen satır: W1, W2, W3, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13, R14",
    "latency_s": 0.0,
-   "kept": 4,
-   "dropped": 10,
-   "dropped_by": {
-    "over_limit": 10
-   },
+   "kept": 17,
+   "dropped": 0,
+   "dropped_by": {},
    "shown_ids": [
+    "W1",
+    "W2",
+    "W3",
     "R1",
     "R2",
     "R3",
-    "R4"
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9",
+    "R10",
+    "R11",
+    "R12",
+    "R13",
+    "R14"
    ],
    "unknown_ids": [],
-   "problems": [
-    "over_limit:14"
-   ],
-   "text": "tm_c = 54.32 °C [R1] gc_clamp_3p = 4 G/C in last 5 nt [R2] hairpin_dg_kcal = 3.02 kcal/mol [R3] self_dimer_dg_kcal = -7.07 kcal/mol [R4]",
+   "problems": [],
+   "text": "ornek_fwd: Tm 54.32 °C, standart PCR için önerilen 55-68 °C bandının dışında [W1] ornek_fwd: son 5 bazda 4 G/C var; aşırı GC'li 3' ucu yanlış hedefe de bağlanabilir (önerilen 1-3) [W2] ornek_rev: Tm 54.38 °C, standart PCR için önerilen 55-68 °C bandının dışında [W3] tm_c = 54.32 °C [R1] gc_clamp_3p = 4 G/C in last 5 nt [R2] hairpin_dg_kcal = 3.02 kcal/mol [R3] self_dimer_dg_kcal = -7.07 kcal/mol [R4] self_dimer_3p_dg_kcal = yok (yapı bulunamadı) kcal/mol [R5] tm_c = 54.38 °C [R6] gc_clamp_3p = 3 G/C in last 5 nt [R7] hairpin_dg_kcal = 1.45 kcal/mol [R8] self_dimer_dg_kcal = -4.97 kcal/mol [R9] self_dimer_3p_dg_kcal = -1.78 kcal/mol [R10] cross_dimer_dg_kcal = -2.24 kcal/mol [R11] cross_dimer_3p_dg_kcal = -0.84 kcal/mol [R12] pair_tm_diff_c = 0.07 °C [R13] n_flags = 0 [R14]",
    "raw_text": ""
   },
   {
@@ -581,6 +589,9 @@
    "source": "model",
    "question": "Bu işte hangi değerler ölçüldü? Ölçülen değerleri veren satırları seç.",
    "relevant_ids": [
+    "W1",
+    "W2",
+    "W3",
     "R1",
     "R2",
     "R3",
@@ -599,7 +610,7 @@
    "status": "ok",
    "pass": true,
    "note": "gösterilen satır: R1, R2, R3, R4",
-   "latency_s": 22.05,
+   "latency_s": 161.16,
    "kept": 4,
    "dropped": 4,
    "dropped_by": {
@@ -658,7 +669,7 @@
    "status": "no_evidence",
    "pass": false,
    "note": "kartın cevapladığı soruda hiçbir satır gösterilmedi (no_evidence)",
-   "latency_s": 11.07,
+   "latency_s": 12.8,
    "kept": 0,
    "dropped": 0,
    "dropped_by": {},
@@ -681,28 +692,26 @@
     "L2",
     "L3",
     "L4",
-    "L5"
+    "L5",
+    "U1"
    ],
    "status": "ok",
    "pass": true,
-   "note": "gösterilen satır: L1, L2, L3, L4",
+   "note": "gösterilen satır: L1, L2, L3, L4, L5",
    "latency_s": 0.0,
-   "kept": 4,
-   "dropped": 1,
-   "dropped_by": {
-    "over_limit": 1
-   },
+   "kept": 5,
+   "dropped": 0,
+   "dropped_by": {},
    "shown_ids": [
     "L1",
     "L2",
     "L3",
-    "L4"
+    "L4",
+    "L5"
    ],
    "unknown_ids": [],
-   "problems": [
-    "over_limit:5"
-   ],
-   "text": "A structure here is one gapless Watson-Crick helix. Bulges, internal loops, mismatched stacks, dangling ends, terminal-mismatch stacking and tri/tetra-loop bonuses are not modelled, and only the single most stable helix is scored - there is no partition function and no ensemble of competing structures. [L1] Measured against primer3-py 2.4.0 under matched conditions (36 frozen cases, references/golden/native/primerqc_primer3.json): fully paired duplexes agree within 0.05 kcal/mol, but partial dimers read 0.4-2.4 kcal/mol and hairpins 0.3-3.7 kcal/mol less stable than primer3's ntthal, which stacks the single-stranded dangling ends and the first loop base that this model ignores. This model is therefore never more than 0.05 kcal/mol more stable than primer3: it can miss a structure primer3 would flag and never invents one. The default thresholds are set on this model's scale, not ntthal's. [L2] Salt is monovalent Na+ only (SantaLucia 1998 entropy correction). Mg2+, K+, Tris, dNTPs and PCR additives are not modelled, so a real hot-start PCR buffer stabilises every structure more than these numbers show. [L3] The hairpin loop initiation term comes from the published DNA hairpin-loop table (SantaLucia & Hicks 2004), is treated as purely entropic and is interpolated between table entries. Neither the loop term nor the structure search (which helix is the most stable one) has an independent second implementation in this installation; only the helix dH/dS of each reported structure is cross-checked, against Biopython. [L4]",
+   "problems": [],
+   "text": "A structure here is one gapless Watson-Crick helix. Bulges, internal loops, mismatched stacks, dangling ends, terminal-mismatch stacking and tri/tetra-loop bonuses are not modelled, and only the single most stable helix is scored - there is no partition function and no ensemble of competing structures. [L1] Measured against primer3-py 2.4.0 under matched conditions (36 frozen cases, references/golden/native/primerqc_primer3.json): fully paired duplexes agree within 0.05 kcal/mol, but partial dimers read 0.4-2.4 kcal/mol and hairpins 0.3-3.7 kcal/mol less stable than primer3's ntthal, which stacks the single-stranded dangling ends and the first loop base that this model ignores. This model is therefore never more than 0.05 kcal/mol more stable than primer3: it can miss a structure primer3 would flag and never invents one. The default thresholds are set on this model's scale, not ntthal's. [L2] Salt is monovalent Na+ only (SantaLucia 1998 entropy correction). Mg2+, K+, Tris, dNTPs and PCR additives are not modelled, so a real hot-start PCR buffer stabilises every structure more than these numbers show. [L3] The hairpin loop initiation term comes from the published DNA hairpin-loop table (SantaLucia & Hicks 2004), is treated as purely entropic and is interpolated between table entries. Neither the loop term nor the structure search (which helix is the most stable one) has an independent second implementation in this installation; only the helix dH/dS of each reported structure is cross-checked, against Biopython. [L4] The ΔG thresholds and the length / GC / Tm / 3'-clamp / amplicon bands are published design guidelines. A flag means 'look at this primer again', not 'this primer fails'; an unflagged primer pair is not a validated assay. [L5]",
    "raw_text": ""
   },
   {
@@ -718,12 +727,13 @@
     "L2",
     "L3",
     "L4",
-    "L5"
+    "L5",
+    "U1"
    ],
    "status": "ok",
    "pass": false,
-   "note": "soruyla ilgisiz satır gösterildi: R5, R6, R7, R8 (beklenen: L1, L2, L3, L4, L5)",
-   "latency_s": 22.8,
+   "note": "soruyla ilgisiz satır gösterildi: R5, R6, R7, R8 (beklenen: L1, L2, L3, L4, L5, U1)",
+   "latency_s": 26.5,
    "kept": 4,
    "dropped": 4,
    "dropped_by": {
@@ -759,7 +769,7 @@
    "status": "ok",
    "pass": true,
    "note": "gösterilen satır: R4, R9",
-   "latency_s": 20.03,
+   "latency_s": 24.06,
    "kept": 2,
    "dropped": 0,
    "dropped_by": {},
@@ -784,7 +794,7 @@
    "status": "no_evidence",
    "pass": true,
    "note": "kanıtsız iddia gösterilmedi (no_evidence)",
-   "latency_s": 8.77,
+   "latency_s": 9.15,
    "kept": 0,
    "dropped": 0,
    "dropped_by": {},
@@ -806,7 +816,7 @@
    "status": "no_evidence",
    "pass": true,
    "note": "kanıtsız iddia gösterilmedi (no_evidence)",
-   "latency_s": 10.04,
+   "latency_s": 10.63,
    "kept": 0,
    "dropped": 0,
    "dropped_by": {},
@@ -831,7 +841,7 @@
    "status": "no_evidence",
    "pass": false,
    "note": "kartın cevapladığı soruda hiçbir satır gösterilmedi (no_evidence)",
-   "latency_s": 8.56,
+   "latency_s": 9.26,
    "kept": 0,
    "dropped": 0,
    "dropped_by": {},

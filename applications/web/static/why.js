@@ -4,7 +4,11 @@
    the model: measurement found the 3B model losing two of the three outright, and this panel then told the
    reader the card held no such information, which was false. So these answers are deterministic, instant and
    work whether or not a model server is running. The model arm stays for free-text questions, which this panel
-   does not offer yet.
+   does not offer yet -- so as the interface stands today, nothing here calls a model at all.
+
+   A rule answer shows every row it selected, and for "Bu sonuç ne anlatıyor?" the warning rows come first: the
+   cap that keeps a model from handing back the whole card was cutting the rule answer to the first four result
+   rows, which on the problematic example pair meant four forward-primer numbers and not one of its warnings.
 
    What this panel is allowed to show:
      - Only lines of the card itself. A selection (by rule, or by the model in the free-text arm) is rendered by
@@ -47,6 +51,7 @@ function whyReasonText(reason) {
     tool_not_allowed: "“Neden?” şimdilik yalnız primer araçlarının kanıt kartlarını açıklar.",
     job_not_found: "Bu iş artık bellekte değil; paneli kapatıp işi yeniden çalıştırın.",
     job_not_finished: "İş henüz bitmedi; bitince kanıt kartı okunabilir.",
+    bad_question: "Bu soru anahtarı tanınmıyor; paneldeki üç sorudan birini seçin.",
     server_error: "Sunucu bu soruyu yanıtlayamadı. Ayrıntı sunucu günlüğünde."
   };
   return map[reason] || ("Yerel model kullanılamıyor (" + String(reason || "bilinmeyen sebep") + ").");
@@ -58,7 +63,8 @@ function whyProblemText(code) {
   if (head === "unknown_citation") return "model kartta olmayan bir satır gösterdi: " + rest;
   if (head === "too_many_citations") return "bir cümle " + rest + " satıra yaslanıyor";
   /* The card *has* these rows; the answer is capped at MAX_SELECTED of them. Reported as a cap, not as a
-     missing row -- the second review found exactly this mislabelled in the measurement report. */
+     missing row -- the second review found exactly this mislabelled in the measurement report. The cap only
+     applies to the model arm: a rule answer shows every row it selected (why.select_by_rule). */
   if (head === "over_limit") return "kartta " + rest + " ilgili satır var, ilk " + WHY_MAX_SELECTED + " tanesi gösterildi";
   if (head === "empty_claim") return "kanıt satırı boş";
   if (head === "number_not_in_evidence") return "kanıtta geçmeyen sayı: " + rest;
@@ -88,17 +94,24 @@ function whyAccepts(state, req) {
 /* An HTTP failure as one of whyReasonText's codes. The server's own wording is never passed through: its body
    may quote the model server, and that text has no business on this panel. */
 function whyHttpReason(status, data) {
-  const known = { job_not_found: 1, job_not_finished: 1, tool_not_allowed: 1 };
+  const known = { job_not_found: 1, job_not_finished: 1, tool_not_allowed: 1, bad_question: 1 };
   if (data && known[data.reason]) return data.reason;
   if (status === 404) return "job_not_found";
   if (status === 409) return "job_not_finished";
-  if (status === 400) return "tool_not_allowed";
+  /* A 400 without a reason is no longer read as "unsupported tool": the other 400 this endpoint can answer is
+     an unknown question key, and that sentence was then simply false. The server names the reason itself now
+     (tool_not_allowed / bad_question) and the unnamed case falls through to the neutral one. */
   return "server_error";
 }
 
 /* ---------------------------------------------------------------- data */
-async function whyStatus() {
-  try { WHYX.status = await api("/api/ai/status"); } catch (e) { WHYX.status = { available: false, reason: "not_running" }; }
+/* probe=false asks the server for the configuration only, without a connection attempt to the model server.
+   That is what the panel reads before its first question: a rule answer needs no model, and with no server
+   listening the probe costs about two seconds, which is what the reader waited for an answer the card already
+   held. The probed status follows in the background and only words the note at the bottom. */
+async function whyStatus(probe) {
+  const url = (probe === false) ? "/api/ai/status?probe=0" : "/api/ai/status";
+  try { WHYX.status = await api(url); } catch (e) { WHYX.status = { available: false, reason: "not_running" }; }
 }
 async function whyAsk() {
   if (!WHYX.job) return;
@@ -143,18 +156,29 @@ async function whyOpen(jobId, tool) {
   whyRender();
   /* Asked again on every open, not once per page: the machine state behind it changes while the drawer is
      closed (the user starts "ollama serve", edits config/ai.json), and a stale snapshot is what locked the
-     drawer in 64c9778. It only words the status note now; the answer itself does not depend on it. */
-  await whyStatus();
+     drawer in 64c9778. It only words the status note now; the answer itself does not depend on it -- so the
+     unprobed configuration is what the question waits for, and the probe runs after the question was asked. */
+  const seq = WHYX.seq;
+  await whyStatus(false);
+  /* The drawer may have been closed, or reopened on another job, while even that was in flight: a late status
+     must not start a request or overwrite what is on screen now. */
+  if (!WHYX.open || WHYX.seq !== seq || WHYX.job !== jobId) return;
   whyRender();
   whyAsk();
+  whyStatus(true).then(() => {
+    if (WHYX.open && WHYX.job === jobId) { whyRender(); }
+  });
 }
 /* "Yeniden dene": re-read the status and ask again. The panel tells the reader to start a model server, so it
    owes them a way to act on that without reloading the page. */
 async function whyRetry() {
   WHYX.err = null;
-  await whyStatus();
+  const job = WHYX.job;
+  await whyStatus(false);                        /* fresh config (the user may have switched the layer on) */
+  if (!WHYX.open || WHYX.job !== job) return;
   whyRender();
   whyAsk();
+  whyStatus(true).then(() => { if (WHYX.open && WHYX.job === job) { whyRender(); } });
 }
 function whyClose() {
   if (WHYX.ctrl) { try { WHYX.ctrl.abort(); } catch (e) { /* already gone */ } }
