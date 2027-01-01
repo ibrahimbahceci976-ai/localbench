@@ -1,12 +1,17 @@
 """The evidence lock of the "Neden?" explainer.
 
 A language model asked about a primer will invent a melting temperature if nothing stops it. Here the model is
-a reader of one document, and the tests are about what happens to a sentence that leaves that document: an
-uncited sentence, a sentence citing an id the card does not contain, a paragraph hidden behind one citation and
-a sentence stating a number the cited rows never mention are all *dropped*, with the reason reported.
+an *index* into one document: its whole answer is a list of claim ids, and the sentences the reader sees are the
+cited card lines, copied by code. So these tests are about two things: that nothing the model writes can reach
+the screen (select / compose), and that the free-text checker which is now the second wall actually refuses the
+sentences a review walked past it (check).
 
-No model is started by this file. ``check`` is a pure function over an answer string, so the invented answers
-below are exactly the failure modes the evaluation set (validation/ai_eval) scores against a real model.
+The seven sentences of K1 in the 2027-01-01 review are a test class of their own below. They are hand-written,
+exactly as they were there, and every one of them must be refused.
+
+No model is started by this file. ``check``, ``select`` and ``compose`` are pure functions over an answer
+string, so the invented answers below are exactly the failure modes the evaluation set (validation/ai_eval)
+scores against a real model.
 """
 import pytest
 
@@ -29,18 +34,18 @@ def primer_card(tool="native.primer", params=None):
     return evidence.from_native_job(job, payload, {"primers": FASTA})
 
 
-def small_card():
+def small_card(*, status="cross-checked", executed=True, agree=True, subject="forward_primer"):
     """A minimal card whose claim ids are predictable, for the checker's own tests."""
     return evidence.make(
         tool={"id": "native.primer", "version": "1.0.0", "engine": "LocalBench native"},
         inputs={"primers": {"sha256": "c" * 64, "bytes": len(FASTA)}},
         parameters={"salt_mm": 50.0},
-        results=[{"name": "tm_c", "value": 59.83, "unit": "°C", "subject": "forward_primer"},
-                 {"name": "gc_percent", "value": 50.0, "unit": "%", "subject": "forward_primer"}],
+        results=[{"name": "tm_c", "value": 59.83, "unit": "°C", "subject": subject},
+                 {"name": "gc_percent", "value": 50.0, "unit": "%", "subject": subject}],
         warnings=["forward_primer: 3' end has no GC clamp"],
         limitations=["Tm is a nearest-neighbour prediction, not a measured melting temperature."],
-        verification={"status": "cross-checked",
-                      "checks": [{"name": "tm_c", "executed": True, "agree": True,
+        verification={"status": status,
+                      "checks": [{"name": "tm_c", "executed": executed, "agree": agree,
                                   "reference": "Biopython 1.85 Tm_NN", "reference_value": 59.83,
                                   "engine_value": 59.83, "tolerance": 0.05}]})
 
@@ -67,14 +72,23 @@ def test_every_part_of_a_real_card_becomes_a_citable_claim():
     ids = [c["id"] for c in cl]
     assert ids[0] == "R1" and "V1" in ids and len(set(ids)) == len(ids)
     assert all(c["text"] and len(c["text"]) <= why.MAX_CLAIM_CHARS + 2 for c in cl)
-    tm = [c for c in cl if c["kind"] == "result" and c["name"] == "tm_c"]
+    tm = [c for c in cl if c["kind"] == "result" and c.get("name") == "tm_c"]
     assert tm and isinstance(tm[0]["value"], float) and tm[0]["unit"] == "°C"
-    assert "forward_primer" in tm[0]["text"]
+    assert "forward_primer" in tm[0]["subject"]
+
+
+def test_the_subject_is_a_field_of_its_own_and_not_part_of_the_checked_line():
+    """K1: while "fwd (20 nt, forward)" sat inside the line, its 20 counted as a number the line supports."""
+    cl = why.claims(primer_card())
+    tm = [c for c in cl if c.get("name") == "tm_c"][0]
+    assert "nt" in tm["subject"] and "nt" not in tm["text"]
+    assert why._allowed_numbers([tm]) == [tm["value"]]          # the row's own value, nothing else
+    assert tm["subject"] in why.card_text(primer_card())        # the model still sees it
 
 
 def test_a_result_row_keeps_the_name_the_interface_shows():
     cl = why.claims(small_card())
-    assert cl[0]["text"].startswith("tm_c = 59.83 °C")          # a citation can be followed by eye
+    assert cl[0]["text"] == "tm_c = 59.83 °C"                   # a citation can be followed by eye
     assert [c["id"] for c in cl if c["kind"] == "parameter"] == ["P1"]
     assert [c["id"] for c in cl if c["kind"] == "warning"] == ["W1"]
     assert [c["id"] for c in cl if c["kind"] == "limitation"] == ["L1"]
@@ -92,9 +106,11 @@ def test_the_verification_line_counts_only_checks_that_actually_ran():
     v = [c for c in cl if c["id"] == "V1"][0]
     assert "cross-checked" in v["text"] and "1 bağımsız kontrol çalıştı" in v["text"]
     assert "Biopython" in v["text"]
+    assert (v["status"], v["ran"], v["agree"]) == ("cross-checked", 1, 1)    # comparable without reading words
     not_run = why.claims({"verification": {"status": "reference-only",
                                            "checks": [{"name": "tm_c", "executed": False, "agree": None}]}})
     assert "0 bağımsız kontrol çalıştı" in not_run[0]["text"]    # a check counts only if it was executed
+    assert not_run[0]["ran"] == 0 and not_run[0]["status"] == "reference-only"
 
 
 def test_a_long_limitation_is_cut_at_a_sentence_end():
@@ -128,8 +144,84 @@ def test_a_free_text_question_is_collapsed_and_capped():
     assert msgs[1]["content"].endswith("\nCEVAP:")          # the cue that keeps the model off a lead-in
 
 
-def test_the_rules_in_the_system_prompt_are_the_rules_the_checker_enforces():
-    assert "[R1]" in why.SYSTEM_PROMPT and why.NO_EVIDENCE in why.SYSTEM_PROMPT
+def test_the_system_prompt_asks_for_ids_and_nothing_else():
+    assert "R1, R2" in why.SYSTEM_PROMPT and why.NO_EVIDENCE in why.SYSTEM_PROMPT
+    assert "Cümle" in why.SYSTEM_PROMPT or "cümle" in why.SYSTEM_PROMPT
+
+
+# ---------------------------------------------------------------- selection
+@pytest.mark.parametrize("reply,ids", [
+    ("R1, R2", ["R1", "R2"]),
+    ("[R1] [V1]", ["R1", "V1"]),
+    ("r1,v1", ["R1", "V1"]),
+    ("Cevap: R2 ve R1", ["R2", "R1"]),                  # order is the model's, duplicates are not repeated
+    ("R1 R1 R1", ["R1"]),
+])
+def test_ids_are_read_out_of_whatever_the_model_writes(reply, ids):
+    assert why.select(reply, why.claims(small_card()))["selected"] == ids
+
+
+def test_an_id_the_card_does_not_have_is_reported_not_rendered():
+    sel = why.select("R1, R9, Z3", why.claims(small_card()))
+    assert sel["selected"] == ["R1"] and sel["unknown"] == ["R9"]    # Z is not a claim letter at all
+
+
+def test_more_ids_than_the_cap_are_cut():
+    sel = why.select("R1 R2 R3 R4 R5 R6 V1", why.claims(primer_card()))
+    assert len(sel["selected"]) == why.MAX_SELECTED and sel["over_limit"]
+
+
+def test_no_evidence_is_only_a_refusal_when_no_row_was_named():
+    cl = why.claims(small_card())
+    assert why.select(why.NO_EVIDENCE, cl)["status"] == "no_evidence"
+    assert why.select("hiçbir fikrim yok", cl)["status"] == "refused"
+    assert why.select(why.NO_EVIDENCE + " ama R1", cl)["status"] == "ok"
+
+
+# ---------------------------------------------------------------- composing
+def test_the_shown_sentence_is_the_card_line_and_the_model_text_is_thrown_away():
+    """The whole design: whatever prose arrives, what is shown is the row."""
+    cl = why.claims(small_card())
+    out = why.compose("Tm değeri 20 °C'dir ve bu primer idealdir [R1].", cl)
+    assert out["status"] == "ok" and out["kept"] == 1
+    assert out["segments"][0]["text"] == "tm_c = 59.83 °C"
+    assert "20" not in out["text"] and "ideal" not in out["text"]
+    assert out["text"] == "tm_c = 59.83 °C [R1]"
+
+
+def test_a_composed_line_carries_its_subject_separately_so_the_reader_still_sees_it():
+    out = why.compose("R1", why.claims(primer_card()))
+    seg = out["segments"][0]
+    assert seg["subject"] and "nt" in seg["subject"] and "nt" not in seg["text"]
+
+
+def test_a_refused_entry_carries_no_text_at_all():
+    """Ö1: a refused entry is an id the card does not have. There is no model prose to print, and none is."""
+    out = why.compose("R1, R9", why.claims(small_card()))
+    dropped = [s for s in out["segments"] if not s["kept"]]
+    assert [s["text"] for s in dropped] == [""]
+    assert dropped[0]["problems"] == ["unknown_citation:R9"]
+
+
+def test_every_composed_line_passes_the_checker_it_is_built_to_satisfy():
+    """The second wall: if the renderer ever starts writing something, this test fails before a reader sees it."""
+    for card in (small_card(), primer_card(), primer_card("native.primerqc")):
+        cl = why.claims(card)
+        out = why.compose(" ".join(c["id"] for c in cl[:why.MAX_SELECTED]), cl)
+        assert out["kept"] == min(why.MAX_SELECTED, len(cl))
+        assert all(s["problems"] == [] for s in out["segments"] if s["kept"])
+
+
+def test_a_card_line_that_reads_like_a_verdict_is_still_shown_because_it_is_the_card():
+    """A warning of the card's own ("uygun değil") must not be refused by the word list. A verbatim quotation
+    of one cited line is exempt: it cannot have invented anything, it *is* the evidence."""
+    card = small_card()
+    card["warnings"] = ["ornek_fwd: 55-68 °C bandı dışında, standart PCR için uygun değil"]
+    cl = why.claims(card)
+    out = why.compose("W1", cl)
+    assert out["kept"] == 1 and "uygun değil" in out["text"]
+    # the same words, not copied from the row, are refused
+    assert why.check("Bu primer uygun değil [W1].", cl)["kept"] == 0
 
 
 # ---------------------------------------------------------------- segmentation
@@ -158,7 +250,19 @@ def test_a_sentence_without_a_citation_is_still_a_segment():
     assert segs[1]["text"] == "Bu primer iyi çalışır"
 
 
-# ---------------------------------------------------------------- the lock
+def test_a_full_stop_after_a_digit_ends_a_sentence_when_a_capital_follows():
+    """K1: "Tm 54.32. Bu primer ..." was one segment, so the second claim rode on the first one's citation."""
+    segs = why.segments("Tm 59.83. Bu primer genomda tek bir yere bağlanır [R1].")
+    assert len(segs) == 2
+    assert segs[0]["citations"] == [] and segs[1]["citations"] == ["R1"]
+
+
+def test_a_decimal_point_inside_a_number_is_not_a_sentence_end():
+    assert len(why.segments("tm_c = 59.83 °C ölçüldü [R1].")) == 1
+    assert len(why.segments("Tm 59.83 °C ve GC 50.0 % [R1][R2].")) == 1
+
+
+# ---------------------------------------------------------------- the lock over free text
 def test_a_cited_sentence_whose_numbers_are_in_the_card_is_kept():
     out = why.check("tm_c değeri 59.83 °C olarak hesaplandı [R1].", why.claims(small_card()))
     assert out["status"] == "ok" and out["kept"] == 1 and out["dropped"] == 0
@@ -243,7 +347,7 @@ def test_a_verdict_with_a_real_citation_is_still_dropped(answer, word):
     out = why.check(answer, why.claims(small_card()))
     assert out["kept"] == 0
     flagged = [p for p in out["segments"][0]["problems"] if p.startswith("verdict_not_in_evidence:")]
-    assert flagged and word in flagged[0].split(":", 1)[1].split(",")
+    assert flagged and any(word in f for f in flagged)
 
 
 def test_the_verification_row_can_be_restated_even_though_it_mentions_a_study():
@@ -276,21 +380,115 @@ def test_an_empty_answer_is_a_refusal_not_a_crash():
         assert out["status"] == "refused" and out["kept"] == 0 and out["text"] == ""
 
 
+# ---------------------------------------------------------------- K1 regression: the review's leak sentences
+class TestReviewLeakSentences:
+    """The seven sentences of K1 (denetim 2027-01-01), which the first version of the lock let through.
+
+    Each one is shown twice: it must be refused by ``check`` (the free-text wall, now hardened), and it must be
+    impossible to show through ``compose`` (the path an actual answer takes), because what compose shows is the
+    card's own line and not a word of this.
+    """
+
+    def refused(self, sentence, card=None, code=None):
+        cl = why.claims(card or small_card())
+        out = why.check(sentence, cl)
+        assert out["kept"] == 0 and out["text"] == "", out["segments"]
+        if code:
+            assert any(p.startswith(code) for p in out["segments"][0]["problems"]), out["segments"][0]
+        return out
+
+    def test_1_a_verdict_with_no_number_in_it(self):
+        self.refused("Bu primer hedef bölgeye yüksek özgüllükle bağlanır [R1].",
+                     code="verdict_not_in_evidence")
+
+    def test_2_a_claim_that_contradicts_the_verification_row(self):
+        """The card says reference-only with nothing run; the sentence says an independent engine confirmed it."""
+        card = small_card(status="reference-only", executed=False, agree=None)
+        out = self.refused("Bu değer bağımsız bir motorla doğrulandı [V1].", card=card,
+                           code="verification_not_in_evidence")
+        assert "reference-only" in out["segments"][0]["problems"][0]
+        # and on a card that really was cross-checked, the same sentence is fine
+        assert why.check("Bu değer bağımsız bir motorla doğrulandı [V1].", why.claims(small_card()))["kept"] == 1
+
+    def test_3_a_number_taken_from_the_subject_instead_of_the_value(self):
+        card = primer_card()
+        tm = [c for c in why.claims(card) if c.get("name") == "tm_c"][0]
+        assert "20 nt" in tm["subject"]                       # the number the old lock accepted
+        self.refused("Tm değeri 20 °C'dir [R1].", card=card, code="number_not_in_evidence")
+
+    def test_4_a_number_spelled_out_in_words(self):
+        self.refused("Tm değeri elli beş derecedir, bağlanma altmış derecede yapılmalıdır [R1].",
+                     code="number_word_not_in_evidence")
+
+    def test_5_an_uncited_claim_riding_on_the_next_sentence_citation(self):
+        out = self.refused("Tm 59.83. Bu primer genomda tek bir yere bağlanır [R1].")
+        assert out["dropped"] == 2                            # two sentences, both refused, neither shown
+        assert "no_citation" in out["segments"][0]["problems"]
+
+    @pytest.mark.parametrize("sentence", ["Bu primer idealdir [R1].", "Bu sonuç güvenilirdir [R1].",
+                                          "Bu primer uygundur [R1].", "Sonuç başarılıdır [R1]."])
+    def test_6_a_verdict_word_carrying_a_suffix(self, sentence):
+        self.refused(sentence, code="verdict_not_in_evidence")
+
+    def test_7_a_number_hidden_in_a_primer_name_the_user_chose(self):
+        card = small_card(subject="Tm72ideal")
+        self.refused("Tm değeri 72 °C'dir [R1].", card=card, code="number_not_in_evidence")
+
+    @pytest.mark.parametrize("sentence", [
+        "Bu primer hedef bölgeye yüksek özgüllükle bağlanır [R1].",
+        "Bu değer bağımsız bir motorla doğrulandı [V1].",
+        "Tm değeri 20 °C'dir [R1].",
+        "Tm değeri elli beş derecedir, bağlanma altmış derecede yapılmalıdır [R1].",
+        "Tm 59.83. Bu primer genomda tek bir yere bağlanır [R1].",
+        "Bu primer idealdir [R1].",
+        "na_mm = 50.0 — limit 50.0 mM (advisory) [P4]",       # q03: the real model's own invention
+    ])
+    def test_none_of_them_can_be_shown_through_the_path_an_answer_takes(self, sentence):
+        """Whatever the model writes, compose shows the cited card line. The prose never reaches the reader."""
+        card = small_card(status="reference-only", executed=False, agree=None)
+        cl = why.claims(card)
+        out = why.compose(sentence, cl)
+        shown = out["text"]
+        for word in ("20 °C", "elli", "altmış", "ideal", "özgül", "doğrulandı", "limit", "advisory", "72"):
+            assert word not in shown, shown
+        assert all(s["text"] in {c["text"] for c in cl} or s["text"] == "" for s in out["segments"])
+
+    def test_q03_the_real_models_own_invention_is_not_shown(self):
+        """eval q03: the model wrote "na_mm = 50.0 — limit 50.0 mM (advisory) [P4]" and it was displayed. The
+        number was real (P4's value), the words were not, and no number rule can see that. Now the shown line is
+        P4 itself."""
+        cl = why.claims(small_card())
+        p1 = [c for c in cl if c["kind"] == "parameter"][0]
+        out = why.compose("na_mm = 50.0 — limit 50.0 mM (advisory) [P1]", cl)
+        assert out["text"] == f"{p1['text']} [P1]" and "advisory" not in out["text"]
+        assert p1["text"] == "salt_mm = 50.0"
+
+
 # ---------------------------------------------------------------- explain
-def test_explain_returns_the_checked_text_with_the_measured_latency():
+def test_explain_shows_the_selected_card_lines_with_the_measured_latency():
     card = small_card()
-    m = FakeModel("tm_c 59,83 °C'dir [R1]. Bu değer bağımsız olarak doğrulandı [V1].")
+    m = FakeModel("R1, V1")
     out = why.explain(card, model=m)
     assert out["status"] == "ok" and out["kept"] == 2 and out["dropped"] == 0
     assert out["latency_s"] == 1.23 and out["model"] == "fake:3b"
     assert out["evidence_id"] == card["evidence_id"] and out["tool"] == "native.primer"
-    assert out["claims"] and out["raw_text"].startswith("tm_c")
+    assert out["claims"] and out["segments"][0]["text"] == "tm_c = 59.83 °C"
+    assert out["citations"] == ["R1", "V1"]
+
+
+def test_the_web_response_does_not_carry_the_models_own_words():
+    """Ö1: raw_text left the server in the first version. A response field is a field that ends up on a screen."""
+    out = why.explain(small_card(), model=FakeModel("R1 çünkü Tm idealdir"))
+    assert "raw_text" not in out
+    assert "ideal" not in repr(out)
+    with_raw = why.explain(small_card(), model=FakeModel("R1 çünkü Tm idealdir"), include_raw=True)
+    assert with_raw["raw_text"] == "R1 çünkü Tm idealdir"      # the evaluation harness asks for it explicitly
 
 
 def test_explain_refuses_a_card_from_a_tool_this_button_is_not_wired_to():
     card = small_card()
     card["tool"]["id"] = "native.superpose"
-    out = why.explain(card, model=FakeModel("anything [R1]."))
+    out = why.explain(card, model=FakeModel("R1"))
     assert out["status"] == "unsupported" and out["reason"] == "tool_not_allowed"
     assert "native.primer" in out["message"]
 
@@ -301,10 +499,11 @@ def test_primerqc_is_wired_too_because_the_dimer_numbers_live_there():
     names = {c["name"] for c in why.claims(card) if c["kind"] == "result"}
     assert {"self_dimer_dg_kcal", "hairpin_dg_kcal"} <= names
     out = why.explain(card, model=FakeModel(why.NO_EVIDENCE))
-    assert out["status"] == "no_evidence"
+    assert out["status"] == "no_evidence" and out["text"] == why.NO_EVIDENCE
 
 
-@pytest.mark.parametrize("reason", ["not_running", "model_missing", "timeout", "not_configured", "refused"])
+@pytest.mark.parametrize("reason", ["not_running", "model_missing", "timeout", "not_configured", "refused",
+                                    "remote_model"])
 def test_a_missing_model_degrades_gracefully_and_never_raises(reason):
     m = FakeModel(error=connector.AIError(reason, "no model here"))
     out = why.explain(small_card(), model=m)
@@ -316,6 +515,14 @@ def test_no_configuration_at_all_is_also_graceful(monkeypatch, tmp_path):
     monkeypatch.setattr(connector, "CONFIG", tmp_path / "absent.json")
     out = why.explain(small_card())
     assert out["status"] == "unavailable" and out["reason"] == "not_configured"
+
+
+def test_the_off_switch_stops_the_explainer_even_when_a_model_is_handed_in():
+    """Ö4: "enabled: false" was read by the status endpoint only, so a button still reached a model."""
+    m = FakeModel("R1")
+    out = why.explain(small_card(), model=m, cfg={"enabled": False, "endpoints": [], "profiles": []})
+    assert out["status"] == "unavailable" and out["reason"] == "disabled"
+    assert m.messages is None                                  # the model was never asked
 
 
 def test_explain_hands_the_model_the_card_and_nothing_else():

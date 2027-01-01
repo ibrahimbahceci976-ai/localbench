@@ -10,14 +10,25 @@ What it refuses
 ---------------
 * **Any host that is not loopback.** The base URL must resolve, literally, to ``127.0.0.1``, ``localhost`` or
   ``::1``; a name that merely *points* at 127.0.0.1 is refused as well, because the name would be what a proxy
-  routes on. A sequence or an evidence card therefore cannot leave this machine through this connector, and a
-  paid or remote endpoint (OpenRouter, api.openai.com, a LAN server) cannot be reached by editing a config file.
+  routes on. No remote or paid endpoint (OpenRouter, api.openai.com, a LAN server) can be put in the config file
+  and reached.
+* **Redirects.** A loopback server that answers 301/302/307/308 is not followed, in any direction. Without this
+  a local process could bounce the request — and, on 307/308, its body — at a LAN or internet address that the
+  checks above would have refused outright. Measured: a 302 to this machine's LAN address was followed before
+  this handler existed, and the answer from there was taken as the model's.
 * **The system proxy.** The opener is built with an empty ``ProxyHandler``, so ``HTTP_PROXY`` in the environment
   cannot divert a "local" request to somewhere else.
 * **Authorization.** No API key is read from the environment and no ``Authorization`` header is ever sent. A
   local server needs none; needing one is evidence that the endpoint is not local.
+* **Model names that mean "not on this machine".** Ollama serves its hosted models through the same loopback
+  API, signed in with an account and billed against bought credits (docs.ollama.com/cloud), so a ``-cloud`` tag
+  would send the card off the machine from an address that looks local. Such names are refused by name.
 
-These are structural guarantees, checked in tests/test_ai_connector.py, not promises in a prompt.
+These are structural guarantees, checked in tests/test_ai_connector.py, not promises in a prompt. What they
+guarantee is precisely this: the *address* dialled is loopback, nothing is read from the environment, nothing is
+followed elsewhere and no name that is known to mean "hosted" is accepted. They cannot guarantee that a program
+listening on 127.0.0.1 keeps what it is given — that is the operator's choice of server, and the reason the
+installation note pins a local model and sets ``OLLAMA_NO_CLOUD=1``.
 
 Determinism
 -----------
@@ -43,13 +54,17 @@ CONNECT_TIMEOUT_S = 2.0          # probing a server that is not running must fai
 DEFAULT_TIMEOUT_S = 180.0        # a 3B Q4 model on a 2014 quad-core needs minutes for a long answer, not seconds
 MAX_ANSWER_BYTES = 200_000       # a local model that loops must not fill memory
 SEED = 7
+# Ollama's hosted models are requested through the same 127.0.0.1 API as local ones, by tag. The tag is the only
+# thing that distinguishes them before the request leaves, so the tag is what gets refused.
+REMOTE_MODEL_MARKERS = ("-cloud", ":cloud")
 
 
 class AIError(RuntimeError):
     """Connector failure with a machine-readable reason, so the interface can degrade instead of guessing.
 
-    ``reason`` is one of: ``not_configured``, ``not_running``, ``model_missing``, ``timeout``,
-    ``bad_response``, ``refused``.
+    ``reason`` is one of: ``not_configured``, ``disabled``, ``not_running``, ``model_missing``, ``timeout``,
+    ``bad_response``, ``refused`` (non-loopback address or a followed redirect) or ``remote_model`` (a model
+    name that names a hosted model).
     """
 
     def __init__(self, reason: str, message: str):
@@ -112,6 +127,40 @@ def check_loopback(base_url: str) -> str:
     return host
 
 
+def check_model_name(model: str) -> str:
+    """Return the model name, or raise for a name that means "run this somewhere else".
+
+    The address check cannot see this: ``gpt-oss:120b-cloud`` is asked for over 127.0.0.1 like any other tag and
+    Ollama forwards it to its own service, signed in with an account. The name is refused before any request.
+    """
+    name = str(model or "").strip()
+    if not name:
+        raise AIError("not_configured", "no model name configured for this endpoint")
+    low = name.lower()
+    if any(mark in low for mark in REMOTE_MODEL_MARKERS) or low.endswith("cloud"):
+        raise AIError("remote_model", f"{name!r} names a hosted model, not one running on this machine: a "
+                                      f"'cloud' tag is served through the local API but answered off-machine, "
+                                      f"against a paid account. Configure a local tag and set OLLAMA_NO_CLOUD=1.")
+    if "://" in name or name.count("/") > 1:
+        raise AIError("remote_model", f"{model!r} looks like a remote address, not a local model name")
+    return name
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Refuse every redirect. A local server has nowhere legitimate to send this request.
+
+    urllib's default handler re-dials whatever ``Location`` says, and check_loopback never sees that URL: a
+    process on 127.0.0.1 could therefore point the connector (and on 307/308 the card in the request body) at a
+    LAN or internet host. Raising here, rather than returning None, keeps the reason readable instead of
+    surfacing as a bare HTTP 302.
+    """
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise LoopbackOnly(f"{req.full_url} answered HTTP {code} and pointed at {str(newurl)[:200]!r}. The local "
+                           f"AI connector does not follow redirects: the target is not re-checked by anything "
+                           f"and a redirect is how a local process would move this request off the machine.")
+
+
 # ---------------------------------------------------------------- hardware
 def hardware_profile() -> dict:
     """CPU count and total RAM of this machine, standard library only. Used to say which profiles fit."""
@@ -162,12 +211,13 @@ class LocalModel:
                  engine: str = "unknown", num_ctx: Optional[int] = None):
         self.host = check_loopback(base_url)
         self.base_url = base_url.rstrip("/")
-        self.model = model
+        self.model = check_model_name(model)
         self.timeout_s = float(timeout_s)
         self.engine = engine
         self.num_ctx = num_ctx
-        # an empty ProxyHandler is the point: a "localhost" request must not be handed to HTTP_PROXY
-        self._opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        # an empty ProxyHandler is the point: a "localhost" request must not be handed to HTTP_PROXY. _NoRedirect
+        # replaces the default redirect handler, which would dial a Location nothing re-checks.
+        self._opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
 
     @classmethod
     def from_config(cls, endpoint: Optional[str] = None, profile: Optional[str] = None,
@@ -175,6 +225,10 @@ class LocalModel:
         cfg = cfg if cfg is not None else load_config()
         if not cfg["endpoints"]:
             raise AIError("not_configured", "config/ai.json has no endpoints")
+        # The off switch is an off switch: it used to be read by status() only, so a button could still reach a
+        # model through this constructor while the interface said the layer was closed.
+        if not cfg.get("enabled", True):
+            raise AIError("disabled", "the local AI layer is switched off in config/ai.json (enabled: false)")
         ep = endpoint_config(endpoint, cfg)
         pr = profile_config(profile, cfg)
         return cls(ep["base_url"], pr["model"], engine=ep.get("engine", ep.get("id", "unknown")),
@@ -248,8 +302,11 @@ class LocalModel:
             return {"available": False, "reason": e.reason, "message": e.message, "endpoint": self.base_url,
                     "model": self.model, "engine": self.engine, "models": []}
         # Ollama reports 'qwen2.5:3b-instruct-q4_K_M'; a llama-server reports the file or alias it was started
-        # with. An exact match is required for Ollama-style names, a prefix match covers ':latest' omissions.
-        ok = self.model in available or any(m.split(":")[0] == self.model.split(":")[0] for m in available)
+        # with. A configured tag must match exactly: matching on the family alone called the endpoint "ready"
+        # when qwen2.5:0.5b was installed and qwen2.5:3b-instruct-q4_K_M was asked for, and the chat then 404'd.
+        # Only a bare family name (no ':') may match ':latest' and other tags of that family.
+        ok = self.model in available or (":" not in self.model
+                                         and any(m.split(":")[0] == self.model for m in available))
         return {"available": ok, "reason": None if ok else "model_missing", "endpoint": self.base_url,
                 "model": self.model, "engine": self.engine, "models": available,
                 "message": None if ok else f"server is running but {self.model!r} is not among: "

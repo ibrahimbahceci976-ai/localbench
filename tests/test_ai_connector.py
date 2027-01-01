@@ -31,6 +31,7 @@ class _Fake(BaseHTTPRequestHandler):
     seen: list = []
     status_code = 200
     body_override = None
+    redirect_to = None                                           # (code, Location) -> answer every path with it
 
     def log_message(self, *a):                                   # keep pytest output clean
         pass
@@ -43,7 +44,19 @@ class _Fake(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
+    def _redirect(self) -> bool:
+        if type(self).redirect_to is None:
+            return False
+        code, location = type(self).redirect_to
+        self.send_response(code)
+        self.send_header("Location", location)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+        return True
+
     def do_GET(self):
+        if self._redirect():
+            return
         if self.path.endswith("/models"):
             self._send({"data": [{"id": m} for m in type(self).models]})
         else:
@@ -53,6 +66,8 @@ class _Fake(BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length") or 0)
         body = json.loads(self.rfile.read(n) or b"{}")
         type(self).seen.append({"path": self.path, "body": body, "headers": dict(self.headers)})
+        if self._redirect():
+            return
         if type(self).body_override is not None:
             self._send(type(self).body_override, type(self).status_code)
         else:
@@ -64,6 +79,7 @@ def fake_server():
     _Fake.seen = []
     _Fake.status_code = 200
     _Fake.body_override = None
+    _Fake.redirect_to = None
     _Fake.models = ["qwen2.5:3b-instruct-q4_K_M"]
     srv = ThreadingHTTPServer(("127.0.0.1", 0), _Fake)
     t = threading.Thread(target=srv.serve_forever, daemon=True)
@@ -153,6 +169,76 @@ def test_the_system_proxy_cannot_divert_a_local_request(fake_server, monkeypatch
     assert _Fake.seen and _Fake.seen[0]["path"].endswith("/chat/completions")
 
 
+# ---------------------------------------------------------------- redirects
+@pytest.mark.parametrize("code", [301, 302, 303, 307, 308])
+def test_a_redirect_away_from_the_local_server_is_refused_not_followed(fake_server, code):
+    """A process on 127.0.0.1 may answer with Location: check_loopback never sees that URL, so it is refused."""
+    _Fake.redirect_to = (code, "https://api.openai.com/v1/chat/completions")
+    with pytest.raises(connector.LoopbackOnly) as e:
+        model(fake_server).chat([{"role": "user", "content": "secret card"}])
+    assert e.value.reason == "refused" and str(code) in e.value.message
+    assert "api.openai.com" in e.value.message                  # the target is named, not silently re-dialled
+
+
+def test_a_redirect_is_refused_even_when_it_points_back_at_loopback(fake_server):
+    """Not re-checked by anything: the second dial is not the URL the configuration was validated on."""
+    _Fake.redirect_to = (307, "http://127.0.0.1:9/v1/chat/completions")
+    with pytest.raises(connector.LoopbackOnly):
+        model(fake_server).models()
+
+
+def test_the_model_list_does_not_follow_a_redirect_either(fake_server):
+    _Fake.redirect_to = (302, "http://10.0.0.1:11434/v1/models")
+    st = model(fake_server).status()                            # status never raises; it reports the reason
+    assert st["available"] is False and st["reason"] == "refused"
+
+
+# ---------------------------------------------------------------- model names that mean "somewhere else"
+@pytest.mark.parametrize("name", [
+    "gpt-oss:120b-cloud",                                       # Ollama's hosted tags: local API, paid account
+    "qwen3-coder:480b-cloud",
+    "deepseek-v3.1:671b-cloud",
+    "GPT-OSS:20B-CLOUD",
+    "some-model:cloud",
+    "https://api.openai.com/v1",                                # an address is not a model name
+    "hf.co/bartowski/Qwen-GGUF:Q4_K_M",                         # a pull path, not an installed tag
+])
+def test_a_hosted_model_name_is_refused_before_any_request(name):
+    with pytest.raises(connector.AIError) as e:
+        connector.check_model_name(name)
+    assert e.value.reason == "remote_model"
+
+
+@pytest.mark.parametrize("name", ["qwen2.5:3b-instruct-q4_K_M", "qwen2.5", "llama3.2:3b",
+                                  "library/qwen2.5:3b", "cloudy-local:3b"])
+def test_a_local_model_name_passes_unchanged(name):
+    """A namespaced tag is a normal local name; "cloud" inside a word is not the hosted marker."""
+    assert connector.check_model_name(name) == name
+
+
+def test_an_empty_model_name_is_a_configuration_gap_not_a_remote_model():
+    with pytest.raises(connector.AIError) as e:
+        connector.check_model_name("   ")
+    assert e.value.reason == "not_configured"
+
+
+def test_a_cloud_tag_cannot_reach_the_server_even_on_loopback(fake_server):
+    with pytest.raises(connector.AIError) as e:
+        model(fake_server, "gpt-oss:120b-cloud")
+    assert e.value.reason == "remote_model"
+    assert _Fake.seen == []                                     # refused in __init__, before any socket
+
+
+def test_a_cloud_tag_in_the_config_is_refused_and_status_says_why(fake_server):
+    cfg = {"enabled": True, "default_endpoint": "e", "default_profile": "p",
+           "endpoints": [{"id": "e", "base_url": fake_server}],
+           "profiles": [{"id": "p", "model": "gpt-oss:120b-cloud"}]}
+    with pytest.raises(connector.AIError) as e:
+        connector.LocalModel.from_config(cfg=cfg)
+    assert e.value.reason == "remote_model"
+    assert connector.status(cfg=cfg)["reason"] == "remote_model"
+
+
 # ---------------------------------------------------------------- transport
 def test_chat_sends_a_deterministic_non_streaming_request(fake_server):
     out = model(fake_server).chat([{"role": "system", "content": "s"}, {"role": "user", "content": "u"}])
@@ -216,6 +302,14 @@ def test_status_matches_a_profile_name_without_its_tag(fake_server):
     assert model(fake_server, "llama3.2:3b").status()["reason"] == "model_missing"
 
 
+def test_a_different_tag_of_the_same_family_is_not_the_configured_model(fake_server):
+    """qwen2.5:0.5b answers much worse than the q4 3B profile; calling it "available" would hide the swap."""
+    _Fake.models = ["qwen2.5:0.5b"]
+    st = model(fake_server, "qwen2.5:3b-instruct-q4_K_M").status()
+    assert st["available"] is False and st["reason"] == "model_missing"
+    assert model(fake_server, "qwen2.5:0.5b").status()["available"] is True
+
+
 def test_status_never_raises_when_nothing_is_installed(tmp_path):
     empty = tmp_path / "ai.json"
     empty.write_text(json.dumps({"enabled": True, "endpoints": [], "profiles": []}), encoding="utf-8")
@@ -235,6 +329,24 @@ def test_an_explicitly_disabled_layer_says_so(fake_server):
            "endpoints": [{"id": "e", "base_url": fake_server}], "profiles": [{"id": "p", "model": "m"}]}
     st = connector.status(cfg=cfg)
     assert st["enabled"] is False and st["reason"] == "disabled"
+
+
+def test_a_disabled_layer_cannot_be_used_by_asking_for_a_model_anyway(fake_server):
+    """"enabled": false has to stop the request, not only grey out a button."""
+    cfg = {"enabled": False, "default_endpoint": "e", "default_profile": "p",
+           "endpoints": [{"id": "e", "base_url": fake_server}],
+           "profiles": [{"id": "p", "model": "qwen2.5:3b-instruct-q4_K_M"}]}
+    with pytest.raises(connector.AIError) as e:
+        connector.LocalModel.from_config(cfg=cfg)
+    assert e.value.reason == "disabled" and "enabled" in e.value.message
+    assert _Fake.seen == []
+
+
+def test_an_absent_enabled_key_keeps_the_layer_usable(fake_server):
+    cfg = {"default_endpoint": "e", "default_profile": "p",
+           "endpoints": [{"id": "e", "base_url": fake_server}],
+           "profiles": [{"id": "p", "model": "qwen2.5:3b-instruct-q4_K_M"}]}
+    assert connector.LocalModel.from_config(cfg=cfg).status()["available"] is True
 
 
 def test_status_of_a_server_that_is_not_running_explains_rather_than_fails():

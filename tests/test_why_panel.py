@@ -35,6 +35,25 @@ PRELUDE = """
   var document={getElementById:function(){return null},createElement:function(){return {}},body:{appendChild:function(){}}};
 """
 
+# A prelude the drawer can actually render into: a host element, a scripted fetch and a fake AbortController.
+# The fake controller records the abort but never rejects the pending promise, which is the case the review
+# found: the answer for job A is already on its way back when job B's drawer opens.
+DRAWER = """
+  function $(){return null} function $$(){return []}
+  function esc(s){return String(s)} function trMsg(s){return s}
+  function api(){return Promise.resolve({})}
+  var WHYHOST={innerHTML:"",querySelectorAll:function(){return []},appendChild:function(){}};
+  var document={getElementById:function(){return WHYHOST},createElement:function(){return WHYHOST},
+                body:{appendChild:function(){}}};
+  function AbortController(){this.signal={aborted:false};this.abort=function(){this.signal.aborted=true}}
+  var CALLS=[];
+  function reply(data,code){return {status:code||200,ok:(code||200)<400,statusText:"",
+                                    json:function(){return Promise.resolve(data)}}}
+  function fetch(url,opts){var e={job:JSON.parse(opts.body).job_id,res:null};CALLS.push(e);
+    return new Promise(function(res){e.res=res})}
+  function tick(){return new Promise(function(r){setTimeout(r,0)})}
+"""
+
 
 def run_js(expr, files=("why.js",), prelude=PRELUDE):
     loads = ";".join(f"vm.runInContext(fs.readFileSync({json.dumps(str(STATIC / f))},'utf8'),ctx)"
@@ -45,8 +64,8 @@ const ctx={{console,setTimeout}};
 ctx.globalThis=ctx;vm.createContext(ctx);
 vm.runInContext({json.dumps(prelude)},ctx);
 {loads};
-vm.runInContext({json.dumps(expr)},ctx);
-console.log(JSON.stringify(ctx.out));"""
+Promise.resolve(vm.runInContext({json.dumps(expr)},ctx)).then(function(){{
+  console.log(JSON.stringify(ctx.out));}},function(e){{console.error(e);process.exit(3)}});"""
     r = subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 0, r.stderr
     return json.loads(r.stdout)
@@ -98,7 +117,7 @@ def test_the_drawer_renders_the_checked_answer_and_never_the_raw_text():
     assert "raw_text" not in src.split("*/", 1)[1]          # the unchecked answer is never put on screen
     assert "out.segments" in src and "s.kept" in src
     assert not re.search(r"Math\.|toFixed|\btm_c\s*[:=]", src)   # no number is computed or named here
-    assert 'JSON.stringify({ job_id: WHYX.job' in src
+    assert 'JSON.stringify({ job_id: req.job, question: req.q })' in src   # the request carries an id, no text
 
 
 # --------------------------------------------------------------- pure helpers
@@ -106,10 +125,14 @@ def test_the_drawer_renders_the_checked_answer_and_never_the_raw_text():
 def test_every_connector_reason_has_a_sentence_and_an_action():
     from localbench.ai import connector      # noqa: F401  (the reasons this UI must cover)
     out = run_js("this.out={};['not_configured','disabled','not_running','model_missing','timeout',"
-                 "'bad_response','refused','tool_not_allowed','hede'].forEach(function(r){"
+                 "'bad_response','refused','remote_model','tool_not_allowed','hede'].forEach(function(r){"
                  "this.out[r]=whyReasonText(r)},this);")
     assert "ollama serve" in out["not_running"] and "ollama pull" in out["model_missing"]
     assert "127.0.0.1" in out["refused"] and "config/ai.json" in out["not_configured"]
+    assert "bu makinede değil" in out["remote_model"]
+    src = (ROOT / "engine" / "localbench" / "ai" / "connector.py").read_text(encoding="utf-8")
+    raised = set(re.findall(r'AIError\(\s*"([a-z_]+)"', src)) | {"refused"}      # LoopbackOnly's own reason
+    assert raised <= set(out), raised - set(out)            # every reason the connector can report has words
     assert all(v and len(v) > 12 for v in out.values())
     assert "hede" in out["hede"]                           # an unknown reason is shown, not swallowed
 
@@ -119,11 +142,15 @@ def test_every_drop_reason_is_translated_with_its_detail():
     out = run_js("this.out={a:whyProblemText('no_citation'),b:whyProblemText('unknown_citation:R99'),"
                  "c:whyProblemText('too_many_citations:5'),d:whyProblemText('number_not_in_evidence:72,5'),"
                  "e:whyProblemText('number_without_citation'),f:whyProblemText(''),"
-                 "g:whyProblemText('empty_claim'),h:whyProblemText('verdict_not_in_evidence:çalışır')};")
+                 "g:whyProblemText('empty_claim'),h:whyProblemText('verdict_not_in_evidence:çalışır'),"
+                 "i:whyProblemText('number_word_not_in_evidence:elli'),"
+                 "j:whyProblemText('verification_not_in_evidence:reference-only')};")
     assert out["a"] == "kanıt kimliği yok" and out["b"].endswith("R99")
-    assert "5 kanıt kimliği" in out["c"] and out["d"].endswith("72,5")
+    assert "5 satır" in out["c"] and out["d"].endswith("72,5")
     assert out["e"] == "atıfsız sayı" and out["f"] == ""
-    assert "kimliği" in out["g"] and out["h"].endswith("çalışır")
+    assert "satırı boş" in out["g"] and out["h"].endswith("çalışır")
+    assert out["i"].endswith("elli") and out["j"].endswith("reference-only")
+    assert all(v for k, v in out.items() if k != "f")
 
 
 @needs_node
@@ -141,6 +168,96 @@ def test_kept_and_dropped_sentences_are_separated_for_display():
                  "{text:'c',kept:true}]});")
     assert [s["text"] for s in out["kept"]] == ["a", "c"] and [s["text"] for s in out["dropped"]] == ["b"]
     assert run_js("this.out=whySegments(null);") == {"kept": [], "dropped": []}
+
+
+@needs_node
+def test_a_reply_is_accepted_only_for_the_drawer_that_asked_for_it():
+    out = run_js("this.out={"
+                 "same:whyAccepts({open:true,seq:3,job:'A'},{seq:3,job:'A'}),"
+                 "other_job:whyAccepts({open:true,seq:3,job:'B'},{seq:3,job:'A'}),"
+                 "superseded:whyAccepts({open:true,seq:4,job:'A'},{seq:3,job:'A'}),"
+                 "closed:whyAccepts({open:false,seq:3,job:'A'},{seq:3,job:'A'}),"
+                 "nothing:whyAccepts(null,null)};")
+    assert out == {"same": True, "other_job": False, "superseded": False, "closed": False, "nothing": False}
+
+
+# --------------------------------------------------------------- the drawer in motion
+@needs_node
+def test_the_answer_for_one_job_never_lands_in_another_jobs_drawer():
+    """The review's finding: on a 20-180 s wait, opening a second job while the first is pending is normal use."""
+    out = run_js("""
+      WHYX.status={available:true,enabled:true};
+      this.out={};
+      var O=this.out;
+      (async function(){
+        whyOpen('job-A','native.primer'); await tick();
+        whyOpen('job-B','native.primer'); await tick();
+        O.asked=CALLS.map(function(c){return c.job});
+        CALLS[0].res(reply({status:'ok',kept:1,dropped:0,evidence_id:'ev-a',
+                            segments:[{text:'A SATIRI',kept:true,citations:['R1']}]}));
+        await tick(); await tick();
+        O.after_a={job:WHYX.job,out:WHYX.out};
+        CALLS[1].res(reply({status:'ok',kept:1,dropped:0,evidence_id:'ev-b',
+                            segments:[{text:'B SATIRI',kept:true,citations:['R1']}]}));
+        await tick(); await tick();
+        O.after_b={job:WHYX.job,text:WHYX.out&&WHYX.out.segments[0].text,busy:WHYX.busy};
+      })()""", prelude=DRAWER)
+    assert out["asked"] == ["job-A", "job-B"]
+    assert out["after_a"] == {"job": "job-B", "out": None}       # A's late answer is dropped, not printed
+    assert out["after_b"] == {"job": "job-B", "text": "B SATIRI", "busy": False}
+
+
+@needs_node
+def test_a_switched_off_layer_sends_no_request_and_disables_the_buttons():
+    out = run_js("""
+      WHYX.status={available:false,enabled:false,reason:'disabled',message:'config/ai.json: enabled false'};
+      WHYX.open=true; WHYX.job='job-A';
+      this.out={};
+      var O=this.out;
+      (async function(){
+        await whyAsk(); await tick();
+        O.calls=CALLS.length; O.enabled=whyEnabled();
+        whyRender(); O.html=WHYHOST.innerHTML;
+      })()""", prelude=DRAWER)
+    assert out["calls"] == 0 and out["enabled"] is False
+    assert out["html"].count("disabled") == 3                    # one per question button
+    assert "enabled false" in out["html"] and "kapalı" in out["html"]
+
+
+@needs_node
+def test_an_available_server_with_the_layer_off_is_still_off():
+    out = run_js("this.out={off:(function(){WHYX.status={available:true,enabled:false};return whyEnabled()})(),"
+                 "on:(function(){WHYX.status={available:true};return whyEnabled()})(),"
+                 "none:(function(){WHYX.status=null;return whyEnabled()})()};", prelude=DRAWER)
+    assert out == {"off": False, "on": True, "none": False}
+
+
+@needs_node
+def test_a_refused_line_shows_its_reason_and_not_its_text():
+    """A dropped entry is the one place a model sentence could still reach the screen; it carries no text."""
+    out = run_js("""
+      WHYX.status={available:true,enabled:true}; WHYX.open=true; WHYX.busy=false;
+      WHYX.out={status:'ok',kept:1,dropped:1,evidence_id:'ev-0123456789ab',model:'qwen2.5:3b',latency_s:12.3,
+        claims:[{id:'R1',text:'tm_c = 59.83 °C',subject:'forward_primer'}],
+        segments:[{text:'tm_c = 59.83 °C',subject:'forward_primer',kept:true,citations:['R1']},
+                  {text:'UYDURULMUS CUMLE 72 °C',kept:false,citations:['R1'],
+                   problems:['number_not_in_evidence:72']}]};
+      this.out={body:whyBody()};""", prelude=DRAWER)
+    body = out["body"]
+    assert "UYDURULMUS" not in body and "72" not in body.split("why-drop", 1)[0]
+    assert "kanıtta geçmeyen sayı: 72" in body
+    assert "tm_c = 59.83 °C" in body and "forward_primer" in body
+
+
+@needs_node
+def test_a_live_error_outranks_an_older_status_line():
+    out = run_js("""
+      WHYX.status={available:true,enabled:true,reason:'not_running',message:'eski durum satiri'};
+      WHYX.open=true; WHYX.busy=false; WHYX.out=null;
+      WHYX.err={reason:'timeout',message:'zaman asimi 180 s'};
+      this.out={body:whyBody()};""", prelude=DRAWER)
+    assert "zaman asimi 180 s" in out["body"] and "eski durum satiri" not in out["body"]
+    assert "süre sınırı" in out["body"]
 
 
 # --------------------------------------------------------------- GET /api/ai/status

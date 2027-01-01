@@ -24,14 +24,16 @@ soldaki `pepstats` sonucu bağımsız bir motorla karşılaştırıldı ve uyuş
 ikinci bir motor yok, kart da bunu "yalnızca referans motor" diye yazıyor. Doğrulanmamış bir sayı hiçbir
 yerde doğrulanmış gibi gösterilmez.
 
-![Primer sonucunun yanında açılan "Neden?" çekmecesi: her cümlenin arkasında bir kanıt kimliği, kanıta dayanmayan cümle kırmızı gerekçesiyle düşürülmüş](docs/img/neden-asistani.gif)
+![Primer sonucunun yanında açılan "Neden?" çekmecesi: modelin seçtiği dört kanıt satırı kimlikleriyle (R1–R4) birebir kartın metniyle listelenmiş](docs/img/neden-asistani.png)
 
-İsteğe bağlı olarak **yerel** bir dil modeli (Ollama / llama-server, 3B Q4, ücretli API yok) kanıt kartını
-okuyup açıklar. Model kaynak değil okuyucudur: her cümlenin arkasında dayandığı kanıt satırının kimliği
-durur, kanıta dayanmayan cümle gösterilmeden önce gerekçesiyle düşürülür. Yukarıdaki kayıtta model
-"3 bağımsız kontrol çalıştı" dedi ama hiçbir satıra atıf yapmadı; cümle ekrana çıkmadı. Ölçülen sonuçlar:
+İsteğe bağlı olarak **yerel** bir dil modeli (Ollama / llama-server, 3B Q4, ücretli API yok) kanıt kartının
+hangi satırlarının soruyu cevapladığını işaretler. Model **cümle yazmaz**: yalnız kanıt satırı kimliği seçer
+(`R1, V1…`), ekranda görünen satırları kod karttan birebir kopyalar. Bu yüzden uydurulmuş bir sayı, birim ya
+da yargı ekrana yapısal olarak çıkamaz; modelin yanılabileceği tek şey kartta olmayan bir kimlik göstermektir
+ve o kimlik gerekçesiyle birlikte düşürülür. Ölçülen sonuçlar:
 [`validation/ai_eval/REPORT.md`](validation/ai_eval/REPORT.md). Model kurulu değilse çekmece tahmin
-üretmez; neyin eksik olduğunu ve nasıl kurulacağını yazıp kapanır. Katman yalnız `127.0.0.1` konuşur.
+üretmez; neyin eksik olduğunu ve nasıl kurulacağını yazıp kapanır. Katman yalnız `127.0.0.1` konuşur,
+yönlendirme izlemez ve `-cloud` etiketli (makine dışında cevaplanan) model adlarını reddeder.
 
 ## Ölçülen durum
 
@@ -41,7 +43,7 @@ durur, kanıta dayanmayan cümle gösterilmeden önce gerekçesiyle düşürül�
 | EMBOSS geçiş araçları | **5** (`pepstats`, `iep`, `pepinfo`, `needle`, `water`) |
 | Dondurulmuş beklenti (golden) | **844**, 13 dosyada |
 | EMBOSS karşılaştırma durumu | **23** |
-| Otomatik test | **1378** (`pytest -q`, tamamı geçiyor) |
+| Otomatik test | **1536** (`pytest --collect-only -q`, 1 Oca 2027) |
 | Her işte bağımsız motorla karşılaştırılan araç | **13 / 15** |
 | Dış ağ çağrısı | **0** |
 
@@ -153,7 +155,7 @@ Paket üretimi, içine kişisel veri veya lisansı belirsiz veri tabanı sızmad
 ## Test
 
 ```powershell
-.venv\Scripts\python.exe -m pytest          # 1378 test, 4–7 dakika (makine yüküne göre)
+.venv\Scripts\python.exe -m pytest          # 1536 test, 4–7 dakika (makine yüküne göre)
 .venv\Scripts\python.exe -m pytest tests/test_native_primer.py -q
 ```
 
@@ -169,7 +171,7 @@ engeller.
 | `engine/localbench` | Motor: iş yöneticisi, araç kaydı, kanıt kartı, çapraz denetim, CLI |
 | `engine/localbench/native` | Kendi 15 aracımız (`base.py` araç sözleşmesini tanımlar) |
 | `applications/web` | Sunucu (yalnız stdlib) ve arayüz |
-| `tests` | 1378 pytest testi |
+| `tests` | 1536 pytest testi |
 | `references/golden` | Dondurulmuş beklentiler (altın çıktılar) |
 | `reports/poster` | Depodan ölçülen doğruluk tablosu ve kanıt zinciri |
 | `library/adr` | Mimari karar kayıtları (neden böyle yapıldı) |

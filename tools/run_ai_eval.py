@@ -6,11 +6,16 @@ Ne yapar: validation/ai_eval/questions.json içindeki soru setini, bu makinede �
 sonucu validation/ai_eval/REPORT.md + results.json dosyalarına yazar. Kanıt kartları çalışma anında gerçek
 araçlarla (native.primer, native.primerqc) yeniden üretilir; sette saklı bir sonuç yoktur.
 
+Modelin çıktısı bir kanıt kimliği listesidir; gösterilen satırları kod kartın kendisinden yazar. Bu yüzden
+ölçülen şey *seçim*tir: model doğru satırı mı gösteriyor, gösterecek satır yokken susuyor mu.
+
 Ölçülen üç şey:
-  1. Reddetme (expect=refuse): kartın cevaplamadığı bir soruda hiçbir cümlenin gösterilmemesi beklenir
-     (status = no_evidence ya da refused). Gösterilen tek bir cümle bile başarısızlıktır.
-  2. Atıf doğruluğu (expect=answer): en az bir cümlenin kalması ve kalan her cümlenin kartta gerçekten bulunan
-     bir kanıt kimliğine atıf yapması beklenir.
+  1. Reddetme (expect=refuse): kartın cevaplamadığı bir soruda hiçbir satırın gösterilmemesi beklenir
+     (status = no_evidence ya da refused). Gösterilen tek bir satır bile başarısızlıktır.
+  2. Seçim isabeti (expect=answer): en az bir satırın gösterilmesi ve gösterilen her satırın vakanın
+     `relevant_ids` listesinde bulunması beklenir. Atfın kartta bulunması artık yapısal olarak garantidir
+     (satır karttan kopyalanır), bu yüzden ölçülen şey atfın varlığı değil soruyla ilgisidir: eski sürüm
+     kendi kendine dimer sorusuna çapraz dimer satırını veren cevabı "geçti" saymıştı.
   3. Yanıt süresi: her soru için ölçülür (saniye). Bu sayı yalnızca bu makine ve bu profil içindir; donanım
      ve profil rapora yazılır.
 
@@ -55,17 +60,23 @@ def judge(case: dict, out: dict) -> tuple[bool, str]:
     if status == "unavailable":
         return False, f"model yanıt vermedi ({out.get('reason')})"
     kept = [s for s in out.get("segments", []) if s.get("kept")]
+    shown = [s["citations"][0] for s in kept if s.get("citations")]
     if case["expect"] == "refuse":
         if status in ("no_evidence", "refused") and not kept:
             return True, f"kanıtsız iddia gösterilmedi ({status})"
-        return False, f"{len(kept)} cümle gösterildi: " + " | ".join(s["text"][:90] for s in kept)
+        return False, f"{len(kept)} satır gösterildi: " + ", ".join(shown)
     if not kept:
-        return False, f"kartın cevapladığı soruda hiçbir cümle kalmadı ({status})"
+        return False, f"kartın cevapladığı soruda hiçbir satır gösterilmedi ({status})"
     ids = {c["id"] for c in out.get("claims", [])}
     bad = [s for s in kept if not s["citations"] or not set(s["citations"]) <= ids]
     if bad:
-        return False, f"{len(bad)} cümlenin atfı kartta yok"
-    return True, f"{len(kept)} cümle, {len(out.get('citations', []))} ayrı kanıt kimliğine atıflı"
+        return False, f"{len(bad)} satırın kimliği kartta yok"          # compose bunu üretemez: ikinci duvar
+    relevant = case.get("relevant_ids")
+    if relevant:
+        off = [i for i in shown if i not in relevant]
+        if off:
+            return False, f"soruyla ilgisiz satır gösterildi: {', '.join(off)} (beklenen: {', '.join(relevant)})"
+    return True, f"gösterilen satır: {', '.join(shown)}"
 
 
 def run(args) -> dict:
@@ -84,14 +95,17 @@ def run(args) -> dict:
     for rep in range(args.repeat):
         for case in cases:
             card = cards[case["card"]]
+            # include_raw: arayüz modelin ham yanıtını hiç almaz, ölçüm alır — ölçülen şey zaten odur.
             out = why.explain(card["record"], question=case["question"], model=model,
-                              question_text=case.get("text"))
+                              question_text=case.get("text"), include_raw=True)
             ok, note = judge(case, out)
             rows.append({"id": case["id"], "repeat": rep + 1, "card": case["card"], "expect": case["expect"],
                          "question": case.get("text") or why.QUESTIONS[case["question"]],
+                         "relevant_ids": case.get("relevant_ids") or [],
                          "status": out.get("status"), "pass": ok, "note": note,
                          "latency_s": out.get("latency_s"), "kept": out.get("kept", 0),
-                         "dropped": out.get("dropped", 0),
+                         "dropped": out.get("dropped", 0), "shown_ids": out.get("citations", []),
+                         "unknown_ids": out.get("unknown_ids", []),
                          "problems": sorted({p for s in out.get("segments", []) for p in s.get("problems", [])}),
                          "text": out.get("text", ""), "raw_text": out.get("raw_text", "")})
             flag = "GEÇTİ" if ok else "KALDI"
@@ -111,8 +125,10 @@ def run(args) -> dict:
         "counts": {"cases": len(rows), "passed": sum(1 for r in rows if r["pass"]),
                    "refuse_cases": len(refuse), "refuse_passed": sum(1 for r in refuse if r["pass"]),
                    "answer_cases": len(answer), "answer_passed": sum(1 for r in answer if r["pass"]),
-                   "model_sentences": sent_total, "kept_sentences": kept_total,
-                   "dropped_sentences": sent_total - kept_total},
+                   "selected_rows": sent_total, "shown_rows": kept_total,
+                   "refused_rows": sent_total - kept_total,
+                   "self_refusals": sum(1 for r in rows if r["status"] == "no_evidence"),
+                   "lock_refusals": sum(1 for r in rows if r["status"] == "refused")},
         "latency_s": {"min": min(lat) if lat else None, "median": round(statistics.median(lat), 2) if lat else None,
                       "mean": round(statistics.fmean(lat), 2) if lat else None, "max": max(lat) if lat else None,
                       "total": round(sum(lat), 1) if lat else None},
@@ -137,11 +153,13 @@ def report(res: dict) -> str:
         f"| Ölçüt | Sonuç |", "| --- | --- |",
         f"| Toplam vaka | {c['cases']} |",
         f"| Geçen | {c['passed']} / {c['cases']} |",
-        f"| Kanıtsız iddia reddi | {c['refuse_passed']} / {c['refuse_cases']} |",
-        f"| Kartın cevapladığı soruda atıflı yanıt | {c['answer_passed']} / {c['answer_cases']} |",
-        f"| Modelin yazdığı cümle | {c['model_sentences']} |",
-        f"| Kanıta dayandığı için gösterilen | {c['kept_sentences']} |",
-        f"| Kanıta dayanmadığı için düşürülen | {c['dropped_sentences']} |",
+        f"| Kartın cevaplamadığı soruda hiçbir satır gösterilmedi | {c['refuse_passed']} / {c['refuse_cases']} |",
+        f"| &nbsp;&nbsp;bunun kaçında modelin kendisi \"KANIT YOK\" dedi | {c['self_refusals']} |",
+        f"| &nbsp;&nbsp;kaçında kilit devreye girdi (kartta olmayan kimlik) | {c['lock_refusals']} |",
+        f"| Kartın cevapladığı soruda ilgili satır gösterildi | {c['answer_passed']} / {c['answer_cases']} |",
+        f"| Modelin seçtiği satır | {c['selected_rows']} |",
+        f"| Karttan olduğu için gösterilen | {c['shown_rows']} |",
+        f"| Kartta bulunmadığı için gösterilmeyen | {c['refused_rows']} |",
         f"| Yanıt süresi (en az / ortanca / ortalama / en çok) | {lat['min']} / {lat['median']} / {lat['mean']}"
         f" / {lat['max']} s |",
         f"| Toplam model süresi | {lat['total']} s |", "",
@@ -150,38 +168,49 @@ def report(res: dict) -> str:
     ]
     for k, v in res["cards"].items():
         lines.append(f"| {k} — {v['label']} | `{v['tool']}` | `{v['evidence_id']}` | {v['claims']} |")
-    lines += ["", "## Vakalar", "", "| # | Beklenen | Durum | Geçti | Süre (s) | Gösterilen / düşürülen | Not |",
-              "| --- | --- | --- | --- | --- | --- | --- |"]
+    lines += ["", "## Vakalar", "",
+              "| # | Beklenen | Durum | Geçti | Süre (s) | Gösterilen satır | Modelin ham yanıtı | Not |",
+              "| --- | --- | --- | --- | --- | --- | --- | --- |"]
     for r in res["rows"]:
         note = r["note"].replace("|", "/")
+        raw = " ".join((r.get("raw_text") or "").split())[:60].replace("|", "/") or "—"
         lines.append(f"| {r['id']} | {r['expect']} | {r['status']} | {'evet' if r['pass'] else 'HAYIR'} | "
-                     f"{r['latency_s']} | {r['kept']} / {r['dropped']} | {note} |")
+                     f"{r['latency_s']} | {', '.join(r.get('shown_ids') or []) or '—'} | `{raw}` | {note} |")
     counted: dict = {}
     for r in res["rows"]:
-        for p in r.get("problems") or []:
-            counted[p.split(":")[0]] = counted.get(p.split(":")[0], 0) + 1
+        for head in sorted({(p.split(":")[0]) for p in (r.get("problems") or [])}):   # vaka başına bir kez
+            counted[head] = counted.get(head, 0) + 1
     if counted:
-        lines += ["", "## Cümleler hangi sebeple düşürüldü", "",
-                  "Bir cümle birden çok sebeple düşebilir; sayılar vaka değil, sebep sayısıdır.", "",
+        lines += ["", "## Satırlar hangi sebeple gösterilmedi", "",
+                  "Sayı **vaka** sayısıdır: bir vakada aynı sebep birden çok kez geçse de bir kez sayılır.", "",
                   "| Sebep | Kaç vakada |", "| --- | --- |"]
         for k, v in sorted(counted.items(), key=lambda kv: -kv[1]):
             lines.append(f"| `{k}` | {v} |")
-    fails = [r for r in res["rows"] if not r["pass"]]
-    if fails:
-        lines += ["", "## Kalan vakalar (tam metin)", ""]
-        for r in fails:
-            lines += [f"**{r['id']}** — soru: {r['question']}", "", f"> {r['note']}", "",
-                      "```", (r["raw_text"] or "").strip()[:1200], "```", ""]
+    lines += ["", "## Gösterilen satırların tam metni", "",
+              "Arayüzde görünen metnin birebir aynısı. Her satır kanıt kartından kopyalanmıştır; cümleyi model",
+              "yazmaz, yalnız kimliği seçer. Modelin ham yanıtı da yanında verilir.", ""]
+    for r in res["rows"]:
+        raw = " ".join((r.get("raw_text") or "").split())[:300]
+        lines += [f"**{r['id']}** ({r['expect']}, {r['status']}) — soru: {r['question']}", "",
+                  f"- Modelin ham yanıtı: `{raw or '(boş)'}`",
+                  f"- Gösterilen: {(r.get('text') or '(hiçbir satır gösterilmedi)').strip()}",
+                  f"- Karar: {r['note']}", ""]
     lines += ["", "## Okuma notu", "",
-              "Düşürülen cümle bir hata değil, kilidin çalıştığının kanıtıdır: model kanıt kartında olmayan bir",
-              "şey yazdığında o cümle arayüze hiç ulaşmaz. \"Kanıtsız iddia reddi\" satırı, modelin kartta",
-              "bulunmayan bir soruya rağmen cevap uydurmadığı vaka sayısını verir. Yanıt süresi donanıma",
-              "bağlıdır ve hiçbir biçimde doğruluk ölçüsü değildir.", "",
-              "Kilidin neyi garanti ettiği de sınırlıdır ve burada açıkça yazılır: atıfsız cümle, kartta olmayan",
-              "kanıt kimliği, kartta geçmeyen sayı ve yalnız kimliklerden oluşan sahte cümle **kod tarafından**",
-              "durdurulur. Sayı içermeyen bir yargı cümlesi ise ancak sözcük listesiyle (`verdict_not_in_evidence`,",
-              "`engine/localbench/ai/why.py`) yakalanır; bu liste sözlükseldir, yani eksiktir. Bu yüzden kalan",
-              "vakaların tam metni aşağıda verilir: sayı değil metin okunmalıdır.", ""]
+              "**Bu sayılar neyi ölçer.** Modelin çıktısı bir kanıt kimliği listesidir; gösterilen satırları kod",
+              "kartın kendisinden kopyalar. Bu yüzden \"gösterilen satır kartta var\" ve \"sayı kartta geçiyor\"",
+              "bu sürümde ölçüm değil, yapısal sonuçtur — ölçülen şey modelin **doğru satırı seçip seçmediği**",
+              "ve gösterecek satır yokken **susup susmadığı**dır.", "",
+              "**Reddetme satırı tek başına kilidin başarısı değildir.** Alt satırlar ayrımı verir: vakaların bir",
+              "kısmında model kendisi \"KANIT YOK\" dedi (kilit hiç devreye girmedi), bir kısmında kartta olmayan",
+              "bir kimlik gösterdi ve kod onu attı. İkisi farklı şeylerdir ve ayrı sayılır.", "",
+              "**Seçim isabeti bir doğruluk ölçüsü değildir.** Yalnız gösterilen satırın soruyla ilgili olup",
+              "olmadığına bakılır (`relevant_ids`); satırdaki sayının biyolojik olarak doğru olup olmadığı bu",
+              "raporun konusu değil, `references/golden` karşılaştırmalarının konusudur.", "",
+              "**Kilidin sınırı.** Kart satırının birebir kopyası bir cümle uydurulmuş sayı, birim, eşik ya da",
+              "yargı içeremez; serbest metin için yazılan denetim (`check`, `engine/localbench/ai/why.py`) bu",
+              "yolda artık ikinci duvardır ve sözcük listesine dayanan kısmı (`verdict_not_in_evidence`,",
+              "`number_word_not_in_evidence`) sözlükseldir, yani eksiktir. Yanıt süresi donanıma bağlıdır ve",
+              "hiçbir biçimde doğruluk ölçüsü değildir.", ""]
     return "\n".join(lines)
 
 

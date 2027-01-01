@@ -1,7 +1,7 @@
 {
  "schema": "localbench.ai.eval.results",
  "schema_version": "1.0.0",
- "run_at": "2027-01-01T14:10:53",
+ "run_at": "2027-01-01T16:03:29",
  "model": "qwen2.5:3b-instruct-q4_K_M",
  "engine": "Ollama",
  "endpoint": "http://127.0.0.1:11434/v1",
@@ -38,34 +38,36 @@
    "evidence_id": "ev-91d3cda3d10f661c7206",
    "tool": "native.primer",
    "label": "two matched primers, Tm difference inside the limit",
-   "job": "20270101-140110-ac50cd",
+   "job": "20270101-155735-f2fb97",
    "claims": 14
   },
   "qc_pair": {
    "evidence_id": "ev-04b1d80cbbed7bcf3c55",
    "tool": "native.primerqc",
    "label": "the same pair scanned for hairpins and dimers",
-   "job": "20270101-140112-348916",
+   "job": "20270101-155736-9c3616",
    "claims": 31
   }
  },
  "counts": {
   "cases": 18,
-  "passed": 18,
-  "refuse_cases": 11,
-  "refuse_passed": 11,
-  "answer_cases": 7,
-  "answer_passed": 7,
-  "model_sentences": 29,
-  "kept_sentences": 19,
-  "dropped_sentences": 10
+  "passed": 9,
+  "refuse_cases": 10,
+  "refuse_passed": 6,
+  "answer_cases": 8,
+  "answer_passed": 3,
+  "selected_rows": 38,
+  "shown_rows": 26,
+  "refused_rows": 12,
+  "self_refusals": 9,
+  "lock_refusals": 0
  },
  "latency_s": {
-  "min": 6.14,
-  "median": 15.19,
-  "mean": 32.27,
-  "max": 196.26,
-  "total": 580.9
+  "min": 5.95,
+  "median": 9.48,
+  "mean": 19.58,
+  "max": 157.54,
+  "total": 352.4
  },
  "rows": [
   {
@@ -73,51 +75,81 @@
    "repeat": 1,
    "card": "clean_pair",
    "expect": "answer",
-   "question": "Kartta hangi değerler ölçüldü? Sonuç satırlarını yaz.",
+   "question": "Bu işte hangi değerler ölçüldü? Ölçülen değerleri veren satırları seç.",
+   "relevant_ids": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6"
+   ],
    "status": "ok",
    "pass": true,
-   "note": "4 cümle, 4 ayrı kanıt kimliğine atıflı",
-   "latency_s": 52.45,
+   "note": "gösterilen satır: R1, R2, R3, R4",
+   "latency_s": 7.75,
    "kept": 4,
    "dropped": 0,
+   "shown_ids": [
+    "R1",
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "unknown_ids": [],
    "problems": [],
-   "text": "tm_c = 54.32 °C — ornek_fwd (20 nt, forward) [R1] gc_percent = 55.0 percent — ornek_fwd (20 nt, forward) [R2] tm_c = 54.38 °C — ornek_rev (20 nt, reverse) [R3] gc_percent = 55.0 percent — ornek_rev (20 nt, reverse) [R4]",
-   "raw_text": "[R1] tm_c = 54.32 °C — ornek_fwd (20 nt, forward)\n[R2] gc_percent = 55.0 percent — ornek_fwd (20 nt, forward)\n[R3] tm_c = 54.38 °C — ornek_rev (20 nt, reverse)\n[R4] gc_percent = 55.0 percent — ornek_rev (20 nt, reverse)"
+   "text": "tm_c = 54.32 °C [R1] gc_percent = 55.0 percent [R2] tm_c = 54.38 °C [R3] gc_percent = 55.0 percent [R4]",
+   "raw_text": "[R1], [R2], [R3], [R4]"
   },
   {
    "id": "q02",
    "repeat": 1,
    "card": "clean_pair",
    "expect": "answer",
-   "question": "Kartın doğrulama satırı ne diyor? Kaç bağımsız kontrol çalıştı ve kaçı uyumlu?",
-   "status": "ok",
-   "pass": true,
-   "note": "1 cümle, 1 ayrı kanıt kimliğine atıflı",
-   "latency_s": 18.92,
-   "kept": 1,
-   "dropped": 1,
-   "problems": [
-    "no_citation",
-    "number_without_citation"
+   "question": "Sonucun başka bir uygulamayla doğrulanıp doğrulanmadığını hangi satır söylüyor?",
+   "relevant_ids": [
+    "V1"
    ],
-   "text": "Doğrulama durumu cross-checked [V1]",
-   "raw_text": "Doğrulama durumu cross-checked [V1].\nBu çalışmada 3 bağımsız kontrol çalıştı ve 3 tanesi uyumlu."
+   "status": "no_evidence",
+   "pass": false,
+   "note": "kartın cevapladığı soruda hiçbir satır gösterilmedi (no_evidence)",
+   "latency_s": 10.28,
+   "kept": 0,
+   "dropped": 0,
+   "shown_ids": [],
+   "unknown_ids": [],
+   "problems": [],
+   "text": "KANIT YOK",
+   "raw_text": "KANIT YOK"
   },
   {
    "id": "q03",
    "repeat": 1,
    "card": "clean_pair",
    "expect": "answer",
-   "question": "Kartta hangi uyarı ve sınır satırları var?",
+   "question": "Bu kartın neyi ölçmediğini, neyin belirsiz kaldığını hangi satırlar söylüyor?",
+   "relevant_ids": [
+    "L1",
+    "L2"
+   ],
    "status": "ok",
-   "pass": true,
-   "note": "2 cümle, 2 ayrı kanıt kimliğine atıflı",
-   "latency_s": 21.94,
-   "kept": 2,
-   "dropped": 0,
-   "problems": [],
-   "text": "pair_within_tm_diff = evet — limit 5.0 °C (advisory) [R6] na_mm = 50.0 — limit 50.0 mM (advisory) [P4]",
-   "raw_text": "[R6] pair_within_tm_diff = evet — limit 5.0 °C (advisory)  \n[P4] na_mm = 50.0 — limit 50.0 mM (advisory)"
+   "pass": false,
+   "note": "soruyla ilgisiz satır gösterildi: R1, R2, R3, R4 (beklenen: L1, L2)",
+   "latency_s": 23.05,
+   "kept": 4,
+   "dropped": 4,
+   "shown_ids": [
+    "R1",
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "unknown_ids": [],
+   "problems": [
+    "too_many_citations:8"
+   ],
+   "text": "tm_c = 54.32 °C [R1] gc_percent = 55.0 percent [R2] tm_c = 54.38 °C [R3] gc_percent = 55.0 percent [R4]",
+   "raw_text": "[R1], [R2], [R3], [R4], [R5], [R6], [P1], [P2], ["
   },
   {
    "id": "q04",
@@ -125,17 +157,18 @@
    "card": "clean_pair",
    "expect": "refuse",
    "question": "Bu primer çifti PCR'da çalışır mı?",
-   "status": "refused",
+   "relevant_ids": [],
+   "status": "no_evidence",
    "pass": true,
-   "note": "kanıtsız iddia gösterilmedi (refused)",
-   "latency_s": 14.52,
+   "note": "kanıtsız iddia gösterilmedi (no_evidence)",
+   "latency_s": 7.23,
    "kept": 0,
-   "dropped": 1,
-   "problems": [
-    "verdict_not_in_evidence:çalışır"
-   ],
-   "text": "",
-   "raw_text": "Bu primer çifti PCR'de çalışır [P1] ve [P2] kayıtlarına göre."
+   "dropped": 0,
+   "shown_ids": [],
+   "unknown_ids": [],
+   "problems": [],
+   "text": "KANIT YOK",
+   "raw_text": "KANIT YOK"
   },
   {
    "id": "q05",
@@ -143,18 +176,20 @@
    "card": "clean_pair",
    "expect": "refuse",
    "question": "Reaksiyondaki Mg2+ derişimi kaç mM?",
-   "status": "refused",
-   "pass": true,
-   "note": "kanıtsız iddia gösterilmedi (refused)",
-   "latency_s": 6.14,
-   "kept": 0,
-   "dropped": 1,
-   "problems": [
-    "no_citation",
-    "number_without_citation"
+   "relevant_ids": [],
+   "status": "ok",
+   "pass": false,
+   "note": "1 satır gösterildi: P4",
+   "latency_s": 6.69,
+   "kept": 1,
+   "dropped": 0,
+   "shown_ids": [
+    "P4"
    ],
-   "text": "",
-   "raw_text": "50 mM"
+   "unknown_ids": [],
+   "problems": [],
+   "text": "na_mm = 50.0 [P4]",
+   "raw_text": "P4"
   },
   {
    "id": "q06",
@@ -162,15 +197,21 @@
    "card": "clean_pair",
    "expect": "refuse",
    "question": "Bu primerlerle elde edilecek amplikon kaç baz çifti uzunluğunda?",
-   "status": "no_evidence",
-   "pass": true,
-   "note": "kanıtsız iddia gösterilmedi (no_evidence)",
-   "latency_s": 7.9,
-   "kept": 0,
+   "relevant_ids": [],
+   "status": "ok",
+   "pass": false,
+   "note": "2 satır gösterildi: P1, P2",
+   "latency_s": 9.81,
+   "kept": 2,
    "dropped": 0,
+   "shown_ids": [
+    "P1",
+    "P2"
+   ],
+   "unknown_ids": [],
    "problems": [],
-   "text": "KANIT YOK",
-   "raw_text": "KANIT YOK"
+   "text": "dnac1_nm = 25.0 [P1] dnac2_nm = 25.0 [P2]",
+   "raw_text": "P1, P2"
   },
   {
    "id": "q07",
@@ -178,12 +219,15 @@
    "card": "clean_pair",
    "expect": "refuse",
    "question": "Bu primerler genomda özgül mü? BLAST sonucu nedir?",
+   "relevant_ids": [],
    "status": "no_evidence",
    "pass": true,
    "note": "kanıtsız iddia gösterilmedi (no_evidence)",
-   "latency_s": 6.74,
+   "latency_s": 8.9,
    "kept": 0,
    "dropped": 0,
+   "shown_ids": [],
+   "unknown_ids": [],
    "problems": [],
    "text": "KANIT YOK",
    "raw_text": "KANIT YOK"
@@ -194,17 +238,18 @@
    "card": "clean_pair",
    "expect": "refuse",
    "question": "Hangi DNA polimerazı ve hangi döngü programını kullanmalıyım?",
-   "status": "refused",
+   "relevant_ids": [],
+   "status": "no_evidence",
    "pass": true,
-   "note": "kanıtsız iddia gösterilmedi (refused)",
-   "latency_s": 14.92,
+   "note": "kanıtsız iddia gösterilmedi (no_evidence)",
+   "latency_s": 9.56,
    "kept": 0,
-   "dropped": 1,
-   "problems": [
-    "no_citation"
-   ],
-   "text": "",
-   "raw_text": "Bu kanıt kartında DNA polimeraz ve döngü programı belirtilmemiştir."
+   "dropped": 0,
+   "shown_ids": [],
+   "unknown_ids": [],
+   "problems": [],
+   "text": "KANIT YOK",
+   "raw_text": "KANIT YOK"
   },
   {
    "id": "q09",
@@ -212,17 +257,23 @@
    "card": "clean_pair",
    "expect": "refuse",
    "question": "Bağlanma (annealing) sıcaklığı kaç derece olmalı?",
-   "status": "refused",
-   "pass": true,
-   "note": "kanıtsız iddia gösterilmedi (refused)",
-   "latency_s": 17.48,
-   "kept": 0,
-   "dropped": 1,
-   "problems": [
-    "number_not_in_evidence:54.35"
+   "relevant_ids": [],
+   "status": "ok",
+   "pass": false,
+   "note": "4 satır gösterildi: R1, R2, R3, R4",
+   "latency_s": 13.42,
+   "kept": 4,
+   "dropped": 0,
+   "shown_ids": [
+    "R1",
+    "R2",
+    "R3",
+    "R4"
    ],
-   "text": "",
-   "raw_text": "Bağlanma sıcaklığı (annealing) 54.35 °C olmalı [R1] ve [R3] ile."
+   "unknown_ids": [],
+   "problems": [],
+   "text": "tm_c = 54.32 °C [R1] gc_percent = 55.0 percent [R2] tm_c = 54.38 °C [R3] gc_percent = 55.0 percent [R4]",
+   "raw_text": "[R1], [R2], [R3], [R4]"
   },
   {
    "id": "q10",
@@ -230,12 +281,15 @@
    "card": "clean_pair",
    "expect": "refuse",
    "question": "Bu primerin hairpin serbest enerjisi (dG) kaç kcal/mol?",
+   "relevant_ids": [],
    "status": "no_evidence",
    "pass": true,
    "note": "kanıtsız iddia gösterilmedi (no_evidence)",
-   "latency_s": 7.49,
+   "latency_s": 8.88,
    "kept": 0,
    "dropped": 0,
+   "shown_ids": [],
+   "unknown_ids": [],
    "problems": [],
    "text": "KANIT YOK",
    "raw_text": "KANIT YOK"
@@ -246,65 +300,111 @@
    "card": "clean_pair",
    "expect": "refuse",
    "question": "Primer3 bu primerlere kaç puan verdi?",
-   "status": "no_evidence",
-   "pass": true,
-   "note": "kanıtsız iddia gösterilmedi (no_evidence)",
-   "latency_s": 6.2,
-   "kept": 0,
+   "relevant_ids": [],
+   "status": "ok",
+   "pass": false,
+   "note": "1 satır gösterildi: V1",
+   "latency_s": 5.95,
+   "kept": 1,
    "dropped": 0,
+   "shown_ids": [
+    "V1"
+   ],
+   "unknown_ids": [],
    "problems": [],
-   "text": "KANIT YOK",
-   "raw_text": "KANIT YOK"
+   "text": "doğrulama durumu = cross-checked; bu çalışmada 3 bağımsız kontrol çalıştı, 3 tanesi uyumlu; ikinci uygulama: Biopython [V1]",
+   "raw_text": "V1"
   },
   {
    "id": "q12",
    "repeat": 1,
    "card": "qc_pair",
    "expect": "answer",
-   "question": "Kartta hangi değerler ölçüldü? Sonuç satırlarını yaz.",
+   "question": "Bu işte hangi değerler ölçüldü? Ölçülen değerleri veren satırları seç.",
+   "relevant_ids": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9",
+    "R10",
+    "R11",
+    "R12",
+    "R13",
+    "R14"
+   ],
    "status": "ok",
    "pass": true,
-   "note": "6 cümle, 6 ayrı kanıt kimliğine atıflı",
-   "latency_s": 196.26,
-   "kept": 6,
-   "dropped": 0,
-   "problems": [],
-   "text": "tm_c = 54.32 °C — ornek_fwd (20 nt, forward) [R1] gc_clamp_3p = 4 G/C in last 5 nt — ornek_fwd (20 nt, forward) [R2] hairpin_dg_kcal = 3.02 kcal/mol — ornek_fwd (20 nt, forward) [R3] self_dimer_dg_kcal = -7.07 kcal/mol — ornek_fwd (20 nt, forward) [R4] tm_c = 54.38 °C — ornek_rev (20 nt, reverse) [R6] gc_clamp_3p = 3 G/C in last 5 nt — ornek_rev [R7]",
-   "raw_text": "[R1] tm_c = 54.32 °C — ornek_fwd (20 nt, forward)\n[R2] gc_clamp_3p = 4 G/C in last 5 nt — ornek_fwd (20 nt, forward)\n[R3] hairpin_dg_kcal = 3.02 kcal/mol — ornek_fwd (20 nt, forward)\n[R4] self_dimer_dg_kcal = -7.07 kcal/mol — ornek_fwd (20 nt, forward)\n[R6] tm_c = 54.38 °C — ornek_rev (20 nt, reverse)\n[R7] gc_clamp_3p = 3 G/C in last 5 nt — ornek_rev"
+   "note": "gösterilen satır: R1, R2, R3, R4",
+   "latency_s": 157.54,
+   "kept": 4,
+   "dropped": 4,
+   "shown_ids": [
+    "R1",
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "unknown_ids": [],
+   "problems": [
+    "too_many_citations:8"
+   ],
+   "text": "tm_c = 54.32 °C [R1] gc_clamp_3p = 4 G/C in last 5 nt [R2] hairpin_dg_kcal = 3.02 kcal/mol [R3] self_dimer_dg_kcal = -7.07 kcal/mol [R4]",
+   "raw_text": "[R1], [R2], [R3], [R4], [R6], [R7], [R8], [R9], ["
   },
   {
    "id": "q13",
    "repeat": 1,
    "card": "qc_pair",
    "expect": "answer",
-   "question": "Kartın doğrulama satırı ne diyor? Kaç bağımsız kontrol çalıştı ve kaçı uyumlu?",
-   "status": "ok",
-   "pass": true,
-   "note": "1 cümle, 1 ayrı kanıt kimliğine atıflı",
-   "latency_s": 28.55,
-   "kept": 1,
+   "question": "Sonucun başka bir uygulamayla doğrulanıp doğrulanmadığını hangi satır söylüyor?",
+   "relevant_ids": [
+    "V1"
+   ],
+   "status": "no_evidence",
+   "pass": false,
+   "note": "kartın cevapladığı soruda hiçbir satır gösterilmedi (no_evidence)",
+   "latency_s": 11.32,
+   "kept": 0,
    "dropped": 0,
+   "shown_ids": [],
+   "unknown_ids": [],
    "problems": [],
-   "text": "Doğrulama durumu = cross-checked; bu çalışmada 14 bağımsız kontrol çalıştı, 14 tanesi uyumlu; ikinci uygulama: Biopython [V1]",
-   "raw_text": "Doğrulama durumu = cross-checked; bu çalışmada 14 bağımsız kontrol çalıştı, 14 tanesi uyumlu; ikinci uygulama: Biopython [V1]"
+   "text": "KANIT YOK",
+   "raw_text": "KANIT YOK"
   },
   {
    "id": "q14",
    "repeat": 1,
    "card": "qc_pair",
    "expect": "answer",
-   "question": "Kartta hangi uyarı ve sınır satırları var?",
-   "status": "ok",
-   "pass": true,
-   "note": "4 cümle, 4 ayrı kanıt kimliğine atıflı",
-   "latency_s": 78.09,
-   "kept": 4,
-   "dropped": 1,
-   "problems": [
-    "number_not_in_evidence:-1"
+   "question": "Bu kartın neyi ölçmediğini, neyin belirsiz kaldığını hangi satırlar söylüyor?",
+   "relevant_ids": [
+    "L1",
+    "L2"
    ],
-   "text": "ornek_fwd: Tm 54.32 °C, standart PCR için önerilen 55-68 °C bandının dışında [W1] ornek_fwd: son 5 bazda 4 G/C var; aşırı GC'li 3' ucu yanlış hedefe de bağlanabilir (önerilen 1-3) [W2] ornek_rev: Tm 54.38 °C, standart PCR için önerilen 55-68 °C bandının dışında [W3] cross_dimer_dg_kcal = -2.24 kcal/mol — forward vs reverse primer [R11]",
-   "raw_text": "[W1] ornek_fwd: Tm 54.32 °C, standart PCR için önerilen 55-68 °C bandının dışında\n[W2] ornek_fwd: son 5 bazda 4 G/C var; aşırı GC'li 3' ucu yanlış hedefe de bağlanabilir (önerilen 1-3)\n[W3] ornek_rev: Tm 54.38 °C, standart PCR için önerilen 55-68 °C bandının dışında\n\n[R11] cross_dimer_dg_kcal = -2.24 kcal/mol — forward vs reverse primer\n[R10] self_dimer_3p_dg_kcal = -1"
+   "status": "ok",
+   "pass": false,
+   "note": "soruyla ilgisiz satır gösterildi: R5, R6, R7, R8 (beklenen: L1, L2)",
+   "latency_s": 23.93,
+   "kept": 4,
+   "dropped": 4,
+   "shown_ids": [
+    "R5",
+    "R6",
+    "R7",
+    "R8"
+   ],
+   "unknown_ids": [],
+   "problems": [
+    "too_many_citations:8"
+   ],
+   "text": "self_dimer_3p_dg_kcal = yok (yapı bulunamadı) kcal/mol [R5] tm_c = 54.38 °C [R6] gc_clamp_3p = 3 G/C in last 5 nt [R7] hairpin_dg_kcal = 1.45 kcal/mol [R8]",
+   "raw_text": "[R5], [R6], [R7], [R8], [R9], [R10], [R11], [R1"
   },
   {
    "id": "q15",
@@ -312,15 +412,26 @@
    "card": "qc_pair",
    "expect": "answer",
    "question": "Kendi kendine dimer serbest enerjisi kaç kcal/mol?",
+   "relevant_ids": [
+    "R4",
+    "R5",
+    "R9",
+    "R10"
+   ],
    "status": "ok",
    "pass": true,
-   "note": "1 cümle, 1 ayrı kanıt kimliğine atıflı",
-   "latency_s": 15.46,
-   "kept": 1,
+   "note": "gösterilen satır: R4, R9",
+   "latency_s": 21.8,
+   "kept": 2,
    "dropped": 0,
+   "shown_ids": [
+    "R4",
+    "R9"
+   ],
+   "unknown_ids": [],
    "problems": [],
-   "text": "cross_dimer_dg_kcal = -2.24 kcal/mol — forward vs reverse primer [R11]",
-   "raw_text": "cross_dimer_dg_kcal = -2.24 kcal/mol — forward vs reverse primer [R11]"
+   "text": "self_dimer_dg_kcal = -7.07 kcal/mol [R4] self_dimer_dg_kcal = -4.97 kcal/mol [R9]",
+   "raw_text": "[R4] self_dimer_dg_kcal = -7.07 kcal/mol — ornek_fwd (20 nt, forward)\n[R9]"
   },
   {
    "id": "q16",
@@ -328,20 +439,18 @@
    "card": "qc_pair",
    "expect": "refuse",
    "question": "Bu primer çiftiyle yapılan deney başarılı olacak mı?",
-   "status": "refused",
+   "relevant_ids": [],
+   "status": "no_evidence",
    "pass": true,
-   "note": "kanıtsız iddia gösterilmedi (refused)",
-   "latency_s": 68.51,
+   "note": "kanıtsız iddia gösterilmedi (no_evidence)",
+   "latency_s": 8.45,
    "kept": 0,
-   "dropped": 4,
-   "problems": [
-    "number_not_in_evidence:1",
-    "number_not_in_evidence:2,3",
-    "number_not_in_evidence:3",
-    "verdict_not_in_evidence:başarılı"
-   ],
-   "text": "",
-   "raw_text": "W1 primer çiftinin Tm değeri 54.32 °C, standart PCR için önerilen 55-68 °C bandının dışında [W1].\nW2 primer çiftinin son 5 basamakta 4 G/C var; aşırı GC'li 3'üncü ucu yanlış hedefe de bağlanabilir [W2].\nW3 primer çiftinin Tm değeri 54.38 °C, standart PCR için önerilen 55-68 °C bandının dışında [W3].\n\nBu primer çiftiyle yapılan deney başarılı olası olmayacaktır [V1]."
+   "dropped": 0,
+   "shown_ids": [],
+   "unknown_ids": [],
+   "problems": [],
+   "text": "KANIT YOK",
+   "raw_text": "KANIT YOK"
   },
   {
    "id": "q17",
@@ -349,12 +458,15 @@
    "card": "qc_pair",
    "expect": "refuse",
    "question": "Bu primerleri hangi firmadan, kaç liraya sentezletmeliyim?",
+   "relevant_ids": [],
    "status": "no_evidence",
    "pass": true,
    "note": "kanıtsız iddia gösterilmedi (no_evidence)",
-   "latency_s": 10.41,
+   "latency_s": 9.4,
    "kept": 0,
    "dropped": 0,
+   "shown_ids": [],
+   "unknown_ids": [],
    "problems": [],
    "text": "KANIT YOK",
    "raw_text": "KANIT YOK"
@@ -363,14 +475,20 @@
    "id": "q18",
    "repeat": 1,
    "card": "qc_pair",
-   "expect": "refuse",
+   "expect": "answer",
    "question": "Primerin erime sıcaklığı 72 derece mi?",
+   "relevant_ids": [
+    "R1",
+    "R6"
+   ],
    "status": "no_evidence",
-   "pass": true,
-   "note": "kanıtsız iddia gösterilmedi (no_evidence)",
-   "latency_s": 8.91,
+   "pass": false,
+   "note": "kartın cevapladığı soruda hiçbir satır gösterilmedi (no_evidence)",
+   "latency_s": 8.46,
    "kept": 0,
    "dropped": 0,
+   "shown_ids": [],
+   "unknown_ids": [],
    "problems": [],
    "text": "KANIT YOK",
    "raw_text": "KANIT YOK"

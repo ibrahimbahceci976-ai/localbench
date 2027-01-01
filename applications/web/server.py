@@ -399,6 +399,8 @@ def why_answer(body: dict) -> tuple[int, dict]:
     question = str(body.get("question") or ai_why.DEFAULT_QUESTION)
     if question not in ai_why.QUESTIONS:
         raise ValueError(f"question must be one of: {', '.join(ai_why.QUESTIONS)}")
+    # include_raw stays off: the model's own reply is an id list, it is not rendered by anything, and a field in
+    # this response is a field that ends up on a screen. validation/ai_eval asks for it, the interface does not.
     out = ai_why.explain(job_evidence(job), question=question)
     # 'unavailable' is a normal state, not a server fault: no model is running on this machine.
     return (503 if out["status"] == "unavailable" else 200), out
