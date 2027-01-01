@@ -54,10 +54,10 @@ cümlesinde "korunmuş" sözcüğü modeli `native.conservation`'a çekebilir (a
 ## Setin bugünkü hâli
 
 `validation/router/tohum-cumleler.json` — 20 araç (5 EMBOSS + 15 yerel) × (10 TR + 10 EN) = **400** cümle,
-artı **20** kapsam dışı cümle (doğru cevabı `ARAÇ YOK`, bir araç kadar bütçe), artı **8** sınır kaydı
-(4 vaka × 2 dil). Toplam **428 kayıt: 386 eğitim / 42 geliştirme**, her dilde yarı yarıya (tr=193/21,
-en=193/21). Her araç iki kümede de var. Araç listesi kayıt defterinden okunur: yeni araç eklenip sete
-yazılmazsa test düşer.
+artı **50** kapsam dışı cümle (doğru cevabı `ARAÇ YOK`; 25 TR + 25 EN, 2 Oca 2027'de 10 + 10'dan büyütüldü),
+artı **8** sınır kaydı (4 vaka × 2 dil). Toplam **458 kayıt: 416 eğitim / 42 geliştirme**, her dilde yarı
+yarıya (tr=208/21, en=208/21). Her araç iki kümede de var. Araç listesi kayıt defterinden okunur: yeni araç
+eklenip sete yazılmazsa test düşer.
 
 Denetim (model ve ağ yok, ~1 sn):
 
@@ -75,7 +75,7 @@ Denetim (model ve ağ yok, ~1 sn):
 | Bölüm | Hedef kayıt | Kaynağı | Bugünkü |
 |---|---|---|---|
 | `route` (araç seçimi) | **~800–1.000** | 400 tohum + 8 sınır kaydı, deterministik çeşitleme | 408 |
-| `ARAÇ YOK` | **~150** | 20 kapsam dışı tohum, aynı çeşitleme | 20 |
+| `ARAÇ YOK` | **~150** | 50 kapsam dışı tohum, aynı çeşitleme | 50 |
 | `rows` (doğru satır seçme) | **~200–300** | gerçek kanıt kartları, motor koşusuyla | 0 |
 
 **Çeşitleme yöntemi** (`route` ve `ARAÇ YOK`): tohum başına ~2–3 varyant, **deterministik** — sabit tohum, aynı
@@ -108,21 +108,22 @@ devreye girer. `rows` kayıtları gerçek kart (yani motor koşusu) gerektirdiğ
 
 | | Tohum | Varyantla | Hedef |
 |---|---|---|---|
-| Toplam `route` kaydı | 428 | **852** | ~800–1.000 ✔ |
-| Bunun Türkçesi | 214 | **429** (yarıdan çok) | en az yarısı ✔ |
-| `ARAÇ YOK` | 20 | **76** | ~150 ✘ (aşağıya bak) |
-| Eğitim / geliştirme | 386 / 42 | **810 / 42** | geliştirme sabit ✔ |
+| Toplam `route` kaydı | 458 | **922** | ~800–1.000 ✔ |
+| Bunun Türkçesi | 229 | **461** (yarıdan çok) | en az yarısı ✔ |
+| `ARAÇ YOK` | 50 | **146** | ~150 ✔ |
+| Eğitim / geliştirme | 416 / 42 | **880 / 42** | geliştirme sabit ✔ |
 
-Eksen dağılımı (424 varyant): ifade 193, yazım 199, kısaltma 20, parametre 12. Parametre ve kısaltma eksenleri
+Eksen dağılımı (464 varyant): ifade 219, yazım 213, kısaltma 20, parametre 12. Parametre ve kısaltma eksenleri
 ancak cümlede enzim/konak/derişim ya da kısaltma geçiyorsa aday üretebildiği için seyrek; bu yüzden üretici,
 aday üretebildiklerinde **bu iki ekseni öne alır** (yoksa bütçe 1 iken hiç giremezlerdi).
 
-**Dürüst eksik:** `ARAÇ YOK` katmanı 76'da kalıyor, hedeflenen ~150'nin yarısı. 20 el yazısı "bizde yok"
-cümlesinden dört eksenle bundan fazlası deterministik olarak çıkmıyor (tohum başına 4 istendi, çoğunda 3
-üretilebildi; kalanı `--check` çıktısında "varyant bütçesi dolmadı" diye listeleniyor). Kapatmanın yolu
-çeşitlemeyi zorlamak değil, **yeni el yazısı kapsam dışı cümle** yazmaktır — İbrahim'in onayına bağlı bir
-iş, uydurulmadı. Bu sayı `tests/test_router_variants.py` içinde olduğu gibi (70 ≤ n < 150) sınanıyor ki
-iyileşince de bozulunca da görünsün.
+**`ARAÇ YOK` katmanı nasıl hedefe oturdu (2 Oca 2027):** önce 20 el yazısı cümleden dört eksenle yalnız 76
+kayıt çıkıyordu, hedefin yarısı; tohum başına bütçeyi büyütmek işe yaramadı, çünkü aynı cümleden deterministik
+olarak üretilebilecek varyant sayısı sınırlı (bütçe 4'te 41 tohumda "varyant bütçesi dolmadı" satırı çıkıyordu).
+Çözüm çeşitlemeyi zorlamak değil **yeni el yazısı cümle** oldu: 15 TR + 15 EN gerçekçi laboratuvar isteği
+(stok/sipariş, cihaz rezervasyonu, istatistik/grafik, görüntü analizi, literatür özeti, protokol yazdırma,
+laboratuvar yönetimi) eklendi; 50 tohum × 2 varyant = **146 kayıt**, bütçe eksiksiz doluyor. Sayı
+`tests/test_router_variants.py` içinde 140 ≤ n ≤ 160 olarak sınanıyor ki iyileşince de bozulunca da görünsün.
 
 **Varyant kaydı neye benzer:** tohumla aynı `target`/`lang`/`split`, kimliği tohumdan türer ve meta'sı
 nereden geldiğini söyler — `{"kaynak": "cesitleme", "varyant": "yazim", "tohum": "rt004"}`. Örnekler:
@@ -216,8 +217,11 @@ aldıktan ve makine boşaldıktan sonra aynı iş yöneticisi (`server.JOBS` + `
 1. **Cümleler doğru laboratuvar dili mi?** Özellikle `native.assembly` ↔ `native.ligation` ve
    `native.primer` ↔ `native.primerqc` sınırındaki cümleler; yanlış etiketlenmiş bir cümle modele doğrudan
    yanlış refleks öğretir.
-2. **Kapsam dışı liste yeterli mi?** Şu an 10 + 10 (yapı tahmini, doklama, literatür, sipariş, cihaz rezervasyonu,
-   tez yazımı, kütle spektrometresi ham verisi vb.). Sık gelen başka bir "bizde yok" isteği varsa eklenmeli.
+2. **Kapsam dışı liste yeterli mi?** Şu an 25 + 25 (yapı tahmini, doklama, literatür, sipariş/stok, cihaz
+   rezervasyonu, tez yazımı, kütle spektrometresi ham verisi, istatistik/grafik, jel ve mikroskop görüntüsü
+   ölçümü, protokol yazdırma, laboratuvar yönetimi vb.). Sık gelen başka bir "bizde yok" isteği varsa eklenmeli;
+   buradaki cümlelerin **hiçbiri** aslında bir aracın işi olmamalı — yanlış yerdeki bir cümle modele "bu işi
+   reddet" diye öğretir.
 3. **İkinci aday arayüzde nasıl görünecek?** Veri hazır (`meta.ikinci_aday`), ama arayüzün "şunu mu demek
    istediniz" davranışı henüz tasarlanmadı; bu ayrı bir iş.
 4. **`water`'daki "korunmuş" cümlesi** — "Bu iki dizide ortak olan korunmuş parçayı bulabilir misin?" etiketi
@@ -227,8 +231,6 @@ aldıktan ve makine boşaldıktan sonra aynı iş yöneticisi (`server.JOBS` + `
 
 ## Açık kalan (bu dalda bilerek yapılmadı)
 
-- **`ARAÇ YOK` katmanı 76/~150**: çeşitleme üreticisi yazıldı (`tools/router_variants.py`), ama bu katmanı
-  hedefe taşımak için **yeni el yazısı kapsam dışı cümle** gerekiyor; uydurulmadı, İbrahim'in onayına bağlı.
 - `rows` görevinin kayıtları (gerçek kart gerektirir, makine boşalınca).
 - `README.md` ve poster paketindeki toplam test sayısı (1553) bu 33 yeni testi içermiyor; güncellemek tüm takımı
   koşturmayı gerektirdiği için makine boşaldığında yapılacak.

@@ -115,7 +115,7 @@ def test_the_record_count_is_exactly_what_the_seed_set_adds_up_to():
     expected = (sum(len(entry[lang]) for entry in SEEDS["tools"].values() for lang in MRD.LANGS)
                 + sum(len(SEEDS["kapsam_disi"][lang]) for lang in MRD.LANGS)
                 + len(MRD.LANGS) * len([c for c in SEEDS["sinir_vakalar"] if c["hedef"]]))
-    assert len(RECORDS) == expected == 428             # 400 araç + 20 kapsam dışı + 8 sınır vakası
+    assert len(RECORDS) == expected == 458             # 400 araç + 50 kapsam dışı + 8 sınır vakası
 
 
 def test_every_tool_appears_in_both_halves_of_the_split():

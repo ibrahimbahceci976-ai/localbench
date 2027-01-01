@@ -34,13 +34,14 @@ MRD = _load("make_router_dataset")
 SEEDS = MRD.load_seeds()
 IDS = MRD.tool_ids()
 RECORDS = MRD.route_records(SEEDS, IDS)
+# Bütçe betiğin kendi varsayılanından okunur; test ile CLI ayrı sayı tutmasın diye sabit tek yerde.
 VARIANTS, SHORTFALL = RV.expand(RECORDS, problems=MRD.sentence_problems, per_seed=1,
-                                per_label={MRD.NO_TOOL: 4})
+                                per_label={MRD.NO_TOOL: MRD.NO_TOOL_VARIANT_BUDGET})
 
 
 def test_the_same_seed_set_always_produces_the_same_variants():
     again, again_shortfall = RV.expand(RECORDS, problems=MRD.sentence_problems, per_seed=1,
-                                       per_label={MRD.NO_TOOL: 4})
+                                       per_label={MRD.NO_TOOL: MRD.NO_TOOL_VARIANT_BUDGET})
     assert [r["messages"][1]["content"] for r in again] == [r["messages"][1]["content"] for r in VARIANTS]
     assert [r["id"] for r in again] == [r["id"] for r in VARIANTS]
     assert again_shortfall == SHORTFALL
@@ -132,16 +133,18 @@ def test_the_expansion_reaches_the_target_band_and_keeps_turkish_at_half():
     assert all(not MRD.sequence_like(r["messages"][1]["content"]) for r in full)
 
 
-def test_the_refusal_pool_grows_but_still_falls_short_of_the_hundred_fifty_asked_for():
-    """Dürüst sınır: 20 el yazısı "bizde yok" cümlesinden dört eksenle ~76 kayıt çıkıyor, ~150 değil.
+def test_the_refusal_pool_lands_on_the_hundred_fifty_asked_for():
+    """`ARAÇ YOK` hedefi ~150. 20 el yazısı cümleyle çeşitleme bunu tutturamıyordu (76'da kalmıştı);
+    2 Oca 2027'de 15 TR + 15 EN cümle daha yazıldı, 50 tohum x 2 varyant katmanı hedefe oturttu.
 
-    Kalanı kapatmak çeşitlemeyle değil, yeni el yazısı kapsam dışı cümleyle olur (İbrahim'in onayına bağlı).
-    Bu testi hedefe göre değil gerçeğe göre yazıyoruz ki sayı iyileşince ya da bozulunca ikisi de görünsün.
+    Bant hedefe göre değil ölçüme göre: sayı bozulursa da iyileşirse de test düşsün, doküman öyle güncellensin.
     """
     refusals = [r for r in RECORDS + VARIANTS if r["target"] == MRD.NO_TOOL]
-    assert 70 <= len(refusals) < 150
+    assert 140 <= len(refusals) <= 160
     assert len(refusals) > sum(1 for r in RECORDS if r["target"] == MRD.NO_TOOL)
-    assert any("ARAÇ YOK" in satir for satir in SHORTFALL)      # eksik bütçe raporlanıyor, saklanmıyor
+    for lang in MRD.LANGS:                              # iki dil de katmanın üçte birinden az kalmasın
+        assert sum(1 for r in refusals if r["lang"] == lang) >= len(refusals) / 3
+    assert not [s for s in SHORTFALL if MRD.NO_TOOL in s]   # varsayılan bütçe artık tohum başına tamamen doluyor
 
 
 def test_the_cli_only_varies_when_asked_and_says_how_many_it_made(tmp_path, capsys):

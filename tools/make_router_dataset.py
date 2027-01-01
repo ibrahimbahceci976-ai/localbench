@@ -41,12 +41,14 @@ korunmuş parçayı bulabilir misin?" cümlesinde "korunmuş" sözcüğü ``nati
 
 Tohum sayısı ile hedef boyut
 ----------------------------
-Araç başına 10 TR + 10 EN yalnız **elle yazılan tohum** sayısıdır; bu betik bugün 428 kayıt üretiyor. Setin hedef
-boyutu ~1.000-1.500 kayıttır (``route`` ~800-1.000, ``ARAÇ YOK`` ~150, ``rows`` ~200-300) ve aradaki fark
-tohumlardan **deterministik çeşitlemeyle** kapatılır: ifade, parametre, yazım hatası ve kısaltma eksenleri,
-sabit tohumla, her varyant aynı denetimden (``sentence_problems``) geçerek. Üretici ``tools/router_variants.py``
-içindedir ve ``--cesitle`` ile devreye girer; bu bayrak olmadan set yalnız el yazısı tohumlardan oluşur (428).
-``--cesitle`` ile bugün **852 kayıt** çıkar (424 varyant; ifade 193, yazım 199, kısaltma 20, parametre 12).
+Araç başına 10 TR + 10 EN yalnız **elle yazılan tohum** sayısıdır; ``ARAÇ YOK`` katmanı ayrıca 25 TR + 25 EN
+cümle taşır, yani bu betik bugün 458 kayıt üretiyor. Setin hedef boyutu ~1.000-1.500 kayıttır (``route``
+~800-1.000, ``ARAÇ YOK`` ~150, ``rows`` ~200-300) ve aradaki fark tohumlardan **deterministik çeşitlemeyle**
+kapatılır: ifade, parametre, yazım hatası ve kısaltma eksenleri, sabit tohumla, her varyant aynı denetimden
+(``sentence_problems``) geçerek. Üretici ``tools/router_variants.py`` içindedir ve ``--cesitle`` ile devreye
+girer; bu bayrak olmadan set yalnız el yazısı tohumlardan oluşur (458).
+``--cesitle`` ile bugün **922 kayıt** çıkar (464 varyant; ifade 219, yazım 213, kısaltma 20, parametre 12),
+bunların 146'sı ``ARAÇ YOK``.
 İki kural bağlayıcıdır ve ``tests/test_router_variants.py`` ile korunur: varyant tohumunun etiketini taşır
 (çeşitleme araç değiştirmez) ve **geliştirme kümesi çeşitlemeye girmez** — eğitim cümlesinin yazım varyantı
 geliştirme tarafında çıkarsa ölçülen şey genelleme değil ezber olur.
@@ -94,6 +96,7 @@ DEFAULT_OUT = ROUTER_DIR / "router-veri.jsonl"
 NO_TOOL = "ARAÇ YOK"                 # why.NO_EVIDENCE ile aynı mantık: cevap yoksa cevap uydurulmaz
 MAX_SENTENCE_CHARS = 300             # why.MAX_QUESTION_CHARS ile aynı bütçe
 MIN_PER_LANG = 10                    # araç başına en az cümle, dil başına (İbrahim'in kararı, 1 Oca 2027)
+NO_TOOL_VARIANT_BUDGET = 2           # 50 el yazısı kapsam dışı cümle x 2 varyant -> katman ~150 hedefine oturur
 LANGS = ("tr", "en")
 
 # Bir cümlede dizi parçası aramak için: 12+ karakterlik kesintisiz nükleotid bloğu. Eşik 12, çünkü "GC" ya da
@@ -379,8 +382,8 @@ def main(argv=None) -> int:
     p.add_argument("--cesitle", action="store_true",
                    help="tohumlardan deterministik varyant üret (yalnız eğitim kümesi)")
     p.add_argument("--varyant", type=int, default=1, help="tohum başına varyant sayısı (--cesitle ile)")
-    p.add_argument("--varyant-arac-yok", type=int, default=4,
-                   help="'ARAÇ YOK' tohumu başına varyant: tohumu az (20), daha çok varyant ister")
+    p.add_argument("--varyant-arac-yok", type=int, default=NO_TOOL_VARIANT_BUDGET,
+                   help="'ARAÇ YOK' tohumu başına varyant: 50 tohum x 2 ile katman ~150 hedefine oturur")
     p.add_argument("--check", action="store_true", help="yalnız denetle, dosya yazma")
     p.add_argument("--ornek", action="store_true", help="iki görevin kayıt biçimini yazdır, dosya yazma")
     p.add_argument("--taslak", action="store_true", help="tohum seti TASLAK iken de yaz (damga düşer)")

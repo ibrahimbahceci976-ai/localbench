@@ -599,7 +599,7 @@
     }
   },
   "kapsam_disi": {
-    "note": "Bu cümlelerin doğru cevabı bir araç değil, 'ARAÇ YOK'tur. Yönlendiricinin en pahalı hatası, elinde olmayan işi varmış gibi bir araca yollamaktır; bu yüzden olumsuz örnekler sette baştan vardır ve araç başına cümle sayısıyla aynı bütçeyi alır (10 + 10).",
+    "note": "Bu cümlelerin doğru cevabı bir araç değil, 'ARAÇ YOK'tur. Yönlendiricinin en pahalı hatası, elinde olmayan işi varmış gibi bir araca yollamaktır; bu yüzden olumsuz örnekler sette baştan vardır. Bütçe araç başına cümle sayısıyla başladı (10 + 10); çeşitleme bu katmanı hedeflenen ~150 kayda çıkaramadığı için 2 Oca 2027'de elle 15 TR + 15 EN cümle daha yazıldı (şimdi 25 + 25). Yeni cümleler gerçek laboratuvar isteklerinden seçildi: stok/sipariş, cihaz rezervasyonu, istatistik/grafik, görüntü analizi, literatür özeti, protokol yazdırma, laboratuvar yönetimi.",
     "tr": [
       "Bu proteinin üç boyutlu yapısını tahmin eder misin?",
       "Şu makaleyi özetleyip bana anlatır mısın?",
@@ -610,7 +610,22 @@
       "Tez metnimin giriş bölümünü yazar mısın?",
       "Bu mutasyonun hastalıkla ilişkisini literatürden bul.",
       "Küçük molekülü bağlanma cebine yerleştirip doklama yap.",
-      "Kütle spektrometresi ham verimi analiz eder misin?"
+      "Kütle spektrometresi ham verimi analiz eder misin?",
+      "Buzdolabındaki dNTP stoğu bitmek üzere, yenisini tedarikçiye sipariş eder misin?",
+      "Laboratuvar sarf malzeme listesini güncelleyip eksikleri bana bildir.",
+      "Perşembe sabahı için akış sitometresi randevusu ayarla.",
+      "Termal döngü cihazını yarın saat ikiye benim adıma rezerve et.",
+      "Üç tekrarın ortalamasını alıp hata çubuklu sütun grafiği çiz.",
+      "İki grup arasındaki farkın anlamlı olup olmadığına t testiyle bak.",
+      "Jel fotoğrafındaki bant yoğunluklarını ölçüp tabloya dök.",
+      "Mikroskop görüntüsündeki hücreleri sayıp yoğunluğu hesapla.",
+      "Bu konuda son beş yılın derlemelerini özetleyip kaynakça çıkar.",
+      "Miniprep protokolünü yazdırıp laboratuvar defterine ekle.",
+      "Güvenlik bilgi formunu bulup yazıcıdan iki kopya al.",
+      "Otoklav bakımı için teknik servisi arayıp randevu al.",
+      "Derin dondurucudaki kutu haritasını düzenleyip boş gözleri işaretle.",
+      "Bu deneyin bütçesini hesaplayıp danışmanıma ilet.",
+      "Haftalık laboratuvar toplantısı için sunum slaytlarını hazırla."
     ],
     "en": [
       "Predict the three-dimensional structure of this protein.",
@@ -622,7 +637,22 @@
       "Write the introduction section of my thesis.",
       "Find papers linking this mutation to disease.",
       "Dock this small molecule into the binding site.",
-      "Analyse my mass spectrometry raw data."
+      "Analyse my mass spectrometry raw data.",
+      "We are almost out of agarose, please reorder it from the supplier.",
+      "Update the consumables list and tell me what is missing.",
+      "Reserve the flow cytometer for Thursday morning.",
+      "Book the thermal cycler in my name for tomorrow at two.",
+      "Average the three replicates and draw a bar chart with error bars.",
+      "Run a t-test to see whether the difference between the two groups is significant.",
+      "Measure the band intensities on this gel photograph and put them in a table.",
+      "Count the cells in this microscopy image and work out the density.",
+      "Summarise the reviews from the last five years and build a reference list.",
+      "Print the miniprep protocol and add it to the lab notebook.",
+      "Find the safety data sheet and print two copies of it.",
+      "Call technical service and schedule maintenance for the autoclave.",
+      "Tidy up the freezer box map and mark the empty positions.",
+      "Work out the budget for this experiment and send it to my supervisor.",
+      "Prepare the slides for the weekly lab meeting."
     ]
   },
   "sinir_vakalar_note": "Belirsiz ya da yanlış anlaşılmaya açık istekler. 1 Oca 2027'de İbrahim hepsine bir hedef verdi, bu yüzden artık eğitim kaydına çevriliyorlar (meta.sinir = true). 'ikinci_aday' yalnız gerçekten belirsiz olanlarda doludur; eğitim hedefi yine tek kimliktir, ikinci adayı arayüz kullanıcıya sorabilir. Hedefi boş bırakılan yeni bir vaka eklenirse üretici onu eğitim dışında tutup 'karar bekliyor' diye raporlar.",
