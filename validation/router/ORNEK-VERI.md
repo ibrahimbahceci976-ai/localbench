@@ -55,6 +55,41 @@ Denetim (model ve ağ yok, ~1 sn):
 .venv\Scripts\python.exe -m pytest tests/test_router_dataset.py -q      # 19 test
 ```
 
+## Hedef boyut ve üretim yöntemi (İbrahim, 1 Oca 2027)
+
+**10 TR + 10 EN yalnız elle yazılan tohum sayısıdır, setin boyutu değil.** Hedef toplam **~1.000–1.500 kayıt**,
+**en az yarısı Türkçe**, hiçbirinde dizi yok:
+
+| Bölüm | Hedef kayıt | Kaynağı | Bugünkü |
+|---|---|---|---|
+| `route` (araç seçimi) | **~800–1.000** | 400 tohum + 8 sınır kaydı, deterministik çeşitleme | 408 |
+| `ARAÇ YOK` | **~150** | 20 kapsam dışı tohum, aynı çeşitleme | 20 |
+| `rows` (doğru satır seçme) | **~200–300** | gerçek kanıt kartları, motor koşusuyla | 0 |
+
+**Çeşitleme yöntemi** (`route` ve `ARAÇ YOK`): tohum başına ~2–3 varyant, **deterministik** — sabit tohum, aynı
+girdi aynı çıktıyı verir, rastgelelik yok, koşu tekrarlanabilir. Dört eksen:
+
+1. **İfade:** soru ↔ emir kipi, nezaket eki, kısa ↔ uzun biçim (aynı isteğin günlük laboratuvar dilindeki
+   karşılıkları).
+2. **Parametre:** cümledeki değerin kapalı listeden değişmesi — enzim (EcoRI ↔ BamHI), konak (E. coli ↔ Pichia),
+   derişim (50 mM ↔ 100 mM), eşik (300 baz ↔ 500 baz). Yalnız **araç etiketini değiştirmeyen** değerler.
+3. **Yazım hatası:** gerçek kullanıcı hataları — Türkçe karakter düşmesi (ı/i, ş/s, ğ/g, ç/c), tek harf
+   düşmesi/ikizlenmesi, noktalama eksikliği. Amaç: arayüzde acele yazılmış cümlede de doğru aracı seçmek.
+4. **Kısaltma:** kısaltma ↔ açık yazım (Tm ↔ erime sıcaklığı, MSA ↔ çoklu dizi hizalaması, ORF ↔ açık okuma
+   çerçevesi, pI ↔ izoelektrik nokta).
+
+**Her üretilen cümle el yazısı cümleyle aynı denetimden geçer:** dizi bloğu yok, ≤ 300 karakter, aynı cümle iki
+araçta olamaz. Denetimi geçmeyen varyant **sete girmez** ve sessizce düzeltilmez. Varyantın etiketi tohumunun
+etiketidir; çeşitleme araç değiştirmez, yeni araç icat etmez.
+
+**Geliştirme kümesi çeşitlemeye hiç girmez.** Geliştirme cümleleri (bugün 44 kayıt) eğitim cümlelerinin varyantı
+değil, **ayrı yazılmış cümlelerdir**; bir eğitim cümlesinin yazım varyantı geliştirme tarafında çıkarsa ölçülen
+şey genelleme değil ezber olur.
+
+**Bugünkü durum:** çeşitleme üreticisi **henüz yazılmadı** — bu dalda tohumlar, kararlar, denetim ve bu sayı
+hedefi var. `rows` kayıtları gerçek kart (yani motor koşusu) gerektirdiği için ölçüm penceresinden sonra
+üretilecek. Yani yukarıdaki "hedef" sütunu bir plandır, ölçüm ya da sonuç değildir.
+
 ## Örnek kayıt — `route`
 
 ```json
@@ -129,6 +164,7 @@ aldıktan ve makine boşaldıktan sonra aynı iş yöneticisi (`server.JOBS` + `
 - **Aynı cümle iki araçta olamaz**, cümle 300 karakteri geçemez, sette olmayan araç etiketi kabul edilmez,
   sınır vakasının ikinci adayı hedefin aynısı olamaz.
 - **Bölme deterministik:** her dilin son cümlesi geliştirme kümesine gider; rastgelelik yok, koşu tekrarlanır.
+  Geliştirme cümleleri çeşitlemeye sokulmaz (ezber ölçülmesin diye; bkz. "Hedef boyut ve üretim yöntemi").
 - Bu iş sırasında ağ, ücretli API, model indirme ve ölçüm yok; çalışan tek şey standart kütüphane.
 
 ## İbrahim'in bakması istenen yerler (son onay için)
@@ -143,6 +179,8 @@ aldıktan ve makine boşaldıktan sonra aynı iş yöneticisi (`server.JOBS` + `
 
 ## Açık kalan (bu dalda bilerek yapılmadı)
 
+- **Çeşitleme üreticisi** (~800–1.000 `route` + ~150 `ARAÇ YOK` kaydına çıkaran deterministik adım): yöntemi
+  yukarıda yazılı, kodu yazılmadı.
 - `rows` görevinin kayıtları (gerçek kart gerektirir, makine boşalınca).
 - `README.md` ve poster paketindeki toplam test sayısı (1553) bu 19 yeni testi içermiyor; güncellemek tüm takımı
   koşturmayı gerektirdiği için makine boşaldığında yapılacak.

@@ -28,6 +28,16 @@ araç ``meta.ikinci_aday`` alanında taşınır: model onu öğrenmez, arayüz k
 bırakılmış yeni bir vaka eklenirse üretici onu eğitime katmaz, ``karar_bekleyen`` içinde raporlar; yani
 "henüz karar verilmedi" hâli kaybolmadı, yalnız bugünkü vakaların hepsi karar almış durumda.
 
+Tohum sayısı ile hedef boyut
+----------------------------
+Araç başına 10 TR + 10 EN yalnız **elle yazılan tohum** sayısıdır; bu betik bugün 428 kayıt üretiyor. Setin hedef
+boyutu ~1.000-1.500 kayıttır (``route`` ~800-1.000, ``ARAÇ YOK`` ~150, ``rows`` ~200-300) ve aradaki fark
+tohumlardan **deterministik çeşitlemeyle** kapatılacaktır: ifade, parametre, yazım hatası ve kısaltma eksenleri,
+sabit tohumla, her varyant aynı ``validate()`` denetiminden geçerek (yöntem ``validation/router/ORNEK-VERI.md``).
+Çeşitleme üreticisi **henüz yazılmadı**. İki kural şimdiden bağlayıcıdır: varyant tohumunun etiketini taşır
+(çeşitleme araç değiştirmez) ve **geliştirme kümesi çeşitlemeye girmez** — eğitim cümlesinin yazım varyantı
+geliştirme tarafında çıkarsa ölçülen şey genelleme değil ezber olur.
+
 Neden cümlelerde dizi yok
 -------------------------
 Tohum cümlelerde DNA/protein dizisi geçmez ve ``sequence_like`` denetimi bunu zorunlu kılar. Sebebi üç katlı:

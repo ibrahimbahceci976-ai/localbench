@@ -2,7 +2,7 @@
   "schema": "localbench.router.seeds",
   "schema_version": "0.2.0",
   "durum": "TASLAK — İbrahim veri dosyasını okuyunca son onayı verecek. Onaylanmadan ince ayar (fine-tune) koşulmaz.",
-  "note": "Yönlendirici (router) ince ayarı için tohum cümleler: kullanıcının kendi cümlesinden hangi aracın çalıştırılacağını seçme görevi. Burada dizi verisi yoktur ve olmayacaktır (bir cümlede ACGT bloğu geçerse tools/make_router_dataset.py seti reddeder): model diziyi görmeden yalnız niyeti okur, diziyi arayüz taşır. Her araç için 10 Türkçe + 10 İngilizce cümle var; cümleler elle yazıldı, üretilmedi.",
+  "note": "Yönlendirici (router) ince ayarı için tohum cümleler: kullanıcının kendi cümlesinden hangi aracın çalıştırılacağını seçme görevi. Burada dizi verisi yoktur ve olmayacaktır (bir cümlede ACGT bloğu geçerse tools/make_router_dataset.py seti reddeder): model diziyi görmeden yalnız niyeti okur, diziyi arayüz taşır. Her araç için 10 Türkçe + 10 İngilizce cümle var; cümleler elle yazıldı, üretilmedi. Bu 10+10 yalnız TOHUM sayısıdır, setin hedef boyutu değildir: hedef toplam ~1.000-1.500 kayıttır (route ~800-1.000, ARAÇ YOK ~150, rows ~200-300) ve aradaki fark tohumlardan deterministik çeşitlemeyle kapatılacaktır. Sayılar ve çeşitleme yöntemi ORNEK-VERI.md içinde; çeşitleme üreticisi henüz yazılmadı. Geliştirme kümesindeki cümleler çeşitlemeye sokulmaz.",
   "kararlar": {
     "tarih": "2027-01-01",
     "veren": "İbrahim (Şef üzerinden iletildi)",
