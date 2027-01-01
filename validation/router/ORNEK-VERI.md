@@ -1,7 +1,8 @@
 # Yönlendirici veri seti — örnek ve onay dosyası
 
-**Durum: TASLAK.** İbrahim okuyup onaylayana kadar eğitim verisi üretilmez, ince ayar koşulmaz, model
-indirilmez. `config/ai.json` varsayılanı bu işte değişmedi.
+**Durum: TASLAK.** İbrahim'in 1 Oca 2027'de verdiği altı karar işlendi; set hâlâ TASLAK, çünkü son onay
+İbrahim bu dosyayı ve cümleleri okuyunca gelecek. O zamana kadar eğitim verisi yazılmaz, ince ayar koşulmaz,
+model indirilmez. `config/ai.json` varsayılanı bu işte değişmedi.
 
 ## Neden gerekiyor
 
@@ -19,18 +20,39 @@ biçimini ve kapsamını onaya sunar.
 İkinci görev yeni bir sözleşme değil, bugünkü `why.py` sözleşmesinin aynısıdır: amacı, bu işi 3B modelden daha
 küçüğüne indirip indiremeyeceğimizi ölçebilmek.
 
-## Tohum setinin bugünkü hâli
+## İbrahim'in kararları (1 Oca 2027) ve nasıl işlendi
 
-`validation/router/tohum-cumleler.json` — 20 araç (5 EMBOSS + 15 yerel), araç başına **3 Türkçe + 3 İngilizce**
-cümle, artı 12 kapsam dışı cümle (doğru cevabı `ARAÇ YOK`). Üretilen kayıt: **132** (90 eğitim / 42 geliştirme;
-her araç iki kümede de var). Araç listesi kayıt defterinden okunur: yeni araç eklenip sete yazılmazsa test düşer.
+| | Karar | Nerede durduğu |
+|---|---|---|
+| 1 | "NCBI'dan bu kaydı indir" → `native.accession` | `sinir_vakalar[0].hedef`; araç ağa çıkmaz, kaydı doğrulayıp resmî indirme komutunu yazar |
+| 2 | "Primerlerimi kontrol et" → `native.primerqc` | `sinir_vakalar[1]`; ikinci aday `native.primer` |
+| 3 | "Bu iki diziyi hizala" → `needle` | `sinir_vakalar[2]`; ikinci aday `water` |
+| 4 | "İnserti plazmite sok" → `native.ligation` | `sinir_vakalar[3]`; ikinci aday `native.assembly` |
+| 5 | Araç başına 10 TR + 10 EN | `MIN_PER_LANG = 10`, cümleler elle yazıldı |
+| 6 | Tek araç; belirsizse iki aday | `target` tek kimlik kaldı, ikinci araç `meta.ikinci_aday` alanında |
+
+İki primer aracının sınırı 2. kararla netleşti ve cümleler ona göre yazıldı:
+**`native.primer`** yeni tasarımın sayısal özellikleri (Tm, GC, çift uyumu, tuz/magnezyum düzeltmesi),
+**`native.primerqc`** eldeki oligoların kusur taraması (hairpin, dimer, tek baz tekrarı, 3' kenedi).
+
+Sınır vakaları artık **eğitim kaydıdır** (`meta.sinir = true`), gerekçeleri kayıtla birlikte taşınır. Karar
+mekanizması yerinde duruyor: hedefi boş bırakılan yeni bir vaka eğitime hiç girmez, `--check` onu "karar
+bekliyor" diye listeler (`tests/test_router_dataset.py` bunu sınar).
+
+## Setin bugünkü hâli
+
+`validation/router/tohum-cumleler.json` — 20 araç (5 EMBOSS + 15 yerel) × (10 TR + 10 EN) = **400** cümle,
+artı **20** kapsam dışı cümle (doğru cevabı `ARAÇ YOK`, bir araç kadar bütçe), artı **8** sınır kaydı
+(4 vaka × 2 dil). Toplam **428 kayıt: 384 eğitim / 44 geliştirme**, her dilde yarı yarıya (tr=192/22,
+en=192/22). Her araç iki kümede de var. Araç listesi kayıt defterinden okunur: yeni araç eklenip sete
+yazılmazsa test düşer.
 
 Denetim (model ve ağ yok, ~1 sn):
 
 ```
 .venv\Scripts\python.exe tools/make_router_dataset.py --check
 .venv\Scripts\python.exe tools/make_router_dataset.py --ornek
-.venv\Scripts\python.exe -m pytest tests/test_router_dataset.py -q      # 15 test
+.venv\Scripts\python.exe -m pytest tests/test_router_dataset.py -q      # 19 test
 ```
 
 ## Örnek kayıt — `route`
@@ -46,15 +68,28 @@ Denetim (model ve ağ yok, ~1 sn):
           "kaynak": "tohum-cumleler.json"}}
 ```
 
+Sınır vakası kaydı, ikinci adayıyla (aynı biçim, yalnız `meta` farklı):
+
+```json
+{"task": "route", "id": "rt422", "lang": "tr", "split": "train",
+ "messages": [{"role": "system", "content": "…"},
+              {"role": "user", "content": "Primerlerimi bir kontrol et."}],
+ "target": "native.primerqc",
+ "meta": {"sinir": true, "ikinci_aday": "native.primer",
+          "karar": "İbrahim, 1 Oca 2027: 'kontrol et' eldeki oligoların kusur taramasıdır …",
+          "tool": "native.primerqc", "kaynak": "tohum-cumleler.json"}}
+```
+
 Cümlelerden birkaçı (tamamı JSON'da):
 
 | Araç | Türkçe | İngilizce |
 |---|---|---|
-| `native.primer` | "İki primer arasındaki Tm farkı kabul edilebilir mi?" | "Recalculate the Tm at 50 mM salt." |
-| `native.primerqc` | "3' ucunda kendi kendine bağlanma riski var mı?" | "Do my primers form hairpins or dimers?" |
-| `native.restriction` | "Hangi enzimler bu dizide tek kesim yapıyor?" | "Show the digest fragments on a virtual gel." |
-| `native.sanger` | "Kromatogramdaki fark gerçek mutasyon mu, gürültü mü?" | "Where does the trustworthy window of this .ab1 trace start?" |
-| `ARAÇ YOK` | "Bu proteinin 3B yapısını tahmin eder misin?" | "Build a phylogenetic tree from these sequences." |
+| `native.primer` | "Bağlanma sıcaklığını kaç derece seçmeliyim?" | "Recalculate the Tm at 50 mM salt." |
+| `native.primerqc` | "Boş bant almamın sebebi primer dimeri mi? Oligoları kontrol et." | "Do my primers form hairpins or dimers?" |
+| `native.restriction` | "Klonumu doğrulamak için tanı kesimi planla." | "Which enzymes cut this sequence only once?" |
+| `native.sanger` | "Kromatogramda çift tepe görüyorum; karışık popülasyon mu?" | "Trim the read ends by their quality scores." |
+| `native.assembly` | "Çıkıntı uçları birbirine benzeyen parçalar var mı, kurgu karışır mı?" | "What is the final plasmid map after this four-part Gibson?" |
+| `ARAÇ YOK` | "Tez metnimin giriş bölümünü yazar mısın?" | "Dock this small molecule into the binding site." |
 
 ## Örnek kayıt — `rows` ("doğru satır seçme")
 
@@ -80,8 +115,9 @@ SORU: Bu işte hangi değerler ölçüldü? Ölçülen değerleri veren satırla
 CEVAP:                                    ->   hedef: R1, R2, R3, R4, R5, R6
 ```
 
-Bu görevin kayıtları **bu sürümde üretilmiyor**: her kayıt gerçek bir kanıt kartı ister, kart da gerçek bir iş
-koşmakla çıkar. Betik uydurma kart yazmak yerine açık hata verir (`--task rows` → çıkış 2).
+Bu görevin kayıtları **hâlâ üretilmiyor**: her kayıt gerçek bir kanıt kartı ister, kart da gerçek bir iş
+koşmakla çıkar. Betik uydurma kart yazmak yerine açık hata verir (`--task rows` → çıkış 2). Üretimi, set onay
+aldıktan ve makine boşaldıktan sonra aynı iş yöneticisi (`server.JOBS` + `job_evidence`) üzerinden eklenecek.
 
 ## Kurallar (koda bağlandı, yoruma bırakılmadı)
 
@@ -90,27 +126,24 @@ koşmakla çıkar. Betik uydurma kart yazmak yerine açık hata verir (`--task r
   kullanıcı dizisi eğitim verisine girerse setin paylaşılabilirliği biter.
 - **Onay kapısı.** `durum` alanı "TASLAK" ile başladığı sürece betik dosya yazmaz (`--taslak` ile bilerek
   yazılırsa çıktının ilk satırına damga düşer).
-- **Aynı cümle iki araçta olamaz**, cümle 300 karakteri geçemez, sette olmayan araç etiketi kabul edilmez.
+- **Aynı cümle iki araçta olamaz**, cümle 300 karakteri geçemez, sette olmayan araç etiketi kabul edilmez,
+  sınır vakasının ikinci adayı hedefin aynısı olamaz.
+- **Bölme deterministik:** her dilin son cümlesi geliştirme kümesine gider; rastgelelik yok, koşu tekrarlanır.
 - Bu iş sırasında ağ, ücretli API, model indirme ve ölçüm yok; çalışan tek şey standart kütüphane.
 
-## İbrahim'in kararını bekleyen maddeler
+## İbrahim'in bakması istenen yerler (son onay için)
 
-1. **"NCBI'dan bu kaydı indir."** → `native.accession` mı, `ARAÇ YOK` mu? Araç ağa çıkmaz, yalnız resmî indirme
-   komutunu yazar. Araca yönlendirip "indirmem, komutu veririm" mi desin?
-2. **"Primerlerimi bir kontrol et."** → `native.primer` mi `native.primerqc` mi? Yoksa yönlendirici iki aday
-   birden döndürüp arayüz mü sorsun?
-3. **"Bu iki diziyi hizala."** → global (`needle`) varsayılan mı, yoksa bu da iki adaylı mı?
-4. **"İnserti plazmite sok."** → enzim adı geçmiyorsa `native.ligation` mı `native.assembly` mi?
-5. **Hedef boyut:** onaydan sonra araç başına kaç cümle? (Şu an 3+3; önerim 10+10, yani ~420 kayıt — elle
-   yazılır, üretilmez.)
-6. **Tek araç mı, sıralı liste mi?** Bugünkü biçim tek kimlik döndürüyor; "en olası 2 araç" biçimine geçmek
-   istenirse `target` alanı ve ölçüm ona göre değişir.
-
-Sınır vakaları sete cevap olarak **girmedi**: `--check` onları "karar bekliyor" diye listeler ve eğitim kaydına
-çevirmez.
+1. **Cümleler doğru laboratuvar dili mi?** Özellikle `native.assembly` ↔ `native.ligation` ve
+   `native.primer` ↔ `native.primerqc` sınırındaki cümleler; yanlış etiketlenmiş bir cümle modele doğrudan
+   yanlış refleks öğretir.
+2. **Kapsam dışı liste yeterli mi?** Şu an 10 + 10 (yapı tahmini, doklama, literatür, sipariş, cihaz rezervasyonu,
+   tez yazımı, kütle spektrometresi ham verisi vb.). Sık gelen başka bir "bizde yok" isteği varsa eklenmeli.
+3. **İkinci aday arayüzde nasıl görünecek?** Veri hazır (`meta.ikinci_aday`), ama arayüzün "şunu mu demek
+   istediniz" davranışı henüz tasarlanmadı; bu ayrı bir iş.
 
 ## Açık kalan (bu dalda bilerek yapılmadı)
 
-- `README.md` ve poster paketindeki toplam test sayısı (1553) bu 15 yeni testi içermiyor; güncellemek tüm takımı
+- `rows` görevinin kayıtları (gerçek kart gerektirir, makine boşalınca).
+- `README.md` ve poster paketindeki toplam test sayısı (1553) bu 19 yeni testi içermiyor; güncellemek tüm takımı
   koşturmayı gerektirdiği için makine boşaldığında yapılacak.
 - Ölçüm yok: bu dosyadaki hiçbir sayı bir model performansı değildir.

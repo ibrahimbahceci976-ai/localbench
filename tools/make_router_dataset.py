@@ -19,6 +19,15 @@ Bu dosya o setin üreticisidir; **veri değil, üreticidir**. Cümleler elle yaz
 (``validation/router/tohum-cumleler.json``), bu betik onları denetler, eğitim biçimine çevirir ve
 eğitim/geliştirme olarak böler. Model burada çalışmaz: indirme yok, ölçüm yok, ağ yok, yalnız standart kütüphane.
 
+Sınır vakaları ve ikinci aday
+-----------------------------
+Belirsiz istekler (``sinir_vakalar``) ilk sürümde eğitim dışında, "karar bekliyor" listesinde duruyordu.
+1 Oca 2027'de İbrahim hepsine bir hedef verdi; artık eğitim kaydına çevriliyorlar (``meta.sinir = true``).
+Hedef her kayıtta **tek** araç kimliğidir — ``target`` biçimi değişmedi. Gerçekten belirsiz isteklerde ikinci
+araç ``meta.ikinci_aday`` alanında taşınır: model onu öğrenmez, arayüz kullanıcıya sorabilir. Hedefi boş
+bırakılmış yeni bir vaka eklenirse üretici onu eğitime katmaz, ``karar_bekleyen`` içinde raporlar; yani
+"henüz karar verilmedi" hâli kaybolmadı, yalnız bugünkü vakaların hepsi karar almış durumda.
+
 Neden cümlelerde dizi yok
 -------------------------
 Tohum cümlelerde DNA/protein dizisi geçmez ve ``sequence_like`` denetimi bunu zorunlu kılar. Sebebi üç katlı:
@@ -58,7 +67,7 @@ DEFAULT_OUT = ROUTER_DIR / "router-veri.jsonl"
 
 NO_TOOL = "ARAÇ YOK"                 # why.NO_EVIDENCE ile aynı mantık: cevap yoksa cevap uydurulmaz
 MAX_SENTENCE_CHARS = 300             # why.MAX_QUESTION_CHARS ile aynı bütçe
-MIN_PER_LANG = 3                     # tohum setinin araç başına en az cümle sayısı (dil başına)
+MIN_PER_LANG = 10                    # araç başına en az cümle, dil başına (İbrahim'in kararı, 1 Oca 2027)
 LANGS = ("tr", "en")
 
 # Bir cümlede dizi parçası aramak için: 12+ karakterlik kesintisiz nükleotid bloğu. Eşik 12, çünkü "GC" ya da
@@ -128,8 +137,24 @@ def validate(seeds: dict, ids: list) -> dict:
 
     karar = []
     for case in seeds.get("sinir_vakalar") or []:
-        karar.append({"cumle": case.get("cumle_tr") or case.get("cumle_en", ""),
-                      "aday": list(case.get("aday") or []), "soru": case.get("soru", "")})
+        hedef = str(case.get("hedef") or "").strip()
+        ikinci = str(case.get("ikinci_aday") or "").strip()
+        etiket = case.get("cumle_tr") or case.get("cumle_en", "")
+        if not hedef:                                  # karar verilmemiş vaka: eğitime girmez, sorulur
+            karar.append({"cumle": etiket,
+                          "aday": [a for a in (case.get("aday") or [ikinci]) if a],
+                          "soru": case.get("soru", "")})
+            continue
+        if hedef not in bilinen and hedef != NO_TOOL:
+            hatalar.append(f"sınır vakası tanınmayan hedefe bağlı: {etiket} -> {hedef}")
+        if ikinci and ikinci not in bilinen and ikinci != NO_TOOL:
+            hatalar.append(f"sınır vakasının ikinci adayı tanınmıyor: {etiket} -> {ikinci}")
+        if ikinci and ikinci == hedef:
+            hatalar.append(f"sınır vakasında ikinci aday hedefin aynısı: {etiket}")
+        if not str(case.get("karar") or "").strip():
+            uyarilar.append(f"sınır vakasının gerekçesi yazılmamış: {etiket}")
+        for lang in LANGS:
+            _check_sentence(case.get(f"cumle_{lang}", ""), f"sinir_vakalar [{lang}]", hatalar, gorulen)
     return {"hatalar": hatalar, "uyarilar": uyarilar, "karar_bekleyen": karar}
 
 
@@ -154,7 +179,8 @@ def route_records(seeds: dict, ids: list, dev_per_lang: int = 1) -> list:
 
     Bölme deterministiktir ve araç başına yapılır: her dilin **son** ``dev_per_lang`` cümlesi geliştirme
     kümesine gider. Böylece her araç iki kümede de bulunur; rastgele bölme küçük sette bir aracı tamamen
-    geliştirme tarafına atıp eğitimden düşürebilirdi.
+    geliştirme tarafına atıp eğitimden düşürebilirdi. Kapsam dışı cümleler ve karar almış sınır vakaları
+    kendi grupları olarak aynı kuyruk kuralından geçer.
     """
     sp = system_prompt(ids)
     out = []
@@ -172,6 +198,20 @@ def route_records(seeds: dict, ids: list, dev_per_lang: int = 1) -> list:
         sinir = len(cumleler) - dev_per_lang if dev_per_lang else len(cumleler)
         for i, s in enumerate(cumleler):
             out.append(_record(sp, s, NO_TOOL, lang, "train" if i < sinir else "dev", {}))
+
+    # Karar almış sınır vakaları. Hedefi boş olanlar bilerek atlanır: validate() onları "karar bekliyor"
+    # diye raporlar ve böyle bir vaka eğitim verisine hiç girmez.
+    kararlilar = [c for c in (seeds.get("sinir_vakalar") or []) if str(c.get("hedef") or "").strip()]
+    for lang in LANGS:
+        sinir = len(kararlilar) - dev_per_lang if dev_per_lang else len(kararlilar)
+        for i, case in enumerate(kararlilar):
+            cumle = " ".join(str(case.get(f"cumle_{lang}", "")).split())
+            if not cumle:
+                continue
+            out.append(_record(sp, cumle, str(case["hedef"]).strip(), lang,
+                               "train" if i < sinir else "dev",
+                               {"sinir": True, "ikinci_aday": str(case.get("ikinci_aday") or "").strip(),
+                                "karar": str(case.get("karar") or "").strip()}))
     for i, r in enumerate(out, 1):
         r["id"] = f"rt{i:03d}"
     return out
@@ -243,6 +283,13 @@ def summary(records: list, rapor: dict) -> str:
         parca = [r for r in records if r["split"] == split]
         diller = {lang: sum(1 for r in parca if r["lang"] == lang) for lang in LANGS}
         satir.append(f"  {split}: {len(parca)} (" + ", ".join(f"{k}={v}" for k, v in diller.items()) + ")")
+    sinir = [r for r in records if r["meta"].get("sinir")]
+    if sinir:
+        satir.append(f"  sınır vakası (karar alınmış, eğitimde): {len(sinir)}")
+        for r in sinir:
+            ikinci = r["meta"].get("ikinci_aday") or "-"
+            satir.append(f"    {r['lang']}: {r['messages'][1]['content']} -> {r['target']}"
+                         f" (ikinci aday: {ikinci})")
     for k, baslik in (("hatalar", "HATA"), ("uyarilar", "uyarı")):
         for m in rapor[k]:
             satir.append(f"  {baslik}: {m}")
@@ -277,6 +324,9 @@ def main(argv=None) -> int:
 
     if a.ornek:
         print(json.dumps(records[0], ensure_ascii=False, indent=1))
+        ornek_sinir = next((r for r in records if r["meta"].get("sinir")), None)
+        if ornek_sinir is not None:
+            print(json.dumps(ornek_sinir, ensure_ascii=False, indent=1))
         print(json.dumps(ROWS_ORNEK, ensure_ascii=False, indent=1))
         return 0
 

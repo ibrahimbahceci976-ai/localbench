@@ -6,7 +6,9 @@ written once, approved, and then a model is fitted to it. These tests guard the 
   * a tool is added to the registry and the seed set never learns about it, so the router can never pick it;
   * a pasted sequence sneaks into a sentence, teaching the model "ACGT means primer" instead of reading intent;
   * a tool ends up in only one half of the split, so it is either untrained or unmeasured;
-  * the generator writes a dataset while the seed set is still marked a draft, i.e. before İbrahim approved it.
+  * the generator writes a dataset while the seed set is still marked a draft, i.e. before İbrahim approved it;
+  * a borderline request is trained on without anybody deciding what it should route to, or the decisions
+    İbrahim made on 1 Jan 2027 quietly drift away from the seed set.
 
 No model, no network and no job run here; the generator is pure text work over one JSON file.
 """
@@ -47,6 +49,7 @@ def test_the_tool_list_comes_from_the_registry_and_holds_all_twenty_tools():
 
 
 def test_every_tool_has_seed_sentences_in_both_languages():
+    assert MRD.MIN_PER_LANG == 10                       # İbrahim'in kararı (1 Oca 2027): araç başına 10 + 10
     missing = []
     for tool_id in IDS:
         entry = SEEDS["tools"].get(tool_id)
@@ -100,9 +103,17 @@ def test_every_record_targets_a_known_tool_or_the_refusal():
 
 def test_out_of_scope_sentences_are_labelled_as_no_tool():
     refusals = [r for r in RECORDS if r["target"] == MRD.NO_TOOL]
-    assert len(refusals) >= 6
+    assert len(refusals) >= 2 * MRD.MIN_PER_LANG       # "elimde yok" örnekleri bir araç kadar bütçe alır
     for lang in MRD.LANGS:
-        assert any(r["lang"] == lang for r in refusals)
+        assert sum(1 for r in refusals if r["lang"] == lang) >= MRD.MIN_PER_LANG
+
+
+def test_the_record_count_is_exactly_what_the_seed_set_adds_up_to():
+    """Sayı dokümana elle yazılıyor; araç ya da cümle eklenince hem bu test hem doküman düşsün diye bağlı."""
+    expected = (sum(len(entry[lang]) for entry in SEEDS["tools"].values() for lang in MRD.LANGS)
+                + sum(len(SEEDS["kapsam_disi"][lang]) for lang in MRD.LANGS)
+                + len(MRD.LANGS) * len([c for c in SEEDS["sinir_vakalar"] if c["hedef"]]))
+    assert len(RECORDS) == expected == 428             # 400 araç + 20 kapsam dışı + 8 sınır vakası
 
 
 def test_every_tool_appears_in_both_halves_of_the_split():
@@ -113,8 +124,11 @@ def test_every_tool_appears_in_both_halves_of_the_split():
 
 def test_the_split_is_deterministic_and_the_dev_half_is_the_tail_of_each_language():
     assert RECORDS == MRD.route_records(SEEDS, IDS)
-    primer_tr = [r for r in RECORDS if r["meta"]["tool"] == "native.primer" and r["lang"] == "tr"]
+    primer_tr = [r for r in RECORDS
+                 if r["meta"]["tool"] == "native.primer" and r["lang"] == "tr" and not r["meta"].get("sinir")]
     assert [r["split"] for r in primer_tr] == ["train"] * (len(primer_tr) - 1) + ["dev"]
+    borderline_tr = [r for r in RECORDS if r["meta"].get("sinir") and r["lang"] == "tr"]
+    assert [r["split"] for r in borderline_tr] == ["train"] * (len(borderline_tr) - 1) + ["dev"]
 
 
 def test_the_prompt_names_every_tool_and_the_exact_refusal_string():
@@ -126,13 +140,54 @@ def test_the_prompt_names_every_tool_and_the_exact_refusal_string():
     assert MRD.NO_TOOL in prompt
 
 
-def test_the_borderline_cases_are_reported_for_a_decision_and_never_trained_on():
-    report = MRD.validate(SEEDS, IDS)
-    assert len(report["karar_bekleyen"]) >= 3
-    sentences = {r["messages"][1]["content"] for r in RECORDS}
-    for case in report["karar_bekleyen"]:
-        assert case["cumle"] not in sentences
-        assert len(case["aday"]) >= 2 and case["soru"]
+def test_every_borderline_case_is_decided_and_carries_its_reason_into_the_data():
+    """İbrahim 1 Oca 2027'de dördünü de karara bağladı: artık eğitim kaydı oluyorlar, gerekçeleriyle."""
+    cases = SEEDS["sinir_vakalar"]
+    assert len(cases) >= 4
+    assert MRD.validate(SEEDS, IDS)["karar_bekleyen"] == []
+    trained = {r["messages"][1]["content"]: r for r in RECORDS if r["meta"].get("sinir")}
+    assert len(trained) == len(MRD.LANGS) * len(cases)
+    for case in cases:
+        assert case["hedef"] in IDS
+        assert case["karar"].strip(), case["cumle_tr"]
+        for lang in MRD.LANGS:
+            record = trained[case[f"cumle_{lang}"]]
+            assert record["target"] == case["hedef"]
+            assert record["meta"]["ikinci_aday"] == case["ikinci_aday"] != record["target"]
+
+
+def test_the_decisions_in_the_seed_set_are_the_ones_ibrahim_gave():
+    decisions = {c["cumle_tr"]: (c["hedef"], c["ikinci_aday"]) for c in SEEDS["sinir_vakalar"]}
+    assert decisions["NCBI'dan bu kaydı indirip getir."] == ("native.accession", "")
+    assert decisions["Primerlerimi bir kontrol et."] == ("native.primerqc", "native.primer")
+    assert decisions["Bu iki diziyi hizala."] == ("needle", "water")
+    assert decisions["İnserti plazmite sok."] == ("native.ligation", "native.assembly")
+
+
+def test_an_undecided_borderline_case_is_reported_and_never_trained_on():
+    """Karar mekanizması duruyor: hedefi boş yeni bir vaka eğitime girmez, soru olarak listelenir."""
+    seeds = json.loads(json.dumps(SEEDS))
+    seeds["sinir_vakalar"].append({"cumle_tr": "Şunu bir halledebilir misin?",
+                                   "cumle_en": "Can you just sort this out?",
+                                   "hedef": "", "aday": ["native.pcr", MRD.NO_TOOL],
+                                   "soru": "Hangi araç?"})
+    report = MRD.validate(seeds, IDS)
+    assert report["hatalar"] == []
+    assert [c["cumle"] for c in report["karar_bekleyen"]] == ["Şunu bir halledebilir misin?"]
+    sentences = {r["messages"][1]["content"] for r in MRD.route_records(seeds, IDS)}
+    assert "Şunu bir halledebilir misin?" not in sentences
+    assert "Can you just sort this out?" not in sentences
+
+
+def test_a_borderline_decision_that_points_nowhere_is_an_error():
+    seeds = json.loads(json.dumps(SEEDS))
+    seeds["sinir_vakalar"][0]["hedef"] = "native.foldit"
+    seeds["sinir_vakalar"][1]["ikinci_aday"] = seeds["sinir_vakalar"][1]["hedef"]
+    seeds["sinir_vakalar"][2]["karar"] = ""
+    report = MRD.validate(seeds, IDS)
+    assert any("tanınmayan hedefe" in p for p in report["hatalar"])
+    assert any("ikinci aday hedefin aynısı" in p for p in report["hatalar"])
+    assert any("gerekçesi yazılmamış" in w for w in report["uyarilar"])
 
 
 def test_the_rows_task_refuses_rather_than_inventing_a_card():

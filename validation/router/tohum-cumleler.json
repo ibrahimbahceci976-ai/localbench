@@ -1,8 +1,21 @@
 {
   "schema": "localbench.router.seeds",
-  "schema_version": "0.1.0",
-  "durum": "TASLAK — İbrahim'in onayını bekliyor. Onaylanmadan ince ayar (fine-tune) koşulmaz.",
-  "note": "Yönlendirici (router) ince ayarı için tohum cümleler: kullanıcının kendi cümlesinden hangi aracın çalıştırılacağını seçme görevi. Burada dizi verisi yoktur ve olmayacaktır (bir cümlede ACGT bloğu geçerse tools/make_router_dataset.py seti reddeder): model diziyi görmeden yalnız niyeti okur, diziyi arayüz taşır. Her araç için 3 Türkçe + 3 İngilizce cümle var; bu bir son veri seti değil, biçimi ve kapsamı onaylatmak için yazılmış tohumdur. Hedef, onaydan sonra araç başına 20-30 cümleye çıkmak (üretim tools/make_router_dataset.py ile, el yazısı cümlelerden).",
+  "schema_version": "0.2.0",
+  "durum": "TASLAK — İbrahim veri dosyasını okuyunca son onayı verecek. Onaylanmadan ince ayar (fine-tune) koşulmaz.",
+  "note": "Yönlendirici (router) ince ayarı için tohum cümleler: kullanıcının kendi cümlesinden hangi aracın çalıştırılacağını seçme görevi. Burada dizi verisi yoktur ve olmayacaktır (bir cümlede ACGT bloğu geçerse tools/make_router_dataset.py seti reddeder): model diziyi görmeden yalnız niyeti okur, diziyi arayüz taşır. Her araç için 10 Türkçe + 10 İngilizce cümle var; cümleler elle yazıldı, üretilmedi.",
+  "kararlar": {
+    "tarih": "2027-01-01",
+    "veren": "İbrahim (Şef üzerinden iletildi)",
+    "maddeler": [
+      "Sınır vakaları artık karar bekleyen değil: hepsinin bir hedefi var ve eğitim kaydına çevriliyorlar.",
+      "'NCBI'dan bu kaydı indir' -> native.accession (araç ağa çıkmaz; isteği alır, resmî indirme komutunu yazar).",
+      "'Primerlerimi kontrol et' -> native.primerqc. Ayrım: native.primer yeni tasarımın sayısal özellikleri (Tm, GC, çift uyumu), native.primerqc eldeki oligoların kusur taraması.",
+      "'Bu iki diziyi hizala' -> varsayılan needle (global); water ikinci aday.",
+      "'İnserti plazmite sok' -> varsayılan native.ligation; native.assembly ikinci aday.",
+      "Araç başına 10 TR + 10 EN cümle.",
+      "Hedef tek araçtır. İkinci aday yalnız belirsiz isteklerde taşınır ('ikinci_aday' alanı); eğitim hedefi yine tek kimliktir, ikinci adayı arayüz sorabilir."
+    ]
+  },
   "tool_count_note": "20 araç = 5 EMBOSS aracı (pepstats, iep, pepinfo, needle, water) + 15 yerel araç (engine/localbench/native/registry.py). Liste koddan doğrulanır; araç eklenir de buraya yazılmazsa test düşer.",
   "tools": {
     "pepstats": {
@@ -11,12 +24,26 @@
       "tr": [
         "Bu proteinin molekül ağırlığını ve aminoasit bileşimini çıkarır mısın?",
         "Proteinim kaç kalıntıdan oluşuyor, ortalama kalıntı ağırlığı nedir?",
-        "Protein dizimin istatistik özetini istiyorum: ağırlık, yük, bileşim."
+        "Protein dizimin istatistik özetini istiyorum: ağırlık, yük, bileşim.",
+        "Jel için yaklaşık kaç kilodalton beklemeliyim?",
+        "Dizideki sistein sayısını ve yüzdesini verir misin?",
+        "Bu proteinin net yükü kaç, bazik mi asidik mi?",
+        "Aromatik kalıntı oranı nedir? 280 nanometrede ölçüm yapacağım.",
+        "Kalıntı sınıflarının yüzde dağılımını tablo hâlinde ver.",
+        "Bu konstrüktün molekül kütlesini hesapla, etiket dahil.",
+        "Protein dizimin uzunluğu ve ağırlığı kaç? Kısa bir özet çıkar."
       ],
       "en": [
         "Give me the molecular weight and amino acid composition of this protein.",
         "How many residues does my protein have and what is its average residue weight?",
-        "I need a statistics summary of my protein sequence."
+        "I need a statistics summary of my protein sequence.",
+        "Roughly how many kilodaltons should I expect on the gel?",
+        "How many cysteines are there and what fraction of the sequence is that?",
+        "Is this protein basic or acidic overall, and what is its net charge?",
+        "What is the aromatic residue content? I want to estimate the extinction coefficient.",
+        "Tabulate the percentage of each residue class.",
+        "Compute the molecular mass of this construct including the tag.",
+        "How long and how heavy is my protein sequence? Give me the summary."
       ]
     },
     "iep": {
@@ -25,12 +52,26 @@
       "tr": [
         "Bu proteinin izoelektrik noktası kaç?",
         "Proteinim hangi pH'ta net yüksüz olur? İyon değişim kolonu için lazım.",
-        "pH'a göre net yük eğrisini çıkarabilir misin?"
+        "pH'a göre net yük eğrisini çıkarabilir misin?",
+        "pH 7,4'te proteinimin yükü artı mı eksi mi?",
+        "İzoelektrik odaklama jelinde hangi banda denk gelir?",
+        "Tamponun pH'ını pI'dan uzak seçmek istiyorum, pI kaç?",
+        "Katyon değişim reçinesine bu pH'ta bağlanır mı?",
+        "Mutasyondan sonra izoelektrik nokta kaç birim kaydı?",
+        "Proteinin yük tablosunu pH 1'den 14'e kadar ver.",
+        "Asitle çöktürme adımı için izoelektrik noktayı bilmem gerek."
       ],
       "en": [
         "What is the isoelectric point of this protein?",
         "At which pH is my protein neutral? I need it for an ion exchange column.",
-        "Plot the net charge of the protein against pH."
+        "Plot the net charge of the protein against pH.",
+        "Is my protein positively or negatively charged at pH 7.4?",
+        "Where will this protein focus on an IEF gel?",
+        "I want a buffer pH well away from the pI — what is the pI?",
+        "Will it bind a cation exchange resin at this pH?",
+        "How much did the pI shift after the mutation?",
+        "Give me the charge table from pH 1 to pH 14.",
+        "I need the isoelectric point for an acid precipitation step."
       ],
       "karistirilabilir": ["pepstats"]
     },
@@ -40,12 +81,26 @@
       "tr": [
         "Dizi boyunca hidrofobikliği grafikleyebilir misin?",
         "Proteinin hangi bölgeleri hidrofobik, hangileri yüklü? Profil olarak göster.",
-        "Küçük, polar ve aromatik kalıntıların dizi boyunca dağılımını istiyorum."
+        "Küçük, polar ve aromatik kalıntıların dizi boyunca dağılımını istiyorum.",
+        "Zar geçiren olabilecek hidrofobik pencereleri işaretle.",
+        "Yüklü kalıntıların yoğunlaştığı bölgeler var mı? Profili çıkar.",
+        "Kalıntı özelliklerini pozisyona göre histograma dök.",
+        "Hangi aralıkta küçük kalıntılar kümelenmiş?",
+        "Yüzeyde kalması beklenen hidrofilik bölgeleri görmek istiyorum.",
+        "Dizinin ilk altmış kalıntısının özellik profilini çıkar.",
+        "Hidropati penceresini dokuz alıp profili yeniden çiz."
       ],
       "en": [
         "Plot hydrophobicity along my protein sequence.",
         "Show the amino acid property profiles (polar, charged, aromatic) of this protein.",
-        "Which stretches of this protein are hydrophobic?"
+        "Which stretches of this protein are hydrophobic?",
+        "Mark the hydrophobic windows that could be membrane spanning.",
+        "Are the charged residues clustered anywhere? Give me the profile.",
+        "Histogram the residue properties by position.",
+        "Where are the small residues concentrated along the chain?",
+        "I want to see which stretches are hydrophilic and likely surface exposed.",
+        "Profile only the first sixty residues of the sequence.",
+        "Redraw the hydropathy plot with a window of nine."
       ],
       "karistirilabilir": ["pepstats"]
     },
@@ -55,12 +110,26 @@
       "tr": [
         "Bu iki diziyi baştan sona hizala, benzerlik yüzdesi ne çıkıyor?",
         "Yabanıl tip ile mutantın tam uzunluk hizalamasını ver.",
-        "İki proteinin tamamını global olarak karşılaştırmak istiyorum."
+        "İki proteinin tamamını global olarak karşılaştırmak istiyorum.",
+        "Needleman-Wunsch ile hizala, boşluk açma cezasını on al.",
+        "Klonumun dizisi referansla baştan sona ne kadar örtüşüyor?",
+        "İki homologun kimlik ve benzerlik yüzdesini hesapla.",
+        "Uçlardaki boşlukları cezalandırmadan tam hizalama yap.",
+        "İki dizi arasında kaç fark var? Uçtan uca karşılaştır.",
+        "Ortolog çiftini global hizala ve skoru ver.",
+        "İki varyantın tüm uzunluğunu karşılaştırıp farkları listele."
       ],
       "en": [
         "Align these two sequences end to end and report the identity.",
         "Give me a Needleman-Wunsch alignment of the wild type and the mutant.",
-        "I want a global alignment over the full length of both proteins."
+        "I want a global alignment over the full length of both proteins.",
+        "Align the pair globally with a gap open penalty of ten.",
+        "How much of my clone matches the reference from start to finish?",
+        "Compute identity and similarity for these two homologues.",
+        "Do a full-length alignment without penalising the end gaps.",
+        "How many differences are there between these two sequences overall?",
+        "Globally align the ortholog pair and give me the score.",
+        "Compare the whole length of both variants and list the changes."
       ],
       "karistirilabilir": ["water", "native.msa"]
     },
@@ -70,12 +139,26 @@
       "tr": [
         "İki dizinin yalnız en çok benzeyen bölgesini hizala.",
         "Bu iki dizide ortak olan korunmuş parçayı bulabilir misin?",
-        "Kısa motif uzun dizinin içinde en iyi nereye oturuyor?"
+        "Kısa motif uzun dizinin içinde en iyi nereye oturuyor?",
+        "Smith-Waterman ile lokal hizalama yap.",
+        "Uzunlukları çok farklı; sadece örtüşen bölgeyi hizala.",
+        "Bu domainin karşılığı öbür proteinin neresinde? Yerel olarak ara.",
+        "En iyi yerel eşleşmenin skoru ve koordinatları nedir?",
+        "Tüm diziyi değil, en iyi alt hizalamayı istiyorum.",
+        "Peptit parçasının protein içindeki yerini yerel hizalamayla bul.",
+        "İki dizinin ortak bölgesini çıkar, kalan kısımları boş ver."
       ],
       "en": [
         "Align only the best matching region of these two sequences.",
         "Find the locally similar segment the two sequences share.",
-        "Where does this short motif best fit inside the longer sequence?"
+        "Where does this short motif best fit inside the longer sequence?",
+        "Run a Smith-Waterman local alignment.",
+        "The two are very different in length; align just the overlap.",
+        "Which part of the second protein corresponds to this domain?",
+        "Give me the score and coordinates of the best local match.",
+        "I want the best sub-alignment, not the whole length.",
+        "Locate this peptide fragment inside the protein by local alignment.",
+        "Extract the common region of the two sequences and ignore the rest."
       ],
       "karistirilabilir": ["needle"]
     },
@@ -85,12 +168,26 @@
       "tr": [
         "Bu erişim numarası geçerli mi, hangi veri tabanına ait?",
         "Kayıt numarasını ağa çıkmadan doğrula ve resmî indirme komutunu yaz.",
-        "Kendim indirdiğim kaydın istediğim numaraya karşılık geldiğini kontrol eder misin?"
+        "Kendim indirdiğim kaydın istediğim numaraya karşılık geldiğini kontrol eder misin?",
+        "Bu kimlik UniProt mu GenBank mı, ayırt eder misin?",
+        "Sürüm numarası olmayan erişim kodu burada kabul edilir mi?",
+        "Bu kaydı çekmek için kullanacağım komutu yazar mısın?",
+        "Erişim numarasını yanlış mı yazdım, biçimini kontrol et.",
+        "Yapı kimliği gibi duruyor; doğrula ve kaynağını söyle.",
+        "Bu kaydı indirsem hangi biçimde gelir?",
+        "Dosyamın başlığındaki numara ile istediğim kayıt aynı mı?"
       ],
       "en": [
         "Is this a valid accession, and which database owns it?",
         "Write the official download command for this accession without contacting anything.",
-        "Check that the record I downloaded myself matches the accession I asked for."
+        "Check that the record I downloaded myself matches the accession I asked for.",
+        "Which database does this identifier belong to, UniProt or GenBank?",
+        "Is a versionless accession acceptable here?",
+        "Give me the command I should run to fetch this entry.",
+        "Did I mistype this accession number? Check the format.",
+        "This looks like a structure ID — confirm it and tell me the source.",
+        "What file format will this record come in if I fetch it?",
+        "Does the header of my file match the accession I requested?"
       ]
     },
     "native.assembly": {
@@ -99,12 +196,26 @@
       "tr": [
         "Bu üç parçayı Gibson ile birleştirsem ürün ne olur?",
         "Golden Gate kurgumda parçalar hangi sırayla ve hangi yönde oturuyor?",
-        "İstemediğim yan kurgu çıkar mı? Bütün olası ürünleri listele."
+        "İstemediğim yan kurgu çıkar mı? Bütün olası ürünleri listele.",
+        "Parçaların örtüşen uçları birleşmeye yetiyor mu?",
+        "BsaI ile tek tüpte kurgu planlıyorum, çıkacak yapıyı göster.",
+        "Dört parçalık Gibson kurgusunun son plazmit haritası ne olur?",
+        "Parça sırası karışırsa hangi yanlış ürünler oluşur?",
+        "Çıkıntı uçları birbirine benzeyen parçalar var mı, kurgu karışır mı?",
+        "Enzim kesimi olmadan, örtüşme tabanlı birleştirme planı çıkar.",
+        "Kurgu sonunda kapalı halka oluşuyor mu, kontrol et."
       ],
       "en": [
         "What product do I get if I assemble these fragments by Gibson?",
         "In what order and orientation do my Golden Gate fragments go together?",
-        "List every assembly that is possible, not just the one I intended."
+        "List every assembly that is possible, not just the one I intended.",
+        "Are the homology arms long enough to join these fragments?",
+        "Plan a one-pot BsaI assembly and show me the resulting construct.",
+        "What is the final plasmid map after this four-part Gibson?",
+        "Which mis-assemblies are possible if the fragments swap order?",
+        "Do any two fragments share compatible overhangs that could scramble the assembly?",
+        "Design an overlap-based joining plan that needs no restriction step.",
+        "Check whether the assembled product closes into a circle."
       ],
       "karistirilabilir": ["native.ligation"]
     },
@@ -114,12 +225,26 @@
       "tr": [
         "Bu sorgu dizisini kendi dizilerimden kurduğum yerel veri tabanında ara.",
         "Elimdeki kontig hangi referans diziye benziyor?",
-        "Eşleşme ararken ağa çıkmasın, yerelde koşsun."
+        "Eşleşme ararken ağa çıkmasın, yerelde koşsun.",
+        "Kendi plazmit koleksiyonumda bu parçayı ara.",
+        "Sorgu için en iyi beş isabeti e-değeriyle listele.",
+        "Bu protein dizisini yerel veri tabanımda tara.",
+        "Okumalarım referans setimde nereye oturuyor, hızlıca ara.",
+        "Benzerlik taramasını kendi FASTA dosyam üzerinde yap.",
+        "Hangi kayıtlarım bu diziyle örtüşüyor? İsabet tablosu çıkar.",
+        "Yerel aramayı e-değeri eşiği bire on üzeri eksi beş ile koş."
       ],
       "en": [
         "Search this query against my local BLAST database.",
         "Which of my own sequences does this contig match?",
-        "Run a local BLAST search without touching the internet."
+        "Run a local BLAST search without touching the internet.",
+        "Look for this fragment in my own plasmid collection.",
+        "List the top five hits with their e-values.",
+        "Screen this protein against my local database.",
+        "Where do my reads land in my own reference set?",
+        "Do the similarity search against my own FASTA file.",
+        "Which of my records overlap this sequence? Give me a hit table.",
+        "Run the local search with an e-value cutoff of 1e-5."
       ],
       "karistirilabilir": ["water"]
     },
@@ -129,12 +254,26 @@
       "tr": [
         "Bu geni E. coli'de ifade için kodon optimize eder misin?",
         "Dizimin CAI değeri kaç, hangi konakta daha iyi ifade olur?",
-        "Nadir kodonları konak tablosuna göre değiştir."
+        "Nadir kodonları konak tablosuna göre değiştir.",
+        "Maya için kodon kullanımını yeniden yaz.",
+        "Optimizasyondan sonra GC oranı ne oluyor?",
+        "Aminoasit dizisini değiştirmeden kodonları konağa uyarlayabilir misin?",
+        "Bu dizide konak için sorunlu kodon çiftleri var mı?",
+        "Memeli hücre hattı için kodon uyarlaması yap.",
+        "Dizimi konağın kodon kullanım tablosuna göre puanla.",
+        "İfade düşüklüğünün sebebi nadir kodonlar mı? Kullanımı değerlendir."
       ],
       "en": [
         "Codon optimise this gene for expression in E. coli.",
         "What is the CAI of my sequence for this host?",
-        "Replace the rare codons according to the host codon table."
+        "Replace the rare codons according to the host codon table.",
+        "Recode this gene for expression in yeast.",
+        "What does the GC content become after optimisation?",
+        "Adapt the codons to the host without changing the protein.",
+        "Are there problematic codon pairs for this host?",
+        "Optimise this construct for a mammalian cell line.",
+        "Score my sequence against the host codon usage table.",
+        "Is the poor expression coming from rare codons? Evaluate the usage."
       ]
     },
     "native.conservation": {
@@ -143,12 +282,26 @@
       "tr": [
         "Hizalamamda hangi kolonlar korunmuş?",
         "Protein hizalamasının her sütununa korunum skoru verebilir misin?",
-        "Mutasyona dokunmamam gereken korunmuş kalıntılar hangileri?"
+        "Mutasyona dokunmamam gereken korunmuş kalıntılar hangileri?",
+        "Hizalamadaki değişken bölgeleri işaretle.",
+        "Sütun başına fizikokimyasal korunum hesapla.",
+        "Katalitik bölge gerçekten korunmuş mu, skorlara bakarak söyle.",
+        "Hizalamamın en korunmuş on sütununu listele.",
+        "Korunum profilini hizalama boyunca çıkar.",
+        "Bu sütunda değişim tolere ediliyor mu?",
+        "Hizalamada mutasyon denemek için güvenli pozisyonlar hangileri?"
       ],
       "en": [
         "Which columns of my alignment are conserved?",
         "Score the physico-chemical conservation of every alignment column.",
-        "Which residues are too conserved for me to mutate?"
+        "Which residues are too conserved for me to mutate?",
+        "Mark the variable regions in this alignment.",
+        "Compute a per-column conservation score.",
+        "Is the catalytic site actually conserved across the alignment?",
+        "List the ten most conserved columns.",
+        "Give me the conservation profile along the alignment.",
+        "Is variation tolerated at this column?",
+        "Which alignment positions are safe to mutate?"
       ],
       "karistirilabilir": ["native.msa"]
     },
@@ -156,14 +309,28 @@
       "etiket": "Kesim-ligasyon klonlama planı",
       "girdiler": ["vector", "insert", "enzymes"],
       "tr": [
-        "Vektörü ve inserti EcoRI/BamHI ile kesip bağlasam ne çıkar?",
+        "Vektörü ve inserti EcoRI ve BamHI ile kesip bağlasam ne çıkar?",
         "Bu iki enzimle klonlamada insert doğru yönde mi giriyor?",
-        "Kendi kendine kapanan vektör gibi sorunlar olur mu? Ligasyonu planla."
+        "Kendi kendine kapanan vektör gibi sorunlar olur mu? Ligasyonu planla.",
+        "Yapışkan uçlar uyumlu mu, bağlama tutar mı?",
+        "Kör uçlu bağlama planı çıkar; insert ters girebilir mi?",
+        "Kesim ve bağlamadan sonra plazmitin son hâli ne olur?",
+        "Tek enzimle kesip yeniden bağlarsam kaç farklı ürün çıkar?",
+        "İnsertin ters yönde girme olasılığını değerlendirip plan ver.",
+        "Vektörü defosforile etmem gerekir mi? Bağlamayı planla.",
+        "Bu klonlamanın adımlarını ve beklenen ürünü yazar mısın?"
       ],
       "en": [
         "Plan a restriction-ligation cloning of this insert into the vector.",
         "With these two enzymes, does the insert go in the right orientation?",
-        "What can go wrong in this ligation: self-ligation, wrong orientation?"
+        "What can go wrong in this ligation: self-ligation, wrong orientation?",
+        "Are the sticky ends compatible enough to ligate?",
+        "Plan a blunt-end ligation — can the insert flip?",
+        "What does the plasmid look like after the digest and the ligation?",
+        "If I cut with a single enzyme and religate, how many products are there?",
+        "Assess the chance of the insert going in backwards and give me a plan.",
+        "Do I need to dephosphorylate the vector? Plan the ligation.",
+        "Write out the cloning steps and the expected product."
       ],
       "karistirilabilir": ["native.restriction", "native.assembly"]
     },
@@ -173,12 +340,26 @@
       "tr": [
         "Sekiz diziyi birbirine hizala.",
         "Bu homologların çoklu dizi hizalamasını çıkar.",
-        "Ortologları tek bir hizalamada görmek istiyorum."
+        "Ortologları tek bir hizalamada görmek istiyorum.",
+        "Elimdeki on beş varyantı hep birlikte hizala.",
+        "Çoklu hizalamayı FASTA biçiminde ver.",
+        "Bütün aile üyelerini aynı hizalamaya koy.",
+        "Birden çok diziyi hizalayıp ortak motifi göreyim.",
+        "Tür setimin hizalamasını kur; korunuma sonra bakacağım.",
+        "Yirmi protein dizisini tek hizalamada topla.",
+        "Çoklu hizalama yap ve boşluk sütunlarını göster."
       ],
       "en": [
         "Align these eight sequences together.",
         "Build a multiple sequence alignment of these homologues.",
-        "I want all the orthologues in one alignment."
+        "I want all the orthologues in one alignment.",
+        "Align all fifteen variants at once.",
+        "Give me the multiple alignment in FASTA form.",
+        "Put the whole protein family into a single alignment.",
+        "Align several sequences so I can see the shared motif.",
+        "Build the alignment for my species set; I will score conservation next.",
+        "Collect these twenty protein sequences into one alignment.",
+        "Do a multiple alignment and show me the gap columns."
       ],
       "karistirilabilir": ["needle"]
     },
@@ -188,12 +369,26 @@
       "tr": [
         "123. kodondaki alanini valine çeviren primer çiftini tasarla.",
         "Bu noktada tek baz değişimi için mutagenez primeri istiyorum.",
-        "Üç kalıntılık silme yapacak primerleri tasarlar mısın?"
+        "Üç kalıntılık silme yapacak primerleri tasarlar mısın?",
+        "Sessiz bir restriksiyon bölgesi ekleyen mutagenez primeri tasarla.",
+        "Durdurma kodonu sokmak için primer çifti lazım.",
+        "QuikChange tarzı örtüşen primerleri tasarla.",
+        "Bu pozisyona üç baz ekleyen primerleri çıkar.",
+        "Aktif bölgedeki kalıntıyı alanine çevirecek primerleri ver.",
+        "Nokta mutasyonu için primer tasarla ve erime sıcaklıklarını dengele.",
+        "Bu bölgeye hedefli bir değişim yapacak primerler istiyorum."
       ],
       "en": [
         "Design a primer pair that changes alanine 123 to valine.",
         "I need site-directed mutagenesis primers for this point substitution.",
-        "Design primers that delete three residues at this position."
+        "Design primers that delete three residues at this position.",
+        "Design a mutagenic primer that adds a silent restriction site.",
+        "I need primers to introduce a stop codon here.",
+        "Make me overlapping QuikChange-style primers.",
+        "Design primers that insert three bases at this position.",
+        "Give me primers that change the active site residue to alanine.",
+        "Design point-mutation primers and balance their melting temperatures.",
+        "I want targeted, not random, mutagenesis primers for this region."
       ],
       "karistirilabilir": ["native.primer"]
     },
@@ -203,12 +398,26 @@
       "tr": [
         "Bu dizide hangi açık okuma çerçeveleri var?",
         "En uzun ORF'u bulup proteine çevirir misin?",
-        "Ters zincirde de okuma çerçevesi var mı?"
+        "Ters zincirde de okuma çerçevesi var mı?",
+        "Altı çerçevenin hepsinde çeviri yap.",
+        "Başlangıç kodonundan durdurma kodonuna kadar olan bölgeyi çıkar.",
+        "Bu parça kodlayıcı mı, yoksa çerçeve kayması mı var?",
+        "Dizideki kodlayan bölgeyi bulup aminoasit dizisini ver.",
+        "Yüz kodondan uzun okuma çerçevelerini listele.",
+        "Klonladığım parça çerçevede mi? Çevirip kontrol et.",
+        "Hangi çerçevede erken durdurma kodonu çıkıyor?"
       ],
       "en": [
         "Which open reading frames does this sequence have?",
         "Find the longest ORF and translate it to protein.",
-        "Are there reading frames on the reverse strand as well?"
+        "Are there reading frames on the reverse strand as well?",
+        "Translate the sequence in all six frames.",
+        "Extract the region from the start codon to the stop.",
+        "Is this fragment coding, or is there a frameshift?",
+        "Find the coding region and give me the protein sequence.",
+        "List the reading frames longer than a hundred codons.",
+        "Is my cloned insert in frame? Translate it and check.",
+        "Which frame runs into a premature stop codon?"
       ]
     },
     "native.pcr": {
@@ -217,12 +426,26 @@
       "tr": [
         "Bu primer çifti kalıbın neresine bağlanıyor, amplikon kaç baz?",
         "Yanlış bağlanma ya da ikinci bir ürün çıkar mı?",
-        "Kuyruklu primerlerle ürünün tam dizisi ne oluyor?"
+        "Kuyruklu primerlerle ürünün tam dizisi ne oluyor?",
+        "Sanal PCR koş ve ürünü göster.",
+        "Bu primerler plazmitimde kaç yere oturuyor?",
+        "Beklediğim bant çıkmıyor; primerler kalıba bağlanıyor mu bak.",
+        "Koloni taramasında hangi boyda ürün beklemeliyim?",
+        "Üç uçtaki uyuşmazlığa rağmen bu primerler ürün verir mi?",
+        "Amplikonun başlangıç ve bitiş koordinatlarını ver.",
+        "Aynı primer çifti iki farklı kalıpta ne üretir?"
       ],
       "en": [
         "Where does this primer pair bind the template and how long is the amplicon?",
         "Are there off-target products with these primers?",
-        "What is the full product sequence, tails included?"
+        "What is the full product sequence, tails included?",
+        "Run an in-silico PCR and show me the product.",
+        "How many sites do these primers bind on my plasmid?",
+        "I get no band — check whether the primers anneal to the template at all.",
+        "What product size should I expect for colony screening?",
+        "Will these primers still amplify despite the mismatch at the three prime end?",
+        "Give me the start and end coordinates of the amplicon.",
+        "What would this primer pair produce on each of my two templates?"
       ],
       "karistirilabilir": ["native.primer", "native.primerqc"]
     },
@@ -232,12 +455,26 @@
       "tr": [
         "Bu primerin erime sıcaklığı kaç derece?",
         "İki primer arasındaki Tm farkı kabul edilebilir mi?",
-        "Tuz derişimini 50 mM alırsak Tm ne olur?"
+        "Tuz derişimini 50 milimolar alırsak Tm ne olur?",
+        "Primerimin GC yüzdesi ve erime sıcaklığı nedir?",
+        "Bağlanma sıcaklığını kaç derece seçmeliyim?",
+        "Primeri iki baz kısaltsam erime sıcaklığı ne olur?",
+        "Çiftin erime sıcaklıkları uyumlu mu, birlikte çalışır mı?",
+        "Magnezyum derişimine göre Tm'i yeniden hesapla.",
+        "Bu oligonun erime sıcaklığını en yakın komşu modeliyle ver.",
+        "Tm 60 dereceye çıksın diye primere kaç baz eklemeliyim?"
       ],
       "en": [
         "What is the melting temperature of this primer?",
         "Is the Tm difference between my forward and reverse primer acceptable?",
-        "Recalculate the Tm at 50 mM salt."
+        "Recalculate the Tm at 50 mM salt.",
+        "Give me the GC percentage and the melting temperature of this oligo.",
+        "What annealing temperature should I use?",
+        "What happens to the melting temperature if I trim two bases off the primer?",
+        "Are the melting temperatures of this pair compatible?",
+        "Recompute the Tm for my magnesium concentration.",
+        "Give me the nearest-neighbour melting temperature of this oligo.",
+        "How many bases do I need to add to reach a Tm of sixty degrees?"
       ],
       "karistirilabilir": ["native.primerqc"]
     },
@@ -246,13 +483,27 @@
       "girdiler": ["primers"],
       "tr": [
         "Primerlerimde hairpin ya da dimer var mı?",
-        "3' ucunda kendi kendine bağlanma riski var mı?",
-        "qPCR için sipariş etmeden önce bu çifti çapraz dimer açısından tara."
+        "Üç uçta kendi kendine bağlanma riski var mı?",
+        "qPCR için sipariş etmeden önce bu çifti çapraz dimer açısından tara.",
+        "Bu primerde saç tokası yapısı oluşur mu?",
+        "Boş bant almamın sebebi primer dimeri mi? Oligoları kontrol et.",
+        "Oligolarımın kalite kontrolünü yap: tekrar, dimer, hairpin.",
+        "Bu iki primer birbirine yapışır mı?",
+        "Primerin içinde uzun tek baz tekrarı var mı?",
+        "Sipariş öncesi bu oligoları kusur açısından denetle.",
+        "Üç uçtaki GC kenedi uygun mu? Riskleri listele."
       ],
       "en": [
         "Do my primers form hairpins or dimers?",
-        "Is there a 3'-end self-dimer risk with this primer?",
-        "Screen this pair for cross-dimers before I order them for qPCR."
+        "Is there a self-dimer risk at the three prime end of this primer?",
+        "Screen this pair for cross-dimers before I order them for qPCR.",
+        "Can this oligo fold back into a hairpin?",
+        "Am I getting an empty band because of primer dimers? Check the oligos.",
+        "Run quality control on my oligos: repeats, dimers, hairpins.",
+        "Will these two primers anneal to each other?",
+        "Does this primer contain a long single-base run?",
+        "Vet these oligos for problems before I order them.",
+        "Is the GC clamp at the three prime end acceptable? List the risks."
       ],
       "karistirilabilir": ["native.primer"]
     },
@@ -262,12 +513,26 @@
       "tr": [
         "Bu plazmiti EcoRI ile kessem kaç parça çıkar?",
         "Hangi enzimler bu dizide tek kesim yapıyor?",
-        "Kesim ürünlerini jelde nasıl görürüm?"
+        "Kesim ürünlerini jelde nasıl görürüm?",
+        "Dizimde hiç kesmeyen enzimleri listele.",
+        "Çift kesim için uygun enzim çifti öner ve bantları göster.",
+        "Bu enzimin tanıma bölgesi dizimde kaç kez geçiyor?",
+        "Sanal jelde hangi bant boylarını beklemeliyim?",
+        "Klonumu doğrulamak için tanı kesimi planla.",
+        "Çoklu klonlama bölgesindeki hangi enzimler burada kullanılabilir?",
+        "Kesimden sonra parça uzunluklarını büyükten küçüğe listele."
       ],
       "en": [
         "How many fragments do I get if I cut this plasmid with EcoRI?",
         "Which enzymes cut this sequence only once?",
-        "Show the digest fragments on a virtual gel."
+        "Show the digest fragments on a virtual gel.",
+        "List the enzymes that do not cut my sequence at all.",
+        "Suggest a pair of enzymes for a double digest and show the bands.",
+        "How many times does this enzyme's recognition site occur?",
+        "What band sizes should I expect on the virtual gel?",
+        "Plan a diagnostic digest to verify my clone.",
+        "Which enzymes in the multiple cloning site are usable here?",
+        "List the fragment lengths after the digest, largest first."
       ],
       "karistirilabilir": ["native.ligation"]
     },
@@ -277,12 +542,26 @@
       "tr": [
         "Sanger okumasını kırpıp beklenen diziyle karşılaştır.",
         "Kromatogramdaki fark gerçek mutasyon mu, gürültü mü?",
-        "ab1 dosyasının güvenilir penceresi nerede başlıyor?"
+        "ab1 dosyasının güvenilir penceresi nerede başlıyor?",
+        "Dizileme sonucum klonumu doğruluyor mu?",
+        "Okumanın uçlarını kalite skorlarına göre kırp.",
+        "Kromatogramda çift tepe görüyorum; karışık popülasyon mu?",
+        "Sanger izini referansla hizalayıp farkları işaretle.",
+        "Bu okumanın kaçıncı bazdan sonrası güvenilmez?",
+        "Dizileme dosyamı yükledim; mutasyonumun girdiğini doğrula.",
+        "Okuma ile beklenen dizi arasındaki uyuşmazlıkları listele."
       ],
       "en": [
         "Trim this Sanger read and compare it with the expected sequence.",
         "Is the difference in the chromatogram a real mutation or just noise?",
-        "Where does the trustworthy window of this .ab1 trace start?"
+        "Where does the trustworthy window of this .ab1 trace start?",
+        "Does my sequencing result confirm the clone?",
+        "Trim the read ends by their quality scores.",
+        "I see a double peak in the trace — is this a mixed population?",
+        "Align the Sanger trace to the reference and mark the differences.",
+        "After which base does this read stop being reliable?",
+        "I uploaded my sequencing file; confirm that my mutation is in there.",
+        "List the mismatches between the read and the expected sequence."
       ]
     },
     "native.superpose": {
@@ -291,58 +570,85 @@
       "tr": [
         "İki yapıyı üst üste bindirip RMSD ver.",
         "Mutant yapı yabanıl tipten ne kadar sapmış?",
-        "Aykırı atomları eleyerek bindirmeyi tekrarla."
+        "Aykırı atomları eleyerek bindirmeyi tekrarla.",
+        "Yalnız omurga atomları üzerinden çakıştır.",
+        "Modelimi kristal yapının üzerine oturt.",
+        "İki zincir yapısal olarak kaç angström ayrışıyor?",
+        "Bindirmeden sonra hangi bölgeler en çok kayıyor?",
+        "Yapıları üst üste koy ve dönüşüm matrisini ver.",
+        "Aynı proteinin iki konformasyonunu yapısal olarak karşılaştır.",
+        "Alfa karbonlar üzerinden RMSD hesapla."
       ],
       "en": [
         "Superpose these two structures and report the RMSD.",
         "How far does the mutant structure deviate from the wild type?",
-        "Re-run the superposition with outlier rejection."
+        "Re-run the superposition with outlier rejection.",
+        "Fit them using backbone atoms only.",
+        "Overlay my model onto the crystal structure.",
+        "How many angstroms apart are these two chains structurally?",
+        "Which regions shift most after the fit?",
+        "Superpose the structures and give me the transformation matrix.",
+        "Compare the two conformations of the same protein structurally.",
+        "Compute the RMSD over the alpha carbons."
       ]
     }
   },
   "kapsam_disi": {
-    "note": "Bu cümlelerin doğru cevabı bir araç değil, 'ARAÇ YOK'tur. Yönlendiricinin en pahalı hatası, elinde olmayan işi varmış gibi bir araca yollamaktır; bu yüzden olumsuz örnekler sette baştan vardır.",
+    "note": "Bu cümlelerin doğru cevabı bir araç değil, 'ARAÇ YOK'tur. Yönlendiricinin en pahalı hatası, elinde olmayan işi varmış gibi bir araca yollamaktır; bu yüzden olumsuz örnekler sette baştan vardır ve araç başına cümle sayısıyla aynı bütçeyi alır (10 + 10).",
     "tr": [
-      "Bu proteinin 3B yapısını tahmin eder misin?",
+      "Bu proteinin üç boyutlu yapısını tahmin eder misin?",
       "Şu makaleyi özetleyip bana anlatır mısın?",
       "Bu primerleri tedarikçiden sipariş et.",
       "Hücre kültürü için medyum tarifi ver.",
       "Dizilerden filogenetik ağaç çıkar.",
-      "Yarın laboratuvara gelmeden havayı söyler misin?"
+      "Yarın laboratuvara gelmeden havayı söyler misin?",
+      "Tez metnimin giriş bölümünü yazar mısın?",
+      "Bu mutasyonun hastalıkla ilişkisini literatürden bul.",
+      "Küçük molekülü bağlanma cebine yerleştirip doklama yap.",
+      "Kütle spektrometresi ham verimi analiz eder misin?"
     ],
     "en": [
-      "Predict the 3D structure of this protein.",
+      "Predict the three-dimensional structure of this protein.",
       "Summarise this paper for me.",
       "Order these primers from the supplier.",
       "Give me a recipe for the culture medium.",
       "Build a phylogenetic tree from these sequences.",
-      "Book the confocal microscope for Thursday."
+      "Book the confocal microscope for Thursday.",
+      "Write the introduction section of my thesis.",
+      "Find papers linking this mutation to disease.",
+      "Dock this small molecule into the binding site.",
+      "Analyse my mass spectrometry raw data."
     ]
   },
+  "sinir_vakalar_note": "Belirsiz ya da yanlış anlaşılmaya açık istekler. 1 Oca 2027'de İbrahim hepsine bir hedef verdi, bu yüzden artık eğitim kaydına çevriliyorlar (meta.sinir = true). 'ikinci_aday' yalnız gerçekten belirsiz olanlarda doludur; eğitim hedefi yine tek kimliktir, ikinci adayı arayüz kullanıcıya sorabilir. Hedefi boş bırakılan yeni bir vaka eklenirse üretici onu eğitim dışında tutup 'karar bekliyor' diye raporlar.",
   "sinir_vakalar": [
     {
       "cumle_tr": "NCBI'dan bu kaydı indirip getir.",
       "cumle_en": "Download this record from NCBI for me.",
-      "aday": ["native.accession", "ARAÇ YOK"],
-      "soru": "native.accession ağa çıkmaz, yalnız resmî indirme komutunu yazar. Kullanıcı 'indir' dediğinde araca mı yönlendirilsin (sonra araç 'indirmem, komutu yazarım' desin), yoksa ARAÇ YOK mu?"
+      "hedef": "native.accession",
+      "ikinci_aday": "",
+      "karar": "İbrahim, 1 Oca 2027: araca yönlendirilsin. native.accession ağa çıkmaz; isteği alır, kaydı doğrular ve resmî indirme komutunu yazar. 'ARAÇ YOK' demek kullanıcıyı boş çevirirdi."
     },
     {
       "cumle_tr": "Primerlerimi bir kontrol et.",
       "cumle_en": "Just check my primers.",
-      "aday": ["native.primer", "native.primerqc"],
-      "soru": "Belirsiz cümle. Tek araç mı seçilsin (hangisi?), yoksa yönlendirici iki aday birden mi döndürsün (arayüz sorsun)?"
+      "hedef": "native.primerqc",
+      "ikinci_aday": "native.primer",
+      "karar": "İbrahim, 1 Oca 2027: 'kontrol et' eldeki oligoların kusur taramasıdır -> native.primerqc. native.primer yeni tasarımın sayısal özelliklerini (Tm, GC, çift uyumu) verir ve ikinci aday olarak kalır."
     },
     {
       "cumle_tr": "Bu iki diziyi hizala.",
       "cumle_en": "Align these two sequences.",
-      "aday": ["needle", "water"],
-      "soru": "Global mi lokal mi belirtilmemiş. Varsayılan needle (global) olsun mu, yoksa bu da iki adaylı mı?"
+      "hedef": "needle",
+      "ikinci_aday": "water",
+      "karar": "İbrahim, 1 Oca 2027: global/lokal belirtilmemişse varsayılan needle. water ikinci aday; kullanıcı 'sadece benzeyen bölge' derse o seçilir."
     },
     {
       "cumle_tr": "İnserti plazmite sok.",
       "cumle_en": "Put this insert into the plasmid.",
-      "aday": ["native.ligation", "native.assembly"],
-      "soru": "Yöntem (enzim kesimi mi Gibson/Golden Gate mi) söylenmemiş. Enzim adı geçmiyorsa hangisi varsayılan?"
+      "hedef": "native.ligation",
+      "ikinci_aday": "native.assembly",
+      "karar": "İbrahim, 1 Oca 2027: yöntem söylenmemişse varsayılan kesim-ligasyon. Gibson/Golden Gate ya da örtüşen uç geçerse native.assembly seçilir."
     }
   ]
 }
