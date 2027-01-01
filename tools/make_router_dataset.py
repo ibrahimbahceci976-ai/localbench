@@ -47,8 +47,9 @@ cümle taşır, yani bu betik bugün 458 kayıt üretiyor. Setin hedef boyutu ~1
 kapatılır: ifade, parametre, yazım hatası ve kısaltma eksenleri, sabit tohumla, her varyant aynı denetimden
 (``sentence_problems``) geçerek. Üretici ``tools/router_variants.py`` içindedir ve ``--cesitle`` ile devreye
 girer; bu bayrak olmadan set yalnız el yazısı tohumlardan oluşur (458).
-``--cesitle`` ile bugün **922 kayıt** çıkar (464 varyant; ifade 219, yazım 213, kısaltma 20, parametre 12),
-bunların 146'sı ``ARAÇ YOK``.
+``--cesitle`` ile bugün **922 kayıt** çıkar (464 varyant; ifade 211, yazım 221, kısaltma 20, parametre 12),
+bunların 146'sı ``ARAÇ YOK``. Bu sayılar ``tests/test_router_variants.py`` içinde çakılıdır: üretici değişirse
+test düşer ve buradaki rakamlar da güncellenir.
 İki kural bağlayıcıdır ve ``tests/test_router_variants.py`` ile korunur: varyant tohumunun etiketini taşır
 (çeşitleme araç değiştirmez) ve **geliştirme kümesi çeşitlemeye girmez** — eğitim cümlesinin yazım varyantı
 geliştirme tarafında çıkarsa ölçülen şey genelleme değil ezber olur.
@@ -341,6 +342,28 @@ def write_jsonl(records: list, out: pathlib.Path, taslak: bool) -> None:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
 
+def record_problems(records: list, bilinen: set) -> list:
+    """Üretilmiş kayıtların son denetimi: ``validate()`` tohum **setini** okur, bu ise çıkan **kayıtları**.
+
+    Varyant tohumunun ``meta.ikinci_aday`` alanını devralır, ama o alan yalnız tohum cümlesi üzerinde
+    doğrulanmıştı (Denetçi'nin küçük bulgusu, 2 Oca 2027): parametre ekseni bir gün sınır çiftine dokunan bir
+    değeri değiştirirse sessizce yanlış ikinci aday taşınabilirdi. Kontrol artık her kayıtta koşuyor.
+    """
+    hatalar = []
+    for r in records:
+        if r["target"] != NO_TOOL and r["target"] not in bilinen:
+            hatalar.append(f"{r['id']}: tanınmayan hedef: {r['target']}")
+        ikinci = str(r["meta"].get("ikinci_aday") or "").strip()
+        if ikinci and ikinci != NO_TOOL:
+            if ikinci not in bilinen:
+                hatalar.append(f"{r['id']}: tanınmayan ikinci aday: {ikinci}")
+            if ikinci == r["target"]:
+                hatalar.append(f"{r['id']}: ikinci aday hedefin aynısı: {ikinci}")
+        for sorun in sentence_problems(r["messages"][1]["content"]):
+            hatalar.append(f"{r['id']}: {sorun}")
+    return hatalar
+
+
 def summary(records: list, rapor: dict, eksik: list = None) -> str:
     araclar = sorted({r["meta"]["tool"] for r in records})
     satir = [f"kayıt: {len(records)}  araç/etiket: {len(araclar)}"]
@@ -419,7 +442,8 @@ def main(argv=None) -> int:
         print(json.dumps(ROWS_ORNEK, ensure_ascii=False, indent=1))
         return 0
 
-    print(summary(records, rapor))
+    rapor["hatalar"] = rapor["hatalar"] + record_problems(records, ids)
+    print(summary(records, rapor, eksik))
     if rapor["hatalar"]:
         print("\nHatalı set: dosya yazılmadı.", file=sys.stderr)
         return 2

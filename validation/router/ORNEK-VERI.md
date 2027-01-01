@@ -65,7 +65,7 @@ Denetim (model ve ağ yok, ~1 sn):
 .venv\Scripts\python.exe tools/make_router_dataset.py --check
 .venv\Scripts\python.exe tools/make_router_dataset.py --ornek
 .venv\Scripts\python.exe -m pytest tests/test_router_dataset.py -q      # 21 test
-.venv\Scripts\python.exe -m pytest tests/test_router_variants.py -q     # 17 test (çeşitleme)
+.venv\Scripts\python.exe -m pytest tests/test_router_variants.py -q     # 19 test (çeşitleme)
 ```
 
 ## Hedef boyut ve üretim yöntemi (İbrahim, 1 Oca 2027)
@@ -114,7 +114,8 @@ devreye girer. `rows` kayıtları gerçek kart (yani motor koşusu) gerektirdiğ
 | `ARAÇ YOK` | 50 | **146** | ~150 ✔ |
 | Eğitim / geliştirme | 416 / 42 | **880 / 42** | geliştirme sabit ✔ |
 
-Eksen dağılımı (464 varyant): ifade 211, yazım 221, kısaltma 20, parametre 12. Parametre ve kısaltma eksenleri
+Eksen dağılımı (464 varyant): ifade 211, yazım 221, kısaltma 20, parametre 12 — bu sayılar artık
+`tests/test_router_variants.py` içinde çakılı, üretici değişirse test düşer. Parametre ve kısaltma eksenleri
 ancak cümlede enzim/konak/derişim ya da kısaltma geçiyorsa aday üretebildiği için seyrek; bu yüzden üretici,
 aday üretebildiklerinde **bu iki ekseni öne alır** (yoksa bütçe 1 iken hiç giremezlerdi).
 
@@ -148,6 +149,19 @@ laboratuvar yönetimi) eklendi; 50 tohum × 2 varyant = **146 kayıt**, bütçe 
 sayıyordu**, bu yüzden "Bu geni E. coli için kodon optimize et." iki cümle görünüyor ve tek cümlelik eksenler
 (Acaba…/Lütfen…) o tohumlarda hiç çalışmıyordu. Bölücü kısaltma farkındalı hâle getirildi (`split_sentences`);
 toplam kayıt değişmedi, eksenler arası dağılım değişti.
+
+**Bölücünün ikinci turu (aynı gün, Denetçi'nin doğrulaması).** İlk çözüm kısaltma *listesi* tutuyordu ve
+ölçümde dört girdide yanlış sonuç verdi: "tek büyük harf + nokta" kolu `Sıcaklığı 37 °C. Sonra jelde koş.` ve
+`Plan B. Şimdi uygula.` gibi **gerçek** cümle sonlarını yutuyor, `\bno\.` İngilizce "no" sözcüğünü kısaltma
+sanıyor, küçük harfli `bkz|vb|örn` kolları ise cümle başındaki "Bkz./Vb." hâlini kaçırıyordu — aynı regex hem
+fazla hem eksik tutuyordu. Liste kaldırıldı, yerine tek kural geldi: **noktadan sonraki sözcük küçük harfle
+başlıyorsa cümle bitmemiştir.** Tür adı ve kısaltma hep küçük harfle sürer (`E. coli`, `bkz. şekil`), gerçek
+cümle büyük harfle başlar; dört girdinin dördü de düzeldi. Kalan tek yanlış pozitif rakamla devam eden nokta
+("et al. 2020 ile.") ve hatanın yönü güvenli: cümle **çok** sayılınca tek cümlelik eksenler susar, bozuk cümle
+üretilmez. Ayrıca iki küçük bulgu kapatıldı: üretilen kayıtların `meta.ikinci_aday` alanı artık üretimden sonra
+da denetleniyor (`record_problems`; devralınan değer yalnız tohum üzerinde doğrulanmıştı) ve `--check`,
+`expand()`'in "varyant bütçesi dolmadı" listesini gerçekten basıyor — `main` o listeyi `summary`'ye hiç
+geçirmiyordu (bugünkü sette liste boş).
 
 **Varyant kaydı neye benzer:** tohumla aynı `target`/`lang`/`split`, kimliği tohumdan türer ve meta'sı
 nereden geldiğini söyler — `{"kaynak": "cesitleme", "varyant": "yazim", "tohum": "rt004"}`. Örnekler:
@@ -275,6 +289,6 @@ yani ilk kolun temel çizgisi; ince ayar ve ikinci kol, set onay aldıktan sonra
 ## Açık kalan (bu dalda bilerek yapılmadı)
 
 - `rows` görevinin kayıtları (gerçek kart gerektirir, makine boşalınca).
-- `README.md` ve poster paketindeki toplam test sayısı (1553) bu 38 yeni testi içermiyor; güncellemek tüm takımı
+- `README.md` ve poster paketindeki toplam test sayısı (1553) bu 40 yeni testi içermiyor; güncellemek tüm takımı
   koşturmayı gerektirdiği için makine boşaldığında yapılacak.
 - Ölçüm yok: bu dosyadaki hiçbir sayı bir model performansı değildir.

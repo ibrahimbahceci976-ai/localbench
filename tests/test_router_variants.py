@@ -157,6 +157,28 @@ def test_a_sentence_the_check_rejects_is_never_emitted():
     assert len(shortfall) == len(train)                  # susmak değil, raporlamak
 
 
+def test_the_variant_count_is_pinned_so_the_documents_cannot_drift():
+    """Belgeler (``ORNEK-VERI.md``, iki modül docstring'i) varyant sayısını rakam rakam yazıyor; o sayı hiçbir
+    testte sabit olmayınca üretici değişince belge sessizce eskiyordu (Denetçi'nin açık maddesi, 2 Oca 2027).
+    Burada çakılıyor: bu test düşerse belgelerdeki sayı da güncellenecek demektir.
+    """
+    eksenler = {"ifade": 211, "parametre": 12, "yazim": 221, "kisaltma": 20}
+    assert RV.axis_counts(VARIANTS) == eksenler
+    assert len(VARIANTS) == sum(eksenler.values()) == 464
+    assert len(RECORDS) == 458 and len(RECORDS) + len(VARIANTS) == 922
+    assert not SHORTFALL, SHORTFALL[:3]                   # bütçe tamamen doluyor; dolmazsa belge de söylesin
+
+
+def test_a_record_carrying_an_unknown_second_candidate_is_caught_after_generation():
+    """``validate()`` tohum setini okur, varyantı değil: devralınan ``meta.ikinci_aday`` üretimden sonra bir
+    daha denetlenmiyordu. ``record_problems`` her kayıtta koşar."""
+    assert MRD.record_problems(RECORDS + VARIANTS, IDS) == []
+    bozuk = [dict(r, meta=dict(r["meta"], ikinci_aday="native.yokboylearac")) for r in VARIANTS[:1]]
+    kendisi = [dict(r, meta=dict(r["meta"], ikinci_aday=r["target"])) for r in VARIANTS[:1]]
+    assert any("tanınmayan ikinci aday" in p for p in MRD.record_problems(bozuk, IDS))
+    assert any("ikinci aday hedefin aynısı" in p for p in MRD.record_problems(kendisi, IDS))
+
+
 def test_all_four_axes_actually_produce_sentences_on_the_real_seed_set():
     counts = RV.axis_counts(VARIANTS)
     assert set(counts) == set(RV.AXES)
@@ -166,13 +188,25 @@ def test_all_four_axes_actually_produce_sentences_on_the_real_seed_set():
 
 
 def test_an_abbreviation_dot_is_not_read_as_the_end_of_a_sentence():
-    """"Bu geni E. coli için kodon optimize et." tek cümledir; iki sayılınca tek cümlelik eksenler susuyordu."""
+    """"Bu geni E. coli için kodon optimize et." tek cümledir; iki sayılınca tek cümlelik eksenler susuyordu.
+
+    Son dört vaka Denetçi'nin ölçümünden (2 Oca 2027): kısaltma *listesi* tutan eski kural bunlarda gerçek
+    cümle sonunu yutuyordu — "tek büyük harf + nokta" kolu "37 °C." ve "Plan B."yi, `\\bno\\.` İngilizce "no"yu
+    bastırıyor, küçük harfli "bkz" kolu ise cümle başındaki "Bkz."i kaçırıyordu. Ölçü artık sonraki sözcüğün
+    baş harfi.
+    """
     assert RV.split_sentences("Bu geni E. coli için kodon optimize et.") == [
         "Bu geni E. coli için kodon optimize et."]
     assert RV.split_sentences("İki dizi arasında kaç fark var? Uçtan uca karşılaştır.") == [
         "İki dizi arasında kaç fark var?", "Uçtan uca karşılaştır."]
     assert "Lütfen bu geni E. coli için kodon optimize et." in RV.variants_for(
         "Bu geni E. coli için kodon optimize et.", "tr")["ifade"]
+    for cumle, beklenen in (("Sıcaklığı 37 °C. Sonra jelde koş.", 2),
+                            ("Is the answer no. Tell me why.", 2),
+                            ("Plan B. Şimdi uygula.", 2),
+                            ("Bkz. şekil iki. Sonra yorumla.", 2)):
+        assert len(RV.split_sentences(cumle)) == beklenen, cumle
+        assert not RV._single_sentence(cumle), cumle       # tek cümle sanılırsa "Acaba …" kolu bozuk üretir
 
 
 def test_the_axes_do_what_their_names_say():

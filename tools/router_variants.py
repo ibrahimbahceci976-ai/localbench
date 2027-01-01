@@ -50,9 +50,6 @@ _FOLD = str.maketrans({"ı": "i", "İ": "I", "ş": "s", "Ş": "S", "ğ": "g", "�
                        "ç": "c", "Ç": "C", "ö": "o", "Ö": "O", "ü": "u", "Ü": "U", "â": "a", "î": "i"})
 
 _SENTENCE_SPLIT = re.compile(r"(?<=[.?!])\s+")
-# Her nokta cümle sonu değil: "E. coli", "vb.", "bkz." Bu ayrım olmadan "Bu geni E. coli için kodon optimize
-# et." iki cümle sayılıyor ve tek cümlelik eksenler (Acaba…/Lütfen…/…, please?) o tohumda hiç çalışmıyordu.
-_ABBREV_DOT = re.compile(r"(?:\b[A-ZÇĞİÖŞÜ]|\bvb|\bvs|\bbkz|\börn|\bno|\bcf|\bFig|\bet al)\.$")
 _TR_POLITE = {"mısın": "mısınız", "misin": "misiniz", "musun": "musunuz", "müsün": "müsünüz"}
 _TR_POLITE_RE = re.compile(r"\b(mısın|misin|musun|müsün)\b")
 _LONG_WORD = re.compile(r"[^\W\d_]{6,}")
@@ -110,13 +107,24 @@ def _lower_first(text: str, lang: str) -> str:
 
 
 def split_sentences(text: str) -> list:
-    """Cümlelere böler; kısaltma noktası (``E. coli``, ``vb.``) cümle sonu sayılmaz."""
+    """Cümlelere böler; kısaltma noktası (``E. coli``, ``vb. hazır``, ``bkz. şekil``) cümle sonu sayılmaz.
+
+    Ölçü **kısaltma listesi değil, sonraki sözcüğün baş harfidir:** küçük harfle devam ediyorsa nokta cümleyi
+    bitirmemiştir. Tür adı ve kısaltma hep küçük harfle sürer, gerçek cümle büyük harfle başlar. Kısaltma
+    listesi denendi ve geri alındı (Denetçi'nin ölçümü, 2 Oca 2027): "tek büyük harf + nokta" kolu ``37 °C.``
+    ve ``Plan B.`` gibi gerçek cümle sonlarını yutuyor, ``\\bno\\.`` İngilizce "no" sözcüğünü kısaltma sanıyor,
+    küçük harfli ``bkz|vb|örn`` kolları ise cümle başındaki "Bkz./Vb." hâlini kaçırıyordu — aynı regex hem
+    fazla hem eksik tutuyordu. Bu kural dördünü birden çözüyor.
+
+    Kalan tek yanlış pozitif rakamla devam eden noktadır ("et al. 2020 ile." iki parça görünür). Hatanın yönü
+    güvenli: cümle **çok** sayılınca tek cümlelik eksenler susar, yani bozuk cümle üretilmez, yalnız o tohumun
+    varyant bütçesi dolmaz.
+    """
     parcalar, bas = [], 0
     for m in _SENTENCE_SPLIT.finditer(text):
-        kesit = text[bas:m.start()]
-        if _ABBREV_DOT.search(kesit):
+        if text[m.end():m.end() + 1].islower():        # "E. coli", "bkz. şekil": cümle bitmedi
             continue
-        parcalar.append(kesit)
+        parcalar.append(text[bas:m.start()])
         bas = m.end()
     parcalar.append(text[bas:])
     return [p for p in parcalar if p]
@@ -132,8 +140,9 @@ def _phrasing(s: str, lang: str) -> list:
     etiketin dayanağını uçurabiliyordu — "İki dizi arasında kaç fark var? Uçtan uca karşılaştır." tohumunda
     ``needle`` etiketini haklı çıkaran tek ipucu ikinci cümledeydi, kırpılmış hâli ``water``'a da uyuyordu
     (Denetçi'nin bulgusu, 2 Oca 2027). Hangi yarının ipucu taşıdığı makine tarafından bilinemez, bu yüzden
-    kırpma ekseni kaldırıldı; karşılığında birkaç tohumun varyant bütçesi dolmuyor ve bu ``eksik`` listesinde
-    görünüyor."""
+    kırpma ekseni kaldırıldı. Bedeli bir tohumun varyant bütçesinin dolmaması olabilir; öyle bir tohum çıkarsa
+    ``expand()`` onu ``eksik`` listesine koyar ve ``--check`` "varyant bütçesi dolmadı" diye basar (bugünkü
+    sette o liste boş, yani bedel henüz ödenmedi)."""
     out = []
     tek = _single_sentence(s)
     if lang == "tr":
