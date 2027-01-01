@@ -382,10 +382,14 @@ def job_evidence(job: dict) -> dict:
 
 
 def why_answer(body: dict) -> tuple[int, dict]:
-    """Explain one finished primer job's evidence card with the local model (Phase 3.3).
+    """Explain one finished primer job's evidence card (Phase 3.3).
 
     The card is built by the same job_evidence() the download button serves, so the assistant reads exactly
     what the user can read. Nothing else is sent to the model: no sequence, no file, no other job.
+
+    The three questions this endpoint accepts are answered by rule, from the card's structure, with no model
+    call at all (why.RULE_KINDS) -- measurement showed the 3B model losing two of the three. The model arm is
+    reached only through why.explain(question_text=...), which this endpoint does not expose.
     """
     try:
         job = JOBS.get(str(body.get("job_id") or body.get("job") or ""))
@@ -662,7 +666,10 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/ai/status":
                 # never fails: the interface needs to know *why* the assistant is off, not just that it is
                 return self._send(200, {**ai_connector.status(), "tools": list(ai_why.ALLOWED_TOOLS),
-                                        "questions": ai_why.QUESTIONS})
+                                        "questions": ai_why.QUESTIONS,
+                                        # the three buttons answer from the card by rule: they work whether or
+                                        # not a model server is running, so the panel must not gate them on it
+                                        "rule_questions": list(ai_why.RULE_KINDS)})
             if path == "/api/examples":
                 return self._send(200, examples())
             if path == "/api/protocols":

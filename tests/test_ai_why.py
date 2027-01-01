@@ -71,7 +71,7 @@ def test_every_part_of_a_real_card_becomes_a_citable_claim():
     assert {"result", "limitation", "verification"} <= kinds
     ids = [c["id"] for c in cl]
     assert ids[0] == "R1" and "V1" in ids and len(set(ids)) == len(ids)
-    assert all(c["text"] and len(c["text"]) <= why.MAX_CLAIM_CHARS + 2 for c in cl)
+    assert all(c["text"] and len(c["prompt_text"]) <= why.MAX_CLAIM_CHARS + 2 for c in cl)
     tm = [c for c in cl if c["kind"] == "result" and c.get("name") == "tm_c"]
     assert tm and isinstance(tm[0]["value"], float) and tm[0]["unit"] == "°C"
     assert "forward_primer" in tm[0]["subject"]
@@ -113,10 +113,24 @@ def test_the_verification_line_counts_only_checks_that_actually_ran():
     assert not_run[0]["ran"] == 0 and not_run[0]["status"] == "reference-only"
 
 
-def test_a_long_limitation_is_cut_at_a_sentence_end():
+def test_a_long_limitation_is_cut_at_a_sentence_end_for_the_prompt_only():
+    """The prompt is budgeted; the reader is not. The second review found a limitation cut at "K+ a …"."""
     long = ("Tm is a prediction. " * 30).strip()
-    text = why.claims({"limitations": [long]})[0]["text"]
-    assert len(text) <= why.MAX_CLAIM_CHARS and text.endswith(".")
+    claim = why.claims({"limitations": [long]})[0]
+    assert len(claim["prompt_text"]) <= why.MAX_CLAIM_CHARS and claim["prompt_text"].endswith(".")
+    assert claim["text"] == long                                # what the panel shows is the whole sentence
+
+
+def test_the_card_keeps_every_limitation_while_the_prompt_carries_the_first_few():
+    card = {"limitations": [f"sınır {i}" for i in range(1, 6)], "unknowns": ["bilinmeyen 1", "bilinmeyen 2",
+                                                                            "bilinmeyen 3"]}
+    cl = why.claims(card)
+    assert [c["id"] for c in cl if c["kind"] == "limitation"] == ["L1", "L2", "L3", "L4", "L5"]
+    prompt = why.card_text(card, cl)
+    assert "[L1]" in prompt and "[L2]" in prompt and "[L3]" not in prompt      # MAX_LIMITATIONS
+    assert "[U1]" in prompt and "[U3]" not in prompt                          # MAX_UNKNOWNS
+    # the rule arm may still show them: they are rows of the card, the cap is a prompt budget
+    assert "L3" in [c["id"] for c in cl]
 
 
 # ---------------------------------------------------------------- prompt
@@ -171,11 +185,14 @@ def test_more_ids_than_the_cap_are_cut():
     assert len(sel["selected"]) == why.MAX_SELECTED and sel["over_limit"]
 
 
-def test_no_evidence_is_only_a_refusal_when_no_row_was_named():
+def test_a_reply_that_says_no_evidence_has_its_ids_dropped_not_rendered():
+    """Second review, minor: "KANIT YOK. R1 ve R2 cevap vermiyor." was showing R1 and R2 as the answer."""
     cl = why.claims(small_card())
     assert why.select(why.NO_EVIDENCE, cl)["status"] == "no_evidence"
     assert why.select("hiçbir fikrim yok", cl)["status"] == "refused"
-    assert why.select(why.NO_EVIDENCE + " ama R1", cl)["status"] == "ok"
+    mixed = why.select(why.NO_EVIDENCE + ". R1 ve P1 bu soruya cevap vermiyor.", cl)
+    assert mixed["status"] == "no_evidence" and mixed["selected"] == []
+    assert why.compose(why.NO_EVIDENCE + " ama R1", cl)["text"] == why.NO_EVIDENCE
 
 
 # ---------------------------------------------------------------- composing
@@ -464,11 +481,66 @@ class TestReviewLeakSentences:
         assert p1["text"] == "salt_mm = 50.0"
 
 
+# ---------------------------------------------------------------- the rule arm (Y1)
+def test_the_three_fixed_questions_are_answered_from_the_card_without_any_model():
+    """Y1: the 3B model lost two of the three outright, and the panel then called the card empty."""
+    card = primer_card()
+    for key in why.RULE_KINDS:
+        out = why.explain(card, question=key)
+        assert out["source"] == "rule" and out["model"] is None
+        assert out["status"] in ("ok", "no_evidence")
+    guven = why.explain(card, question="guven")
+    assert guven["status"] == "ok" and guven["citations"] == ["V1"]
+    assert "cross-checked" in guven["text"] or "reference-only" in guven["text"]
+    eksik = why.explain(card, question="eksik")
+    assert eksik["status"] == "ok" and all(c[0] in "LU" for c in eksik["citations"])
+    neden = why.explain(card, question="neden")
+    assert neden["status"] == "ok" and all(c.startswith("R") for c in neden["citations"])
+
+
+def test_the_rule_arm_never_touches_the_model_even_when_one_is_handed_in():
+    m = FakeModel("R1")
+    out = why.explain(small_card(), question="guven", model=m)
+    assert m.messages is None and out["source"] == "rule"
+    assert out["latency_s"] == 0.0                              # no generation happened, and none is claimed
+
+
+def test_a_card_without_the_rows_a_question_asks_for_says_so_rather_than_guessing():
+    bare = {"evidence_id": "ev-x", "tool": {"id": "native.primer", "engine": "native"},
+            "results": [{"name": "tm_c", "value": 59.83, "unit": "°C"}]}
+    assert why.explain(bare, question="eksik")["status"] == "no_evidence"
+    assert why.explain(bare, question="guven")["status"] == "no_evidence"
+    assert why.explain(bare, question="neden")["status"] == "ok"
+
+
+def test_rows_past_the_cap_are_reported_as_a_cap_and_not_as_missing_rows():
+    """Y3: 12 rows the card held were counted as rows it did not have."""
+    card = primer_card("native.primerqc")
+    out = why.explain(card, question="neden")
+    assert out["kept"] == why.MAX_SELECTED
+    over = [s for s in out["segments"] if not s["kept"]]
+    assert over and all(s["problems"][0].startswith("over_limit:") for s in over)
+    assert not any("unknown_citation" in p for s in out["segments"] for p in s["problems"])
+
+
+def test_an_unknown_question_key_has_no_rule_and_says_which_ones_do():
+    with pytest.raises(ValueError) as e:
+        why.select_by_rule(why.claims(small_card()), "nonsense")
+    assert "guven" in str(e.value)
+
+
+def test_a_free_text_question_still_goes_to_the_model():
+    m = FakeModel("R1")
+    out = why.explain(small_card(), model=m, question_text="Tm kaç derece?")
+    assert out["source"] == "model" and m.messages is not None
+    assert "Tm kaç derece?" in m.messages[1]["content"]
+
+
 # ---------------------------------------------------------------- explain
 def test_explain_shows_the_selected_card_lines_with_the_measured_latency():
     card = small_card()
     m = FakeModel("R1, V1")
-    out = why.explain(card, model=m)
+    out = why.explain(card, model=m, force_model=True)
     assert out["status"] == "ok" and out["kept"] == 2 and out["dropped"] == 0
     assert out["latency_s"] == 1.23 and out["model"] == "fake:3b"
     assert out["evidence_id"] == card["evidence_id"] and out["tool"] == "native.primer"
@@ -478,10 +550,11 @@ def test_explain_shows_the_selected_card_lines_with_the_measured_latency():
 
 def test_the_web_response_does_not_carry_the_models_own_words():
     """Ö1: raw_text left the server in the first version. A response field is a field that ends up on a screen."""
-    out = why.explain(small_card(), model=FakeModel("R1 çünkü Tm idealdir"))
+    out = why.explain(small_card(), model=FakeModel("R1 çünkü Tm idealdir"), force_model=True)
     assert "raw_text" not in out
     assert "ideal" not in repr(out)
-    with_raw = why.explain(small_card(), model=FakeModel("R1 çünkü Tm idealdir"), include_raw=True)
+    with_raw = why.explain(small_card(), model=FakeModel("R1 çünkü Tm idealdir"), include_raw=True,
+                           force_model=True)
     assert with_raw["raw_text"] == "R1 çünkü Tm idealdir"      # the evaluation harness asks for it explicitly
 
 
@@ -498,7 +571,7 @@ def test_primerqc_is_wired_too_because_the_dimer_numbers_live_there():
     card = primer_card("native.primerqc")
     names = {c["name"] for c in why.claims(card) if c["kind"] == "result"}
     assert {"self_dimer_dg_kcal", "hairpin_dg_kcal"} <= names
-    out = why.explain(card, model=FakeModel(why.NO_EVIDENCE))
+    out = why.explain(card, model=FakeModel(why.NO_EVIDENCE), force_model=True)
     assert out["status"] == "no_evidence" and out["text"] == why.NO_EVIDENCE
 
 
@@ -506,14 +579,14 @@ def test_primerqc_is_wired_too_because_the_dimer_numbers_live_there():
                                     "remote_model"])
 def test_a_missing_model_degrades_gracefully_and_never_raises(reason):
     m = FakeModel(error=connector.AIError(reason, "no model here"))
-    out = why.explain(small_card(), model=m)
+    out = why.explain(small_card(), model=m, force_model=True)
     assert out["status"] == "unavailable" and out["reason"] == reason
     assert out["message"] == "no model here" and out["text"] == "" and out["claims"]
 
 
 def test_no_configuration_at_all_is_also_graceful(monkeypatch, tmp_path):
     monkeypatch.setattr(connector, "CONFIG", tmp_path / "absent.json")
-    out = why.explain(small_card())
+    out = why.explain(small_card(), force_model=True)
     assert out["status"] == "unavailable" and out["reason"] == "not_configured"
 
 
@@ -527,6 +600,6 @@ def test_the_off_switch_stops_the_explainer_even_when_a_model_is_handed_in():
 
 def test_explain_hands_the_model_the_card_and_nothing_else():
     m = FakeModel("KANIT YOK")
-    why.explain(primer_card(), question="eksik", model=m)
+    why.explain(primer_card(), question="eksik", model=m, force_model=True)
     blob = "".join(x["content"] for x in m.messages)
     assert "GATCGATC" not in blob and why.QUESTIONS["eksik"] in blob

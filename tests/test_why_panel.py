@@ -221,7 +221,54 @@ def test_a_switched_off_layer_sends_no_request_and_disables_the_buttons():
       })()""", prelude=DRAWER)
     assert out["calls"] == 0 and out["enabled"] is False
     assert out["html"].count("disabled") == 3                    # one per question button
-    assert "enabled false" in out["html"] and "kapalı" in out["html"]
+    assert "kapalı" in out["html"]
+    assert "enabled false" not in out["html"]                    # the server's own wording is not printed
+
+
+@needs_node
+def test_the_fixed_questions_still_work_while_no_model_server_is_running():
+    """Y1: they are answered from the card by rule, so a missing model server must not disable them."""
+    out = run_js("""
+      WHYX.status={available:false,enabled:true,reason:'not_running'};
+      WHYX.open=true; WHYX.job='job-A';
+      this.out={};
+      var O=this.out;
+      (async function(){
+        whyAsk(); await tick();
+        O.calls=CALLS.length; O.enabled=whyEnabled();
+        O.busy_html=WHYHOST.innerHTML;                  /* waiting for the answer: buttons off meanwhile */
+        CALLS[0].res(reply({status:'ok',source:'rule',kept:1,dropped:0,evidence_id:'ev-a',
+                            segments:[{text:'tm_c = 59.83 °C',kept:true,citations:['R1']}]}));
+        await tick(); await tick();
+        O.html=WHYHOST.innerHTML;
+      })()""", prelude=DRAWER)
+    assert out["calls"] == 1 and out["enabled"] is True
+    assert out["busy_html"].count("disabled") == 3
+    assert out["html"].count("disabled") == 0
+    assert "tm_c = 59.83" in out["html"] and "model kullanılmadı" in out["html"]
+
+
+@needs_node
+def test_a_drawer_opened_before_the_model_server_started_is_not_locked_until_a_reload():
+    """Y2: 64c9778 gated every request on a status snapshot taken once, so "ollama serve" changed nothing."""
+    out = run_js("""
+      WHYX.status={available:false,enabled:true,reason:'not_running'};   /* server was down when it opened */
+      WHYX.open=true; WHYX.job='job-A'; WHYX.err={reason:'not_running'};
+      this.out={};
+      var O=this.out;
+      (async function(){
+        await whyRetry(); await tick();           /* the user started the server and pressed "Yeniden dene" */
+        O.calls=CALLS.length; O.asked=CALLS.map(function(c){return c.job}); O.err=WHYX.err;
+      })()""", prelude=DRAWER)
+    assert out["calls"] == 1 and out["asked"] == ["job-A"]
+    assert out["err"] is None
+
+
+@needs_node
+def test_the_retry_button_is_offered_whenever_the_panel_reports_a_failure():
+    out = run_js("WHYX.status={available:false,enabled:false,reason:'disabled'};WHYX.open=true;"
+                 "this.out={body:whyBody()};", prelude=DRAWER)
+    assert 'id="why-retry"' in out["body"] and "Yeniden dene" in out["body"]
 
 
 @needs_node
@@ -250,14 +297,34 @@ def test_a_refused_line_shows_its_reason_and_not_its_text():
 
 
 @needs_node
-def test_a_live_error_outranks_an_older_status_line():
+def test_a_live_error_outranks_an_older_status_line_and_neither_ones_wording_is_printed():
+    """The model server's own text never reaches the screen: a reason code is mapped, a body is not shown."""
     out = run_js("""
-      WHYX.status={available:true,enabled:true,reason:'not_running',message:'eski durum satiri'};
+      WHYX.status={available:true,enabled:false,reason:'not_running',message:'eski durum satiri'};
       WHYX.open=true; WHYX.busy=false; WHYX.out=null;
       WHYX.err={reason:'timeout',message:'zaman asimi 180 s'};
       this.out={body:whyBody()};""", prelude=DRAWER)
-    assert "zaman asimi 180 s" in out["body"] and "eski durum satiri" not in out["body"]
-    assert "süre sınırı" in out["body"]
+    assert "süre sınırı" in out["body"]                          # the live error, in our own words
+    assert "zaman asimi 180 s" not in out["body"] and "eski durum satiri" not in out["body"]
+
+
+@needs_node
+def test_an_http_failure_is_mapped_to_a_fixed_sentence_instead_of_the_servers_body():
+    """Second review, minor: a 500 body's first 200 characters were printed as if they were an answer."""
+    out = run_js("""
+      this.out={};
+      var O=this.out;
+      O.codes=[whyHttpReason(404,{}),whyHttpReason(409,{}),whyHttpReason(400,{}),
+               whyHttpReason(500,{error:'Traceback ... KeyError'}),
+               whyHttpReason(400,{reason:'tool_not_allowed'})];
+      O.texts=O.codes.map(whyReasonText);
+      WHYX.status={available:true,enabled:true}; WHYX.open=true; WHYX.busy=false; WHYX.out=null;
+      WHYX.err={reason:'server_error'};
+      O.body=whyBody();""", prelude=DRAWER)
+    assert out["codes"] == ["job_not_found", "job_not_finished", "tool_not_allowed", "server_error",
+                            "tool_not_allowed"]
+    assert all(t and "(" not in t for t in out["texts"])         # every one of them has its own sentence
+    assert "Traceback" not in out["body"] and "sunucu günlüğünde" in out["body"]
 
 
 # --------------------------------------------------------------- GET /api/ai/status
@@ -279,16 +346,32 @@ def test_why_answers_for_a_finished_primer_job_or_says_why_it_cannot(base):
     jid = primer_job(base)
     code, out = post(base, "/api/why", {"job_id": jid, "question": "neden"})
     assert code in (200, 503), out
-    if code == 503:                                        # no local model on this machine: a normal state
+    if code == 503:                                        # only the off switch gets here now
         assert out["status"] == "unavailable" and out["reason"] and out["message"]
         assert out["text"] == "" and out["claims"]
     else:
+        # Y1: the endpoint's three questions are answered from the card, so this needs no model server and
+        # claims no generation time.
         assert out["status"] in ("ok", "refused", "no_evidence")
         assert out["kept"] + out["dropped"] == len(out["segments"])
-        assert out["latency_s"] > 0 and out["model"]
+        assert out["source"] == "rule" and out["model"] is None and out["latency_s"] == 0.0
         ids = {c["id"] for c in out["claims"]}
         assert all(set(s["citations"]) <= ids for s in out["segments"] if s["kept"])
     assert out["evidence_id"].startswith("ev-") and out["tool"] == "native.primer"
+
+
+def test_each_fixed_question_points_at_the_kind_of_row_it_asks_about(base):
+    """Y1, end to end: the verification question must reach V1 whether or not a model is installed."""
+    jid = primer_job(base)
+    seen = {}
+    for q in ("neden", "guven", "eksik"):
+        code, out = post(base, "/api/why", {"job_id": jid, "question": q})
+        if code == 503:
+            pytest.skip("the AI layer is switched off in this checkout's config/ai.json")
+        seen[q] = [s["citations"][0] for s in out["segments"] if s["kept"]]
+    assert seen["guven"] == ["V1"]
+    assert seen["neden"] and all(c.startswith("R") for c in seen["neden"])
+    assert seen["eksik"] and all(c[0] in "LU" for c in seen["eksik"])
 
 
 def test_the_claims_the_model_sees_are_the_card_the_user_can_download(base):

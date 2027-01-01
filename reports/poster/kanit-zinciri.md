@@ -1,6 +1,6 @@
 # Kanıt zinciri: bir sonuç nasıl doğrulanır
 
-Üretildi: 28.12.2026 · Aşağıdaki beş adım gerçekten çalıştırıldı; çıktılar ölçümdür.
+Üretildi: 01.01.2027 · Aşağıdaki beş adım gerçekten çalıştırıldı; çıktılar ölçümdür.
 
 Örnek iş: `native.orf`, parametreler `{"min_aa": 20, "genetic_code": "1"}`
 

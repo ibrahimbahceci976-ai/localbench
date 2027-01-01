@@ -1,11 +1,19 @@
-/* LocalBench "Neden?" drawer: a local language model points at the lines of one evidence card.
+/* LocalBench "Neden?" drawer: which lines of one evidence card answer a question.
+
+   The three buttons here are answered by a rule over the card's own structure (why.RULE_KINDS) and never reach
+   the model: measurement found the 3B model losing two of the three outright, and this panel then told the
+   reader the card held no such information, which was false. So these answers are deterministic, instant and
+   work whether or not a model server is running. The model arm stays for free-text questions, which this panel
+   does not offer yet.
 
    What this panel is allowed to show:
-     - Only lines of the card itself. The model answers with claim ids; the server renders each selected id as
-       that card line, verbatim, and this module prints those lines beside the id they came from. No sentence
-       here is written by the model, so none of them can carry an invented number, unit or verdict.
-     - Refused entries carry no text at all, because there is none: the only thing the model can get wrong is an
-       id the card does not have, and that id plus the reason is what gets shown.
+     - Only lines of the card itself. A selection (by rule, or by the model in the free-text arm) is rendered by
+       the server as that card line, verbatim, and this module prints those lines beside the id they came from.
+       No sentence here is written by a model, so none of them can carry an invented number, unit or verdict.
+     - Refused entries carry no text at all, because there is none: the only thing a selection can get wrong is
+       an id the card does not have, and that id plus the reason is what gets shown.
+     - Never a message from the model server. Failures are mapped to the fixed Turkish sentences in
+       whyReasonText; an HTTP body is not put on the screen.
      - Every citation chip is a real claim id of that card ([R1], [W2], [V1]...). Hovering a chip shows the
        claim line itself, so a reader can check the answer against the card without leaving the panel.
      - When no local model answers, the panel says which reason the connector reported and how to start one.
@@ -36,7 +44,10 @@ function whyReasonText(reason) {
     timeout: "Model süre sınırı içinde yanıt vermedi. Daha küçük bir profil seçin ya da süreyi artırın.",
     bad_response: "Sunucu beklenen biçimde yanıt vermedi.",
     refused: "Yapılandırılan adres bu makinede değil. Bağlayıcı yalnız 127.0.0.1 ile konuşur ve yönlendirme izlemez.",
-    tool_not_allowed: "“Neden?” şimdilik yalnız primer araçlarının kanıt kartlarını açıklar."
+    tool_not_allowed: "“Neden?” şimdilik yalnız primer araçlarının kanıt kartlarını açıklar.",
+    job_not_found: "Bu iş artık bellekte değil; paneli kapatıp işi yeniden çalıştırın.",
+    job_not_finished: "İş henüz bitmedi; bitince kanıt kartı okunabilir.",
+    server_error: "Sunucu bu soruyu yanıtlayamadı. Ayrıntı sunucu günlüğünde."
   };
   return map[reason] || ("Yerel model kullanılamıyor (" + String(reason || "bilinmeyen sebep") + ").");
 }
@@ -45,7 +56,10 @@ function whyProblemText(code) {
   const c = String(code || ""), head = c.split(":")[0], rest = c.slice(head.length + 1);
   if (head === "no_citation") return "kanıt kimliği yok";
   if (head === "unknown_citation") return "model kartta olmayan bir satır gösterdi: " + rest;
-  if (head === "too_many_citations") return "model " + rest + " satır seçti, ilk " + WHY_MAX_SELECTED + " tanesi alındı";
+  if (head === "too_many_citations") return "bir cümle " + rest + " satıra yaslanıyor";
+  /* The card *has* these rows; the answer is capped at MAX_SELECTED of them. Reported as a cap, not as a
+     missing row -- the second review found exactly this mislabelled in the measurement report. */
+  if (head === "over_limit") return "kartta " + rest + " ilgili satır var, ilk " + WHY_MAX_SELECTED + " tanesi gösterildi";
   if (head === "empty_claim") return "kanıt satırı boş";
   if (head === "number_not_in_evidence") return "kanıtta geçmeyen sayı: " + rest;
   if (head === "number_word_not_in_evidence") return "yazıyla yazılmış, kanıtta geçmeyen sayı: " + rest;
@@ -71,14 +85,28 @@ function whySegments(out) {
 function whyAccepts(state, req) {
   return !!(state && req && state.open && req.seq === state.seq && req.job === state.job);
 }
+/* An HTTP failure as one of whyReasonText's codes. The server's own wording is never passed through: its body
+   may quote the model server, and that text has no business on this panel. */
+function whyHttpReason(status, data) {
+  const known = { job_not_found: 1, job_not_finished: 1, tool_not_allowed: 1 };
+  if (data && known[data.reason]) return data.reason;
+  if (status === 404) return "job_not_found";
+  if (status === 409) return "job_not_finished";
+  if (status === 400) return "tool_not_allowed";
+  return "server_error";
+}
 
 /* ---------------------------------------------------------------- data */
 async function whyStatus() {
-  try { WHYX.status = await api("/api/ai/status"); } catch (e) { WHYX.status = { available: false, reason: "not_running", message: e.message }; }
+  try { WHYX.status = await api("/api/ai/status"); } catch (e) { WHYX.status = { available: false, reason: "not_running" }; }
 }
 async function whyAsk() {
   if (!WHYX.job) return;
-  if (WHYX.status && (WHYX.status.enabled === false || !WHYX.status.available)) return;  /* off means off */
+  /* Off means off (config/ai.json enabled:false). Availability of a *model server* is deliberately not checked:
+     the three questions are answered from the card by rule, so they work with no model running. The first fix
+     for the A/B race gated this on a status snapshot, which made the drawer stay locked after the user started
+     the server the panel itself had told them to start -- a regression the second review reproduced. */
+  if (WHYX.status && WHYX.status.enabled === false) return;
   if (WHYX.ctrl) { try { WHYX.ctrl.abort(); } catch (e) { /* already gone */ } }
   const ctrl = (typeof AbortController === "function") ? new AbortController() : null;
   const req = { seq: ++WHYX.seq, job: WHYX.job, q: WHYX.q };
@@ -90,16 +118,19 @@ async function whyAsk() {
     const r = await fetch("/api/why", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ job_id: req.job, question: req.q }), signal: ctrl ? ctrl.signal : undefined });
     const data = await r.json().catch(() => ({}));
+    /* Only the reason code is kept. The message beside it comes from the model server or from an exception and
+       is not shown: whyReasonText maps the code to a fixed Turkish sentence, and an unmapped code is shown as
+       the code itself. A 500 body never reaches the screen. */
     if (r.status === 503 || (data && data.status === "unavailable")) {
-      err = { reason: data.reason || "not_running", message: data.message || "" };
+      err = { reason: data.reason || "not_running" };
     } else if (!r.ok) {
-      err = { reason: data.reason || data.error || "bad_response", message: trMsg(data.error || r.statusText) };
+      err = { reason: whyHttpReason(r.status, data) };
     } else {
       out = data;
     }
   } catch (e) {
     if (e && e.name === "AbortError") return;                 /* superseded: the newer request renders */
-    err = { reason: "not_running", message: e.message };
+    err = { reason: "not_running" };
   }
   if (!whyAccepts(WHYX, req)) return;                         /* another job's drawer is open now: drop it */
   WHYX.err = err; WHYX.out = out; WHYX.busy = false; WHYX.pending = null; WHYX.ctrl = null;
@@ -110,8 +141,20 @@ async function whyOpen(jobId, tool) {
   WHYX.seq += 1; WHYX.pending = null; WHYX.ctrl = null; WHYX.busy = false;
   WHYX.open = true; WHYX.job = jobId; WHYX.tool = tool || null; WHYX.out = null; WHYX.err = null;
   whyRender();
-  if (!WHYX.status) { await whyStatus(); whyRender(); }
-  if (WHYX.status && WHYX.status.available) whyAsk();
+  /* Asked again on every open, not once per page: the machine state behind it changes while the drawer is
+     closed (the user starts "ollama serve", edits config/ai.json), and a stale snapshot is what locked the
+     drawer in 64c9778. It only words the status note now; the answer itself does not depend on it. */
+  await whyStatus();
+  whyRender();
+  whyAsk();
+}
+/* "Yeniden dene": re-read the status and ask again. The panel tells the reader to start a model server, so it
+   owes them a way to act on that without reloading the page. */
+async function whyRetry() {
+  WHYX.err = null;
+  await whyStatus();
+  whyRender();
+  whyAsk();
 }
 function whyClose() {
   if (WHYX.ctrl) { try { WHYX.ctrl.abort(); } catch (e) { /* already gone */ } }
@@ -127,28 +170,29 @@ function whyHost() {
   if (!el) { el = document.createElement("div"); el.id = "why-drawer"; document.body.appendChild(el); }
   return el;
 }
+/* Only the config switch can turn this panel off. Whether a model server answers is shown, not required: the
+   three questions are answered from the card by rule. */
 function whyEnabled() {
   const st = WHYX.status;
-  return !!(st && st.available && st.enabled !== false);
+  return !!(st && st.enabled !== false);
 }
 function whyBody() {
   const st = WHYX.status || {};
-  if ((!st.available || WHYX.err) && !WHYX.out && !WHYX.busy) {
+  if ((st.enabled === false || WHYX.err) && !WHYX.out && !WHYX.busy) {
     const reason = (WHYX.err && WHYX.err.reason) || st.reason || "not_configured";
-    const detail = (WHYX.err && WHYX.err.message) || st.message;   /* a live error outranks an older status */
-    const pr = st.profile || {}, hw = st.hardware || {};
+    const hw = st.hardware || {};
     return `<div class="why-off" role="status">
       <p><strong>${esc(whyReasonText(reason))}</strong></p>
-      ${detail ? `<p class="muted mono why-detail">${esc(detail)}</p>` : ""}
-      ${pr.model ? `<p class="muted">Beklenen profil: <span class="mono">${esc(pr.model)}</span>${pr.download_gb ? ` · ${esc(pr.download_gb)} GB indirme` : ""}${pr.ram_required_gb ? ` · ${esc(pr.ram_required_gb)} GB RAM ister` : ""}</p>` : ""}
       ${hw.cpu_count ? `<p class="muted">Bu makine: ${esc(hw.cpu_count)} çekirdek${hw.ram_gb ? ` · ${esc(hw.ram_gb)} GB RAM` : ""} · yalnız CPU</p>` : ""}
-      <p class="muted">Kanıt kartı modelsiz de okunabilir: sağdaki “Kanıt” bağlantısı sayıların kendisini gösterir.
-        Bu açıklayıcı yalnız kartın hangi satırlarının soruyu cevapladığını işaretler, karta bir şey eklemez.</p></div>`;
+      <p class="muted">Kanıt kartı bu panel olmadan da okunabilir: sağdaki “Kanıt” bağlantısı sayıların
+        kendisini gösterir. Bu panel yalnız kartın hangi satırlarının soruyu cevapladığını işaretler, karta bir
+        şey eklemez.</p>
+      <p><button class="btn ghost sm" id="why-retry">Yeniden dene</button></p></div>`;
   }
   if (WHYX.busy) {
-    return `<div class="why-wait" role="status"><p>Yerel model kanıt kartını okuyor…</p>
-      <p class="muted">4 çekirdekli bir CPU'da bu onlarca saniye sürebilir; model bu makinede çalışıyor,
-        hiçbir veri dışarı çıkmıyor.</p></div>`;
+    return `<div class="why-wait" role="status"><p>Kanıt kartı okunuyor…</p>
+      <p class="muted">Soruya cevap veren satırlar kartın yapısından seçilir; hiçbir veri bu makineden
+        çıkmaz.</p></div>`;
   }
   const out = WHYX.out;
   if (!out) return `<div class="why-wait"><p class="muted">Soruyu seçin, açıklayıcı kanıt kartını okusun.</p></div>`;
@@ -158,15 +202,18 @@ function whyBody() {
   }
   const { kept, dropped } = whySegments(out);
   const claims = out.claims || [];
+  const byRule = out.source !== "model";
   let head = "";
   if (out.status === "no_evidence") {
     head = `<p class="why-none"><strong>KANIT YOK</strong></p>
-      <p class="muted">Model, bu sorunun yanıtının kanıt kartında bulunmadığını bildirdi. Kartta olmayan bir
-        şey burada uydurulmaz.</p>`;
+      <p class="muted">${byRule
+        ? "Bu kartta bu soruya cevap veren bir satır yok. Kartta olmayan bir şey burada uydurulmaz."
+        : "Model, bu sorunun yanıtının kanıt kartında bulunmadığını bildirdi; kartın kendisi aşağıda duruyor, oraya bakın."}</p>`;
   } else if (out.status === "refused" || !kept.length) {
-    head = `<p class="why-none"><strong>Model hiçbir kanıt satırı göstermedi.</strong></p>
-      <p class="muted">Gösterdiği kimlikler bu kartta yok, bu yüzden hiçbiri gösterilmiyor. Kartın kendisi
-        aşağıda duruyor.</p>`;
+    head = `<p class="why-none"><strong>Hiçbir kanıt satırı gösterilmedi.</strong></p>
+      <p class="muted">${byRule
+        ? "Bu soru için seçilecek satır bulunamadı."
+        : "Modelin gösterdiği kimlikler bu kartta yok."} Kartın kendisi aşağıda duruyor.</p>`;
   }
   return `${head}
     ${kept.length ? `<div class="why-answer">${kept.map(s =>
@@ -175,10 +222,11 @@ function whyBody() {
     ${dropped.length ? `<details class="why-drop"><summary>${esc(dropped.length)} satır gösterilmedi</summary>
       <ul>${dropped.map(s =>
       `<li><span class="why-drop-why">${esc((s.problems || []).map(whyProblemText).join("; "))}</span></li>`).join("")}</ul></details>` : ""}
-    <p class="muted why-meta">${esc(out.model || "")}${out.latency_s != null ? ` · ${esc(out.latency_s)} s` : ""}
+    <p class="muted why-meta">${byRule ? "kartın yapısından seçildi (model kullanılmadı)"
+        : `${esc(out.model || "")}${out.latency_s != null ? ` · ${esc(out.latency_s)} s` : ""}`}
       · ${esc(out.kept || 0)} kanıt satırı gösterildi, ${esc(out.dropped || 0)} gösterilmedi
       · kanıt <span class="mono">${esc((out.evidence_id || "").slice(0, 12))}</span></p>
-    <details class="why-claims"><summary>Modelin gördüğü kanıt satırları (${esc(claims.length)})</summary>
+    <details class="why-claims"><summary>Kartın bütün kanıt satırları (${esc(claims.length)})</summary>
       <ul class="mono">${claims.map(c => `<li><span class="why-cite">${esc(c.id)}</span> ${esc(c.text)}${c.subject ? esc(" — " + c.subject) : ""}</li>`).join("")}</ul>
     </details>`;
 }
@@ -191,8 +239,8 @@ function whyRender() {
       <h3>Neden?</h3>
       <button class="btn ghost sm" id="why-x" aria-label="Kapat">✕</button>
     </div>
-    <p class="muted why-sub">Yerel model yalnız bu işin kanıt kartını okur ve soruya cevap veren satırları
-      seçer. Gösterilen satırlar kartın kendi satırlarıdır; cümleleri model yazmaz.</p>
+    <p class="muted why-sub">Bu panel yalnız bu işin kanıt kartını okur ve soruya cevap veren satırları
+      gösterir. Gösterilen satırlar kartın kendi satırlarıdır; cümleleri kimse yazmaz, kopyalanır.</p>
     <div class="why-qs" role="group" aria-label="Soru">
       ${WHY_QUESTIONS.map(([k, label]) => `<button class="btn ghost sm${WHYX.q === k ? " on" : ""}"
         data-why-q="${esc(k)}" ${WHYX.busy || off ? "disabled" : ""}>${esc(label)}</button>`).join("")}
@@ -200,6 +248,7 @@ function whyRender() {
     <div class="why-body">${whyBody()}</div>
   </aside>`;
   if ($("#why-x")) $("#why-x").onclick = () => whyClose();
+  if ($("#why-retry")) $("#why-retry").onclick = () => whyRetry();
   host.querySelectorAll("[data-why-q]").forEach(b => {
     b.onclick = () => {
       if (b.disabled || !whyEnabled()) return;       /* a disabled button must not reach the model */

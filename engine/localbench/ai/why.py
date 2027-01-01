@@ -32,6 +32,20 @@ of 14 or 31 rows answer this question — which is a real task, is useful, and i
 The cost is honest and worth naming: the answer reads like the card and not like prose. That is the trade the
 review asked for, and for a thesis tool the provenance is worth more than the fluency.
 
+Why the three buttons no longer ask the model at all
+----------------------------------------------------
+The second review measured the interface's three fixed questions separately and two of them were wrong every
+time: "Ne kadar güvenilir?" got "KANIT YOK" on cards whose verification row answers it (0/2) and "Neyi
+ölçmüyor?" got melting temperatures instead of the limitation rows (0/2). The panel then told the reader that
+the card holds no such information, which is worse than no answer, because it is false. But which rows answer
+*those* questions is not a reading task at all -- results are results, ``V1`` is the verification verdict, ``L``
+and ``U`` are what the job did not determine -- so they are answered by a rule over claim kinds (``RULE_KINDS``,
+``select_by_rule``): deterministic, instant, identical on every machine, no model needed. The model keeps the
+free-text arm, where a rule cannot know which rows are meant, and ``validation/ai_eval`` scores the two arms
+separately so the difference stays visible instead of being averaged away. The run after the change: the rule
+arm answers all six fixed-question cases (6/6, 0 s), the same six asked of the model score 2/6 -- and those two
+are the worked example inside the prompt itself.
+
 The three layers
 ----------------
 1. **Only the card is sent.** ``build_prompt`` turns the card into a numbered list of claims — results (``R``),
@@ -72,6 +86,11 @@ MAX_RESULTS = 24                 # a primerqc card for two primers has 17; the c
 MAX_WARNINGS = 4
 MAX_LIMITATIONS = 2              # the card keeps all of them; the prompt carries the first few, shortened
 MAX_UNKNOWNS = 2
+# These caps are a *prompt* budget, not a reading list. A claim therefore carries two strings: ``text`` is the
+# card line as the card writes it, which is what the reader is shown and what the verbatim-copy check compares
+# against, and ``prompt_text`` is the shortened form the model sees. The review found the difference on a primer
+# card whose first limitation was cut at "K+ a …", losing the part about magnesium raising the melting
+# temperature; the answer to "neyi ölçmüyor?" must not be a truncated sentence.
 MAX_CITATIONS_PER_CLAIM = 3      # one sentence leaning on the whole card would whitelist every number in it
 MAX_SELECTED = 4                 # ids the answer may use; a model that lists the whole card is cut, not obeyed
 # An id list is a handful of tokens. The old free-text contract needed 160 and often spent them all; this one
@@ -157,35 +176,60 @@ def claims(record: dict) -> list:
     """
     out: list = []
     for i, r in enumerate((record.get("results") or [])[:MAX_RESULTS], 1):
-        out.append({"id": f"R{i}", "kind": "result", "text": _short(f"{r['name']} = {_value_text(r)}"),
-                    "name": r["name"], "value": r.get("value"), "unit": r.get("unit"),
-                    "subject": r.get("subject")})
+        out.append(_claim(f"R{i}", "result", f"{r['name']} = {_value_text(r)}",
+                          name=r["name"], value=r.get("value"), unit=r.get("unit"), subject=r.get("subject")))
     for i, (k, v) in enumerate(sorted((record.get("parameters") or {}).items()), 1):
-        out.append({"id": f"P{i}", "kind": "parameter", "text": _short(f"{k} = {v}"), "name": k, "value": v})
-    for i, w in enumerate((record.get("warnings") or [])[:MAX_WARNINGS], 1):
-        out.append({"id": f"W{i}", "kind": "warning", "text": _short(w)})
-    for i, lim in enumerate((record.get("limitations") or [])[:MAX_LIMITATIONS], 1):
-        out.append({"id": f"L{i}", "kind": "limitation", "text": _short(lim)})
+        out.append(_claim(f"P{i}", "parameter", f"{k} = {v}", name=k, value=v))
+    for i, w in enumerate((record.get("warnings") or []), 1):
+        out.append(_claim(f"W{i}", "warning", w))
+    for i, lim in enumerate((record.get("limitations") or []), 1):
+        out.append(_claim(f"L{i}", "limitation", lim))
     ver = record.get("verification") or {}
     if ver:
         ran = [c for c in (ver.get("checks") or []) if c.get("executed")]
         agree = [c for c in ran if c.get("agree")]
         refs = sorted({c.get("reference", "").split(" ")[0] for c in ran if c.get("reference")})
-        out.append({"id": "V1", "kind": "verification", "status": ver.get("status"), "ran": len(ran),
-                    "agree": len(agree), "references": refs,
-                    "text": _short(f"doğrulama durumu = {ver.get('status')}; bu çalışmada {len(ran)} bağımsız "
-                                   f"kontrol çalıştı, {len(agree)} tanesi uyumlu"
-                                   + (f"; ikinci uygulama: {', '.join(refs)}" if refs else ""))})
-    for i, u in enumerate((record.get("unknowns") or [])[:MAX_UNKNOWNS], 1):
-        out.append({"id": f"U{i}", "kind": "unknown", "text": _short(u)})
+        out.append(_claim("V1", "verification",
+                          f"doğrulama durumu = {ver.get('status')}; bu çalışmada {len(ran)} bağımsız "
+                          f"kontrol çalıştı, {len(agree)} tanesi uyumlu"
+                          + (f"; ikinci uygulama: {', '.join(refs)}" if refs else ""),
+                          status=ver.get("status"), ran=len(ran), agree=len(agree), references=refs))
+    for i, u in enumerate((record.get("unknowns") or []), 1):
+        out.append(_claim(f"U{i}", "unknown", u))
+    return out
+
+
+def _claim(cid: str, kind: str, text, **fields) -> dict:
+    """One claim: the card's own line in ``text``, the prompt's shortened form in ``prompt_text``."""
+    full = " ".join(str(text).split())
+    return {"id": cid, "kind": kind, "text": full, "prompt_text": _short(full), **fields}
+
+
+# How many lines of each kind the *prompt* carries. The card keeps all of them (the reader may see every
+# limitation); the model sees the first few, because on this machine every claim line costs whole seconds.
+PROMPT_CAPS = {"warning": MAX_WARNINGS, "limitation": MAX_LIMITATIONS, "unknown": MAX_UNKNOWNS}
+
+
+def prompt_claims(card_claims: list) -> list:
+    """The subset of the card the model is shown, in card order, capped per kind by PROMPT_CAPS."""
+    used: dict = {}
+    out = []
+    for c in card_claims:
+        cap = PROMPT_CAPS.get(c["kind"])
+        n = used.get(c["kind"], 0)
+        if cap is not None and n >= cap:
+            continue
+        used[c["kind"]] = n + 1
+        out.append(c)
     return out
 
 
 def card_text(record: dict, card_claims: Optional[list] = None) -> str:
-    """The card as the model sees it: the header and one ``[id] line`` per claim."""
+    """The card as the model sees it: the header and one ``[id] line`` per claim, shortened and capped."""
     cl = card_claims if card_claims is not None else claims(record)
-    lines = "\n".join(f"[{c['id']}] {c['text']}" + (f" — {c['subject']}" if c.get("subject") else "")
-                      for c in cl)
+    lines = "\n".join(f"[{c['id']}] {c.get('prompt_text', c['text'])}"
+                      + (f" — {c['subject']}" if c.get("subject") else "")
+                      for c in prompt_claims(cl))
     return (f"KANIT KARTI (kimlik {record.get('evidence_id', '?')})\n"
             f"Araç: {record.get('tool', {}).get('id', '?')} — {record.get('tool', {}).get('engine', '?')}\n\n"
             f"{lines}\n")
@@ -224,14 +268,43 @@ def select(reply: str, card_claims: list) -> dict:
             continue
         seen.add(cid)
         (found if cid in by_id else unknown).append(cid)
+    # "KANIT YOK. R1 ve R2 bu soruya cevap vermiyor." is a refusal, not a selection: a reply that says the card
+    # cannot answer has its ids dropped rather than rendered as the answer (second review, minor finding).
+    if NO_EVIDENCE in raw.upper():
+        return {"status": "no_evidence", "selected": [], "unknown": [], "over_limit": []}
     selected, over = found[:MAX_SELECTED], found[MAX_SELECTED:]
-    if selected:
-        status = "ok"
-    elif NO_EVIDENCE in raw.upper():
-        status = "no_evidence"
-    else:
-        status = "refused"
-    return {"status": status, "selected": selected, "unknown": unknown, "over_limit": over}
+    return {"status": "ok" if selected else "refused", "selected": selected, "unknown": unknown,
+            "over_limit": over}
+
+
+# ---------------------------------------------------------------- rule answers
+# The three buttons in the interface do not need a model at all, and measurement says they are better off
+# without one: over the evaluation set the 3B model answered "Ne kadar güvenilir?" with "KANIT YOK" on cards
+# whose verification row holds the answer (0/2), and answered "Neyi ölçmüyor?" with melting temperatures instead
+# of the limitation rows (0/2). Which rows answer *these* questions is a property of the card's own structure --
+# results are results, V1 is the verification verdict, L and U are what the card does not know -- so the
+# selection is a rule over claim kinds, deterministic, instant, and the same on every machine. The model stays
+# for free-text questions, where a rule cannot know which rows are meant.
+RULE_KINDS = {
+    "neden": ("result",),
+    "guven": ("verification",),
+    "eksik": ("limitation", "unknown"),
+}
+
+
+def select_by_rule(card_claims: list, question_key: str = DEFAULT_QUESTION) -> dict:
+    """Pick the claim ids one of the interface's fixed questions asks for. No model, no network.
+
+    Returns the same shape as ``select``: ids past ``MAX_SELECTED`` are reported as ``over_limit`` rather than
+    hidden, so the panel can say that the card holds more rows than the answer shows.
+    """
+    kinds = RULE_KINDS.get(question_key)
+    if kinds is None:
+        raise ValueError(f"no rule for question {question_key!r}; rules exist for: {', '.join(RULE_KINDS)}")
+    found = [c["id"] for c in card_claims if c["kind"] in kinds]
+    selected, over = found[:MAX_SELECTED], found[MAX_SELECTED:]
+    return {"status": "ok" if selected else "no_evidence", "selected": selected, "unknown": [],
+            "over_limit": over}
 
 
 # ---------------------------------------------------------------- answer checking
@@ -454,8 +527,12 @@ def compose(reply: str, card_claims: list) -> dict:
     Dropped segments carry **no text**: the only thing a model can contribute to one is an id the card does not
     have, and printing model prose under a "refused" heading is exactly what the review objected to.
     """
+    return compose_ids(select(reply, card_claims), card_claims)
+
+
+def compose_ids(sel: dict, card_claims: list) -> dict:
+    """Render a selection (from ``select`` or ``select_by_rule``) as the lines of the card it names."""
     by_id = {c["id"]: c for c in card_claims}
-    sel = select(reply, card_claims)
     segs = []
     for cid in sel["selected"]:
         c = by_id[cid]
@@ -466,8 +543,11 @@ def compose(reply: str, card_claims: list) -> dict:
         segs.append({"text": "", "subject": None, "kind": None, "citations": [cid], "kept": False,
                      "problems": ["unknown_citation:" + cid]})
     for cid in sel["over_limit"]:
+        # Not "the card does not have it" -- the card *does*, the answer is capped at MAX_SELECTED rows. The
+        # second review found this mislabelled in the measurement report, where 12 rows the card held were
+        # counted as rows it lacked.
         segs.append({"text": "", "subject": None, "kind": None, "citations": [cid], "kept": False,
-                     "problems": [f"too_many_citations:{len(sel['selected']) + len(sel['over_limit'])}"]})
+                     "problems": [f"over_limit:{len(sel['selected']) + len(sel['over_limit'])}"]})
     kept = [s for s in segs if s["kept"]]
     if sel["status"] == "no_evidence":
         status = "no_evidence"
@@ -484,11 +564,20 @@ def compose(reply: str, card_claims: list) -> dict:
 
 # ---------------------------------------------------------------- run
 def explain(record: dict, *, question: str = DEFAULT_QUESTION, model: Optional[connector.LocalModel] = None,
-            question_text: Optional[str] = None, include_raw: bool = False, cfg: Optional[dict] = None) -> dict:
-    """Explain one evidence card with the local model. Never raises for a missing or broken model server.
+            question_text: Optional[str] = None, include_raw: bool = False, cfg: Optional[dict] = None,
+            force_model: bool = False) -> dict:
+    """Explain one evidence card. Never raises for a missing or broken model server.
+
+    Two arms, and ``source`` says which one answered:
+
+    * ``rule`` -- one of the interface's fixed questions (``RULE_KINDS``). The rows are picked from the card's
+      own structure, with no model and no network, so the answer is deterministic and instant. This is the
+      default for those three questions, because measurement showed the model losing two of them outright.
+    * ``model`` -- a free-text question (``question_text``), or a fixed question with ``force_model=True``,
+      which is how validation/ai_eval measures the model arm against the rule arm.
 
     ``status``: ``ok`` (at least one card line selected), ``refused`` (the model named no usable row),
-    ``no_evidence`` (the model said the card cannot answer), ``unavailable`` (no local model answered, which
+    ``no_evidence`` (the card has no row that answers), ``unavailable`` (no local model answered, which
     includes the layer being switched off) or ``unsupported`` (the card is from another tool).
 
     ``include_raw`` adds the model's untouched reply under ``raw_text``. The web API never asks for it: the
@@ -511,6 +600,12 @@ def explain(record: dict, *, question: str = DEFAULT_QUESTION, model: Optional[c
     if not conf.get("enabled", True):
         return {**unavailable, "status": "unavailable", "reason": "disabled",
                 "message": "the local AI layer is switched off in config/ai.json (enabled: false)"}
+    # The rule arm answers without the model server: it reads the card's structure, which is already in memory.
+    # It is still behind the off switch above, because the drawer is one feature and "enabled: false" turns that
+    # feature off -- the card itself stays readable through the evidence download, as the panel says.
+    if question_text is None and question in RULE_KINDS and not force_model:
+        answer = compose_ids(select_by_rule(card_claims, question), card_claims)
+        return {**base, **answer, "source": "rule", "model": None, "latency_s": 0.0}
     try:
         m = model or connector.LocalModel.from_config(cfg=conf)
         messages = build_prompt(record, question, question_text)
@@ -519,7 +614,7 @@ def explain(record: dict, *, question: str = DEFAULT_QUESTION, model: Optional[c
         return {**unavailable, "status": "unavailable", "reason": getattr(e, "reason", "not_configured"),
                 "message": str(e)}
     answer = compose(out["text"], card_claims)
-    result = {**base, **answer, "model": out["model"], "latency_s": out["latency_s"],
+    result = {**base, **answer, "source": "model", "model": out["model"], "latency_s": out["latency_s"],
               "finish_reason": out.get("finish_reason"), "usage": out.get("usage", {})}
     if include_raw:
         result["raw_text"] = out["text"]

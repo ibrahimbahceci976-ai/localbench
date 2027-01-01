@@ -29,8 +29,11 @@ yerde doğrulanmış gibi gösterilmez.
 İsteğe bağlı olarak **yerel** bir dil modeli (Ollama / llama-server, 3B Q4, ücretli API yok) kanıt kartının
 hangi satırlarının soruyu cevapladığını işaretler. Model **cümle yazmaz**: yalnız kanıt satırı kimliği seçer
 (`R1, V1…`), ekranda görünen satırları kod karttan birebir kopyalar. Bu yüzden uydurulmuş bir sayı, birim ya
-da yargı ekrana yapısal olarak çıkamaz; modelin yanılabileceği tek şey kartta olmayan bir kimlik göstermektir
-ve o kimlik gerekçesiyle birlikte düşürülür. Ölçülen sonuçlar:
+da yargı ekrana yapısal olarak çıkamaz. Geriye kalan yanılma payı **seçimdedir**: model soruyla ilgisiz ama
+gerçek bir satırı gösterebilir (ölçümde 4 vaka) ya da cevabı kartta dururken "KANIT YOK" diyebilir (1 vaka) —
+bu makinede serbest metin sorularında ölçülen sonuç **7 / 12**'dir. Arayüzdeki üç hazır soru bu yüzden modele
+hiç sorulmaz; satırları kartın yapısından kuralla seçilir (**6 / 6**, 0 s). Aynı üç soru modele sorulsaydı
+**2 / 6** idi ve geçen iki vaka prompt'un içindeki çözülmüş örneğin kendisiydi. Ölçülen sonuçlar:
 [`validation/ai_eval/REPORT.md`](validation/ai_eval/REPORT.md). Model kurulu değilse çekmece tahmin
 üretmez; neyin eksik olduğunu ve nasıl kurulacağını yazıp kapanır. Katman yalnız `127.0.0.1` konuşur,
 yönlendirme izlemez ve `-cloud` etiketli (makine dışında cevaplanan) model adlarını reddeder.
@@ -43,7 +46,7 @@ yönlendirme izlemez ve `-cloud` etiketli (makine dışında cevaplanan) model a
 | EMBOSS geçiş araçları | **5** (`pepstats`, `iep`, `pepinfo`, `needle`, `water`) |
 | Dondurulmuş beklenti (golden) | **844**, 13 dosyada |
 | EMBOSS karşılaştırma durumu | **23** |
-| Otomatik test | **1536** (`pytest --collect-only -q`, 1 Oca 2027) |
+| Otomatik test | **1548** (`tools/make_poster_pack.py`, 1 Oca 2027) |
 | Her işte bağımsız motorla karşılaştırılan araç | **13 / 15** |
 | Dış ağ çağrısı | **0** |
 
@@ -155,7 +158,7 @@ Paket üretimi, içine kişisel veri veya lisansı belirsiz veri tabanı sızmad
 ## Test
 
 ```powershell
-.venv\Scripts\python.exe -m pytest          # 1536 test, 4–7 dakika (makine yüküne göre)
+.venv\Scripts\python.exe -m pytest          # 1548 test, 4–7 dakika (makine yüküne göre)
 .venv\Scripts\python.exe -m pytest tests/test_native_primer.py -q
 ```
 
@@ -171,7 +174,7 @@ engeller.
 | `engine/localbench` | Motor: iş yöneticisi, araç kaydı, kanıt kartı, çapraz denetim, CLI |
 | `engine/localbench/native` | Kendi 15 aracımız (`base.py` araç sözleşmesini tanımlar) |
 | `applications/web` | Sunucu (yalnız stdlib) ve arayüz |
-| `tests` | 1536 pytest testi |
+| `tests` | 1548 pytest testi |
 | `references/golden` | Dondurulmuş beklentiler (altın çıktılar) |
 | `reports/poster` | Depodan ölçülen doğruluk tablosu ve kanıt zinciri |
 | `library/adr` | Mimari karar kayıtları (neden böyle yapıldı) |

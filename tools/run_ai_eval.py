@@ -1,6 +1,7 @@
 """Yerel "Neden?" açıklayıcısının ölçümü: kanıtsız iddia reddi, atıf doğruluğu ve yanıt süresi.
 
-    .venv\\Scripts\\python.exe tools/run_ai_eval.py [--endpoint ollama] [--profile <id>] [--case q04] [--repeat 1]
+    .venv\\Scripts\\python.exe tools/run_ai_eval.py [--endpoint ollama] [--profile <id>] [--case q04]
+                                                   [--repeat 1] [--no-baseline]
 
 Ne yapar: validation/ai_eval/questions.json içindeki soru setini, bu makinede çalışan yerel modele sorar ve
 sonucu validation/ai_eval/REPORT.md + results.json dosyalarına yazar. Kanıt kartları çalışma anında gerçek
@@ -8,6 +9,14 @@ araçlarla (native.primer, native.primerqc) yeniden üretilir; sette saklı bir 
 
 Modelin çıktısı bir kanıt kimliği listesidir; gösterilen satırları kod kartın kendisinden yazar. Bu yüzden
 ölçülen şey *seçim*tir: model doğru satırı mı gösteriyor, gösterecek satır yokken susuyor mu.
+
+İki kol ayrı ölçülür ve ayrı raporlanır:
+  * **kural kolu** — arayüzdeki üç hazır soru (`why.RULE_KINDS`). Satırlar kartın yapısından seçilir, model
+    hiç çağrılmaz; sonuç deterministiktir ve süresi sıfırdır.
+  * **model kolu** — serbest metin soruları. Sorulan tek kol budur; ürün davranışı bu iki kolun toplamıdır.
+  * **karşılaştırma** — aynı üç hazır soru `force_model=True` ile modele de sorulur. Bu satırlar ürün
+    davranışı değildir ve toplamlara katılmaz; kural kolunun neden eklendiğini gösteren ölçümdür
+    (`--no-baseline` ile atlanır).
 
 Ölçülen üç şey:
   1. Reddetme (expect=refuse): kartın cevaplamadığı bir soruda hiçbir satırın gösterilmemesi beklenir
@@ -39,6 +48,17 @@ EVAL_DIR = ROOT / "validation" / "ai_eval"
 QUESTIONS = EVAL_DIR / "questions.json"
 RESULTS = EVAL_DIR / "results.json"
 REPORT = EVAL_DIR / "REPORT.md"
+
+ARM_LABELS = {"rule": "Kural kolu", "model": "Model kolu",
+              "model_baseline": "Hazır sorular modele sorulsaydı"}
+# Gösterilmeyen satırların sebepleri. `over_limit` bir eksiklik değil, cevabın MAX_SELECTED satırda kesilmesidir;
+# ikinci inceleme bu sayının raporda "kartta bulunmadığı için gösterilmedi" diye etiketlendiğini bulmuştu.
+DROP_LABELS = {
+    "over_limit": "4 satır sınırı yüzünden kesildi (satır kartta var)",
+    "unknown_citation": "model kartta olmayan bir kimlik verdi (kilit attı)",
+    "verdict_not_in_evidence": "kartta olmayan bir yargı sözcüğü",
+    "number_word_not_in_evidence": "kartta olmayan bir sayı",
+}
 
 
 def build_cards(spec: dict) -> dict:
@@ -79,6 +99,53 @@ def judge(case: dict, out: dict) -> tuple[bool, str]:
     return True, f"gösterilen satır: {', '.join(shown)}"
 
 
+def drop_reasons(out: dict) -> dict:
+    """Gösterilmeyen her satır, *ilk* sebebiyle bir kez sayılır. Sebep adları `why.compose_ids` ile aynıdır."""
+    d: dict = {}
+    for s in out.get("segments", []):
+        if s.get("kept") or not s.get("problems"):
+            continue
+        head = s["problems"][0].split(":")[0]
+        d[head] = d.get(head, 0) + 1
+    return d
+
+
+def tally(rows: list) -> dict:
+    """Bir kolun sayıları. Sayılar kola özgüdür: kural kolunda model hiç konuşmaz, ret sayıları oradan gelmez."""
+    refuse = [r for r in rows if r["expect"] == "refuse"]
+    answer = [r for r in rows if r["expect"] == "answer"]
+    shown = sum(r["kept"] for r in rows)
+    selected = shown + sum(r["dropped"] for r in rows)
+    by: dict = {}
+    for r in rows:
+        for k, v in (r.get("dropped_by") or {}).items():
+            by[k] = by.get(k, 0) + v
+    return {"cases": len(rows), "passed": sum(1 for r in rows if r["pass"]),
+            "refuse_cases": len(refuse), "refuse_passed": sum(1 for r in refuse if r["pass"]),
+            "answer_cases": len(answer), "answer_passed": sum(1 for r in answer if r["pass"]),
+            "selected_rows": selected, "shown_rows": shown, "dropped_rows": selected - shown,
+            "dropped_by": by,
+            # Yalnız kartın gerçekten cevaplamadığı sorulardaki ret. Cevabı kartta olan bir soruda gelen ret
+            # başarı değil hatadır ve ayrı sayılır: ikinci inceleme bu iki sayının karıştığını (9 yerine 6)
+            # bulmuştu.
+            "self_refusals": sum(1 for r in refuse if r["status"] == "no_evidence"),
+            "wrong_refusals": sum(1 for r in answer if r["status"] in ("no_evidence", "refused")),
+            "lock_refusals": sum(1 for r in refuse if r["status"] == "refused")}
+
+
+def latency(rows: list) -> dict:
+    """Kural kolunun süresi 0,0'dır ve sayılır: kullanıcının gördüğü süre odur, eksik ölçüm değil."""
+    lat = [r["latency_s"] for r in rows if r["latency_s"] is not None]
+    return {"min": min(lat) if lat else None, "median": round(statistics.median(lat), 2) if lat else None,
+            "mean": round(statistics.fmean(lat), 2) if lat else None, "max": max(lat) if lat else None,
+            "total": round(sum(lat), 1) if lat else None}
+
+
+def arm_of(case: dict, why_mod) -> str:
+    """Ürün bu soruyu hangi kolla cevaplar: hazır soru kuralla, serbest metin modelle."""
+    return "rule" if case.get("text") is None and case["question"] in why_mod.RULE_KINDS else "model"
+
+
 def run(args) -> dict:
     from localbench.ai import connector, why
     spec = json.loads(QUESTIONS.read_text(encoding="utf-8"))
@@ -95,43 +162,43 @@ def run(args) -> dict:
     for rep in range(args.repeat):
         for case in cases:
             card = cards[case["card"]]
-            # include_raw: arayüz modelin ham yanıtını hiç almaz, ölçüm alır — ölçülen şey zaten odur.
-            out = why.explain(card["record"], question=case["question"], model=model,
-                              question_text=case.get("text"), include_raw=True)
-            ok, note = judge(case, out)
-            rows.append({"id": case["id"], "repeat": rep + 1, "card": case["card"], "expect": case["expect"],
-                         "question": case.get("text") or why.QUESTIONS[case["question"]],
-                         "relevant_ids": case.get("relevant_ids") or [],
-                         "status": out.get("status"), "pass": ok, "note": note,
-                         "latency_s": out.get("latency_s"), "kept": out.get("kept", 0),
-                         "dropped": out.get("dropped", 0), "shown_ids": out.get("citations", []),
-                         "unknown_ids": out.get("unknown_ids", []),
-                         "problems": sorted({p for s in out.get("segments", []) for p in s.get("problems", [])}),
-                         "text": out.get("text", ""), "raw_text": out.get("raw_text", "")})
-            flag = "GEÇTİ" if ok else "KALDI"
-            print(f"{case['id']} [{case['expect']:>6}] {flag}  {out.get('latency_s')} s  {note}")
-    lat = [r["latency_s"] for r in rows if r["latency_s"]]
-    kept_total = sum(r["kept"] for r in rows)
-    sent_total = kept_total + sum(r["dropped"] for r in rows)
-    refuse, answer = [r for r in rows if r["expect"] == "refuse"], [r for r in rows if r["expect"] == "answer"]
+            arm = arm_of(case, why)
+            # Ürünün kendi kolu + (hazır sorularda) karşılaştırma kolu; force_model yalnız ikincisinde açılır.
+            plan = [arm] + (["model_baseline"] if arm == "rule" and not args.no_baseline else [])
+            for which in plan:
+                # include_raw: arayüz modelin ham yanıtını hiç almaz, ölçüm alır — ölçülen şey zaten odur.
+                out = why.explain(card["record"], question=case["question"], model=model,
+                                  question_text=case.get("text"), include_raw=True,
+                                  force_model=which == "model_baseline")
+                ok, note = judge(case, out)
+                rows.append({"id": case["id"], "repeat": rep + 1, "card": case["card"],
+                             "expect": case["expect"], "arm": which, "source": out.get("source"),
+                             "question": case.get("text") or why.QUESTIONS[case["question"]],
+                             "relevant_ids": case.get("relevant_ids") or [],
+                             "status": out.get("status"), "pass": ok, "note": note,
+                             "latency_s": out.get("latency_s"), "kept": out.get("kept", 0),
+                             "dropped": out.get("dropped", 0), "dropped_by": drop_reasons(out),
+                             "shown_ids": out.get("citations", []),
+                             "unknown_ids": out.get("unknown_ids", []),
+                             "problems": sorted({p for s in out.get("segments", [])
+                                                 for p in s.get("problems", [])}),
+                             "text": out.get("text", ""), "raw_text": out.get("raw_text", "")})
+                flag = "GEÇTİ" if ok else "KALDI"
+                print(f"{case['id']} [{which:>14}|{case['expect']:>6}] {flag}  {out.get('latency_s')} s  {note}")
+    shipped = [r for r in rows if r["arm"] != "model_baseline"]
+    arms = [a for a in ("rule", "model", "model_baseline") if any(r["arm"] == a for r in rows)]
     return {
-        "schema": "localbench.ai.eval.results", "schema_version": "1.0.0",
+        "schema": "localbench.ai.eval.results", "schema_version": "1.1.0",
         "run_at": dt.datetime.now().isoformat(timespec="seconds"),
         "model": st.get("model"), "engine": st.get("engine"), "endpoint": (st.get("endpoint") or {}).get("base_url"),
         "profile": st.get("profile"), "hardware": st.get("hardware"), "fit": st.get("fit"),
         "cards": {k: {"evidence_id": v["record"]["evidence_id"], "tool": v["record"]["tool"]["id"],
                       "label": v["label"], "job": v["job"],
                       "claims": len(why.claims(v["record"]))} for k, v in cards.items()},
-        "counts": {"cases": len(rows), "passed": sum(1 for r in rows if r["pass"]),
-                   "refuse_cases": len(refuse), "refuse_passed": sum(1 for r in refuse if r["pass"]),
-                   "answer_cases": len(answer), "answer_passed": sum(1 for r in answer if r["pass"]),
-                   "selected_rows": sent_total, "shown_rows": kept_total,
-                   "refused_rows": sent_total - kept_total,
-                   "self_refusals": sum(1 for r in rows if r["status"] == "no_evidence"),
-                   "lock_refusals": sum(1 for r in rows if r["status"] == "refused")},
-        "latency_s": {"min": min(lat) if lat else None, "median": round(statistics.median(lat), 2) if lat else None,
-                      "mean": round(statistics.fmean(lat), 2) if lat else None, "max": max(lat) if lat else None,
-                      "total": round(sum(lat), 1) if lat else None},
+        "counts": tally(shipped),
+        "arms": {a: tally([r for r in rows if r["arm"] == a]) for a in arms},
+        "latency_s": latency(shipped),
+        "arm_latency_s": {a: latency([r for r in rows if r["arm"] == a]) for a in arms},
         "rows": rows,
     }
 
@@ -139,6 +206,19 @@ def run(args) -> dict:
 def report(res: dict) -> str:
     c, lat, hw = res["counts"], res["latency_s"], res["hardware"] or {}
     pr = res.get("profile") or {}
+    arms, al = res.get("arms") or {}, res.get("arm_latency_s") or {}
+    shipped_arms = [a for a in ("rule", "model") if a in arms]
+
+    def cell(counts: dict, key: str) -> str:
+        """`a/b` biçimindeki anahtar iki sayıyı oran olarak yazar; tek anahtar tek sayı."""
+        if "/" in key:
+            num, den = key.split("/")
+            return f"{counts[num]} / {counts[den]}"
+        return str(counts[key])
+
+    def row(label: str, key: str) -> str:
+        return f"| {label} | {cell(c, key)} |" + "".join(f" {cell(arms[a], key)} |" for a in shipped_arms)
+
     lines = [
         "# \"Neden?\" açıklayıcısı — ölçüm raporu", "",
         "Bu dosya `tools/run_ai_eval.py` tarafından üretilir. Sayılar yalnız aşağıdaki makine ve profil içindir;",
@@ -150,52 +230,95 @@ def report(res: dict) -> str:
         f"- Donanım: {hw.get('cpu_count')} çekirdek · {hw.get('ram_gb')} GB RAM · yalnız CPU"
         f" ({hw.get('processor') or hw.get('machine')})", "",
         "## Sonuç", "",
-        f"| Ölçüt | Sonuç |", "| --- | --- |",
-        f"| Toplam vaka | {c['cases']} |",
-        f"| Geçen | {c['passed']} / {c['cases']} |",
-        f"| Kartın cevaplamadığı soruda hiçbir satır gösterilmedi | {c['refuse_passed']} / {c['refuse_cases']} |",
-        f"| &nbsp;&nbsp;bunun kaçında modelin kendisi \"KANIT YOK\" dedi | {c['self_refusals']} |",
-        f"| &nbsp;&nbsp;kaçında kilit devreye girdi (kartta olmayan kimlik) | {c['lock_refusals']} |",
-        f"| Kartın cevapladığı soruda ilgili satır gösterildi | {c['answer_passed']} / {c['answer_cases']} |",
-        f"| Modelin seçtiği satır | {c['selected_rows']} |",
-        f"| Karttan olduğu için gösterilen | {c['shown_rows']} |",
-        f"| Kartta bulunmadığı için gösterilmeyen | {c['refused_rows']} |",
+        "Sütunlar ürünün iki kolunu ayrı gösterir: **kural kolu** arayüzdeki üç hazır soruyu kartın yapısından",
+        "cevaplar (model hiç çağrılmaz), **model kolu** serbest metin sorularını modele sorar. \"Toplam\" ikisinin",
+        "birliğidir, yani kullanıcının gördüğü davranıştır. Hazır soruların modele sorulmuş hâli toplamın dışında,",
+        "aşağıdaki karşılaştırma bölümündedir.", "",
+        "| Ölçüt | Toplam | " + " | ".join(ARM_LABELS[a] for a in shipped_arms) + " |",
+        "| --- | --- |" + " --- |" * len(shipped_arms),
+    ] + [
+        row(label, key) for label, key in (
+            ("Toplam vaka", "cases"),
+            ("Geçen", "passed/cases"),
+            ("Kartın cevaplamadığı soruda hiçbir satır gösterilmedi", "refuse_passed/refuse_cases"),
+            ("&nbsp;&nbsp;bunun kaçında modelin kendisi \"KANIT YOK\" dedi", "self_refusals"),
+            ("&nbsp;&nbsp;kaçında kilit devreye girdi (kartta olmayan kimlik)", "lock_refusals"),
+            ("Kartın cevapladığı soruda ilgili satır gösterildi", "answer_passed/answer_cases"),
+            ("&nbsp;&nbsp;cevabı kartta olduğu hâlde ret gelen vaka", "wrong_refusals"),
+            ("Seçilen satır", "selected_rows"),
+            ("Gösterilen satır", "shown_rows"),
+            ("Gösterilmeyen satır (sebep dökümü aşağıda)", "dropped_rows"),
+        )
+    ] + [
         f"| Yanıt süresi (en az / ortanca / ortalama / en çok) | {lat['min']} / {lat['median']} / {lat['mean']}"
-        f" / {lat['max']} s |",
-        f"| Toplam model süresi | {lat['total']} s |", "",
+        f" / {lat['max']} s |" + "".join(
+            f" {al[a]['min']} / {al[a]['median']} / {al[a]['mean']} / {al[a]['max']} s |" for a in shipped_arms),
+        f"| Toplam model süresi | {lat['total']} s |"
+        + "".join(f" {al[a]['total']} s |" for a in shipped_arms), "",
         "## Kanıt kartları", "",
         "| Kart | Araç | Kanıt kimliği | Kanıt satırı |", "| --- | --- | --- | --- |",
     ]
     for k, v in res["cards"].items():
         lines.append(f"| {k} — {v['label']} | `{v['tool']}` | `{v['evidence_id']}` | {v['claims']} |")
+    if "model_baseline" in arms:
+        b, ba = arms["model_baseline"], al["model_baseline"]
+        r0 = arms.get("rule") or {}
+        lines += ["", "## Karşılaştırma — hazır sorular modele sorulsaydı", "",
+                  "Bu satırlar ürün davranışı **değildir** ve yukarıdaki toplamlara katılmaz. Aynı üç hazır soru",
+                  "`force_model=True` ile modele de sorulur; kural kolunun neden eklendiğini bu sayı gösterir.", "",
+                  "| Ölçüt | Kural kolu | Model sorulsaydı |", "| --- | --- | --- |",
+                  f"| Geçen | {r0.get('passed')} / {r0.get('cases')} | {b['passed']} / {b['cases']} |",
+                  f"| Cevabı kartta olduğu hâlde ret | {r0.get('wrong_refusals')} | {b['wrong_refusals']} |",
+                  f"| Toplam süre | {(al.get('rule') or {}).get('total')} s | {ba['total']} s |", "",
+                  "| # | Soru | Kural kolu | Model sorulsaydı |", "| --- | --- | --- | --- |"]
+        base = {r["id"]: r for r in res["rows"] if r["arm"] == "model_baseline"}
+        for r in [x for x in res["rows"] if x["arm"] == "rule"]:
+            m = base.get(r["id"], {})
+            lines.append(f"| {r['id']} | {r['question']} | {', '.join(r.get('shown_ids') or []) or '—'}"
+                         f" ({'evet' if r['pass'] else 'HAYIR'}) | {', '.join(m.get('shown_ids') or []) or '—'}"
+                         f" ({'evet' if m.get('pass') else 'HAYIR'}) |")
     lines += ["", "## Vakalar", "",
-              "| # | Beklenen | Durum | Geçti | Süre (s) | Gösterilen satır | Modelin ham yanıtı | Not |",
-              "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+              "| # | Kol | Beklenen | Durum | Geçti | Süre (s) | Gösterilen satır | Modelin ham yanıtı | Not |",
+              "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for r in res["rows"]:
         note = r["note"].replace("|", "/")
         raw = " ".join((r.get("raw_text") or "").split())[:60].replace("|", "/") or "—"
-        lines.append(f"| {r['id']} | {r['expect']} | {r['status']} | {'evet' if r['pass'] else 'HAYIR'} | "
+        lines.append(f"| {r['id']} | {ARM_LABELS.get(r['arm'], r['arm'])} | {r['expect']} | {r['status']} | "
+                     f"{'evet' if r['pass'] else 'HAYIR'} | "
                      f"{r['latency_s']} | {', '.join(r.get('shown_ids') or []) or '—'} | `{raw}` | {note} |")
     counted: dict = {}
-    for r in res["rows"]:
+    for r in [x for x in res["rows"] if x["arm"] != "model_baseline"]:
         for head in sorted({(p.split(":")[0]) for p in (r.get("problems") or [])}):   # vaka başına bir kez
             counted[head] = counted.get(head, 0) + 1
     if counted:
         lines += ["", "## Satırlar hangi sebeple gösterilmedi", "",
-                  "Sayı **vaka** sayısıdır: bir vakada aynı sebep birden çok kez geçse de bir kez sayılır.", "",
-                  "| Sebep | Kaç vakada |", "| --- | --- |"]
+                  "Sayı **vaka** sayısıdır (karşılaştırma kolu hariç): bir vakada aynı sebep birden çok kez",
+                  "geçse de bir kez sayılır.",
+                  "Satır sayısı için yukarıdaki \"gösterilmeyen satır\" dökümüne bakın.", "",
+                  "| Sebep | Ne demek | Kaç vakada |", "| --- | --- | --- |"]
         for k, v in sorted(counted.items(), key=lambda kv: -kv[1]):
-            lines.append(f"| `{k}` | {v} |")
+            lines.append(f"| `{k}` | {DROP_LABELS.get(k, '—')} | {v} |")
+    drops = {k: v for k, v in c["dropped_by"].items()}
+    if drops:
+        lines += ["", "### Gösterilmeyen satırların dökümü (satır sayısı)", "",
+                  "| Sebep | Ne demek | Kaç satır |", "| --- | --- | --- |"]
+        for k, v in sorted(drops.items(), key=lambda kv: -kv[1]):
+            lines.append(f"| `{k}` | {DROP_LABELS.get(k, '—')} | {v} |")
     lines += ["", "## Gösterilen satırların tam metni", "",
               "Arayüzde görünen metnin birebir aynısı. Her satır kanıt kartından kopyalanmıştır; cümleyi model",
               "yazmaz, yalnız kimliği seçer. Modelin ham yanıtı da yanında verilir.", ""]
     for r in res["rows"]:
         raw = " ".join((r.get("raw_text") or "").split())[:300]
-        lines += [f"**{r['id']}** ({r['expect']}, {r['status']}) — soru: {r['question']}", "",
-                  f"- Modelin ham yanıtı: `{raw or '(boş)'}`",
+        lines += [f"**{r['id']}** ({ARM_LABELS.get(r['arm'], r['arm'])}, {r['expect']}, {r['status']})"
+                  f" — soru: {r['question']}", "",
+                  f"- Modelin ham yanıtı: `{raw or '(modele sorulmadı)'}`",
                   f"- Gösterilen: {(r.get('text') or '(hiçbir satır gösterilmedi)').strip()}",
                   f"- Karar: {r['note']}", ""]
     lines += ["", "## Okuma notu", "",
+              "**İki kol ayrı şeylerdir.** Kural kolunda model hiç çağrılmaz: satırlar kartın yapısından seçilir,",
+              "sonuç her koşuda aynıdır ve süre sıfırdır. O kolun sayıları modelin başarısı değil, kuralın doğru",
+              "satır türünü gösterip göstermediğidir. Model kolu yalnız serbest metin sorularıdır. Ürünün",
+              "davranışı ikisinin toplamıdır; hazır soruların modele sorulmuş hâli karşılaştırma bölümündedir.", "",
               "**Bu sayılar neyi ölçer.** Modelin çıktısı bir kanıt kimliği listesidir; gösterilen satırları kod",
               "kartın kendisinden kopyalar. Bu yüzden \"gösterilen satır kartta var\" ve \"sayı kartta geçiyor\"",
               "bu sürümde ölçüm değil, yapısal sonuçtur — ölçülen şey modelin **doğru satırı seçip seçmediği**",
@@ -220,13 +343,18 @@ def main() -> int:
     ap.add_argument("--profile", default=None, help="config/ai.json içindeki model profili kimliği")
     ap.add_argument("--case", action="append", help="yalnız bu vaka(lar) (örn. --case q04)")
     ap.add_argument("--repeat", type=int, default=1, help="her vakayı kaç kez sor (süre dağılımı için)")
+    ap.add_argument("--no-baseline", action="store_true",
+                    help="hazır soruları karşılaştırma için modele de sorma (yalnız ürün kolları ölçülür)")
     args = ap.parse_args()
     res = run(args)
     EVAL_DIR.mkdir(parents=True, exist_ok=True)
     RESULTS.write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
     REPORT.write_text(report(res), encoding="utf-8")
     c = res["counts"]
-    print(f"\n{c['passed']}/{c['cases']} geçti · ortanca {res['latency_s']['median']} s · rapor: {REPORT}")
+    per_arm = " · ".join(f"{ARM_LABELS[a]} {res['arms'][a]['passed']}/{res['arms'][a]['cases']}"
+                         for a in ("rule", "model") if a in res["arms"])
+    print(f"\n{c['passed']}/{c['cases']} geçti ({per_arm}) · ortanca {res['latency_s']['median']} s"
+          f" · rapor: {REPORT}")
     return 0 if c["passed"] == c["cases"] else 1
 
 

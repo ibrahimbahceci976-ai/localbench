@@ -1,6 +1,6 @@
 # Poster paketi
 
-Üretildi: 28.12.2026 · `tools/make_poster_pack.py`
+Üretildi: 01.01.2027 · `tools/make_poster_pack.py`
 
 Bu klasördeki her sayı depodan ölçülerek yazıldı. Poster değişecekse önce depo değişir, sonra bu betik yeniden çalıştırılır; dosyalar elle düzenlenmez.
 
@@ -17,7 +17,7 @@ Bu klasördeki her sayı depodan ölçülerek yazıldı. Poster değişecekse ö
 
 - **15** kendi aracımız, her biri bağımsız bir açık kaynak referansa karşı ölçülüyor
 - **844** dondurulmuş beklenti (13 dosyada)
-- **1378** otomatik test (araç dosyalarına bağlı olan: 692)
+- **1548** otomatik test (araç dosyalarına bağlı olan: 692)
 - **23** EMBOSS karşılaştırma durumu (5 araçta, resmî 6.6.0 ikililerinin kendi çıktısına karşı)
 - **0** dış ağ çağrısı: platform çevrimdışı çalışır, dizi hiçbir yere gönderilmez
 
