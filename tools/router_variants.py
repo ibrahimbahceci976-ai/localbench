@@ -2,15 +2,16 @@
 
 Neden var
 ---------
-Elle yazılan tohum seti araç başına 10 TR + 10 EN cümledir (428 kayıt). İnce ayar için hedeflenen boyut
-~1.000-1.500 kayıttır; aradaki farkı elle yazmak yerine tohumlardan **kurallı** olarak üretiyoruz. Burada
-rastgelelik yoktur: aynı tohum aynı varyantları verir, koşu tekrarlanabilir, üretilen cümle diff'te okunabilir.
+Elle yazılan tohum seti araç başına 10 TR + 10 EN cümledir (kapsam dışı katmanla birlikte 458 kayıt). İnce
+ayar için hedeflenen boyut ~1.000 kayıttır; aradaki farkı elle yazmak yerine tohumlardan **kurallı** olarak
+üretiyoruz. Burada rastgelelik yoktur: aynı tohum aynı varyantları verir, koşu tekrarlanabilir, üretilen
+cümle diff'te okunabilir.
 Model burada çalışmaz — ağ yok, dosya yok, yalnız standart kütüphane ve metin.
 
 Dört eksen (``validation/router/ORNEK-VERI.md`` içindeki yöntemin kodu)
 ---------------------------------------------------------------------
-1. ``ifade``     — uzun cümlenin ilk cümlesi (kısa biçim), soru ↔ emir kipi, nezaket eki/hitap
-                   (TR: "misin" → "misiniz", "Acaba …", "Lütfen …"; EN: "Can you" → "Could you", ", please?").
+1. ``ifade``     — soru ↔ emir kipi, nezaket eki/hitap (TR: "misin" → "misiniz", "Acaba …", "Lütfen …";
+                   EN: "Can you" → "Could you", ", please?"). Cümle **kırpılmaz**, gerekçesi ``_phrasing``'de.
 2. ``parametre`` — cümledeki değerin **kapalı listeden** değişmesi: enzim, konak, vektör, derişim, uzunluk,
                    sıcaklık. Yalnız aracı değiştirmeyen değerler; liste bu dosyada, elle bakılabilir.
 3. ``yazim``     — gerçek kullanıcı hataları: Türkçe karakter düşmesi (ı→i, ş→s, ğ→g, ç→c, ö→o, ü→u),
@@ -49,6 +50,9 @@ _FOLD = str.maketrans({"ı": "i", "İ": "I", "ş": "s", "Ş": "S", "ğ": "g", "�
                        "ç": "c", "Ç": "C", "ö": "o", "Ö": "O", "ü": "u", "Ü": "U", "â": "a", "î": "i"})
 
 _SENTENCE_SPLIT = re.compile(r"(?<=[.?!])\s+")
+# Her nokta cümle sonu değil: "E. coli", "vb.", "bkz." Bu ayrım olmadan "Bu geni E. coli için kodon optimize
+# et." iki cümle sayılıyor ve tek cümlelik eksenler (Acaba…/Lütfen…/…, please?) o tohumda hiç çalışmıyordu.
+_ABBREV_DOT = re.compile(r"(?:\b[A-ZÇĞİÖŞÜ]|\bvb|\bvs|\bbkz|\börn|\bno|\bcf|\bFig|\bet al)\.$")
 _TR_POLITE = {"mısın": "mısınız", "misin": "misiniz", "musun": "musunuz", "müsün": "müsünüz"}
 _TR_POLITE_RE = re.compile(r"\b(mısın|misin|musun|müsün)\b")
 _LONG_WORD = re.compile(r"[^\W\d_]{6,}")
@@ -88,8 +92,12 @@ def fold_key(text: str) -> str:
     Sızıntı kontrolünün ölçüsü budur. "Bu proteinin izoelektrik noktası kaç?" ile onun klavyesiz yazılmış
     hâli ("...noktasi kac") aynı anahtara düşer; böylece bir eğitim cümlesinin yazım varyantı geliştirme
     tarafındaki bir cümleyle çakışırsa yakalanır.
+
+    Sıra önemlidir: **önce** Türkçe küçültme, **sonra** katlama. Tersi yapılırsa büyük ``I`` en sonda ``ı``
+    olur ve bir daha katlanmaz; "Inserti…" ile "İnserti…" ayrı anahtara düşerdi (Denetçi'nin bulgusu,
+    2 Oca 2027: o sırayla 10 çift kaçıyordu, bugünkü sette gerçek sızıntı doğurmadan).
     """
-    t = " ".join(str(text).split()).translate(_FOLD).translate(_TR_LOWER).lower()
+    t = " ".join(str(text).split()).translate(_TR_LOWER).lower().translate(_FOLD).lower()
     t = "".join(c for c in unicodedata.normalize("NFKD", t) if not unicodedata.combining(c))
     return "".join(c for c in t if c.isalnum())
 
@@ -101,16 +109,32 @@ def _lower_first(text: str, lang: str) -> str:
     return head.lower() + text[1:]
 
 
+def split_sentences(text: str) -> list:
+    """Cümlelere böler; kısaltma noktası (``E. coli``, ``vb.``) cümle sonu sayılmaz."""
+    parcalar, bas = [], 0
+    for m in _SENTENCE_SPLIT.finditer(text):
+        kesit = text[bas:m.start()]
+        if _ABBREV_DOT.search(kesit):
+            continue
+        parcalar.append(kesit)
+        bas = m.end()
+    parcalar.append(text[bas:])
+    return [p for p in parcalar if p]
+
+
 def _single_sentence(text: str) -> bool:
-    return len(_SENTENCE_SPLIT.split(text)) == 1
+    return len(split_sentences(text)) == 1
 
 
 # ---------------------------------------------------------------- eksenler
 def _phrasing(s: str, lang: str) -> list:
+    """Aynı isteğin başka söylenişi. **Cümle kırpılmaz:** çok cümleli bir tohumu ilk cümlesine indirmek
+    etiketin dayanağını uçurabiliyordu — "İki dizi arasında kaç fark var? Uçtan uca karşılaştır." tohumunda
+    ``needle`` etiketini haklı çıkaran tek ipucu ikinci cümledeydi, kırpılmış hâli ``water``'a da uyuyordu
+    (Denetçi'nin bulgusu, 2 Oca 2027). Hangi yarının ipucu taşıdığı makine tarafından bilinemez, bu yüzden
+    kırpma ekseni kaldırıldı; karşılığında birkaç tohumun varyant bütçesi dolmuyor ve bu ``eksik`` listesinde
+    görünüyor."""
     out = []
-    parcalar = _SENTENCE_SPLIT.split(s)
-    if len(parcalar) > 1 and len(parcalar[0]) >= 15:
-        out.append(parcalar[0])                                   # uzun biçim -> kısa biçim
     tek = _single_sentence(s)
     if lang == "tr":
         if _TR_POLITE_RE.search(s):
@@ -278,8 +302,15 @@ def expand(records: list, *, problems, per_seed: int = 1, per_label: dict = None
 
 
 def _variant_record(seed: dict, cumle: str, axis: str, n: int) -> dict:
-    """Varyant kaydı: tohumun etiketi, dili ve bölmesi aynen; yalnız cümle, kimlik ve meta değişir."""
+    """Varyant kaydı: tohumun etiketi, dili ve bölmesi aynen; yalnız cümle, kimlik ve meta değişir.
+
+    İbrahim'in sınır vakası kararı (``meta.sinir`` ve gerekçesi ``meta.karar``) **devralınmaz**: o gerekçe
+    onun yazdığı cümleye aittir, makine ürettiği söylenişe değil. Devralındığında rapor kararları iki katı
+    sayıyordu (Denetçi'nin bulgusu, 2 Oca 2027). ``ikinci_aday`` kalır: belirsizlik cümlenin kendi özelliğidir.
+    """
     meta = dict(seed["meta"], kaynak="cesitleme", varyant=axis, tohum=seed["id"])
+    meta.pop("sinir", None)
+    meta.pop("karar", None)
     mesajlar = [dict(seed["messages"][0]), dict(seed["messages"][1], content=cumle)]
     return dict(seed, id=f"{seed['id']}v{n}", messages=mesajlar, meta=meta)
 

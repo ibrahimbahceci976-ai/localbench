@@ -88,6 +88,55 @@ def test_a_variant_that_would_hit_a_dev_sentence_is_dropped_rather_than_relabell
         assert RV.fold_key(variant["messages"][1]["content"]) != planted_key
 
 
+def test_the_leak_key_folds_turkish_capitals_before_it_strips_them():
+    """Sıra hatası: önce katlanıp sonra küçültülürse büyük ``I`` en sonda ``ı`` olur ve bir daha katlanmaz,
+    yani "Inserti…" ile "İnserti…" ayrı anahtara düşer ve sızıntı kontrolü o çifti göremez."""
+    assert RV.fold_key("Inserti plazmite sok.") == RV.fold_key("İnserti plazmite sok.") == "insertiplazmitesok"
+    assert RV.fold_key("Bu Iki diziyi hizala.") == RV.fold_key("Bu iki diziyi hizala.") == "buikidiziyihizala"
+    # Gerçek sette de tek bir büyük harf anahtarı bölmesin: katlanmış hâl her zaman aynı anahtarda kalmalı.
+    for r in RECORDS:
+        s = r["messages"][1]["content"]
+        assert RV.fold_key(s) == RV.fold_key(s.translate(RV._FOLD)) == RV.fold_key(s.upper())
+
+
+def test_variation_never_shortens_a_multi_sentence_seed_to_its_first_sentence():
+    """Kırpma etiketin dayanağını uçurabiliyor: "İki dizi arasında kaç fark var? Uçtan uca karşılaştır."
+    tohumunda ``needle``ı haklı çıkaran ipucu ikinci cümlede, ilk cümle tek başına ``water``a da uyuyor."""
+    produced = {RV.exact_key(v["messages"][1]["content"]) for v in VARIANTS}
+    coklu = [r for r in RECORDS if not RV._single_sentence(r["messages"][1]["content"])]
+    assert coklu, "çok cümleli tohum kalmadı; test dayanaksız kaldı"
+    for seed in coklu:
+        ilk = RV.split_sentences(seed["messages"][1]["content"])[0]
+        assert RV.exact_key(ilk) not in produced, ilk
+        for axis_sentences in RV.variants_for(seed["messages"][1]["content"], seed["lang"]).values():
+            assert all(not RV._single_sentence(v) for v in axis_sentences), ilk
+
+
+def test_a_variant_does_not_inherit_the_decision_ibrahim_wrote_for_the_seed():
+    """Gerekçe İbrahim'in cümlesine aittir, makinenin söylenişine değil: varyant ``meta.sinir``/``meta.karar``
+    taşırsa özet kararları birden çok sayar. ``ikinci_aday`` kalır, o cümlenin değil aracın bilgisi."""
+    sinirli = [r for r in RECORDS if r["meta"].get("sinir")]
+    assert sinirli, "sınır işaretli/vakalı tohum yok"
+    for variant in VARIANTS:
+        assert "sinir" not in variant["meta"] and "karar" not in variant["meta"], variant["id"]
+    # Sınır işaretli bir tohumun varyantı üretilebiliyor ve ikinci adayı koruyor (işaret etiket değiştirmez).
+    isaretli = [r for r in RECORDS if r["meta"].get("sinir") == "isaret" and r["split"] == "train"]
+    uretilen, _ = RV.expand(isaretli, problems=MRD.sentence_problems, per_seed=4)
+    assert uretilen, "sınır işaretli tohumdan hiç varyant çıkmadı"
+    for variant in uretilen:
+        assert variant["meta"]["ikinci_aday"] == isaretli[0]["meta"]["ikinci_aday"]
+        assert variant["target"] == isaretli[0]["target"]
+
+
+def test_the_summary_counts_each_decision_once_even_with_variation(capsys):
+    """Denetçi'nin bulgusu: rapor 8 kararı 16 gösteriyordu. Sayı veriden değil ``meta``dan geliyor."""
+    kararlar = len(SEEDS["sinir_vakalar"]) * len(MRD.LANGS)
+    assert MRD.main(["--check", "--cesitle"]) == 0
+    out = capsys.readouterr().out
+    satir = next(s for s in out.splitlines() if "sınır vakası" in s)
+    assert int(satir.split(":")[1].split()[0]) == kararlar == 8
+
+
 def test_every_generated_sentence_passes_the_checks_the_handwritten_ones_passed():
     seen = {RV.exact_key(r["messages"][1]["content"]) for r in RECORDS}
     for variant in VARIANTS:
@@ -114,6 +163,16 @@ def test_all_four_axes_actually_produce_sentences_on_the_real_seed_set():
     for axis, n in counts.items():
         assert n > 0, f"{axis} ekseni hiç varyant üretmedi"
     assert sum(counts.values()) == len(VARIANTS)
+
+
+def test_an_abbreviation_dot_is_not_read_as_the_end_of_a_sentence():
+    """"Bu geni E. coli için kodon optimize et." tek cümledir; iki sayılınca tek cümlelik eksenler susuyordu."""
+    assert RV.split_sentences("Bu geni E. coli için kodon optimize et.") == [
+        "Bu geni E. coli için kodon optimize et."]
+    assert RV.split_sentences("İki dizi arasında kaç fark var? Uçtan uca karşılaştır.") == [
+        "İki dizi arasında kaç fark var?", "Uçtan uca karşılaştır."]
+    assert "Lütfen bu geni E. coli için kodon optimize et." in RV.variants_for(
+        "Bu geni E. coli için kodon optimize et.", "tr")["ifade"]
 
 
 def test_the_axes_do_what_their_names_say():

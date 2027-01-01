@@ -65,6 +65,7 @@ Denetim (model ve ağ yok, ~1 sn):
 .venv\Scripts\python.exe tools/make_router_dataset.py --check
 .venv\Scripts\python.exe tools/make_router_dataset.py --ornek
 .venv\Scripts\python.exe -m pytest tests/test_router_dataset.py -q      # 21 test
+.venv\Scripts\python.exe -m pytest tests/test_router_variants.py -q     # 17 test (çeşitleme)
 ```
 
 ## Hedef boyut ve üretim yöntemi (İbrahim, 1 Oca 2027)
@@ -81,8 +82,8 @@ Denetim (model ve ağ yok, ~1 sn):
 **Çeşitleme yöntemi** (`route` ve `ARAÇ YOK`): tohum başına ~2–3 varyant, **deterministik** — sabit tohum, aynı
 girdi aynı çıktıyı verir, rastgelelik yok, koşu tekrarlanabilir. Dört eksen:
 
-1. **İfade:** soru ↔ emir kipi, nezaket eki, kısa ↔ uzun biçim (aynı isteğin günlük laboratuvar dilindeki
-   karşılıkları).
+1. **İfade:** soru ↔ emir kipi, nezaket eki/hitap (aynı isteğin günlük laboratuvar dilindeki karşılıkları).
+   **Cümle kırpılmaz** — gerekçesi aşağıda, "Denetçi'nin bulguları".
 2. **Parametre:** cümledeki değerin kapalı listeden değişmesi — enzim (EcoRI ↔ BamHI), konak (E. coli ↔ Pichia),
    derişim (50 mM ↔ 100 mM), eşik (300 baz ↔ 500 baz). Yalnız **araç etiketini değiştirmeyen** değerler.
 3. **Yazım hatası:** gerçek kullanıcı hataları — Türkçe karakter düşmesi (ı/i, ş/s, ğ/g, ç/c), tek harf
@@ -113,7 +114,7 @@ devreye girer. `rows` kayıtları gerçek kart (yani motor koşusu) gerektirdiğ
 | `ARAÇ YOK` | 50 | **146** | ~150 ✔ |
 | Eğitim / geliştirme | 416 / 42 | **880 / 42** | geliştirme sabit ✔ |
 
-Eksen dağılımı (464 varyant): ifade 219, yazım 213, kısaltma 20, parametre 12. Parametre ve kısaltma eksenleri
+Eksen dağılımı (464 varyant): ifade 211, yazım 221, kısaltma 20, parametre 12. Parametre ve kısaltma eksenleri
 ancak cümlede enzim/konak/derişim ya da kısaltma geçiyorsa aday üretebildiği için seyrek; bu yüzden üretici,
 aday üretebildiklerinde **bu iki ekseni öne alır** (yoksa bütçe 1 iken hiç giremezlerdi).
 
@@ -124,6 +125,29 @@ olarak üretilebilecek varyant sayısı sınırlı (bütçe 4'te 41 tohumda "var
 (stok/sipariş, cihaz rezervasyonu, istatistik/grafik, görüntü analizi, literatür özeti, protokol yazdırma,
 laboratuvar yönetimi) eklendi; 50 tohum × 2 varyant = **146 kayıt**, bütçe eksiksiz doluyor. Sayı
 `tests/test_router_variants.py` içinde 140 ≤ n ≤ 160 olarak sınanıyor ki iyileşince de bozulunca da görünsün.
+
+### Denetçi'nin bulguları ve düzeltmeleri (2 Oca 2027)
+
+Üretici incelemeye verildi; kritik kusur çıkmadı, üç bulgu düzeltildi (hepsi `tools/router_variants.py`):
+
+1. **Sızıntı anahtarı sandığı kadar geniş değildi.** `fold_key` önce Türkçe karakterleri katlayıp sonra
+   küçültüyordu; o sırada büyük `I` en sonda `ı` oluyor ve bir daha katlanmıyordu, yani "Inserti…" ile
+   "İnserti…" **ayrı** anahtara düşüyordu (bugünkü sette 10 çift; gerçek sızıntı doğmamıştı). Sıra ters
+   çevrildi: önce küçültme, sonra katlama. Test: `test_the_leak_key_folds_turkish_capitals_before_it_strips…`.
+2. **Bir cümlede etiketin dayanağı uçuyordu.** İfade ekseni çok cümleli tohumu ilk cümlesine kırpıyordu;
+   "İki dizi arasında kaç fark var? Uçtan uca karşılaştır." tohumunda `needle`ı haklı çıkaran tek ipucu ikinci
+   cümledeydi, kırpılmış hâli `water`a da uyuyordu. Hangi yarının ipucu taşıdığı makinece bilinemediği için
+   **kırpma kaldırıldı**; karşılığı birkaç tohumda dolmayan varyant bütçesi, o da raporlanıyor.
+   Test: `test_variation_never_shortens_a_multi_sentence_seed_to_its_first_sentence`.
+3. **Özet kararları iki katı sayıyordu** ("sınır vakası: 16", oysa 4 karar × 2 dil = 8): varyantlar tohumun
+   `meta.sinir`/`meta.karar` alanlarını devralıyordu. Gerekçe İbrahim'in cümlesine aittir, makinenin
+   söylenişine değil — varyantta bu iki alan düşürüldü, `meta.ikinci_aday` (aracın bilgisi) kaldı. Veri zaten
+   doğruydu, yalnız sayı şişikti. Test: `test_the_summary_counts_each_decision_once_even_with_variation`.
+
+İkinci bulgunun testi dördüncü bir kusuru açığa çıkardı: cümle bölücü **"E. coli"nin noktasını cümle sonu
+sayıyordu**, bu yüzden "Bu geni E. coli için kodon optimize et." iki cümle görünüyor ve tek cümlelik eksenler
+(Acaba…/Lütfen…) o tohumlarda hiç çalışmıyordu. Bölücü kısaltma farkındalı hâle getirildi (`split_sentences`);
+toplam kayıt değişmedi, eksenler arası dağılım değişti.
 
 **Varyant kaydı neye benzer:** tohumla aynı `target`/`lang`/`split`, kimliği tohumdan türer ve meta'sı
 nereden geldiğini söyler — `{"kaynak": "cesitleme", "varyant": "yazim", "tohum": "rt004"}`. Örnekler:
@@ -232,6 +256,6 @@ aldıktan ve makine boşaldıktan sonra aynı iş yöneticisi (`server.JOBS` + `
 ## Açık kalan (bu dalda bilerek yapılmadı)
 
 - `rows` görevinin kayıtları (gerçek kart gerektirir, makine boşalınca).
-- `README.md` ve poster paketindeki toplam test sayısı (1553) bu 33 yeni testi içermiyor; güncellemek tüm takımı
+- `README.md` ve poster paketindeki toplam test sayısı (1553) bu 38 yeni testi içermiyor; güncellemek tüm takımı
   koşturmayı gerektirdiği için makine boşaldığında yapılacak.
 - Ölçüm yok: bu dosyadaki hiçbir sayı bir model performansı değildir.
