@@ -1,0 +1,305 @@
+"""Yönlendirici (router) ince ayar veri setinin üreticisi — iskelet (Faz 3.5 hazırlığı).
+
+    .venv\\Scripts\\python.exe tools/make_router_dataset.py --check
+    .venv\\Scripts\\python.exe tools/make_router_dataset.py --ornek
+    .venv\\Scripts\\python.exe tools/make_router_dataset.py --out validation/router/router-veri.jsonl --taslak
+
+Ne işe yarar
+------------
+Projenin bugünkü model kullanımı tek yerde ve kanıt kilitlidir: bitmiş bir işin kanıt kartında hangi satırların
+soruyu cevapladığını seçmek (``engine/localbench/ai/why.py``). Bir sonraki adımın sorusu farklı: kullanıcı kendi
+cümlesini yazdığında **hangi aracın** çalıştırılacağına kim karar verecek? Bugün buna arayüzdeki paneli seçen
+insan karar veriyor. Küçük bir yerel modelin bunu öğrenebilmesi için iki görevlik bir veri seti gerekir:
+
+  1. ``route``  — serbest cümle  ->  araç kimliği (20 araçtan biri) ya da ``ARAÇ YOK``.
+  2. ``rows``   — kanıt kartı + soru  ->  kanıt satırı kimlikleri ("doğru satır seçme"; bugünkü ``why.py``
+     sözleşmesinin aynısı, çünkü ince ayarın ikinci amacı bu işi 3B modelden küçüğe indirebilmek).
+
+Bu dosya o setin üreticisidir; **veri değil, üreticidir**. Cümleler elle yazılır
+(``validation/router/tohum-cumleler.json``), bu betik onları denetler, eğitim biçimine çevirir ve
+eğitim/geliştirme olarak böler. Model burada çalışmaz: indirme yok, ölçüm yok, ağ yok, yalnız standart kütüphane.
+
+Neden cümlelerde dizi yok
+-------------------------
+Tohum cümlelerde DNA/protein dizisi geçmez ve ``sequence_like`` denetimi bunu zorunlu kılar. Sebebi üç katlı:
+(1) yönlendiricinin işi niyeti okumaktır, diziyi arayüz zaten taşır; (2) bir dizi bloğu cümlenin anlamını
+gölgeleyip modele "ACGT görürsem primer aracı" gibi bir kısayol öğretir; (3) eğitim verisine kullanıcı dizisi
+girerse veri setinin paylaşılabilirliği biter. Aynı sebeple kart satırları da dizinin kendisini taşımaz
+(``why.py``: kart girdiyi yalnız sha256 ve uzunlukla anar).
+
+Onay kapısı
+-----------
+``tohum-cumleler.json`` içindeki ``durum`` alanı "TASLAK" ile başladığı sürece bu betik dosya **yazmaz**;
+``--check`` ile denetler, ``--ornek`` ile biçimi gösterir. Taslağı bilerek üretmek için ``--taslak`` gerekir ve
+çıktının başına "TASLAK" damgası yazılır. İnce ayarın kendisi (veri üretimi değil) İbrahim'in kararıdır ve bu
+betiğin işi değildir; model indirme/ölçme de buraya girmez.
+
+Ne yapmaz
+---------
+``rows`` görevinin kayıtlarını bu sürüm üretmez: her kayıt gerçek bir kanıt kartı ister, kart da gerçek bir iş
+koşmakla çıkar (``tools/run_ai_eval.py`` bunu yapar). Biçimi ``ROWS_ORNEK`` içinde, gerçek bir karttan alınmış
+hâliyle durur; üretimi, set onaylandıktan sonra aynı iş yöneticisi üzerinden eklenecektir. Uydurma kart yazmak
+yerine açık bir hata vermek bilerek seçilmiş davranıştır.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "engine"))
+
+ROUTER_DIR = ROOT / "validation" / "router"
+SEEDS = ROUTER_DIR / "tohum-cumleler.json"
+DEFAULT_OUT = ROUTER_DIR / "router-veri.jsonl"
+
+NO_TOOL = "ARAÇ YOK"                 # why.NO_EVIDENCE ile aynı mantık: cevap yoksa cevap uydurulmaz
+MAX_SENTENCE_CHARS = 300             # why.MAX_QUESTION_CHARS ile aynı bütçe
+MIN_PER_LANG = 3                     # tohum setinin araç başına en az cümle sayısı (dil başına)
+LANGS = ("tr", "en")
+
+# Bir cümlede dizi parçası aramak için: 12+ karakterlik kesintisiz nükleotid bloğu. Eşik 12, çünkü "GC" ya da
+# "ATG" gibi sözcükleşmiş kısaltmalar cümlede geçebilir ve geçmelidir; 12 baz ise ancak yapıştırılmış dizidir.
+_SEQ_BLOCK = re.compile(r"\b[ACGTUacgtu]{12,}\b")
+
+
+def tool_ids() -> list:
+    """Yönlendiricinin seçebileceği araçlar: 5 EMBOSS + 15 yerel. Liste koddan gelir, elle yazılmaz."""
+    from localbench.native import registry
+    from localbench.registry.catalog import EMBOSS_TOOLS
+    return list(EMBOSS_TOOLS) + list(registry.ids())
+
+
+def system_prompt(ids: list) -> str:
+    """Modele giden kurallar. Araç listesi çalışma anında kayıt defterinden yazılır; kaymaz."""
+    liste = "\n".join(f"- {t}" for t in ids)
+    return ("Sen bir ARAÇ SEÇİCİSİSİN. Kullanıcının cümlesini okur, çalıştırılacak aracın kimliğini yazarsın.\n"
+            "Cümle kurmazsın, hesap yapmazsın, sonucu tahmin etmezsin.\n\n"
+            f"Araçlar:\n{liste}\n\n"
+            "Kurallar:\n"
+            "1. Yalnız tek bir araç kimliği yaz; açıklama, sayı ya da başlık yazma.\n"
+            "2. Kimliği yukarıdaki listeden birebir kopyala.\n"
+            f"3. Listede bu işi yapan araç yoksa sadece şunu yaz: {NO_TOOL}")
+
+
+def sequence_like(text: str) -> bool:
+    """Cümlede yapıştırılmış dizi var mı? (Tohum setinin 'dizi yok' kuralının zorlayıcısı.)"""
+    return bool(_SEQ_BLOCK.search(text or ""))
+
+
+def load_seeds(path: pathlib.Path = SEEDS) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+# ---------------------------------------------------------------- denetim
+def validate(seeds: dict, ids: list) -> dict:
+    """Setin kendi kurallarına uyup uymadığı. Sayı değil, sebep döner: rapor sebebi gösterir.
+
+    ``hatalar`` seti kullanılamaz yapar; ``uyarilar`` üretimi engellemez; ``karar_bekleyen`` sınır vakalardır
+    (İbrahim'in cevaplayacağı sorular) ve bunlar eğitim kaydına hiç çevrilmez.
+    """
+    hatalar, uyarilar = [], []
+    tools = seeds.get("tools") or {}
+    bilinen = set(ids)
+
+    for t in sorted(bilinen - set(tools)):
+        hatalar.append(f"araç sette yok: {t}")
+    for t in sorted(set(tools) - bilinen):
+        hatalar.append(f"sette olan araç kayıt defterinde yok: {t}")
+
+    gorulen: dict = {}
+    for tid, entry in sorted(tools.items()):
+        for lang in LANGS:
+            cumleler = entry.get(lang) or []
+            if len(cumleler) < MIN_PER_LANG:
+                uyarilar.append(f"{tid} [{lang}]: {len(cumleler)} cümle (hedef en az {MIN_PER_LANG})")
+            for s in cumleler:
+                _check_sentence(s, f"{tid} [{lang}]", hatalar, gorulen)
+
+    dis = seeds.get("kapsam_disi") or {}
+    for lang in LANGS:
+        for s in dis.get(lang) or []:
+            _check_sentence(s, f"kapsam_disi [{lang}]", hatalar, gorulen)
+    if not any(dis.get(lang) for lang in LANGS):
+        uyarilar.append("kapsam dışı (ARAÇ YOK) örneği yok: yönlendirici 'elimde yok' demeyi öğrenemez")
+
+    karar = []
+    for case in seeds.get("sinir_vakalar") or []:
+        karar.append({"cumle": case.get("cumle_tr") or case.get("cumle_en", ""),
+                      "aday": list(case.get("aday") or []), "soru": case.get("soru", "")})
+    return {"hatalar": hatalar, "uyarilar": uyarilar, "karar_bekleyen": karar}
+
+
+def _check_sentence(s: str, nerede: str, hatalar: list, gorulen: dict) -> None:
+    metin = " ".join(str(s).split())
+    if not metin:
+        hatalar.append(f"{nerede}: boş cümle")
+        return
+    if len(metin) > MAX_SENTENCE_CHARS:
+        hatalar.append(f"{nerede}: cümle {len(metin)} karakter (sınır {MAX_SENTENCE_CHARS})")
+    if sequence_like(metin):
+        hatalar.append(f"{nerede}: cümlede dizi bloğu var (tohum setinde dizi olmaz): {metin[:60]}…")
+    onceki = gorulen.get(metin.lower())
+    if onceki and onceki != nerede:
+        hatalar.append(f"{nerede}: aynı cümle {onceki} içinde de var")
+    gorulen.setdefault(metin.lower(), nerede)
+
+
+# ---------------------------------------------------------------- route görevi
+def route_records(seeds: dict, ids: list, dev_per_lang: int = 1) -> list:
+    """Tohum cümleleri ``route`` eğitim kaydına çevirir.
+
+    Bölme deterministiktir ve araç başına yapılır: her dilin **son** ``dev_per_lang`` cümlesi geliştirme
+    kümesine gider. Böylece her araç iki kümede de bulunur; rastgele bölme küçük sette bir aracı tamamen
+    geliştirme tarafına atıp eğitimden düşürebilirdi.
+    """
+    sp = system_prompt(ids)
+    out = []
+    for tid, entry in sorted((seeds.get("tools") or {}).items()):
+        for lang in LANGS:
+            cumleler = [" ".join(str(s).split()) for s in (entry.get(lang) or [])]
+            sinir = len(cumleler) - dev_per_lang if dev_per_lang else len(cumleler)
+            for i, s in enumerate(cumleler):
+                out.append(_record(sp, s, tid, lang, "train" if i < sinir else "dev",
+                                   {"girdiler": list(entry.get("girdiler") or []),
+                                    "karistirilabilir": list(entry.get("karistirilabilir") or [])}))
+    dis = seeds.get("kapsam_disi") or {}
+    for lang in LANGS:
+        cumleler = [" ".join(str(s).split()) for s in (dis.get(lang) or [])]
+        sinir = len(cumleler) - dev_per_lang if dev_per_lang else len(cumleler)
+        for i, s in enumerate(cumleler):
+            out.append(_record(sp, s, NO_TOOL, lang, "train" if i < sinir else "dev", {}))
+    for i, r in enumerate(out, 1):
+        r["id"] = f"rt{i:03d}"
+    return out
+
+
+def _record(sp: str, cumle: str, hedef: str, lang: str, split: str, meta: dict) -> dict:
+    meta = dict(meta, tool=hedef, kaynak="tohum-cumleler.json")
+    return {"task": "route", "id": "", "lang": lang, "split": split,
+            "messages": [{"role": "system", "content": sp}, {"role": "user", "content": cumle}],
+            "target": hedef, "meta": meta}
+
+
+# ---------------------------------------------------------------- rows görevi (biçim)
+# Gerçek bir karttan alınmıştır: native.primer, iki uyumlu primer (validation/ai_eval/questions.json
+# "clean_pair"), kart kimliği ev-91d3cda3d10f661c7206, 1 Oca 2027 koşusu. Satır metinleri kartın kendisinden
+# birebir kopyadır; hedef kimlikler kuralın seçtiği satırlardır (why.select_by_rule, "neden").
+ROWS_ORNEK = {
+    "task": "rows",
+    "id": "rw001",
+    "lang": "tr",
+    "split": "train",
+    "messages": [
+        {"role": "system", "content": "<engine/localbench/ai/why.py: SYSTEM_PROMPT>"},
+        {"role": "user", "content": "KANIT KARTI (kimlik ev-91d3cda3d10f661c7206)\n"
+                                    "Araç: native.primer — LocalBench native\n\n"
+                                    "[R1] tm_c = 54.32 °C — ornek_fwd (20 nt, forward)\n"
+                                    "[R2] gc_percent = 55.0 percent — ornek_fwd (20 nt, forward)\n"
+                                    "[R3] tm_c = 54.38 °C — ornek_rev (20 nt, reverse)\n"
+                                    "[R4] gc_percent = 55.0 percent — ornek_rev (20 nt, reverse)\n"
+                                    "[R5] pair_tm_diff_c = 0.07 °C — forward vs reverse primer Tm difference\n"
+                                    "[R6] pair_within_tm_diff = evet — limit 5.0 °C (advisory)\n"
+                                    "[P4] na_mm = 50.0\n"
+                                    "[L1] Tm is a two-state nearest-neighbour estimate for a perfect duplex …\n"
+                                    "[V1] doğrulama durumu = cross-checked; bu çalışmada 3 bağımsız kontrol "
+                                    "çalıştı, 3 tanesi uyumlu; ikinci uygulama: Biopython\n"
+                                    "\nSORU: Bu işte hangi değerler ölçüldü? Ölçülen değerleri veren satırları "
+                                    "seç.\nCEVAP:"},
+    ],
+    "target": "R1, R2, R3, R4, R5, R6",
+    "meta": {"card": "clean_pair", "tool": "native.primer", "question": "neden",
+             "beklenen_kimlikler": ["R1", "R2", "R3", "R4", "R5", "R6"],
+             "kaynak": "why.select_by_rule (kural kolu) — üretim anında gerçek karttan"},
+}
+
+
+def rows_records(*_args, **_kwargs) -> list:
+    """Henüz üretmez: her kayıt gerçek bir kanıt kartı, o da gerçek bir iş ister (bkz. modül başlığı)."""
+    raise NotImplementedError(
+        "rows görevi bu sürümde üretilmiyor: kayıtlar gerçek kanıt kartından çıkar (server.JOBS + "
+        "job_evidence, tools/run_ai_eval.py'deki yol). Biçim ROWS_ORNEK içinde; üretim, tohum seti "
+        "onaylandıktan sonra eklenecek. Uydurma kart yazılmaz.")
+
+
+# ---------------------------------------------------------------- yazma / rapor
+def write_jsonl(records: list, out: pathlib.Path, taslak: bool) -> None:
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("w", encoding="utf-8", newline="\n") as f:
+        if taslak:
+            f.write(json.dumps({"_damga": "TASLAK — tohum seti onaylanmadan üretildi (--taslak)"},
+                               ensure_ascii=False) + "\n")
+        for r in records:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+
+def summary(records: list, rapor: dict) -> str:
+    araclar = sorted({r["meta"]["tool"] for r in records})
+    satir = [f"kayıt: {len(records)}  araç/etiket: {len(araclar)}"]
+    for split in ("train", "dev"):
+        parca = [r for r in records if r["split"] == split]
+        diller = {lang: sum(1 for r in parca if r["lang"] == lang) for lang in LANGS}
+        satir.append(f"  {split}: {len(parca)} (" + ", ".join(f"{k}={v}" for k, v in diller.items()) + ")")
+    for k, baslik in (("hatalar", "HATA"), ("uyarilar", "uyarı")):
+        for m in rapor[k]:
+            satir.append(f"  {baslik}: {m}")
+    for c in rapor["karar_bekleyen"]:
+        satir.append(f"  karar bekliyor: {c['cumle']} -> {' | '.join(c['aday'])}")
+    return "\n".join(satir)
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(description="Yönlendirici ince ayar veri seti (iskelet)")
+    p.add_argument("--seeds", type=pathlib.Path, default=SEEDS)
+    p.add_argument("--out", type=pathlib.Path, default=DEFAULT_OUT)
+    p.add_argument("--task", choices=("route", "rows"), default="route")
+    p.add_argument("--dev-per-lang", type=int, default=1, help="her araçta dil başına geliştirme cümlesi")
+    p.add_argument("--check", action="store_true", help="yalnız denetle, dosya yazma")
+    p.add_argument("--ornek", action="store_true", help="iki görevin kayıt biçimini yazdır, dosya yazma")
+    p.add_argument("--taslak", action="store_true", help="tohum seti TASLAK iken de yaz (damga düşer)")
+    a = p.parse_args(argv)
+
+    ids = tool_ids()
+    if a.task == "rows" and not a.ornek:
+        print(rows_records.__doc__ or "", file=sys.stderr)
+        try:
+            rows_records()
+        except NotImplementedError as e:
+            print(f"rows: {e}", file=sys.stderr)
+        return 2
+
+    seeds = load_seeds(a.seeds)
+    rapor = validate(seeds, ids)
+    records = route_records(seeds, ids, dev_per_lang=a.dev_per_lang)
+
+    if a.ornek:
+        print(json.dumps(records[0], ensure_ascii=False, indent=1))
+        print(json.dumps(ROWS_ORNEK, ensure_ascii=False, indent=1))
+        return 0
+
+    print(summary(records, rapor))
+    if rapor["hatalar"]:
+        print("\nHatalı set: dosya yazılmadı.", file=sys.stderr)
+        return 2
+    if a.check:
+        return 0
+
+    taslak = str(seeds.get("durum", "")).strip().upper().startswith("TASLAK")
+    if taslak and not a.taslak:
+        print("\nTohum seti TASLAK: veri yazılmadı. Onaydan sonra 'durum' alanını güncelle ya da bilerek "
+              "üretmek için --taslak ver.", file=sys.stderr)
+        return 2
+    write_jsonl(records, a.out, taslak)
+    try:                                              # depo dışına yazmak da geçerli (test, geçici dizin)
+        nerede = a.out.resolve().relative_to(ROOT)
+    except ValueError:
+        nerede = a.out.resolve()
+    print(f"\nyazıldı: {nerede}" + (" (TASLAK damgalı)" if taslak else ""))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
