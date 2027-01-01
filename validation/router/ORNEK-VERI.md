@@ -35,16 +35,28 @@ küçüğüne indirip indiremeyeceğimizi ölçebilmek.
 **`native.primer`** yeni tasarımın sayısal özellikleri (Tm, GC, çift uyumu, tuz/magnezyum düzeltmesi),
 **`native.primerqc`** eldeki oligoların kusur taraması (hairpin, dimer, tek baz tekrarı, 3' kenedi).
 
-Sınır vakaları artık **eğitim kaydıdır** (`meta.sinir = true`), gerekçeleri kayıtla birlikte taşınır. Karar
+Sınır vakaları artık **eğitim kaydıdır** (`meta.sinir = "vaka"`), gerekçeleri kayıtla birlikte taşınır. Karar
 mekanizması yerinde duruyor: hedefi boş bırakılan yeni bir vaka eğitime hiç girmez, `--check` onu "karar
 bekliyor" diye listeler (`tests/test_router_dataset.py` bunu sınar).
+
+**Düzeltme (2 Oca 2027, Şef onayıyla):** sınır vakaları başta araçlarla aynı "her dilin son cümlesi geliştirme
+kümesine" kuralından geçiyordu. Sıra `accession → primerqc → needle → ligation` olduğu için **"İnserti plazmite
+sok → `native.ligation`" kararı iki dilde de geliştirme tarafına düşüyor, eğitimde hiç görünmüyordu** — yani
+karar ölçülüyor ama öğretilmiyordu. Sınır grubu artık **bölünmez**, dördü de eğitimdedir; ölçüm, çeşitleme
+üreticisi geldiğinde aynı vakanın **farklı söylenişiyle** yapılacak. Bir test bunu sabitliyor
+(`test_every_decision_ibrahim_gave_is_trained_on_not_only_measured`).
+
+Etiketi doğru olduğu hâlde başka bir araca kayabilen tohum cümleleri `sinir_isaretleri` ile işaretlenir
+(araç girdisinde `{"tr": {"<cümle>": "<ikinci aday>"}}`); kayıt `meta.sinir = "isaret"` taşır, **etiketi
+değişmez**. Bugün bir işaret var: `water` etiketli "Bu iki dizide ortak olan korunmuş parçayı bulabilir misin?"
+cümlesinde "korunmuş" sözcüğü modeli `native.conservation`'a çekebilir (aşağıda, İbrahim'in bakacağı maddeler).
 
 ## Setin bugünkü hâli
 
 `validation/router/tohum-cumleler.json` — 20 araç (5 EMBOSS + 15 yerel) × (10 TR + 10 EN) = **400** cümle,
 artı **20** kapsam dışı cümle (doğru cevabı `ARAÇ YOK`, bir araç kadar bütçe), artı **8** sınır kaydı
-(4 vaka × 2 dil). Toplam **428 kayıt: 384 eğitim / 44 geliştirme**, her dilde yarı yarıya (tr=192/22,
-en=192/22). Her araç iki kümede de var. Araç listesi kayıt defterinden okunur: yeni araç eklenip sete
+(4 vaka × 2 dil). Toplam **428 kayıt: 386 eğitim / 42 geliştirme**, her dilde yarı yarıya (tr=193/21,
+en=193/21). Her araç iki kümede de var. Araç listesi kayıt defterinden okunur: yeni araç eklenip sete
 yazılmazsa test düşer.
 
 Denetim (model ve ağ yok, ~1 sn):
@@ -52,7 +64,7 @@ Denetim (model ve ağ yok, ~1 sn):
 ```
 .venv\Scripts\python.exe tools/make_router_dataset.py --check
 .venv\Scripts\python.exe tools/make_router_dataset.py --ornek
-.venv\Scripts\python.exe -m pytest tests/test_router_dataset.py -q      # 19 test
+.venv\Scripts\python.exe -m pytest tests/test_router_dataset.py -q      # 21 test
 ```
 
 ## Hedef boyut ve üretim yöntemi (İbrahim, 1 Oca 2027)
@@ -82,13 +94,41 @@ girdi aynı çıktıyı verir, rastgelelik yok, koşu tekrarlanabilir. Dört eks
 araçta olamaz. Denetimi geçmeyen varyant **sete girmez** ve sessizce düzeltilmez. Varyantın etiketi tohumunun
 etiketidir; çeşitleme araç değiştirmez, yeni araç icat etmez.
 
-**Geliştirme kümesi çeşitlemeye hiç girmez.** Geliştirme cümleleri (bugün 44 kayıt) eğitim cümlelerinin varyantı
+**Geliştirme kümesi çeşitlemeye hiç girmez.** Geliştirme cümleleri (bugün 42 kayıt) eğitim cümlelerinin varyantı
 değil, **ayrı yazılmış cümlelerdir**; bir eğitim cümlesinin yazım varyantı geliştirme tarafında çıkarsa ölçülen
 şey genelleme değil ezber olur.
 
-**Bugünkü durum:** çeşitleme üreticisi **henüz yazılmadı** — bu dalda tohumlar, kararlar, denetim ve bu sayı
-hedefi var. `rows` kayıtları gerçek kart (yani motor koşusu) gerektirdiği için ölçüm penceresinden sonra
-üretilecek. Yani yukarıdaki "hedef" sütunu bir plandır, ölçüm ya da sonuç değildir.
+**Bugünkü durum:** çeşitleme üreticisi **yazıldı** — `tools/router_variants.py`, `--cesitle` bayrağıyla
+devreye girer. `rows` kayıtları gerçek kart (yani motor koşusu) gerektirdiği için ölçüm penceresinden sonra
+üretilecek; o satırdaki "hedef" hâlâ plandır, ölçüm ya da sonuç değildir.
+
+### Çeşitleme üreticisinin gerçek çıktısı (2 Oca 2027)
+
+`tools/make_router_dataset.py --check --cesitle` bugün şunu veriyor:
+
+| | Tohum | Varyantla | Hedef |
+|---|---|---|---|
+| Toplam `route` kaydı | 428 | **852** | ~800–1.000 ✔ |
+| Bunun Türkçesi | 214 | **429** (yarıdan çok) | en az yarısı ✔ |
+| `ARAÇ YOK` | 20 | **76** | ~150 ✘ (aşağıya bak) |
+| Eğitim / geliştirme | 386 / 42 | **810 / 42** | geliştirme sabit ✔ |
+
+Eksen dağılımı (424 varyant): ifade 193, yazım 199, kısaltma 20, parametre 12. Parametre ve kısaltma eksenleri
+ancak cümlede enzim/konak/derişim ya da kısaltma geçiyorsa aday üretebildiği için seyrek; bu yüzden üretici,
+aday üretebildiklerinde **bu iki ekseni öne alır** (yoksa bütçe 1 iken hiç giremezlerdi).
+
+**Dürüst eksik:** `ARAÇ YOK` katmanı 76'da kalıyor, hedeflenen ~150'nin yarısı. 20 el yazısı "bizde yok"
+cümlesinden dört eksenle bundan fazlası deterministik olarak çıkmıyor (tohum başına 4 istendi, çoğunda 3
+üretilebildi; kalanı `--check` çıktısında "varyant bütçesi dolmadı" diye listeleniyor). Kapatmanın yolu
+çeşitlemeyi zorlamak değil, **yeni el yazısı kapsam dışı cümle** yazmaktır — İbrahim'in onayına bağlı bir
+iş, uydurulmadı. Bu sayı `tests/test_router_variants.py` içinde olduğu gibi (70 ≤ n < 150) sınanıyor ki
+iyileşince de bozulunca da görünsün.
+
+**Varyant kaydı neye benzer:** tohumla aynı `target`/`lang`/`split`, kimliği tohumdan türer ve meta'sı
+nereden geldiğini söyler — `{"kaynak": "cesitleme", "varyant": "yazim", "tohum": "rt004"}`. Örnekler:
+`Acaba bu proteinin izoelektrik noktası kaç?` (ifade), `Izoelektrik odaklama jelinde hangi banda denk gelir?`
+(yazım), `Bu üç parçayı Golden Gate ile birleştirsem ürün ne olur?` (parametre, tohumda Gibson),
+`Mutasyondan sonra pI kaç birim kaydı?` (kısaltma).
 
 ## Örnek kayıt — `route`
 
@@ -110,7 +150,7 @@ Sınır vakası kaydı, ikinci adayıyla (aynı biçim, yalnız `meta` farklı):
  "messages": [{"role": "system", "content": "…"},
               {"role": "user", "content": "Primerlerimi bir kontrol et."}],
  "target": "native.primerqc",
- "meta": {"sinir": true, "ikinci_aday": "native.primer",
+ "meta": {"sinir": "vaka", "ikinci_aday": "native.primer",
           "karar": "İbrahim, 1 Oca 2027: 'kontrol et' eldeki oligoların kusur taramasıdır …",
           "tool": "native.primerqc", "kaynak": "tohum-cumleler.json"}}
 ```
@@ -165,6 +205,10 @@ aldıktan ve makine boşaldıktan sonra aynı iş yöneticisi (`server.JOBS` + `
   sınır vakasının ikinci adayı hedefin aynısı olamaz.
 - **Bölme deterministik:** her dilin son cümlesi geliştirme kümesine gider; rastgelelik yok, koşu tekrarlanır.
   Geliştirme cümleleri çeşitlemeye sokulmaz (ezber ölçülmesin diye; bkz. "Hedef boyut ve üretim yöntemi").
+- **Karar verilmiş her sınır vakası eğitimdedir.** Sınır grubu kuyruk kuralından geçmez; bir karar yalnız
+  geliştirme kümesinde kalırsa ölçülür ama öğretilmez. Test: `test_every_decision_ibrahim_gave_is_trained_on…`.
+- **Sınır işareti etiket değiştirmez:** `sinir_isaretleri` yalnız `meta.ikinci_aday` doldurur; işaretlenen cümle
+  sette gerçekten bulunmak zorundadır ve ikinci aday aracın kendisi olamaz (ikisi de denetleniyor).
 - Bu iş sırasında ağ, ücretli API, model indirme ve ölçüm yok; çalışan tek şey standart kütüphane.
 
 ## İbrahim'in bakması istenen yerler (son onay için)
@@ -176,12 +220,16 @@ aldıktan ve makine boşaldıktan sonra aynı iş yöneticisi (`server.JOBS` + `
    tez yazımı, kütle spektrometresi ham verisi vb.). Sık gelen başka bir "bizde yok" isteği varsa eklenmeli.
 3. **İkinci aday arayüzde nasıl görünecek?** Veri hazır (`meta.ikinci_aday`), ama arayüzün "şunu mu demek
    istediniz" davranışı henüz tasarlanmadı; bu ayrı bir iş.
+4. **`water`'daki "korunmuş" cümlesi** — "Bu iki dizide ortak olan korunmuş parçayı bulabilir misin?" etiketi
+   `water` (iki dizi → yerel hizalama), ama "korunmuş" sözcüğü `native.conservation`'ı çağrıştırıyor. Şimdilik
+   etiket korundu ve cümle sınır olarak işaretlendi. İki seçenek: böyle kalsın (modelin "iki dizi" ipucunu
+   öğrenmesi istenir) ya da cümle "ortak en uzun benzer parça" gibi sadeleştirilsin. **Senin kararın.**
 
 ## Açık kalan (bu dalda bilerek yapılmadı)
 
-- **Çeşitleme üreticisi** (~800–1.000 `route` + ~150 `ARAÇ YOK` kaydına çıkaran deterministik adım): yöntemi
-  yukarıda yazılı, kodu yazılmadı.
+- **`ARAÇ YOK` katmanı 76/~150**: çeşitleme üreticisi yazıldı (`tools/router_variants.py`), ama bu katmanı
+  hedefe taşımak için **yeni el yazısı kapsam dışı cümle** gerekiyor; uydurulmadı, İbrahim'in onayına bağlı.
 - `rows` görevinin kayıtları (gerçek kart gerektirir, makine boşalınca).
-- `README.md` ve poster paketindeki toplam test sayısı (1553) bu 19 yeni testi içermiyor; güncellemek tüm takımı
+- `README.md` ve poster paketindeki toplam test sayısı (1553) bu 33 yeni testi içermiyor; güncellemek tüm takımı
   koşturmayı gerektirdiği için makine boşaldığında yapılacak.
 - Ölçüm yok: bu dosyadaki hiçbir sayı bir model performansı değildir.

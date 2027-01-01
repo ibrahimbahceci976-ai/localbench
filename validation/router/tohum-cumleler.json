@@ -160,7 +160,12 @@
         "Locate this peptide fragment inside the protein by local alignment.",
         "Extract the common region of the two sequences and ignore the rest."
       ],
-      "karistirilabilir": ["needle"]
+      "karistirilabilir": ["needle"],
+      "sinir_isaretleri": {
+        "tr": {
+          "Bu iki dizide ortak olan korunmuş parçayı bulabilir misin?": "native.conservation"
+        }
+      }
     },
     "native.accession": {
       "etiket": "Erişim numarası kayıt masası",

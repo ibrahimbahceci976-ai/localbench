@@ -1,6 +1,7 @@
 """Yönlendirici (router) ince ayar veri setinin üreticisi — iskelet (Faz 3.5 hazırlığı).
 
     .venv\\Scripts\\python.exe tools/make_router_dataset.py --check
+    .venv\\Scripts\\python.exe tools/make_router_dataset.py --check --cesitle
     .venv\\Scripts\\python.exe tools/make_router_dataset.py --ornek
     .venv\\Scripts\\python.exe tools/make_router_dataset.py --out validation/router/router-veri.jsonl --taslak
 
@@ -22,19 +23,31 @@ eğitim/geliştirme olarak böler. Model burada çalışmaz: indirme yok, ölç�
 Sınır vakaları ve ikinci aday
 -----------------------------
 Belirsiz istekler (``sinir_vakalar``) ilk sürümde eğitim dışında, "karar bekliyor" listesinde duruyordu.
-1 Oca 2027'de İbrahim hepsine bir hedef verdi; artık eğitim kaydına çevriliyorlar (``meta.sinir = true``).
+1 Oca 2027'de İbrahim hepsine bir hedef verdi; artık eğitim kaydına çevriliyorlar (``meta.sinir = "vaka"``).
 Hedef her kayıtta **tek** araç kimliğidir — ``target`` biçimi değişmedi. Gerçekten belirsiz isteklerde ikinci
 araç ``meta.ikinci_aday`` alanında taşınır: model onu öğrenmez, arayüz kullanıcıya sorabilir. Hedefi boş
 bırakılmış yeni bir vaka eklenirse üretici onu eğitime katmaz, ``karar_bekleyen`` içinde raporlar; yani
 "henüz karar verilmedi" hâli kaybolmadı, yalnız bugünkü vakaların hepsi karar almış durumda.
 
+Sınır vakası grubu **bölünmez**: dördü de eğitim tarafındadır. Sebebi bir denetimde çıktı — grup da araçlar gibi
+"son cümle geliştirmeye" kuralından geçtiğinde "İnserti plazmite sok -> native.ligation" kararı iki dilde de
+geliştirme kümesine düşüyor, yani ölçülüyor ama öğretilmiyordu (2 Oca 2027, Şef onayıyla düzeltildi). Ölçüm,
+çeşitleme üreticisi geldiğinde aynı vakanın **farklı söylenişiyle** yapılacak.
+
+Etiketi doğru olduğu hâlde başka bir araca kayabilen tohum cümleleri ``sinir_isaretleri`` ile işaretlenir
+(araç girdisinde ``{"tr": {"<cümle>": "<ikinci aday>"}}``). Böyle bir kayıt ``meta.sinir = "isaret"`` taşır;
+etiketi değişmez, yalnız belirsizliği veride görünür kalır. Örnek: ``water`` etiketli "Bu iki dizide ortak olan
+korunmuş parçayı bulabilir misin?" cümlesinde "korunmuş" sözcüğü ``native.conservation``'a kayabilir.
+
 Tohum sayısı ile hedef boyut
 ----------------------------
 Araç başına 10 TR + 10 EN yalnız **elle yazılan tohum** sayısıdır; bu betik bugün 428 kayıt üretiyor. Setin hedef
 boyutu ~1.000-1.500 kayıttır (``route`` ~800-1.000, ``ARAÇ YOK`` ~150, ``rows`` ~200-300) ve aradaki fark
-tohumlardan **deterministik çeşitlemeyle** kapatılacaktır: ifade, parametre, yazım hatası ve kısaltma eksenleri,
-sabit tohumla, her varyant aynı ``validate()`` denetiminden geçerek (yöntem ``validation/router/ORNEK-VERI.md``).
-Çeşitleme üreticisi **henüz yazılmadı**. İki kural şimdiden bağlayıcıdır: varyant tohumunun etiketini taşır
+tohumlardan **deterministik çeşitlemeyle** kapatılır: ifade, parametre, yazım hatası ve kısaltma eksenleri,
+sabit tohumla, her varyant aynı denetimden (``sentence_problems``) geçerek. Üretici ``tools/router_variants.py``
+içindedir ve ``--cesitle`` ile devreye girer; bu bayrak olmadan set yalnız el yazısı tohumlardan oluşur (428).
+``--cesitle`` ile bugün **852 kayıt** çıkar (424 varyant; ifade 193, yazım 199, kısaltma 20, parametre 12).
+İki kural bağlayıcıdır ve ``tests/test_router_variants.py`` ile korunur: varyant tohumunun etiketini taşır
 (çeşitleme araç değiştirmez) ve **geliştirme kümesi çeşitlemeye girmez** — eğitim cümlesinin yazım varyantı
 geliştirme tarafında çıkarsa ölçülen şey genelleme değil ezber olur.
 
@@ -70,6 +83,9 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "engine"))
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))   # kardeş modül: router_variants
+
+import router_variants  # noqa: E402  (yol yukarıda kuruluyor)
 
 ROUTER_DIR = ROOT / "validation" / "router"
 SEEDS = ROUTER_DIR / "tohum-cumleler.json"
@@ -138,6 +154,22 @@ def validate(seeds: dict, ids: list) -> dict:
             for s in cumleler:
                 _check_sentence(s, f"{tid} [{lang}]", hatalar, gorulen)
 
+    for tid, entry in sorted(tools.items()):
+        for lang, esleme in (entry.get("sinir_isaretleri") or {}).items():
+            if lang not in LANGS:
+                hatalar.append(f"{tid}: sınır işareti tanınmayan dilde: {lang}")
+                continue
+            mevcut = {" ".join(str(s).split()) for s in (entry.get(lang) or [])}
+            for cumle, ikinci in (esleme or {}).items():
+                metin = " ".join(str(cumle).split())
+                ikinci = str(ikinci or "").strip()
+                if metin not in mevcut:
+                    hatalar.append(f"{tid} [{lang}]: işaretli cümle sette yok: {metin[:50]}…")
+                if ikinci not in bilinen and ikinci != NO_TOOL:
+                    hatalar.append(f"{tid} [{lang}]: işaretin ikinci adayı tanınmıyor: {ikinci}")
+                if ikinci == tid:
+                    hatalar.append(f"{tid} [{lang}]: işaretin ikinci adayı aracın kendisi")
+
     dis = seeds.get("kapsam_disi") or {}
     for lang in LANGS:
         for s in dis.get(lang) or []:
@@ -168,15 +200,30 @@ def validate(seeds: dict, ids: list) -> dict:
     return {"hatalar": hatalar, "uyarilar": uyarilar, "karar_bekleyen": karar}
 
 
-def _check_sentence(s: str, nerede: str, hatalar: list, gorulen: dict) -> None:
+def sentence_problems(s: str) -> list:
+    """Tek bir cümlenin kendi başına denetimi: boş mu, uzun mu, dizi taşıyor mu.
+
+    Bağlam gerektiren denetim (aynı cümle iki yerde mi) burada değil ``_check_sentence`` içindedir. Bu ayrım
+    çeşitleme için gerekli: üretilen varyant da el yazısı cümleyle **aynı** kurallardan geçsin diye
+    ``router_variants.expand`` bu işlevi alır; kural iki yere kopyalanmaz.
+    """
     metin = " ".join(str(s).split())
     if not metin:
-        hatalar.append(f"{nerede}: boş cümle")
-        return
+        return ["boş cümle"]
+    sorunlar = []
     if len(metin) > MAX_SENTENCE_CHARS:
-        hatalar.append(f"{nerede}: cümle {len(metin)} karakter (sınır {MAX_SENTENCE_CHARS})")
+        sorunlar.append(f"cümle {len(metin)} karakter (sınır {MAX_SENTENCE_CHARS})")
     if sequence_like(metin):
-        hatalar.append(f"{nerede}: cümlede dizi bloğu var (tohum setinde dizi olmaz): {metin[:60]}…")
+        sorunlar.append(f"cümlede dizi bloğu var (tohum setinde dizi olmaz): {metin[:60]}…")
+    return sorunlar
+
+
+def _check_sentence(s: str, nerede: str, hatalar: list, gorulen: dict) -> None:
+    metin = " ".join(str(s).split())
+    for sorun in sentence_problems(metin):
+        hatalar.append(f"{nerede}: {sorun}")
+    if not metin:
+        return
     onceki = gorulen.get(metin.lower())
     if onceki and onceki != nerede:
         hatalar.append(f"{nerede}: aynı cümle {onceki} içinde de var")
@@ -189,19 +236,24 @@ def route_records(seeds: dict, ids: list, dev_per_lang: int = 1) -> list:
 
     Bölme deterministiktir ve araç başına yapılır: her dilin **son** ``dev_per_lang`` cümlesi geliştirme
     kümesine gider. Böylece her araç iki kümede de bulunur; rastgele bölme küçük sette bir aracı tamamen
-    geliştirme tarafına atıp eğitimden düşürebilirdi. Kapsam dışı cümleler ve karar almış sınır vakaları
-    kendi grupları olarak aynı kuyruk kuralından geçer.
+    geliştirme tarafına atıp eğitimden düşürebilirdi. Kapsam dışı cümleler kendi grubu olarak aynı kuyruk
+    kuralından geçer; **sınır vakaları geçmez**, onların tamamı eğitim tarafındadır (aşağıda gerekçesi).
     """
     sp = system_prompt(ids)
     out = []
     for tid, entry in sorted((seeds.get("tools") or {}).items()):
+        isaretler = entry.get("sinir_isaretleri") or {}
         for lang in LANGS:
+            isaret = {" ".join(str(k).split()): str(v or "").strip()
+                      for k, v in (isaretler.get(lang) or {}).items()}
             cumleler = [" ".join(str(s).split()) for s in (entry.get(lang) or [])]
             sinir = len(cumleler) - dev_per_lang if dev_per_lang else len(cumleler)
             for i, s in enumerate(cumleler):
-                out.append(_record(sp, s, tid, lang, "train" if i < sinir else "dev",
-                                   {"girdiler": list(entry.get("girdiler") or []),
-                                    "karistirilabilir": list(entry.get("karistirilabilir") or [])}))
+                meta = {"girdiler": list(entry.get("girdiler") or []),
+                        "karistirilabilir": list(entry.get("karistirilabilir") or [])}
+                if s in isaret:                      # etiketi doğru ama başka araca kayabilen cümle
+                    meta.update(sinir="isaret", ikinci_aday=isaret[s])
+                out.append(_record(sp, s, tid, lang, "train" if i < sinir else "dev", meta))
     dis = seeds.get("kapsam_disi") or {}
     for lang in LANGS:
         cumleler = [" ".join(str(s).split()) for s in (dis.get(lang) or [])]
@@ -210,17 +262,17 @@ def route_records(seeds: dict, ids: list, dev_per_lang: int = 1) -> list:
             out.append(_record(sp, s, NO_TOOL, lang, "train" if i < sinir else "dev", {}))
 
     # Karar almış sınır vakaları. Hedefi boş olanlar bilerek atlanır: validate() onları "karar bekliyor"
-    # diye raporlar ve böyle bir vaka eğitim verisine hiç girmez.
+    # diye raporlar ve böyle bir vaka eğitim verisine hiç girmez. Bu grup **bölünmez**: İbrahim'in verdiği her
+    # karar eğitim tarafında en az bir kez görünmek zorunda (aksi hâlde karar ölçülür ama öğretilmez). Ölçüm,
+    # çeşitleme üreticisi geldiğinde aynı vakanın farklı söylenişiyle yapılacak.
     kararlilar = [c for c in (seeds.get("sinir_vakalar") or []) if str(c.get("hedef") or "").strip()]
     for lang in LANGS:
-        sinir = len(kararlilar) - dev_per_lang if dev_per_lang else len(kararlilar)
-        for i, case in enumerate(kararlilar):
+        for case in kararlilar:
             cumle = " ".join(str(case.get(f"cumle_{lang}", "")).split())
             if not cumle:
                 continue
-            out.append(_record(sp, cumle, str(case["hedef"]).strip(), lang,
-                               "train" if i < sinir else "dev",
-                               {"sinir": True, "ikinci_aday": str(case.get("ikinci_aday") or "").strip(),
+            out.append(_record(sp, cumle, str(case["hedef"]).strip(), lang, "train",
+                               {"sinir": "vaka", "ikinci_aday": str(case.get("ikinci_aday") or "").strip(),
                                 "karar": str(case.get("karar") or "").strip()}))
     for i, r in enumerate(out, 1):
         r["id"] = f"rt{i:03d}"
@@ -286,25 +338,35 @@ def write_jsonl(records: list, out: pathlib.Path, taslak: bool) -> None:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
 
-def summary(records: list, rapor: dict) -> str:
+def summary(records: list, rapor: dict, eksik: list = None) -> str:
     araclar = sorted({r["meta"]["tool"] for r in records})
     satir = [f"kayıt: {len(records)}  araç/etiket: {len(araclar)}"]
+    varyant = [r for r in records if r["meta"].get("kaynak") == "cesitleme"]
+    if varyant:
+        sayim = router_variants.axis_counts(varyant)
+        satir.append(f"  tohum: {len(records) - len(varyant)}  varyant: {len(varyant)} ("
+                     + ", ".join(f"{k}={v}" for k, v in sayim.items()) + ")")
     for split in ("train", "dev"):
         parca = [r for r in records if r["split"] == split]
         diller = {lang: sum(1 for r in parca if r["lang"] == lang) for lang in LANGS}
         satir.append(f"  {split}: {len(parca)} (" + ", ".join(f"{k}={v}" for k, v in diller.items()) + ")")
-    sinir = [r for r in records if r["meta"].get("sinir")]
-    if sinir:
-        satir.append(f"  sınır vakası (karar alınmış, eğitimde): {len(sinir)}")
+    for tur, baslik in (("vaka", "sınır vakası (karar alınmış, tamamı eğitimde)"),
+                        ("isaret", "sınır işaretli tohum cümlesi (etiket doğru, kayma riski notlu)")):
+        sinir = [r for r in records if r["meta"].get("sinir") == tur]
+        if not sinir:
+            continue
+        satir.append(f"  {baslik}: {len(sinir)}")
         for r in sinir:
             ikinci = r["meta"].get("ikinci_aday") or "-"
-            satir.append(f"    {r['lang']}: {r['messages'][1]['content']} -> {r['target']}"
+            satir.append(f"    {r['lang']}/{r['split']}: {r['messages'][1]['content']} -> {r['target']}"
                          f" (ikinci aday: {ikinci})")
     for k, baslik in (("hatalar", "HATA"), ("uyarilar", "uyarı")):
         for m in rapor[k]:
             satir.append(f"  {baslik}: {m}")
     for c in rapor["karar_bekleyen"]:
         satir.append(f"  karar bekliyor: {c['cumle']} -> {' | '.join(c['aday'])}")
+    for e in eksik or []:                 # bütçesi dolmayan tohumlar: saklanmaz, sayılır ve ilki gösterilir
+        satir.append(f"  varyant bütçesi dolmadı: {e}")
     return "\n".join(satir)
 
 
@@ -314,6 +376,11 @@ def main(argv=None) -> int:
     p.add_argument("--out", type=pathlib.Path, default=DEFAULT_OUT)
     p.add_argument("--task", choices=("route", "rows"), default="route")
     p.add_argument("--dev-per-lang", type=int, default=1, help="her araçta dil başına geliştirme cümlesi")
+    p.add_argument("--cesitle", action="store_true",
+                   help="tohumlardan deterministik varyant üret (yalnız eğitim kümesi)")
+    p.add_argument("--varyant", type=int, default=1, help="tohum başına varyant sayısı (--cesitle ile)")
+    p.add_argument("--varyant-arac-yok", type=int, default=4,
+                   help="'ARAÇ YOK' tohumu başına varyant: tohumu az (20), daha çok varyant ister")
     p.add_argument("--check", action="store_true", help="yalnız denetle, dosya yazma")
     p.add_argument("--ornek", action="store_true", help="iki görevin kayıt biçimini yazdır, dosya yazma")
     p.add_argument("--taslak", action="store_true", help="tohum seti TASLAK iken de yaz (damga düşer)")
@@ -331,6 +398,15 @@ def main(argv=None) -> int:
     seeds = load_seeds(a.seeds)
     rapor = validate(seeds, ids)
     records = route_records(seeds, ids, dev_per_lang=a.dev_per_lang)
+
+    eksik = []
+    if a.cesitle:
+        varyantlar, eksik = router_variants.expand(
+            records, problems=sentence_problems, per_seed=a.varyant,
+            per_label={NO_TOOL: a.varyant_arac_yok})
+        records = records + varyantlar                # varyant kimliği tohumunkinden türer: rt007v1
+        if len(eksik) > 5:                            # liste uzarsa ilk beşi göster, kalanını say
+            eksik = eksik[:5] + [f"… ve {len(eksik) - 5} tohum daha"]
 
     if a.ornek:
         print(json.dumps(records[0], ensure_ascii=False, indent=1))

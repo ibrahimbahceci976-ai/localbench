@@ -8,7 +8,9 @@ written once, approved, and then a model is fitted to it. These tests guard the 
   * a tool ends up in only one half of the split, so it is either untrained or unmeasured;
   * the generator writes a dataset while the seed set is still marked a draft, i.e. before İbrahim approved it;
   * a borderline request is trained on without anybody deciding what it should route to, or the decisions
-    İbrahim made on 1 Jan 2027 quietly drift away from the seed set.
+    İbrahim made on 1 Jan 2027 quietly drift away from the seed set;
+  * a decision ends up only in the dev half, i.e. it is measured but never taught (this actually happened on
+    2 Jan 2027: the borderline group went through the same tail-split as the tools).
 
 No model, no network and no job run here; the generator is pure text work over one JSON file.
 """
@@ -125,10 +127,9 @@ def test_every_tool_appears_in_both_halves_of_the_split():
 def test_the_split_is_deterministic_and_the_dev_half_is_the_tail_of_each_language():
     assert RECORDS == MRD.route_records(SEEDS, IDS)
     primer_tr = [r for r in RECORDS
-                 if r["meta"]["tool"] == "native.primer" and r["lang"] == "tr" and not r["meta"].get("sinir")]
+                 if r["meta"]["tool"] == "native.primer" and r["lang"] == "tr"
+                 and r["meta"].get("sinir") != "vaka"]
     assert [r["split"] for r in primer_tr] == ["train"] * (len(primer_tr) - 1) + ["dev"]
-    borderline_tr = [r for r in RECORDS if r["meta"].get("sinir") and r["lang"] == "tr"]
-    assert [r["split"] for r in borderline_tr] == ["train"] * (len(borderline_tr) - 1) + ["dev"]
 
 
 def test_the_prompt_names_every_tool_and_the_exact_refusal_string():
@@ -145,7 +146,7 @@ def test_every_borderline_case_is_decided_and_carries_its_reason_into_the_data()
     cases = SEEDS["sinir_vakalar"]
     assert len(cases) >= 4
     assert MRD.validate(SEEDS, IDS)["karar_bekleyen"] == []
-    trained = {r["messages"][1]["content"]: r for r in RECORDS if r["meta"].get("sinir")}
+    trained = {r["messages"][1]["content"]: r for r in RECORDS if r["meta"].get("sinir") == "vaka"}
     assert len(trained) == len(MRD.LANGS) * len(cases)
     for case in cases:
         assert case["hedef"] in IDS
@@ -154,6 +155,36 @@ def test_every_borderline_case_is_decided_and_carries_its_reason_into_the_data()
             record = trained[case[f"cumle_{lang}"]]
             assert record["target"] == case["hedef"]
             assert record["meta"]["ikinci_aday"] == case["ikinci_aday"] != record["target"]
+
+
+def test_every_decision_ibrahim_gave_is_trained_on_not_only_measured():
+    """2 Oca 2027: sınır grubu da kuyruk kuralından geçince 'İnserti plazmite sok' iki dilde de geliştirme
+    kümesine düşüyor, yani karar ölçülüyor ama öğretilmiyordu. Grup artık bölünmez."""
+    for case in SEEDS["sinir_vakalar"]:
+        for lang in MRD.LANGS:
+            splits = {r["split"] for r in RECORDS
+                      if r["messages"][1]["content"] == case[f"cumle_{lang}"]
+                      and r["meta"].get("sinir") == "vaka"}
+            assert splits == {"train"}, f"{case[f'cumle_{lang}']}: {splits}"
+
+
+def test_a_seed_sentence_can_be_flagged_as_borderline_without_changing_its_label():
+    """`water` etiketli 'korunmuş' cümlesi gibi: etiket kalır, kayma riski `meta.ikinci_aday` ile görünür."""
+    flagged = [r for r in RECORDS if r["meta"].get("sinir") == "isaret"]
+    assert flagged, "sınır işareti olan tohum cümlesi yok"
+    for record in flagged:
+        tool_id = record["meta"]["tool"]
+        ikinci = record["meta"]["ikinci_aday"]
+        assert record["target"] == tool_id                      # işaret etiketi değiştirmez
+        assert ikinci in IDS and ikinci != tool_id
+        assert record["messages"][1]["content"] in [
+            " ".join(s.split()) for s in SEEDS["tools"][tool_id][record["lang"]]]
+    seeds = json.loads(json.dumps(SEEDS))
+    seeds["tools"]["water"]["sinir_isaretleri"]["tr"]["Böyle bir cümle sette yok."] = "needle"
+    seeds["tools"]["needle"]["sinir_isaretleri"] = {"tr": {SEEDS["tools"]["needle"]["tr"][0]: "needle"}}
+    problems = MRD.validate(seeds, IDS)["hatalar"]
+    assert any("işaretli cümle sette yok" in p for p in problems)
+    assert any("ikinci adayı aracın kendisi" in p for p in problems)
 
 
 def test_the_decisions_in_the_seed_set_are_the_ones_ibrahim_gave():
