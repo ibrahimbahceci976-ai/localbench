@@ -1,97 +1,97 @@
-# LocalBench | Bağımsız ürün ve kullanılabilirlik incelemesi
+# LocalBench | Independent product and usability review
 
-6 Aralık 2026 · Yerel uygulama · Windows / Edge, Playwright · 1366 × 768 ve 390 × 740
+6 December 2026 · Local application · Windows / Edge, Playwright · 1366 × 768 and 390 × 740
 
-**İlk öncelik, her sonucun hangi girdiye ait olduğunu görünür tutmak.** Ekranın solunda yeni bir dimer, sağında önceki heliksin sonucu aynı anda durabiliyor. Sunumda bir öğrenci yanlış örneği açıklayabilir. Araştırmacı eski çıktıyı yeni çalışmasının adıyla kaydedebilir. Bu risk, görsel yenilemeden önce ele alınmalı.
+**The first priority is keeping it visible which input each result belongs to.** A new dimer can sit on the left of the screen while the previous helix's result is still on the right. In a presentation a student could end up explaining the wrong example. A researcher could save an old output under the name of their new run. This risk should be addressed before any visual refresh.
 
-![Dimer seçildi, sağda önceki heliksin 30 çiftlik sonucu ve dışa aktarma seçenekleri kaldı](ux/swap.png)
+![The dimer is selected, while the previous helix's 30-pair result and its export options are still on the right](ux/swap.png)
 
-## Testin kapsamı
+## Scope of the test
 
-Yerel sunucuyu çalıştırdım. Temiz tarayıcı oturumlarında örneklere tıkladım, dosya seçiciyi kullandım, fareyle seçim yaptım, hesap çalıştırdım, görünüm değiştirdim ve sayfayı yeniledim. Aşağıdaki bağlantılar gerçek ekran kayıtlarına gider. Puanlar görev tamamlama, anlaşılabilirlik, hata önleme ve bağlamın korunmasına ilişkin uzman yargısıdır. 5 ciddi sürtünme, 7 yardımsız tamamlanabilir görev, 9 güçlü hata önleme anlamına gelir.
+I ran the local server. In clean browser sessions I clicked the examples, used the file picker, made selections with the mouse, ran calculations, changed views and reloaded the page. The links below point to real screen recordings. The scores are expert judgement on task completion, comprehensibility, error prevention and context preservation. 5 means serious friction, 7 means the task can be completed without help, 9 means strong error prevention.
 
-Üç bakış açısı aynı incelemeye dayanıyor. Katılımcı çalışması, hesapların bağımsız sayısal doğrulaması, gerçek telefon testi, eşzamanlı yük ve uzun süreli bellek ölçümü yapılmadı. İndirme içeriği, tüm biçimler, proje geri yükleme, kanvas bağlantı düzenleme ve çift yapı görünümünün doğruluğu açık test alanları.
+The three perspectives are based on the same review. No participant study, no independent numerical validation of the calculations, no test on a real phone, no concurrent load and no long-running memory measurement were carried out. Download contents, all formats, project restore, canvas link editing and the correctness of the dual-structure view are open test areas.
 
-## Üç kişinin aynı masada aradığı şey
+## What three people at the same desk are looking for
 
-|Bakış|Puan|Görev ve karar|
+|Perspective|Score|Task and decision|
 |---|---:|---|
-|İlk kez kullanan biyoloji öğrencisi|7/10|Ubikuitini açıp Profil ile sayılara ulaşmak kolay. Sonraki engel 7.01 ile net yükün nasıl okunacağı ve hangi rengin hesap sonucu olduğu. Lejantın sabit renk uyarısını koruyun.|
-|Deneyimli araştırmacı|6/10|Komut paleti, klavye ipuçları ve dışa aktarma seçenekleri verimli. Girdi değiştiğinde bir önceki işin durumunu yorumlamak için geçmişe başvurmak gerekiyor.|
-|Bitirme projesi jürisi|8/10|Canlı çalışan örnekler, sürüm, sınırlamalar ve yapay veri etiketleri güçlü. En açıklayıcı savunma testi, tamamlanan çalışmadan sonra girdiyi değiştirip kanıtın hangi çalışmaya ait olduğunu göstermektir.|
+|Biology student using it for the first time|7/10|Opening ubiquitin and getting to the numbers with Profile is easy. The next obstacle is how to read the net charge along with 7.01 and which colour is the calculated result. Keep the legend's fixed-colour warning.|
+|Experienced researcher|6/10|The command palette, keyboard hints and export options are efficient. When the input changes, you have to consult the history to interpret the state of the previous job.|
+|Final-year project jury|8/10|The live working examples, the version, the limitations and the synthetic-data labels are strong. The most revealing defence test is to change the input after a completed run and show which run the evidence belongs to.|
 
-## Alan puanları
+## Area scores
 
-|Alan|/10|Gözlem|
+|Area|/10|Observation|
 |---|---:|---|
-|İlk izlenim ve kimlik|7|[Başlangıç](ux/home.png) doğrudan veriyle başlıyor. Küçük marka işareti ve ince çerçeveler çalışma alanına az karakter veriyor.|
-|Araç keşfi|7|[Ctrl+K](ux/commands.png) dosya ve proje eylemlerini topluyor. Yapı araçları ayrı bir giriş istiyor.|
-|Dosya yükleme|8|[Önizleme](ux/pdb.png) kaynak, tür, zincir ve belirsizliği açıkça veriyor. Görüntüleme ve kayıt seçimi farklı hedefler.|
-|Analiz akışı|6|[Profil](ux/profile.png) tek tık. RMSD formunda çalıştırma eylemi ilk ekranın altında.|
-|Molecular Workbench|8|[Tezgâh](ux/bench.png) belgeyi, hedefi ve denetçiyi bir arada tutuyor. İlk sonuç çok dar.|
-|Research Canvas|6|[Sabitleme](ux/pinned.png) belgeyi sürümüyle getiriyor. Kanvasın açılması satırları yeniden kırıyor ve denetçiyi gizliyor.|
-|Rehberli|7|Seçim öğretimi başarılı. [Yapı formu](ux/structure.png) ilk adımda teknik ayrıntı yüklüyor.|
-|Uzman|7|[Kısayollar](ux/expert.png) ve [ileri ayarlar](ux/advanced.png) erişilebilir. Etkin ayarların sonuçla ilişkisini okumak zor.|
-|Dizi etkileşimi|8|[1–16 seçimi](ux/select.png) hedefi ve uzunluğu güncelledi. Dar ekranda eylem adları kayboluyor.|
-|3B protein|7|[Mol*](ux/model.png) yüklendi, [fareyle döndü](ux/rotate.png). Tek heliks geniş beyaz alanda küçük kaldı.|
-|Yerel RMSD|6|[İlk ve son değer](ux/fit.png), birim ve çift sayısı birlikte. Yeni girdiyle eski sonuç karışabiliyor.|
-|Süperpozisyon sunumu|6|Dönüşüm, atom çiftleri ve eleme geçmişi erişilebilir. Üst üste gösterme, indirme düğmeleri arasına karışmış.|
-|AMAS|8|[Hizalama ve skor](ux/conservation.png) aynı sütunlarda okunuyor. Küçük tıklama hedefleri ve boş sütun işareti dikkat gerektiriyor.|
-|Sonuçlar ve kanıt|6|İş kimliği ve kontrol durumu var. Özet satırında girdinin okunabilir adı eksik.|
-|Bilimsel açıklamalar|7|Sınırlar ve varsayımlar görünür. Türkçe açıklamalarla İngilizce yöntem ve iç dosya yolları aynı ağırlıkta.|
-|Gezinme|6|Kanvas hem üst sekme hem panel anahtarı gibi davranıyor.|
-|Hiyerarşi ve yoğunluk|6|Profil grafiğinin etiketleri çok küçükken kartın sağında geniş boş alan kalıyor.|
-|Performans|8|100 bin karakterlik tek kayıtta açılış ve komut paleti çalıştı. Tek koşu.|
-|Dar ekran|4|[390 px](ux/narrow.png) genişliğinde Denetçi yazısının sağ tarafı kesiliyor ve araç şeridi simgelere düşüyor.|
-|Genel kullanılabilirlik|7|İlk sonuca ulaşmak kolay. İkinci girdiye geçiş ve sonuç sahipliği daha zayıf.|
+|First impression and identity|7|[Home](ux/home.png) starts directly with data. The small brand mark and thin borders give the workspace little character.|
+|Tool discovery|7|[Ctrl+K](ux/commands.png) gathers the file and project actions. The structure tools want a separate entry point.|
+|File upload|8|The [preview](ux/pdb.png) states the source, type, chain and ambiguity clearly. Viewing and record selection are different targets.|
+|Analysis flow|6|[Profile](ux/profile.png) is one click. In the RMSD form the run action is below the first screen.|
+|Molecular Workbench|8|The [bench](ux/bench.png) keeps the document, the target and the inspector together. The first result is too narrow.|
+|Research Canvas|6|[Pinning](ux/pinned.png) brings the document along with its version. Opening the canvas re-wraps the rows and hides the inspector.|
+|Guided|7|The selection teaching works. The [structure form](ux/structure.png) loads technical detail in the first step.|
+|Expert|7|[Shortcuts](ux/expert.png) and [advanced settings](ux/advanced.png) are reachable. It is hard to read how the active settings relate to the result.|
+|Sequence interaction|8|[Selecting 1–16](ux/select.png) updated the target and the length. On a narrow screen the action names disappear.|
+|3D protein|7|[Mol*](ux/model.png) loaded and [rotated with the mouse](ux/rotate.png). A single helix stayed small in a wide white area.|
+|Native RMSD|6|The [initial and final value](ux/fit.png) come together with the unit and the pair count. An old result can be confused with a new input.|
+|Superposition presentation|6|The transformation, atom pairs and rejection history are reachable. The overlay action is mixed in among the download buttons.|
+|AMAS|8|The [alignment and score](ux/conservation.png) read off the same columns. The small click targets and the empty-column marker need attention.|
+|Results and evidence|6|The job id and the check status are there. The readable name of the input is missing from the summary line.|
+|Scientific explanations|7|Limits and assumptions are visible. Turkish explanations carry the same weight as English method text and internal file paths.|
+|Navigation|6|Canvas behaves both as a top tab and as a panel toggle.|
+|Hierarchy and density|6|The labels of the profile chart are very small while a wide empty area is left to the right of the card.|
+|Performance|8|With a single 100 000-character record, opening and the command palette worked. A single run.|
+|Narrow screen|4|At [390 px](ux/narrow.png) width the right-hand side of the Inspector text is cut off and the tool strip degrades to icons.|
+|Overall usability|7|Getting to the first result is easy. Moving to a second input and result ownership are weaker.|
 
-## Zorlama günlüğü
+## Stress log
 
-|Deneme|Tarayıcıda gördüğüm|
+|Attempt|What I saw in the browser|
 |---|---|
-|[0 bayt](ux/empty.png) ve [bozuk FASTA](ux/invalid.png)|Boş dosya bildirildi. Başlığı bad, içeriği 123!? olan kayıtta !? işaretlendi, uzunluk 2 göründü. İkisinde de 0 kayıt seçildi. Sayıların nasıl işlendiği belirsiz.|
-|[100.000 nt önizleme](ux/long.png) → [tezgâh](ux/large.png) → Ctrl+K|ACGT tekrarından oluşan tek kayıt doğru uzunlukla açıldı. Aç komutundan ekran görüntüsünün yazılmasına 832 ms geçti. Buna 400 ms sabit bekleme dahil. Bu süre uygulamanın saf çizim süresi değildir.|
-|Ubikuitin → sürükle → Esc → sabitle|1–16 ve 16 aa göründü. Esc sonrası hedef tüm dizi oldu. Sabitlenen kart 76 aa ve v1 gösterdi. Kanvas açılınca 51 ikinci satıra geçti.|
-|Profil → belgeyi sabitle → üst Kanvas düğmesi → yenile|[Panel kapandı](ux/board.png), ekleme bildirimi kısa süre kaldı. Yenilemeden sonra belge ve [profil sonucu](ux/narrow.png) görüldü.|
-|Sentetik PDB → önizleme → Mol* → sürükle|0 kayıt seçiliyken görüntüleme çalıştı. 896 × 594 çizim alanında heliks döndü. Kaynak ve güven açıklaması yerinde kaldı.|
-|Heliks → Çalıştır → dimer → Uzman|30/30 çift ve 1.647294 Å görüldü. Yeniden çalıştırmadan dimer yükleyince aynı değer kaldı. Uzman modunda dimer girdileri korundu. Bu gözlem hesap hatası kanıtlamıyor.|
-|RMSD bekleme durumu|[Erken karede](ux/rmsd.png) sağ taraf boştu. Tekrarda 1,5 saniye bekleme sonunda sayfa üstteydi ve sonuç görünüyordu. Kalıcı kaydırma hatası tekrarlanmadı.|
-|AMAS → sentetik 5 × 16 → Çalıştır|15/16 sütun puanlandı, ortalama 8.5333, üç özdeş sütun gösterildi. Kartta “yalnızca referans motor” yazdı. RMSD kartında “bağımsız kontrol: uyumlu” görüldü.|
+|[0 bytes](ux/empty.png) and [malformed FASTA](ux/invalid.png)|The empty file was reported. In a record titled bad with the content 123!?, the !? was flagged and the length showed as 2. In both cases 0 records were selected. How the numbers are handled is unclear.|
+|[100,000 nt preview](ux/long.png) → [bench](ux/large.png) → Ctrl+K|The single record made of an ACGT repeat opened with the correct length. 832 ms passed between the open command and the screenshot being written. That includes a fixed 400 ms wait. This figure is not the application's pure render time.|
+|Ubiquitin → drag → Esc → pin|1–16 and 16 aa appeared. After Esc the target became the whole sequence. The pinned card showed 76 aa and v1. When the canvas opened, 51 moved to the second row.|
+|Profile → pin document → top Canvas button → reload|The [panel closed](ux/board.png) and the added notification stayed briefly. After the reload the document and the [profile result](ux/narrow.png) were there.|
+|Synthetic PDB → preview → Mol* → drag|Viewing worked with 0 records selected. The helix rotated in an 896 × 594 render area. The source and confidence note stayed in place.|
+|Helix → Run → dimer → Expert|30/30 pairs and 1.647294 Å appeared. Loading the dimer without re-running left the same value. In Expert mode the dimer inputs were preserved. This observation does not prove a calculation error.|
+|RMSD waiting state|In an [early frame](ux/rmsd.png) the right-hand side was empty. On a repeat, after a 1.5 second wait the page was at the top and the result was visible. The persistent scroll bug did not reproduce.|
+|AMAS → synthetic 5 × 16 → Run|15/16 columns were scored, the mean was 8.5333 and three identical columns were shown. The card said "reference engine only". The RMSD card said "independent check: agrees".|
 
-## En önemli 10 sorun ve kabul ölçütleri
+## The 10 most important issues and their acceptance criteria
 
-|Sıra|Sorun ve etkisi|Öneri ve yeniden test|
+|Rank|Issue and impact|Recommendation and re-test|
 |---|---|---|
-|1 · Kritik|[Girdi değişince eski başarı durumu kalıyor](ux/swap.png). Yanlış atıf riski var.|Sonuç başlığına çalıştırılan örnek adını sabitleyin. Girdi veya ayar değişince “Önceki sonuç · Heliks” gösterin. Dimer seçildiği anda ayrım okunmalı.|
-|2 · Yüksek|[Dar üst çubuk](ux/narrow.png) Denetçi erişimini belirsizleştiriyor.|İkincil eylemleri Daha fazla menüsüne alın. 360 ve 390 px genişliklerde her eyleme dokunarak ulaşılmalı.|
-|3 · Yüksek|[Uzun formda](ux/rmsd.png) başlatma ve sonuç farklı ekranlarda.|Çalıştır ve iş durumunu form altında sabitleyin. 768 px yükseklikte başlatma ve tamamlanma kaydırmadan izlenebilmeli.|
-|4 · Yüksek|[Kanvas](ux/pinned.png) ve Tezgâh aynı anda etkin görünüyor. Tekrar tıklamak paneli kapatıyor.|“Kanvası göster/gizle” ve basılı durum kullanın. Kapatınca başarı mesajı açık panel vaat etmemeli.|
-|5 · Yüksek|[Kanıt durumları](ux/conservation.png) farklı güven kapsamlarını kısaltıyor.|“Bu çalışmada ne kontrol edildi?” açılımına yöntem, kapsam ve çalıştırılan girdi adını ekleyin. Öğrenci iki etiketi açıklayabilmeli.|
-|6 · Orta|[Grafik](ux/profile.png) dar karta sıkışıyor.|Tek sonuç iki sütunu kapsasın. Her kategori klavye odağında adı ve değeriyle okunabilsin.|
-|7 · Orta|[Üst üste göster](ux/fit.png) dışa aktar grubunda kayboluyor.|RMSD değerinin yanına “3B karşılaştır” koyun. İndirme satırında dosya biçimlerini tutun.|
-|8 · Orta|[Rehberli form](ux/structure.png) teknik alan adlarıyla başlıyor.|Önce “İki yapıyı karşılaştır” ve gerekli girdileri gösterin. Motor sürümü ve parametre anahtarlarını yöntem ayrıntısına taşıyın.|
-|9 · Orta|[Önizlemede](ux/pdb.png) sıfır seçim yanında iki ayrı açma yolu var.|“3B aç” ile “Seçili zincirleri tezgâha al” eylemlerini ayırın. İkinci eylem seçim gereğini kendi üzerinde açıklasın.|
-|10 · Orta|[Kanvas açıldığında](ux/pinned.png) dizi yeniden akıyor. Görsel konum kaybolabilir.|Seçimin ilk kalıntısını görünür tutun. Uzun belgede panel açılıp kapandığında aynı konum ekranda kalmalı.|
+|1 · Critical|[The old success state persists when the input changes](ux/swap.png). There is a risk of misattribution.|Pin the name of the example that was run to the result heading. When the input or a setting changes, show "Previous result · Helix". The distinction must be readable the moment the dimer is selected.|
+|2 · High|The [narrow top bar](ux/narrow.png) makes access to the Inspector ambiguous.|Move secondary actions into a More menu. At 360 and 390 px widths every action must be reachable by touch.|
+|3 · High|In the [long form](ux/rmsd.png) starting and the result are on different screens.|Pin Run and the job status below the form. At 768 px height, starting and completion must be followable without scrolling.|
+|4 · High|[Canvas](ux/pinned.png) and Bench look active at the same time. Clicking again closes the panel.|Use "Show/hide canvas" with a pressed state. When it closes, the success message must not promise an open panel.|
+|5 · High|The [evidence states](ux/conservation.png) compress different confidence scopes.|Add the method, the scope and the name of the input that was run to the "What was checked in this run?" expansion. A student should be able to explain both labels.|
+|6 · Medium|The [chart](ux/profile.png) is squeezed into a narrow card.|Let a single result span two columns. Every category should be readable with its name and value on keyboard focus.|
+|7 · Medium|[Overlay](ux/fit.png) is lost in the export group.|Put "Compare in 3D" next to the RMSD value. Keep the file formats in the download row.|
+|8 · Medium|The [Guided form](ux/structure.png) starts with technical field names.|Show "Compare two structures" and the required inputs first. Move the engine version and parameter keys into the method detail.|
+|9 · Medium|In the [preview](ux/pdb.png) there are two separate ways to open next to a zero selection.|Separate "Open in 3D" from "Load selected chains into the bench". The second action should explain its selection requirement itself.|
+|10 · Medium|[When the canvas opens](ux/pinned.png) the sequence reflows. The visual position can be lost.|Keep the first residue of the selection visible. In a long document the same position must stay on screen when the panel opens and closes.|
 
-## Tasarım yönü — tek belge, bağlı görünümler
+## Design direction — one document, linked views
 
-![Tezgâh ile kanvasın birlikte kullanımı](ux/pinned.png)
+![Using the bench together with the canvas](ux/pinned.png)
 
-LocalBench’in ayırt edici hareketi, kullanıcının bir harften o harfle ilgili kanıta kadar ilerleyebilmesi olsun. Merkezde kalıcı bir dizi cetveli, altında hizalanmış analiz izleri, sağda seçime göre değişen denetçi öneriyorum. Üst satır belge, sürüm, seçim ve son çalışma durumunu taşısın. Kanvas ve 3B görünüm aynı alana kenetlenebilsin. Başlangıçtaki örnekleri ve açık zemini koruyun. Koyu petrol rengini etkin araçlara, ayrı bir vurgu rengini seçime ayırın. Bilimsel renklerin anlamını lejant belirlesin.
+Let LocalBench's distinguishing move be that the user can go from a single letter to the evidence about that letter. I propose a persistent sequence ruler in the centre, aligned analysis tracks underneath, and an inspector on the right that changes with the selection. Let the top row carry the document, version, selection and last run status. Let the canvas and the 3D view dock into the same area. Keep the examples and the open background on Home. Reserve the dark petrol colour for active tools and a separate accent colour for the selection. Let the legend define what the scientific colours mean.
 
-Örneğin öğrenci AMAS grafiğinde bir sütuna geldiğinde ince dikey imleç tüm satırlardan geçsin. Tıklama konumu kilitlesin. Denetçi o sütunun açıklamasını açsın. Araştırmacı aynı görünümde sayı ve kaynak kimliğini kopyalayabilsin. 3B eşleme yalnızca doğrulanmış konum karşılığı varsa vurgulansın. Eşleşmeyen konumlar açıkça işaretlensin.
+For instance, when a student hovers over a column in the AMAS chart, let a thin vertical cursor pass through all rows. Let a click lock the position. Let the inspector open the explanation for that column. Let the researcher copy the number and the source id in the same view. Let the 3D mapping highlight only when there is a verified positional correspondence. Let positions without a match be marked explicitly.
 
-**Hareket tasarımı.** Sürükleme sırasında seçim gecikmesiz izlesin. Sabitlemede kartın küçük bir kopyası 180 ms içinde kanvastaki yerine geçsin. Panel açılırken 160 ms boyunca seçili konum sabit kalsın. Sonuç değiştiğinde eski değeri ara sayılardan geçirerek canlandırmak bilimsel okumayı zorlaştırır. Yeni değer tek karede yerleşsin, kaynağı 200 ms vurgulansın. Azaltılmış hareket tercihinde doğrudan durum değişimi kullanın.
+**Motion design.** Let the selection follow the drag without lag. On pinning, let a small copy of the card move into its place on the canvas within 180 ms. While the panel opens, let the selected position stay fixed for 160 ms. Animating an old value through intermediate numbers when the result changes makes scientific reading harder. Let the new value settle in a single frame and its source be highlighted for 200 ms. With reduced-motion preference, use a direct state change.
 
-## Bu gece için sıra
+## The order for tonight
 
-Tek geliştirici için yaklaşık süreler. İlk üç iş ve tekrar testi yaklaşık 3–4 saatlik kapsam oluşturuyor.
+Approximate times for a single developer. The first three items plus the repeat test make up roughly a 3–4 hour scope.
 
-1. **60–90 dk** — Sonuca örnek adı ve önceki çalışma etiketi ekleyin. Heliks → dimer ve ayar değişikliği senaryolarını tekrarlayın.
-2. **35–50 dk** — Üst çubuğu daraltın, Kanvas düğmesinin açık/kapalı durumunu netleştirin. 390 ve 1366 px kontrolü yapın.
-3. **45–60 dk** — 3B karşılaştırmayı öne alın, tek profil kartını genişletin, kanıt etiketlerinin kapsamını kısa cümlelerle açıklayın.
-4. **30–40 dk** — Temiz oturumda bozuk dosya, büyük kayıt, seçim, mod geçişi ve iki sentetik analizi yeniden sınayın. Sonuç başlığını ve dışa aktarılan iş kimliğini karşılaştırın.
+1. **60–90 min** — Add the example name and the previous-run label to the result. Repeat the helix → dimer and setting-change scenarios.
+2. **35–50 min** — Narrow the top bar and clarify the open/closed state of the Canvas button. Check at 390 and 1366 px.
+3. **45–60 min** — Bring the 3D comparison forward, widen the single profile card, and explain the scope of the evidence labels in short sentences.
+4. **30–40 min** — In a clean session, re-test a malformed file, a large record, selection, mode switching and two synthetic analyses. Compare the result heading with the exported job id.
 
-**Sonraki iterasyon, 1–3 gün.** Sabit çalışma denetimleri, taşınabilir klavye odağı, sütun inceleyici ve seçim konumunu koruyan panel davranışı. Öğrenciye hangi girdinin hesaplandığını, araştırmacıya önceki işi nasıl bulacağını, jüriye hangi kontrolün çalıştığını sorun. İlk yanıtı ve yanlış tıklamaları kaydedin.
+**Next iteration, 1–3 days.** Fixed run checks, portable keyboard focus, a column inspector and panel behaviour that preserves the selection position. Ask the student which input was calculated, the researcher how to find the previous job, and the jury which check actually ran. Record the first response and the mis-clicks.
 
-**Büyük yeniden tasarım, birkaç haftalık prototip ve doğrulama.** Kenetlenebilir alanlar, sürümlü sonuç geçmişi, dizi–hizalama–3B konum eşlemesi ve kaynak bağlantılı kanvas. Önce tek bir örnekte seçimden kanıta geçişi sınayın. Başarı ölçütü, katılımcının aynı konumu ve kaynak çalışmayı yardım almadan yeniden bulabilmesi.
+**Large redesign, a few weeks of prototyping and validation.** Dockable areas, versioned result history, sequence–alignment–3D position mapping and a source-linked canvas. First test the move from selection to evidence on a single example. The success criterion is that a participant can find the same position and the source run again without help.

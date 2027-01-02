@@ -205,7 +205,7 @@ def test_readme_headline_numbers_are_the_measured_ones(pack):
     for number in (t["tools"], t["golden_records"], t["suite"], t["emboss_cases"]):
         assert f"**{number}**" in text, f"README.md ölçülen sayıyı taşımıyor: {number}"
     assert f"**{t['live_crosscheck']} / {t['tools']}**" in text
-    assert f"{t['golden_files']} dosyada" in text
+    assert f"across {t['golden_files']} files" in text
 
 
 def test_printable_page_loads_nothing_from_the_network():

@@ -27,114 +27,113 @@ Note: `research/state.db` (tracked SQLite file) was modified by the test runs (p
 
 ## FILE: reports/NATIVE_TOOLS.md
 
-### Yerel (native) araçlar: süperpozisyon/RMSD ve AMAS korunumu
+### Native tools: superposition/RMSD and AMAS conservation
 
-Tarih: 2026-12-06 · Dal: `gece/2026-12-06-rea-next` · Kaynak: `REA-Research/` raporları ve doğrulama kanıtları.
-Yeni araçlar yalnızca Python standart kütüphanesini kullanır. Hiçbir ayrıştırılmış (decompile edilmiş) kod ve
-hiçbir üçüncü taraf kaynak kodu ürüne eklenmedi. PyMOL ve Jalview yalnızca **oracle** olarak, yani doğrulama
-sırasında, ürün dışında çalıştırıldı.
+Date: 2026-12-06 · Branch: `gece/2026-12-06-rea-next` · Source: reports and validation evidence under `REA-Research/`.
+The new tools use only the Python standard library. No decompiled code and no third-party source code was added
+to the product. PyMOL and Jalview were run only as **oracles**, that is during validation, outside the product.
 
-#### 1. Eklenen özellikler
+#### 1. Features added
 
-| Araç | Kimlik | Yöntem | Doğrulama oracle'ı |
+| Tool | Id | Method | Validation oracle |
 |---|---|---|---|
-| Yapı süperpozisyonu + RMSD | `native.superpose` | Horn birim kuaterniyon en küçük kareler, Jacobi özdeğer çözücü; PyMOL'ün `align`/`fit` aykırı nokta eleme döngüsü (mesafe/RMSD > cutoff) | PyMOL open-source 3.1.0 `_cmd.pyd`, headless çalıştırıldı |
-| AMAS korunumu | `native.conservation` | Livingstone & Barton (1993), 10 fizikokimyasal özellik (Taylor 1986) | Jalview 2.11.5.3 `Conservation` sınıfı, jar çalıştırıldı |
+| Structure superposition + RMSD | `native.superpose` | Horn unit-quaternion least squares, Jacobi eigenvalue solver; PyMOL's `align`/`fit` outlier-rejection loop (distance/RMSD > cutoff) | PyMOL open-source 3.1.0 `_cmd.pyd`, run headless |
+| AMAS conservation | `native.conservation` | Livingstone & Barton (1993), 10 physicochemical properties (Taylor 1986) | Jalview 2.11.5.3 `Conservation` class, jar executed |
 
-**Süperpozisyon:**
-- PDB ve mmCIF girdisi okunur, yalnızca model 1 kullanılır.
-- Atom seçimi: CA, omurga, ağır atomlar veya tüm atomlar. Zincir seçilebilir.
-- Atom eşleştirme: kalıntı numarası + ekleme kodu + atom adı ya da dosya sırası.
-- altloc ve HETATM işlenir (Ca²⁺ iyonu varsayılan olarak hariç tutulur). Mutasyon uyarısı verilir.
-- Çıktılar: rotasyon ve öteleme, çift başına mesafe, reddetme günlüğü, `mobile_superposed.pdb`.
-- Dejenere geometri (nokta, doğrusal, düzlemsel, 2 nokta, 180°) özel bir geri dönüş yolu gerektirmez. Kuaterniyon yöntemi yansıma üretmez ve matris tersi almaz. Dejenere durum ayrıca raporlanır (`fitted_shape`) ve kullanıcıya uyarı gösterilir.
+**Superposition:**
+- PDB and mmCIF input is read, only model 1 is used.
+- Atom selection: CA, backbone, heavy atoms or all atoms. The chain can be selected.
+- Atom matching: residue number + insertion code + atom name, or file order.
+- altloc and HETATM are handled (the Ca²⁺ ion is excluded by default). A mutation warning is issued.
+- Outputs: rotation and translation, per-pair distance, rejection log, `mobile_superposed.pdb`.
+- Degenerate geometry (point, collinear, planar, 2 points, 180°) needs no special fallback path. The quaternion method produces no reflection and takes no matrix inverse. The degenerate case is also reported (`fitted_shape`) and a warning is shown to the user.
 
-**Korunum:**
-- Sütun başına sembol (`0-9`, `+`, `*`, `-`), skor (0-10), korunan özellikler, boşluk yüzdesi ve özdeşlik bilgisi.
-- Boşluklar `-` veya `.` olabilir. Uzunlukları farklı dizilerde, kısa dizinin bitişinden sonraki konumlar boşluk sayılır.
-- Belirsiz kalıntılar Jalview'deki gibi işlenir. B, Z, J, O, U, X ve `*` için yöntem notu modülün içinde yer alıyor.
+**Conservation:**
+- Per column: symbol (`0-9`, `+`, `*`, `-`), score (0-10), conserved properties, gap percentage and identity.
+- Gaps may be `-` or `.`. With sequences of different lengths, positions past the end of the shorter sequence count as gaps.
+- Ambiguous residues are handled as in Jalview. The method note for B, Z, J, O, U, X and `*` is inside the module.
 
-**Altyapı (UGENE'den esinlenen kısımlar):**
-- `localbench.native.registry`: araçların tek kayıt yeri.
-- `NativeTool` sözleşmesi: `prepare`, `run`, `files`, `evidence_results`, `table`, `estimate_mem_mb`.
-- Tipli hata: `ToolError{code, message, field}`. Kodlar: `invalid_input`, `invalid_parameter`, `numerical`, `resource`, `internal`.
-- Sonuç zarfı: `localbench.native-result 1.0.0`.
-- `localbench.scheduler.ResourceGate`: CPU slotu ve bellek bütçesi denetimi. Hiçbir zaman sığmayacak bir iş beklemeden "resource" hatasıyla düşer.
-- `JobManager` aynı iş yolunu kullanır. Yapılandırma hash'i, Guided ve Expert modlarda aynıdır ve parametre varsayılanlarını da kapsar.
-- Dışa aktarma (json/csv/html/zip) ve kanıt kaydı (`localbench.evidence`) yerel araçları da destekler.
+**Infrastructure (parts inspired by UGENE):**
+- `localbench.native.registry`: the single place where tools are registered.
+- The `NativeTool` contract: `prepare`, `run`, `files`, `evidence_results`, `table`, `estimate_mem_mb`.
+- Typed error: `ToolError{code, message, field}`. Codes: `invalid_input`, `invalid_parameter`, `numerical`, `resource`, `internal`.
+- Result envelope: `localbench.native-result 1.0.0`.
+- `localbench.scheduler.ResourceGate`: CPU slot and memory budget enforcement. A job that could never fit fails immediately with a "resource" error instead of waiting.
+- `JobManager` uses the same job path. The configuration hash is identical in Guided and Expert mode and also covers parameter defaults.
+- Export (json/csv/html/zip) and the evidence record (`localbench.evidence`) support the native tools as well.
 
-#### 2. Test sonuçları
-- Toplam: **388 başarılı, 1 atlanan.** Değişiklik öncesinde 115 başarılı ve 1 atlanan test vardı; EMBOSS golden testlerinin hepsi korunuyor.
-- `tests/test_native_superpose.py`, 145 test:
-  - PyMOL `fit` ile 111 koordinat durumu.
-  - Ondalık cutoff için PyMOL `align` ile 19 durum.
-  - 4 PDB yapı durumu.
-  - Analitik özellikler: uygun rotasyon, simetri, minimumluk.
-  - Hata türleri, altloc/HETATM/mutasyon işleme, mmCIF ile PDB eşdeğerliği.
-- `tests/test_native_conservation.py`: **104/104** Jalview durumu birebir eşleşiyor. Bunlara araştırmanın 10 durumu (10/10 korundu), eşik sınırları, boşluk sınırları, B/Z/J/O/U/X/* ve 40 rastgele hizalama dahil.
-- `tests/test_native_integration.py`, 13 test:
-  - Kayıt defteri sözleşmesi.
-  - İş motoru: varsayılanlar, aynı yapılandırmada aynı bayt çıktı, tipli hatalar.
-  - Kaynak kapısı: bekleme, reddetme, düşük bellek.
-  - HTTP uç noktaları, tekrarlanabilir JSON/ZIP dışa aktarma.
-  - Biopython SVD çapraz kontrolü ile `cross-checked` kanıt kaydı.
+#### 2. Test results
+- Total: **388 passed, 1 skipped.** Before the change there were 115 passing and 1 skipped test; all EMBOSS golden tests are preserved.
+- `tests/test_native_superpose.py`, 145 tests:
+  - 111 coordinate cases against PyMOL `fit`.
+  - 19 cases against PyMOL `align` for a fractional cutoff.
+  - 4 PDB structure cases.
+  - Analytic properties: proper rotation, symmetry, minimality.
+  - Error types, altloc/HETATM/mutation handling, mmCIF and PDB equivalence.
+- `tests/test_native_conservation.py`: **104/104** Jalview cases match exactly. These include the 10 cases from the research (10/10 preserved), threshold boundaries, gap boundaries, B/Z/J/O/U/X/* and 40 random alignments.
+- `tests/test_native_integration.py`, 13 tests:
+  - The registry contract.
+  - Job engine: defaults, byte-identical output for the same configuration, typed errors.
+  - Resource gate: waiting, rejection, low memory.
+  - HTTP endpoints, reproducible JSON/ZIP export.
+  - `cross-checked` evidence record via the Biopython SVD cross-check.
 
-#### 3. Sayısal doğruluk
+#### 3. Numerical accuracy
 
-**Süperpozisyon**, LocalBench'e karşı PyMOL 3.1.0, toplam 129 çalıştırma:
-- |ΔRMSD| en fazla **8.0e-5 Å**, medyan 4.0e-8 Å.
-- Taşınan koordinatlarda en büyük sapma 9.1e-5 Å.
-- En büyük farklar orijinden +1000 Å uzaktaki durumda görülüyor. PyMOL koordinatları float32 olarak sakladığı için bu beklenen bir sonuç.
-- Reddetme günlüğü, yani her döngüde reddedilen atom sayısı, tüm durumlarda PyMOL ile birebir aynı.
+**Superposition**, LocalBench against PyMOL 3.1.0, 129 runs in total:
+- |ΔRMSD| at most **8.0e-5 Å**, median 4.0e-8 Å.
+- Largest deviation in the transformed coordinates: 9.1e-5 Å.
+- The largest differences appear in the case 1000 Å away from the origin. Since PyMOL stores coordinates as float32, this is expected.
+- The rejection log, that is the number of atoms rejected in each cycle, is identical to PyMOL in every case.
 
-**Korunum:** sembol dizileri tam eşleşiyor (104/104).
+**Conservation:** the symbol strings match exactly (104/104).
 
-**Performans** (Python, tek iş parçacığı):
+**Performance** (Python, single thread):
 
-| İş | Süre |
+| Job | Time |
 |---|---|
-| Süperpozisyon, 1 000 atom | 0.03 s |
-| Süperpozisyon, 10 000 atom, 5 döngü | 0.45 s |
-| Korunum, 1 000 dizi × 1 000 sütun | 0.67 s |
+| Superposition, 1 000 atoms | 0.03 s |
+| Superposition, 10 000 atoms, 5 cycles | 0.45 s |
+| Conservation, 1 000 sequences × 1 000 columns | 0.67 s |
 
-#### 4. Bulunan ve belgelenen sapmalar
-- **PyMOL 3.1.0 `fit`/`rms` cutoff'u tam sayıya kırpıyor.** Kaynakta `ExecutiveFit(..., int cutoff, ...)` olarak tanımlı; `align` ise ondalık değeri koruyor. Çalıştırarak da doğrulandı: `fit(cutoff=1.5)` ile `fit(cutoff=1.0)` aynı sonucu veriyor. LocalBench ondalık değeri kullanıyor (`align` semantiği). Testler `fit` oracle'ını PyMOL'ün etkin cutoff değerinde, `align` oracle'ını ise ondalık cutoff ile karşılaştırıyor.
-- **Jalview B kalıntısı:** Özellik tablosunda B için satır yok ve B oy sırasında standart kalıntılardan sonra geliyor. Bu yüzden sütunda B'nin yanında başka bir kalıntı türü varsa tüm özellikler "korunmamış" sayılıyor ve skor 0 oluyor. Bytecode (`recordConservation`, `ResidueCount.AAS`) ve 44 sondalık bir deney bunu doğruladı. Araştırmadaki kör model bu durumu kaçırmıştı (2/79 rastgele durumda fark çıkmıştı). LocalBench Jalview ile uyumlu davranıyor ve bunu belgeliyor.
+#### 4. Deviations found and documented
+- **PyMOL 3.1.0 truncates the `fit`/`rms` cutoff to an integer.** In the source it is declared as `ExecutiveFit(..., int cutoff, ...)`, while `align` keeps the fractional value. This was also confirmed by running it: `fit(cutoff=1.5)` and `fit(cutoff=1.0)` give the same result. LocalBench uses the fractional value (`align` semantics). The tests compare the `fit` oracle at PyMOL's effective cutoff and the `align` oracle with the fractional cutoff.
+- **Jalview's B residue:** the property table has no row for B, and B comes after the standard residues in the voting order. As a result, if another residue type sits next to B in a column, all properties count as "not conserved" and the score becomes 0. The bytecode (`recordConservation`, `ResidueCount.AAS`) and a 44-probe experiment confirmed this. The blind model in the research had missed this case (it showed a difference in 2/79 random cases). LocalBench behaves compatibly with Jalview and documents it.
 
-#### 5. Kalan sınırlamalar
-- Süperpozisyon katı cisim süperpozisyonudur. Dizi tabanlı eşleştirme (PyMOL `align`'ın hizalama adımı) ve esnek hizalama **eklenmedi**: PyMOL'ün hizalama puanlaması doğrulanmadı.
-- Ağırlıklı fit eklenmedi, çünkü PyMOL'ün ağırlıklı yolu oracle ile doğrulanmadı.
-- Yerel araçlar iş parçacığı içinde çalışır. Çalışan bir iş öldürülemez; iptal yalnızca başlamadan önce etkili olur. Süre, girdi sınırlarıyla kontrol altında tutulur: en fazla 500 000 atom, en fazla 5 000 000 hizalama hücresi.
-- `mobile_superposed.pdb` yalnızca PDB girdisi için üretilir; mmCIF yazılmaz.
-- Jalview'in "yalnız pozitif" (posOrNeg) seçeneği ve konsensüs ek açıklamasının sayısal değerleri (11/10) doğrulanmadığı için dahil edilmedi.
-- Süperpozisyon için bağımsız çapraz kontrol yalnızca son fit'i kapsıyor (Biopython SVD). Reddetme döngüsünü bu kontrol değil, sürüm doğrulaması (PyMOL golden) kapsıyor.
-- UGENE'den yalnızca kayıt defteri ve kaynak semaforu fikri alındı. Eklenti mimarisi ve iş başına iş parçacığı modeli bilinçli olarak eklenmedi (gereksiz yeniden yazım olurdu).
+#### 5. Remaining limitations
+- The superposition is a rigid-body superposition. Sequence-based matching (the alignment step of PyMOL's `align`) and flexible alignment **were not added**: PyMOL's alignment scoring was not validated.
+- Weighted fit was not added, because PyMOL's weighted path was not validated against an oracle.
+- The native tools run inside a thread. A running job cannot be killed; cancellation is only effective before it starts. Runtime is kept under control by input limits: at most 500 000 atoms, at most 5 000 000 alignment cells.
+- `mobile_superposed.pdb` is produced only for PDB input; mmCIF is not written.
+- Jalview's "positive only" (posOrNeg) option and the numeric values of the consensus annotation (11/10) were not included because they were not validated.
+- The independent cross-check for superposition covers only the final fit (Biopython SVD). The rejection loop is covered not by that check but by the release validation (PyMOL golden).
+- Only the registry and the resource-semaphore idea were taken from UGENE. The plugin architecture and the thread-per-job model were deliberately not adopted (they would have been an unnecessary rewrite).
 
-#### 6. UI geliştirmesi için hazır arayüzler
+#### 6. Interfaces ready for UI development
 
-Mevcut UI değiştirilmedi. `/api/tools` listesi aynen EMBOSS araçlarını döndürmeye devam ediyor.
+The current UI was not changed. The `/api/tools` list keeps returning the EMBOSS tools as before.
 
-| Uç nokta | Açıklama |
+| Endpoint | Description |
 |---|---|
-| `GET /api/tools/native` | ToolSpec + `method`, `references`, `validation`, `interface`. Parametreler EMBOSS araçlarıyla aynı şemada (`label`, `level`, `default`, `minimum`/`maximum`, `choices`, `help`). |
-| `GET /api/native/examples` | Hazır sentetik girdiler: heliks, dimer, hizalama. |
-| `POST /api/jobs` | `{tool:"native.superpose", params:{...}, inputs:{mobile:"<PDB/mmCIF metni>", target:"..."}}` veya `{tool:"native.conservation", inputs:{alignment:"<hizalı FASTA>"}}`. Hata durumunda 400 döner: `{error, code, field}`. `field`, UI'nin işaretleyeceği alanın adıdır. |
-| `GET /api/jobs/<id>` | `results`, sonuç zarfının `result` bölümüdür. Süperpozisyon için: `rmsd`, `n_atoms`, `n_pairs`, `rejections[]`, `rotation`, `translation`, `pairs[]{mobile,target,distance,kept}`, `fitted_shape`. Korunum için: `symbols`, `columns[]{column,symbol,score,conserved_properties,gap_pct,identical}`. Ayrıca `evidence` (kanıt kaydı). |
-| `GET /api/jobs/<id>/export/{json,csv,html,zip}` | Aynı yapılandırma için bayt olarak aynı dosyalar. |
-| `GET /api/resources` | Kaynak kapısının durumu. |
+| `GET /api/tools/native` | ToolSpec + `method`, `references`, `validation`, `interface`. The parameters use the same schema as the EMBOSS tools (`label`, `level`, `default`, `minimum`/`maximum`, `choices`, `help`). |
+| `GET /api/native/examples` | Ready-made synthetic inputs: helix, dimer, alignment. |
+| `POST /api/jobs` | `{tool:"native.superpose", params:{...}, inputs:{mobile:"<PDB/mmCIF text>", target:"..."}}` or `{tool:"native.conservation", inputs:{alignment:"<aligned FASTA>"}}`. On error it returns 400: `{error, code, field}`. `field` is the name of the field the UI should flag. |
+| `GET /api/jobs/<id>` | `results` is the `result` part of the result envelope. For superposition: `rmsd`, `n_atoms`, `n_pairs`, `rejections[]`, `rotation`, `translation`, `pairs[]{mobile,target,distance,kept}`, `fitted_shape`. For conservation: `symbols`, `columns[]{column,symbol,score,conserved_properties,gap_pct,identical}`. Plus `evidence` (the evidence record). |
+| `GET /api/jobs/<id>/export/{json,csv,html,zip}` | Byte-identical files for the same configuration. |
+| `GET /api/resources` | The state of the resource gate. |
 
-Mol* görüntüleyici için: `mobile_superposed.pdb` iş çıktısıdır ve `pairs[].distance` alanı atomları renklendirmek için kullanılabilir.
+For the Mol* viewer: `mobile_superposed.pdb` is a job output and the `pairs[].distance` field can be used to colour atoms.
 
-#### 7. Yeniden üretim
-- Golden dosyaları ürün dışında üretilir; PyMOL ve Jalview LocalBench bağımlılığı değildir. Komutlar:
+#### 7. Reproduction
+- The golden files are produced outside the product; PyMOL and Jalview are not LocalBench dependencies. Commands:
 
 ```
 python -I validation/native/make_golden_superpose.py <REA-Research/validation/pymol>
 python -I validation/native/make_golden_conservation.py <jalview-all-2.11.5.3-j1.8.jar> <jdk/bin>
 ```
 
-- Oracle ikililerinin SHA-256 değerleri golden JSON dosyalarının içinde saklanır.
-- Örnek veriler `examples/native/` klasöründe. Hepsi sentetiktir ve `python -m localbench.native.examples_data <dizin>` komutuyla yeniden üretilebilir.
+- The SHA-256 values of the oracle binaries are stored inside the golden JSON files.
+- Sample data is in the `examples/native/` folder. All of it is synthetic and can be regenerated with `python -m localbench.native.examples_data <directory>`.
 
 
 ---
