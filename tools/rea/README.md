@@ -1,38 +1,39 @@
-# REA (Reverse Engineer Anything) ile ilişki
+# Relationship with REA (Reverse Engineer Anything)
 
-Kaynak: `D:\rea-main.zip` = github.com/morluto/rea, `rea-agents` 7.0.0, commit `dc9d6d3fe95c…`,
-zip sha256 `402afc783b279209dfd3a8c523d581dbaa7187ccba88d8046210383f7460c03f`. Lisans: MIT (zip içindeki `LICENSE`).
+Source: `D:\rea-main.zip` = github.com/morluto/rea, `rea-agents` 7.0.0, commit `dc9d6d3fe95c…`,
+zip sha256 `402afc783b279209dfd3a8c523d581dbaa7187ccba88d8046210383f7460c03f`. Licence: MIT (`LICENSE` inside the zip).
 
-## Ne olduğu
-REA, kodlama ajanlarına (Claude Code, Codex, Cursor…) MCP sunucusu + CLI olarak bağlanan bir **tersine mühendislik**
-aracıdır: ikili dosyaları, Electron/JavaScript uygulamalarını, .NET derlemelerini ve web sitelerini inceler, her
-sonucu kanıt kaydıyla (Evidence: authority, limitations, coverage, unknowns) döndürür. Biyoinformatik aracı değildir.
+## What it is
+REA is a **reverse engineering** tool that attaches to coding agents (Claude Code, Codex, Cursor…) as an MCP server
+plus a CLI: it inspects binaries, Electron/JavaScript applications, .NET assemblies and web sites, and returns every
+result with an evidence record (Evidence: authority, limitations, coverage, unknowns). It is not a bioinformatics tool.
 
-## LocalBench'e nasıl entegre edildi (2026-12-06)
-1. **Kanıt katmanı tasarımı (P1).** `engine/rea/evidence.py` REA'nın kanıt disiplinini biyoinformatiğe uyarlar:
-   her analizde araç/sürüm, girdi hash'i, parametreler, birimli sonuçlar, uyarılar, sınırlılıklar, bilinmeyenler ve
-   **yalnızca gerçekten yürütülmüş** bağımsız kontrollere dayanan doğrulama durumu. Alan adları ve kurallar LocalBench'e
-   özgüdür; REA'dan **kod kopyalanmadı**.
-2. **Alan muhasebesi (P0).** REA'nın `rea-artifact-format` rehberindeki "gözlenen / çıkarılan / bilinmeyen alanları ayır,
-   sınırlı oku, opak baytları adlandırma" ilkesi, `engine/rea/formats.py` içindeki korunan/desteklenmeyen/bilinmeyen/
-   kaybolan raporuna ve SnapGene paket yürüyücüsünün sınır denetimlerine uygulandı.
-3. **Ürüne eklenmedi.** REA çalışma zamanı LocalBench paketine girmez: LocalBench'in görevi biyolojik dizi analizi; REA ise
-   yazılım incelemesi içindir.
+## How it was integrated into LocalBench (2026-12-06)
+1. **Evidence layer design (P1).** `engine/rea/evidence.py` adapts REA's evidence discipline to bioinformatics:
+   every analysis records the tool and version, the input hash, the parameters, results with units, warnings,
+   limitations, unknowns, and a verification status that rests **only on independent checks that were actually
+   executed**. The field names and the rules are specific to LocalBench; **no code was copied** from REA.
+2. **Field accounting (P0).** The principle from REA's `rea-artifact-format` guide — "separate observed / inferred /
+   unknown fields, read within bounds, do not name opaque bytes" — was applied to the preserved/unsupported/unknown/
+   lost report in `engine/rea/formats.py` and to the bounds checks of the SnapGene package walker.
+3. **Not added to the product.** The REA runtime does not go into the LocalBench package: LocalBench's job is
+   biological sequence analysis, while REA is for software inspection.
 
-## Neden REA CLI/MCP bu turda kurulmadı
-- Zip derlenmiş `dist/` içermiyor; derleme yüzlerce npm bağımlılığı ve yerel bir eklenti (MinGW, GPL-3 çalışma zamanı
-  istisnası) gerektiriyor.
-- `package.json` → `engines.node`: `^22.23.4 || ^24.22.1 || >=26.12.1`; bu makinede Node **24.13.0** var (uygun değil).
-- Görev emri: "MCP arayüzünü yol haritasına yaz, bu turda kurma" ve "ticari rakiplerin kapalı kodunu kullanma".
-  REA'yı SnapGene/Benchling gibi kapalı ürünleri incelemek için kullanmak bu kuralı ihlal eder; **yapılmamalı**.
+## Why the REA CLI/MCP was not installed in this round
+- The zip contains no built `dist/`; building it needs hundreds of npm dependencies and a native add-on (MinGW,
+  GPL-3 runtime exception).
+- `package.json` → `engines.node`: `^22.23.4 || ^24.22.1 || >=26.12.1`; this machine has Node **24.13.0** (not eligible).
+- The task order: "put the MCP interface on the road map, do not install it this round" and "do not use the closed
+  code of commercial competitors". Using REA to inspect closed products such as SnapGene/Benchling would violate that
+  rule; it **must not be done**.
 
-## İsterseniz (geliştirici aracı olarak, kendi kararınızla)
-Node'u ≥ 24.22.1 sürümüne yükseltip REA'yı **LocalBench deposunun dışında** bir klasörden kurabilirsiniz:
+## If you want it (as a developer tool, at your own discretion)
+You can upgrade Node to ≥ 24.22.1 and install REA from a folder **outside the LocalBench repository**:
 
 ```powershell
 npx rea-agents@7.0.0 setup
 ```
 
-Uygun kullanım örnekleri: LocalBench'in kendi derlenmiş EMBOSS ikililerini (`references/emboss-6.6.0/bin/*.exe`) veya
-Mol* paketini (`applications/web/static/vendor/molstar/molstar.js`) incelemek — yani yalnızca açık kaynak ve kendi
-derlediğiniz yazılım. Kurulum ajan yapılandırmanızı değiştirir; önce yedek alır.
+Appropriate uses: inspecting LocalBench's own built EMBOSS binaries (`references/emboss-6.6.0/bin/*.exe`) or the
+Mol* bundle (`applications/web/static/vendor/molstar/molstar.js`) — that is, only open source and software you built
+yourself. The setup modifies your agent configuration; it takes a backup first.

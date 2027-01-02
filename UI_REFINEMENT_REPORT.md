@@ -13,13 +13,13 @@ This pass refines the "Living Laboratory" UI; it does not rebuild it.
 ## What changed
 
 ### 1. Hero entrance
-* The welcome screen is mostly empty space: the headline **"Bugün neyi keşfetmek istersin?"**, the motto, and one central input box.
+* The welcome screen is mostly empty space: the headline **"Bugün neyi keşfetmek istersin?"** (What do you want to explore today?), the motto, and one central input box.
 * **Input methods:** paste, drag and drop onto the page, file picker (several files at once), and Ctrl+Enter to start.
 * **Live check:** shows "Protein · 148 aa" or the invalid characters, and keeps the start button disabled until the input is valid.
 * **Formats listed:** only what really works — FASTA (.fa .fasta .faa .fna .txt) and plain sequence.
 * **Starting points:**
   * example data in small pills;
-  * the synthetic DNA marked "DEMO · yapay";
+  * the synthetic DNA marked "DEMO · yapay" (DEMO · synthetic);
   * recent work as a low-contrast row below the input.
 * **Removed:** the tool catalogue and other dashboard elements.
 * **Depth:** a soft light falloff and a layered shadow under the input; no illustrations.
@@ -28,8 +28,8 @@ This pass refines the "Living Laboratory" UI; it does not rebuild it.
 ### 2. The sequence as the central object (spatial bench)
 * **Larger residues:** S/M/L = 13/16/20 px, previously 12.5/14.5/18.
 * **Instrument bar** above the sequence:
-  * Profil, pI, Tara, Hizala, Kırp, Dönüştür, Kanvas, each with an icon;
-  * a **"hedef" (target) indicator** that always shows what is affected: "seçim 37–52" or "tüm dizi";
+  * Profil (Profile), pI, Tara (Scan), Hizala (Align), Kırp (Trim), Dönüştür (Convert), Kanvas (Canvas), each with an icon;
+  * a **"hedef" (target) indicator** that always shows what is affected: "seçim 37–52" (selection 37–52) or "tüm dizi" (the whole sequence);
   * unsupported tools are disabled with a reason in Guided mode and hidden in Expert mode.
 * **2.5D depth** using 2D transforms only, so residues stay upright, sharp and correctly positioned:
   * light falling from above, and a perspective contact shadow under the editor;
@@ -47,12 +47,12 @@ This pass refines the "Living Laboratory" UI; it does not rebuild it.
 * **N controls:** a slider, a number field, or +/− keys. Each change only:
   * repaints the visible rows: removed residues lift, turn amber, are struck through and sit between dashed cut lines;
   * moves the camera to that end;
-  * updates the readout, e.g. "148 → 136 aa · kaldırılacak 137–148".
+  * updates the readout, e.g. "148 → 136 aa · kaldırılacak 137–148" (to be removed: 137–148).
 
   No scientific computation runs during the preview.
-* **Uygula (Apply)** creates a real new version with the existing version-history logic; Undo and Ctrl+Z keep working. **"Yeni belge olarak aç"** leaves the source untouched.
+* **Uygula (Apply)** creates a real new version with the existing version-history logic; Undo and Ctrl+Z keep working. **"Yeni belge olarak aç"** (Open as a new document) leaves the source untouched.
 * **Quality-based trimming is not offered:** FASTQ input is not supported, and the panel says so.
-* **Hizala (Align):** the sequence stays in focus while EMBOSS runs (queued/running status is truthful). When it finishes, the computed alignment opens **inside the focus well**: matches as bars, mismatches in red, gaps hatched, and the exact residue number for each column on hover. "Kanvasa sabitle" and "Diziye dön" follow.
+* **Hizala (Align):** the sequence stays in focus while EMBOSS runs (queued/running status is truthful). When it finishes, the computed alignment opens **inside the focus well**: matches as bars, mismatches in red, gaps hatched, and the exact residue number for each column on hover. "Kanvasa sabitle" (Pin to the canvas) and "Diziye dön" (Back to the sequence) follow.
 * **Tara (Scan):** residues outside the analysed region are dimmed during the run, and only pepinfo's real results appear as tracks.
 
 The six motion families (Slice, Scan, Align, Reveal, Transform, Connect) are unchanged and now run inside the bench and camera.
@@ -62,7 +62,7 @@ The six motion families (Slice, Scan, Align, Reveal, Transform, Connect) are unc
 1. **Paste → bench:** pasted human lysozyme into the hero; it was detected as "Protein · 148 aa" and opened on the bench.
 2. **Trim live preview:** Kırp → slider to 12 → 12 residues previewed as removed, "148 → 136 aa · kaldırılacak 137–148", camera scale(1.045).
 3. **Apply → Undo:**
-   * Apply gave v2, 136 aa, with the note "son 12 aa kaldırıldı";
+   * Apply gave v2, 136 aa, with the note "son 12 aa kaldırıldı" (the last 12 aa were removed);
    * Undo returned v1, 148 aa, ending …QYVQGCGV.
 4. **All four trim modes** with selection 20–40 gave the expected results:
    * remove the selection → 127 aa;

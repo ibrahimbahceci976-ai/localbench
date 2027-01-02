@@ -1,90 +1,112 @@
 # REA_NEXT_STATUS — 2026-12-06
 
-Dal: `gece/2026-12-06-rea-next` (temel: `main` e7d5182). `main` ve 7 Aralık gösterim sürümü **değiştirilmedi**.
-Push / PR / ücretli çağrı yapılmadı. Diğer dallar (`gece/2026-12-02-ci-pytest`, `gece/2026-12-04-protparam-xcheck`) dokunulmadı.
+Branch: `gece/2026-12-06-rea-next` (base: `main` e7d5182). `main` and the 7 December demo release were
+**not changed**. No push / PR / paid call was made. The other branches
+(`gece/2026-12-02-ci-pytest`, `gece/2026-12-04-protparam-xcheck`) were not touched.
 
-## 0. Başlangıç
-- Depo: tek commit (`LocalBench ilk yükleme`), çalışma ağacı temiz. Başlangıç testi: **65 geçti / 0 kaldı** (25 s).
-- Görev emri ile depo arasındaki fark: emirde geçen **Primer3, "Molecular Workbench", "Research Canvas"** bu depoda
-  yok. Mevcut: EMBOSS 6.6.0 (pepstats, iep, pepinfo, needle, water), "Living Laboratory" arayüzü (tezgâh + kanvas,
-  Adaptive Focus = `F.op`). Primer3 çalışması olmadığı için ona dokunulmadı; EMBOSS golden testleri korundu.
-- `D:\rea-main.zip` = **REA: Reverse Engineer Anything** (morluto/rea, MIT, v7.0.0). Biyoinformatik değil, ajanlar için
-  tersine mühendislik aracı. Kanıt kaydı tasarımı için kullanıldı, ürüne gömülmedi; CLI/MCP kurulamadı (dist yok,
-  Node ≥24.22.1 gerekiyor, makinede 24.13.0). Ayrıntı: `tools/rea/README.md`.
+## 0. Starting point
+- Repository: a single commit (`LocalBench ilk yükleme`), the working tree clean. Initial test run:
+  **65 passed / 0 failed** (25 s).
+- The difference between the task order and the repository: the **Primer3, "Molecular Workbench",
+  "Research Canvas"** mentioned in the order are not in this repository. What exists: EMBOSS 6.6.0
+  (pepstats, iep, pepinfo, needle, water), the "Living Laboratory" interface (bench + canvas, Adaptive
+  Focus = `F.op`). Since there is no Primer3 work, it was not touched; the EMBOSS golden tests were
+  preserved.
+- `D:\rea-main.zip` = **REA: Reverse Engineer Anything** (morluto/rea, MIT, v7.0.0). Not bioinformatics
+  but a reverse-engineering tool for agents. It was used for the evidence-record design, not embedded
+  into the product; the CLI/MCP could not be installed (no dist, it needs Node ≥24.22.1, the machine has
+  24.13.0). Details: `tools/rea/README.md`.
 
-## P0 — Güvenli dosya deneyimi ✅
-Bulunan ve düzeltilen hatalar (Python + tarayıcı):
-1. Türkçe noktasız **'ı'** `upper()` ile **'I'** oluyordu → geçersiz harf sessizce geçerli kalıntıya dönüşüyordu. ASCII-yalnız büyütme.
-2. Eski Mac **CR** satır sonları satırları birleştiriyordu (`>x\rACGT` başlık oluyordu). Normalize edildi.
-3. Python tarafında **UTF-8 BOM** FASTA'yı bozuyordu.
-4. Tarayıcı çoklu FASTA'da **boş kayıtları sessizce atıyordu** → artık önizlemede hata olarak gösteriliyor.
-5. (Önceden var olan) Windows'ta `job.json` okunurken `os.replace` "Erişim engellendi" → biten iş **"başarısız"** görünüyordu (tam takımda ~1/3 sıklıkla). Yeniden deneme eklendi; 5/5 tam çalıştırma temiz.
+## P0 — A safe file experience ✅
+Bugs found and fixed (Python + browser):
+1. The Turkish dotless **'ı'** was becoming **'I'** under `upper()` → an invalid letter was silently
+   turning into a valid residue. ASCII-only uppercasing.
+2. Old Mac **CR** line endings were merging lines (`>x\rACGT` became a header). Normalised.
+3. On the Python side a **UTF-8 BOM** was breaking the FASTA.
+4. In multi-record FASTA the browser was **silently dropping empty records** → they are now shown as an
+   error in the preview.
+5. (Pre-existing) on Windows `os.replace` gave "Access is denied" while reading `job.json` → a finished
+   job looked **"failed"** (with a frequency of roughly 1 in 3 over the full suite). A retry was added;
+   5/5 full runs clean.
 
-Yeni: `engine/localbench/formats.py` — FASTA (çoklu, yinelenen başlık → `ad__2`, boş/bozuk/ön metin, DNA/RNA/protein/**belirsiz** ayrımı),
-GenBank okuma/yazma (stdlib), SnapGene `.dna` (Biopython salt-okunur + sınır denetimli paket yürüyücü), ikili dosya tespiti.
-Her içe/dışa aktarım **korunan / desteklenmeyen / bilinmeyen / kaybolan** raporu ve orijinal dosyanın SHA-256'sını döndürür;
-orijinal dosyaya yazılmaz. Arayüz: dosya bırakınca önizleme penceresi (kayıt seçimi, Türkçe uyarılar, alan raporu).
+New: `engine/localbench/formats.py` — FASTA (multi-record, a duplicate header → `ad__2`,
+empty/corrupt/leading text, the DNA/RNA/protein/**ambiguous** distinction), GenBank reading/writing
+(stdlib), SnapGene `.dna` (Biopython read-only + a bounds-checked packet walker), binary-file detection.
+Every import/export returns a **preserved / unsupported / unknown / lost** report and the SHA-256 of the
+original file; the original file is never written to. Interface: dropping a file opens a preview window
+(record selection, Turkish warnings, a field report).
 
-## P1 — Kanıt ve proje katmanı ✅
-- `localbench.evidence` 1.0 (`engine/localbench/evidence.py`, `schemas/evidence-1.0.schema.json`): araç/sürüm, girdi sha256, parametreler,
-  birimli sonuçlar, uyarı, sınırlılık, bilinmeyenler, doğrulama durumu, kaynak. İçerik tabanlı `evidence_id`.
-  Durumlar: `cross-checked` / `disagreement` / `reference-only` / `not-run`. Yürütülmemiş kontrolle "doğrulandı" denemez
-  (şema bunu reddeder); derleme zamanı golden testleri yalnızca bağlam olarak yazılır.
-- `localbench.project` 1.0 (`project.py`, `schemas/project-1.0.schema.json`): DNA/RNA/protein/yapı varlıkları, kanıt, bağlantılar,
-  `extensions`. `loads(dumps(p)) == p` (protein dahil kayıpsız, testli).
-- OpenCloning adaptörü (`adapters/opencloning.py`, şema 2.0.1): DNA ⇄ TextFileSequence(GenBank); bilinmeyen kaynak/primer/dizi
-  türleri olduğu gibi saklanıp geri yazılır; protein/kanıt "kaybolan" olarak raporlanır. Dışa aktarım **resmi
-  opencloning-linkml 2.0.1 pydantic modelini geçti** (ayrı sanal ortamda). OpenCloning uygulamasında açma test edilmedi.
-- Uçtan uca: `pepstats` (protein) ve `needle`/`water` (DNA) → kanıt kartı arayüzde, bilimsel sonuçtan ayrı blokta;
-  `GET /api/jobs/<id>/evidence`. Tarayıcıda denendi: iki kart da "bağımsız kontrol: uyumlu".
+## P1 — The evidence and project layer ✅
+- `localbench.evidence` 1.0 (`engine/localbench/evidence.py`, `schemas/evidence-1.0.schema.json`):
+  tool/version, input sha256, parameters, results with units, warnings, limitations, unknowns,
+  verification state, source. A content-based `evidence_id`. States: `cross-checked` / `disagreement` /
+  `reference-only` / `not-run`. Nothing can be called "verified" with a check that was not executed
+  (the schema rejects it); build-time golden tests are written only as context.
+- `localbench.project` 1.0 (`project.py`, `schemas/project-1.0.schema.json`): DNA/RNA/protein/structure
+  entities, evidence, links, `extensions`. `loads(dumps(p)) == p` (lossless including proteins, tested).
+- The OpenCloning adapter (`adapters/opencloning.py`, schema 2.0.1): DNA ⇄ TextFileSequence(GenBank);
+  unknown source/primer/sequence types are stored as they are and written back; protein/evidence are
+  reported as "lost". The export **passed the official opencloning-linkml 2.0.1 pydantic model** (in a
+  separate virtual environment). Opening it in the OpenCloning application was not tested.
+- End to end: `pepstats` (protein) and `needle`/`water` (DNA) → the evidence card in the interface, in a
+  block separate from the scientific result; `GET /api/jobs/<id>/evidence`. Tried in the browser: both
+  cards read "bağımsız kontrol: uyumlu" (independent check: in agreement).
 
-## P2 — Protein öncelikli genişleme (küçük prototip) ✅
-- Kapsam/eksik sıralaması: `library/PROTEIN_COVERAGE.md`.
-- Mol* 5.13.1: yalnızca yapı açılınca yüklenir, ağdan değil yerelden (`tools/fetch_molstar.py`, sha512 sabit, git-ignore).
-  PDB/mmCIF meta verisi, zincir dizilerini tezgâhta açma. Güven ölçütü **yalnızca** ModelCIF `_ma_qa_metric` beyanı varsa
-  (anlamıyla birlikte); PDB B-faktörü asla güven diye gösterilmez. Yapı tahmini yok. SeqViz: ertelendi, mevcut görünüm korundu.
+## P2 — Protein-first expansion (a small prototype) ✅
+- The coverage/gap ordering: `library/PROTEIN_COVERAGE.md`.
+- Mol* 5.13.1: loaded only when a structure is opened, from local files and not from the network
+  (`tools/fetch_molstar.py`, sha512 pinned, git-ignored). PDB/mmCIF metadata, opening chain sequences on
+  the bench. A confidence measure **only** if there is a ModelCIF `_ma_qa_metric` declaration (together
+  with its meaning); a PDB B-factor is never shown as confidence. No structure prediction. SeqViz:
+  deferred, the existing view kept.
 
-## P3 — Doğrulama ✅ (kapsam sınırlı)
-İkinci referans Biopython 1.85: pepstats MW (göreli tol. 1e-3; ölçülen fark 1,0e-5) ve kalıntı sayısı (tam), needle/water
-skoru (mutlak tol. 0,05; 5/5 tam eşit), GenBank okuma. pI bilerek karşılaştırılmadı (farklı pK setleri).
-TR/EN yerel ayarı, Unicode dosya adı, cp1254 başlık, Windows satır sonu testleri eklendi.
+## P3 — Validation ✅ (limited in scope)
+A second reference, Biopython 1.85: pepstats MW (relative tol. 1e-3; measured difference 1.0e-5) and
+residue counts (exact), the needle/water score (absolute tol. 0.05; 5/5 exactly equal), GenBank reading.
+pI was deliberately not compared (different pK sets). TR/EN locale, Unicode file name, cp1254 header and
+Windows line-ending tests were added.
 
-## Değişen dosyalar
-Değişen: `.gitignore`, `AGENTS.md`, `CLAUDE.md`, `applications/web/server.py`, `static/app.css`, `static/app.js` (4 kanca),
-`static/index.html`, `static/seqtools.js`, `engine/localbench/fsutil.py`, `jobs.py`, `seqio.py`, `sources/LOCK.json`.
-Yeni: `engine/localbench/{formats,structure,evidence,crosscheck,project}.py`, `engine/localbench/adapters/`, `engine/localbench/schemas/`,
-`applications/web/static/labkit.js`, `tests/test_{files_p0,evidence_project,structure_server,locale_unicode}.py`, `tests/fixtures/`
-(sentetik), `tools/fetch_molstar.py`, `tools/rea/README.md`, `validation/bench_next.py`, `validation/results/bench_next.json`,
-`THIRD_PARTY_NOTICES.md`, `library/PROTEIN_COVERAGE.md`, `library/BACKLOG_NEXT.md`, `requirements-dev.txt`.
+## Changed files
+Changed: `.gitignore`, `AGENTS.md`, `CLAUDE.md`, `applications/web/server.py`, `static/app.css`,
+`static/app.js` (4 hooks), `static/index.html`, `static/seqtools.js`, `engine/localbench/fsutil.py`,
+`jobs.py`, `seqio.py`, `sources/LOCK.json`.
+New: `engine/localbench/{formats,structure,evidence,crosscheck,project}.py`,
+`engine/localbench/adapters/`, `engine/localbench/schemas/`, `applications/web/static/labkit.js`,
+`tests/test_{files_p0,evidence_project,structure_server,locale_unicode}.py`, `tests/fixtures/`
+(synthetic), `tools/fetch_molstar.py`, `tools/rea/README.md`, `validation/bench_next.py`,
+`validation/results/bench_next.json`, `THIRD_PARTY_NOTICES.md`, `library/PROTEIN_COVERAGE.md`,
+`library/BACKLOG_NEXT.md`, `requirements-dev.txt`.
 
-## Test komutları ve sonuçlar
-| Komut | Sonuç |
+## Test commands and results
+| Command | Result |
 |---|---|
-| `.venv\Scripts\python.exe -m pytest` | **115 geçti, 0 kaldı, 1 atlandı** (23 s) |
-| `$env:REA_OC_PYTHON="<opencloning-linkml 2.0.1 kurulu python>"; .venv\Scripts\python.exe -m pytest` | **116 geçti** |
-| Biopython engellenmiş çalıştırma (çekirdek bağımsızlığı) | 109 geçti, 7 atlandı |
-| Başlangıç (`main`) | 65 geçti |
-| Kararlılık: tam takım 5 kez art arda | 5/5 temiz |
+| `.venv\Scripts\python.exe -m pytest` | **115 passed, 0 failed, 1 skipped** (23 s) |
+| `$env:REA_OC_PYTHON="<a python with opencloning-linkml 2.0.1 installed>"; .venv\Scripts\python.exe -m pytest` | **116 passed** |
+| A run with Biopython blocked (core independence) | 109 passed, 7 skipped |
+| The starting point (`main`) | 65 passed |
+| Stability: the full suite 5 times in a row | 5/5 clean |
 
-Test edilemeyen: Linux/macOS, Python ≠ 3.11.9, Chrome/Edge/Firefox (yalnız Claude masaüstü tarayıcı paneli),
-OpenCloning uygulamasının kendisi, gerçek SnapGene dosyaları (yalnızca sentetik), GitHub Actions CI.
+Could not be tested: Linux/macOS, Python ≠ 3.11.9, Chrome/Edge/Firefox (only the Claude desktop browser
+panel), the OpenCloning application itself, real SnapGene files (synthetic ones only), GitHub Actions CI.
 
-## Performans (ölçülen; bu makine = hedef: Win10 19045, 16 GB, i7-4702HQ, Quadro K1100M / HD 4600)
-`validation/results/bench_next.json` (tracemalloc açıkken, 3 tekrarın en iyisi): 10 MB/1000 kayıt FASTA önizleme 725 ms
-(tepe 20 MiB); 200 kb + 1000 özellikli GenBank 206 ms; proje gidiş-dönüş 236 ms; OpenCloning gidiş-dönüş 722 ms;
-Biopython needle çapraz kontrolü 4,8 ms. Mol* ilk açılış (5 MB betik + sentetik yapı) tarayıcı panelinde **6,4 s**, tek ölçüm.
-Ölçülmedi: tarayıcı bellek kullanımı, büyük yapılarda (>10⁵ atom) Mol* çizim hızı.
+## Performance (measured; this machine = the target: Win10 19045, 16 GB, i7-4702HQ, Quadro K1100M / HD 4600)
+`validation/results/bench_next.json` (with tracemalloc on, the best of 3 repetitions): a 10 MB/1000-record
+FASTA preview 725 ms (peak 20 MiB); a 200 kb GenBank with 1000 features 206 ms; a project round trip
+236 ms; an OpenCloning round trip 722 ms; the Biopython needle cross-check 4.8 ms. The first Mol* opening
+(a 5 MB script + a synthetic structure) **6.4 s** in the browser panel, a single measurement.
+Not measured: browser memory use, Mol* drawing speed on large structures (>10⁵ atoms).
 
-## Lisans kayıtları
-`THIRD_PARTY_NOTICES.md` ve `sources/LOCK.json`: EMBOSS GPL-2 (ayrı süreç ≠ uyumluluk garantisi), Biopython (Biopython
-License/BSD-3), NumPy, Mol* MIT (gömülü alt bağımlılıklar denetlenmedi), OpenCloning_LinkML MIT (yalnız doğrulama), REA MIT
-(fikir kaynağı, kod yok). pydna/SeqViz kullanılmadı, lisansları kontrol edilmedi.
+## Licence records
+`THIRD_PARTY_NOTICES.md` and `sources/LOCK.json`: EMBOSS GPL-2 (a separate process ≠ a guarantee of
+compliance), Biopython (the Biopython License/BSD-3), NumPy, Mol* MIT (the embedded sub-dependencies were
+not audited), OpenCloning_LinkML MIT (validation only), REA MIT (a source of ideas, no code). pydna and
+SeqViz were not used and their licences were not checked.
 
-## Kalan backlog
-`library/BACKLOG_NEXT.md` (MCP yol haritası dahil; MCP bu turda kurulmadı).
+## Remaining backlog
+`library/BACKLOG_NEXT.md` (including the MCP roadmap; MCP was not set up in this round).
 
-## Kesinleşmemiş ürün kararları (ayrı işaretli)
-- **Karar:** fiyatlandırma / ücretli katman — belirlenmedi; bu turda tüm akış ücretsiz ve yerel.
-- **Karar:** EMBOSS ikililerinin pakete dahil edilmesi (GPL-2).
-- **Karar:** Mol* paketinin alt bağımlılık envanteri tamamlanmadan dağıtılması.
-- **Karar:** kapsam — protein öncelikli; klonlama yalnızca OpenCloning değişim formatı düzeyinde.
+## Product decisions that are not settled (marked separately)
+- **Decision:** pricing / a paid tier — not determined; in this round the whole flow is free and local.
+- **Decision:** including the EMBOSS binaries in the package (GPL-2).
+- **Decision:** distributing the Mol* package before its sub-dependency inventory is complete.
+- **Decision:** scope — protein first; cloning only at the level of the OpenCloning exchange format.

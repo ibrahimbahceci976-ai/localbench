@@ -1,111 +1,117 @@
-# LocalBench — Özel akademik demo için dağıtım
+# LocalBench — Deployment for a private academic demo
 
-**Durum (2026-11-29):** Dağıtım dosyaları hazır. Hiçbir şey yayınlanmadı, ücretli servis kullanılmadı.
-Linux kapsayıcısı bu makinede Docker olmadığı için **derlenmedi ve test edilmedi**.
+**Status (2026-11-29):** The deployment files are ready. Nothing has been published, no paid service has
+been used. The Linux container was **not built and not tested**, because this machine has no Docker.
 
-## 1. Base44 değerlendirmesi
+## 1. Base44 assessment
 
-LocalBench'in hesaplama çekirdeği iki parçadan oluşur: Python sunucusu ve derlenmiş EMBOSS 6.6.0 C programları
-(her iş için ayrı süreç olarak çalışır).
+LocalBench's computational core consists of two parts: the Python server and the compiled EMBOSS 6.6.0 C
+programs (which run as a separate process for each job).
 
-* Base44'ün arka uç fonksiyonları Deno üzerinde çalışan TypeScript/JavaScript sunucusuz betikleridir
-  ([dokümantasyon](https://docs.base44.com/developers/backend/resources/backend-functions/overview)).
-  Python sunucusunu ya da yerel C programlarını orada çalıştırmanın bir yolu belgelenmemiştir.
-* EMBOSS'u Base44'e taşımak, algoritmaları TypeScript'e yeniden yazmak anlamına gelir. Bu, doğrulanmış
-  hesaplama motorunu değiştirir ve 23 altın vakalık doğrulamayı geçersiz kılar. Proje kurallarına aykırıdır.
-* Base44 yalnızca bir "vitrin" olarak kullanılabilir (hesaplamayı başka yerde çalışan LocalBench API'sine
-  yaptıran bir ön yüz). Ama bu, mevcut arayüzün ikinci bir kopyasını yazmayı ve yine ayrı bir sunucuyu
-  gerektirir.
+* Base44's backend functions are TypeScript/JavaScript serverless scripts running on Deno
+  ([documentation](https://docs.base44.com/developers/backend/resources/backend-functions/overview)).
+  No way of running the Python server or the native C programs there is documented.
+* Moving EMBOSS to Base44 would mean rewriting the algorithms in TypeScript. That would replace the
+  validated computational engine and invalidate the 23-golden-case validation. It is against the project
+  rules.
+* Base44 could only be used as a "shop window" (a front end that has the computation done by a LocalBench
+  API running somewhere else). But that would require writing a second copy of the existing interface and
+  still a separate server.
 
-**Öneri:** Base44 kullanılmasın; mevcut uygulama olduğu gibi (arayüz + motor + EMBOSS) tek kapsayıcıda
-barındırılsın. Base44 üyeliği bu proje için gerekli değildir.
+**Recommendation:** do not use Base44; host the existing application as it is (interface + engine +
+EMBOSS) in a single container. A Base44 subscription is not necessary for this project.
 
-## 2. Seçenekler (önerilen sırayla)
+## 2. Options (in the recommended order)
 
-| # | Yöntem | Gizlilik | Maliyet | Hazırlık durumu |
+| # | Method | Privacy | Cost | Readiness |
 |---|---|---|---|---|
-| A | **Taşınabilir zip** (`exports/LocalBench_portable.zip`): hoca kendi Windows bilgisayarında çalıştırır | En yüksek: hiçbir veri internete çıkmaz | Yok | Hazır, test edildi |
-| B | **Kendi bilgisayarınız + tünel** (Cloudflare Tunnel veya Tailscale Funnel), `REA_DEMO_PASSWORD` ile | Parola korumalı; bilgisayarınız açık olmalı | Ücretsiz katmanları var (güncel koşulları kontrol edin) | Sunucu hazır; tünel kurulumu sizin onayınızla yapılır |
-| C | **Hugging Face Space (Docker, private)** — kuruluş (organization) içinde, hoca kuruluşa üye eklenir | Yalnızca sahip ve ortak çalışanlar görür ([HF dokümantasyonu](https://huggingface.co/docs/hub/en/spaces-overview)) | Temel CPU donanımı için ücretsiz katman bulunur (güncel koşulları kontrol edin) | `Dockerfile` hazır, **derlenmedi** |
-| D | Herhangi bir kapsayıcı sunucusu (Render, Fly.io, Google Cloud Run…) | Parola korumalı | Değişken, çoğu ödeme bilgisi ister | `Dockerfile` hazır, **derlenmedi** |
+| A | **Portable zip** (`exports/LocalBench_portable.zip`): the lecturer runs it on their own Windows computer | Highest: no data leaves for the internet | None | Ready, tested |
+| B | **Your own computer + a tunnel** (Cloudflare Tunnel or Tailscale Funnel), with `REA_DEMO_PASSWORD` | Password protected; your computer has to stay on | There are free tiers (check the current terms) | The server is ready; the tunnel setup is done with your approval |
+| C | **Hugging Face Space (Docker, private)** — inside an organization, the lecturer is added as a member | Only the owner and collaborators can see it ([HF documentation](https://huggingface.co/docs/hub/en/spaces-overview)) | There is a free tier for basic CPU hardware (check the current terms) | `Dockerfile` ready, **not built** |
+| D | Any container host (Render, Fly.io, Google Cloud Run…) | Password protected | Variable, most ask for payment details | `Dockerfile` ready, **not built** |
 
-Hiçbiri sizin onayınız olmadan yapılmayacak. A seçeneği hemen kullanılabilir.
+None of these will be done without your approval. Option A can be used right away.
 
-## 3. Güvenlik önlemleri (kodda uygulandı ve test edildi)
+## 3. Security measures (implemented in the code and tested)
 
-* Sunucu varsayılan olarak yalnızca `127.0.0.1` adresini dinler.
-* `--host 0.0.0.0` (dışa açık) seçeneği, `REA_DEMO_PASSWORD` ortam değişkeni yoksa **başlamayı reddeder**.
-* Parola tanımlıysa her istek HTTP Basic kimlik doğrulaması ister (kullanıcı adı serbest); karşılaştırma
-  `hmac.compare_digest` ile yapılır. Parola hiçbir dosyaya yazılmaz.
-* HTTPS, barındırma tarafından sağlanmalıdır (tünel ve HF Spaces otomatik sağlar). Basic auth düz HTTP
-  üzerinden kullanılmamalıdır.
-* Sunucu yalnızca kendini **loopback adıyla** (`localhost`, `127.0.0.1`) çağıran isteklere yanıt verir; başka bir
-  ad `Host` başlığında gelirse **403** döner (DNS rebinding önlemi). Tünel alan adı, makine adı veya farklı bir
-  yayın portu kullanacaksanız o adları `REA_ALLOWED_HOSTS` değişkenine virgülle yazın — yoksa demo ilk açılışta
-  403 verir. Sunucu, loopback dışına bağlanıp bu değişken boşsa başlangıçta uyarı yazar.
-* Ücretli API (Abliteration) kapalıdır (`config/abliteration.json`: `paid_calls_enabled: false`).
-* Bilinen sınır: Demo tek kullanıcılıdır. Parolayı bilen herkes aynı iş listesini görür. Hoca için
-  yeterlidir, çok kullanıcılı bir servis değildir.
+* By default the server listens on `127.0.0.1` only.
+* The `--host 0.0.0.0` option (open to the outside) **refuses to start** if the `REA_DEMO_PASSWORD`
+  environment variable is absent.
+* If a password is defined, every request asks for HTTP Basic authentication (the user name is free); the
+  comparison is done with `hmac.compare_digest`. The password is not written to any file.
+* HTTPS has to be provided by the hosting (tunnels and HF Spaces provide it automatically). Basic auth
+  must not be used over plain HTTP.
+* The server only answers requests that call it by a **loopback name** (`localhost`, `127.0.0.1`); if
+  another name arrives in the `Host` header it returns **403** (a DNS rebinding measure). If you are
+  going to use a tunnel domain, a machine name or a different published port, write those names into the
+  `REA_ALLOWED_HOSTS` variable separated by commas — otherwise the demo returns 403 the first time it is
+  opened. If the server binds outside loopback while that variable is empty, it prints a warning at
+  startup.
+* The paid API (Abliteration) is off (`config/abliteration.json`: `paid_calls_enabled: false`).
+* Known limit: the demo is single-user. Everybody who knows the password sees the same job list. It is
+  enough for the lecturer; it is not a multi-user service.
 
-## 4. Adımlar
+## 4. Steps
 
-### A — Taşınabilir zip (önerilen, hemen)
+### A — Portable zip (recommended, immediate)
 
-1. `exports/LocalBench_portable.zip` dosyasını hocaya gönderin.
-2. Hoca hiçbir şey kurmadan zip'i açar (Python 3.11.9 içinde gömülü gelir), `LocalBench.bat` dosyasına çift tıklar. Ayrıntı zip içindeki `BENI_OKU.txt` dosyasında.
-3. Örnek veriler zip içinde `examples/` klasöründedir (`examples/README.md`).
+1. Send the file `exports/LocalBench_portable.zip` to the lecturer.
+2. The lecturer unpacks the zip without installing anything (Python 3.11.9 comes embedded inside) and
+   double-clicks `LocalBench.bat`. The details are in the `BENI_OKU.txt` file inside the zip.
+3. The example data is in the `examples/` folder inside the zip (`examples/README.md`).
 
-### B — Bilgisayarınızdan parola korumalı erişim
+### B — Password-protected access from your computer
 
 ```powershell
-$env:REA_DEMO_PASSWORD = "<güçlü bir parola>"
-$env:REA_ALLOWED_HOSTS = "<tünel alan adınız>"   # örn. abc-def.trycloudflare.com
+$env:REA_DEMO_PASSWORD = "<a strong password>"
+$env:REA_ALLOWED_HOSTS = "<your tunnel domain>"   # e.g. abc-def.trycloudflare.com
 ```
 
 ```powershell
 .venv\Scripts\python.exe applications\web\server.py --host 127.0.0.1 --no-browser
 ```
 
-Sonra bir tünel aracıyla `http://127.0.0.1:8770` adresini HTTPS üzerinden açın. Tünel aracını kurmak bir
-sistem değişikliğidir; onayınızla yapılır.
+Then expose `http://127.0.0.1:8770` over HTTPS with a tunnel tool. Installing a tunnel tool is a system
+change; it is done with your approval.
 
-**Önemli:** Tünel, isteği kendi alan adıyla iletir. `REA_ALLOWED_HOSTS` o alan adını içermiyorsa sunucu 403
-döner ve sayfa hiç açılmaz. Alan adı her tünel oturumunda değişiyorsa (ücretsiz Cloudflare "quick tunnel") her
-başlatmada değişkeni güncelleyin. Tünel alan adını başkasıyla paylaşmayın: o ad izin listesinde olduğu sürece
-rebinding önlemi o ad için devre dışıdır, geriye yalnızca parola kalır.
+**Important:** the tunnel forwards the request under its own domain. If `REA_ALLOWED_HOSTS` does not
+contain that domain, the server returns 403 and the page never opens. If the domain changes with every
+tunnel session (the free Cloudflare "quick tunnel"), update the variable at every start. Do not share the
+tunnel domain with anyone else: as long as that name is on the allow list, the rebinding measure is
+disabled for it and only the password is left.
 
-### C/D — Kapsayıcı (Docker olan bir makinede)
+### C/D — Container (on a machine that has Docker)
 
 ```bash
 docker build -f deployment/Dockerfile --target verify -t localbench-verify .
 ```
 
-Bu adım EMBOSS 6.6.0'ı aynı resmî arşivden Linux'ta derler ve 23 altın vakayı ve denetim testlerini
-çalıştırır. **Geçmezse dağıtım yapılmamalıdır.** Geçerse:
+This step builds EMBOSS 6.6.0 on Linux from the same official archive and runs the 23 golden cases and
+the audit tests. **If it does not pass, no deployment should be made.** If it passes:
 
 ```bash
 docker build -f deployment/Dockerfile -t localbench .
 ```
 
 ```bash
-docker run -p 8770:8770 -e REA_DEMO_PASSWORD="<parola>" -e REA_ALLOWED_HOSTS="localhost:8770" localbench
+docker run -p 8770:8770 -e REA_DEMO_PASSWORD="<password>" -e REA_ALLOWED_HOSTS="localhost:8770" localbench
 ```
 
-Dışarıya **farklı bir port** yayınlıyorsanız (`-p 9000:8770`) tarayıcı `Host: localhost:9000` gönderir; bu ad
-izin listesinde olmadığı için 403 alırsınız. O durumda `REA_ALLOWED_HOSTS="localhost:9000,127.0.0.1:9000"` verin.
-Alan adı üzerinden erişimde o alan adını da ekleyin.
+If you publish a **different port** to the outside (`-p 9000:8770`), the browser sends
+`Host: localhost:9000`; since that name is not on the allow list you will get a 403. In that case pass
+`REA_ALLOWED_HOSTS="localhost:9000,127.0.0.1:9000"`. For access over a domain, add that domain as well.
 
-Hugging Face Space için: kuruluş altında **private** bir Docker Space oluşturun, `README.md` ön bilgisine
-`sdk: docker` ve `app_port: 8770` yazın, `REA_DEMO_PASSWORD` ve `REA_ALLOWED_HOSTS` (Space'in alan adı,
-`<kullanıcı>-<space>.hf.space`) değerlerini Space **Secrets/Variables** bölümüne girin.
-EMBOSS arşivi (118 MB) için Git LFS gerekir.
+For a Hugging Face Space: create a **private** Docker Space under the organization, write `sdk: docker`
+and `app_port: 8770` into the front matter of `README.md`, and enter the `REA_DEMO_PASSWORD` and
+`REA_ALLOWED_HOSTS` (the Space's domain, `<user>-<space>.hf.space`) values in the Space's
+**Secrets/Variables** section. Git LFS is required for the EMBOSS archive (118 MB).
 
-## 5. Bağımlılıklar
+## 5. Dependencies
 
-| Bileşen | Windows (yerel / zip) | Linux (kapsayıcı) |
+| Component | Windows (local / zip) | Linux (container) |
 |---|---|---|
-| Python | zip: gömülü CPython 3.11.9 (python.org embeddable); yerel: 3.11+, yalnızca standart kütüphane | `python:3.11-slim` |
-| EMBOSS 6.6.0 | `references/emboss-6.6.0` (MSYS2 derlemesi, `msys-2.0.dll` ile) | Kaynaktan derleme, `/opt/emboss` (`REA_EMBOSS_PREFIX`) |
-| EMBOSS veri | `share/EMBOSS/data` (taksonomi ve ontoloji hariç) | aynı |
-| Tarayıcı | Güncel Chrome/Edge/Firefox | aynı |
-| Kaynak | ~30 MB RAM (sunucu); hizalama işi en fazla ~600 MB | en az 1 GB RAM önerilir |
+| Python | zip: embedded CPython 3.11.9 (the python.org embeddable build); local: 3.11+, standard library only | `python:3.11-slim` |
+| EMBOSS 6.6.0 | `references/emboss-6.6.0` (an MSYS2 build, with `msys-2.0.dll`) | Built from source, `/opt/emboss` (`REA_EMBOSS_PREFIX`) |
+| EMBOSS data | `share/EMBOSS/data` (taxonomy and ontology excluded) | the same |
+| Browser | A current Chrome/Edge/Firefox | the same |
+| Resources | ~30 MB RAM (the server); an alignment job at most ~600 MB | at least 1 GB RAM recommended |

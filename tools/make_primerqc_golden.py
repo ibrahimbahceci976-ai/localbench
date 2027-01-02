@@ -21,7 +21,7 @@ Licence boundary (audit of 23 December 2026, extended 25 December 2026): this sc
 (primer3-py, GPL-2.0-or-later) in its own process, so it is a work combined with GPL-2 code -- like
 tools/plannotate_win.py and tools/make_primer_golden.py, and unlike engine/ and applications/, which never
 load it. What leaves this script is the generated JSON: data, not code. Keep it that way; code that has to
-call primer3 belongs in a tools/ script, never in engine/. See THIRD_PARTY_NOTICES.md ("Ürün kararı bekleyen")
+call primer3 belongs in a tools/ script, never in engine/. See THIRD_PARTY_NOTICES.md ("Awaiting a product decision")
 and tests/test_license_boundary.py.
 """
 from __future__ import annotations

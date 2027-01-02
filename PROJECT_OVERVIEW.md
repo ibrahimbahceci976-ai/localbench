@@ -1,173 +1,187 @@
-# LocalBench — Proje Genel Bakışı
+# LocalBench — Project Overview
 
-_Bitirme projesi · son güncelleme 2026-12-25 · bu belge Türkçe özet belgesidir; ayrıntılı teknik kayıtlar
-`FINAL_REPORT.md`, `PROJECT_STATUS.md` ve `reports/` altındadır. Depodan ölçülen güncel sayılar:
-`reports/poster/dogruluk-tablosu.md`._
+_Final-year project · last updated 2026-12-25 · this document is the summary; the detailed technical
+records are in `FINAL_REPORT.md`, `PROJECT_STATUS.md` and under `reports/`. The current figures measured
+from the repository: `reports/poster/dogruluk-tablosu.md`._
 
-## 1. Amaç
+## 1. Purpose
 
-LocalBench, protein ve nükleotit dizileri için **yerel çalışan, doğrulanabilir bir biyoinformatik çalışma
-ortamıdır**. Temel soru şudur: yerleşik bilimsel yazılımların (EMBOSS, Primer3) sonuçlarını, kullanıcının
-güvenebileceği ve tekrar üretebileceği biçimde, sade bir arayüzle sunabilir miyiz?
+LocalBench is a **locally running, verifiable bioinformatics working environment** for protein and
+nucleotide sequences. The core question is this: can we present the results of established scientific
+software (EMBOSS, Primer3) through a plain interface, in a form the user can trust and reproduce?
 
-Projenin hedefleri:
+The project's goals:
 
-1. Kabul görmüş referans yazılımları **kaynağından derleyip** değiştirmeden çalıştırmak.
-2. Her sonucu **altın referans (golden) çıktılarla** otomatik olarak karşılaştırmak.
-3. Girdi hatalarını (yanlış alfabe, boş dizi, DNA/protein karışıklığı) hesaplamadan **önce** yakalamak.
-4. Aynı yapılandırmanın her zaman aynı çıktıyı vermesini (bayt düzeyinde) sağlamak.
-5. Bütün bunları internet bağlantısı, bulut servisi veya ücretli API gerektirmeden yapmak.
+1. To **build the accepted reference software from source** and run it without modification.
+2. To compare every result automatically against **golden reference outputs**.
+3. To catch input errors (the wrong alphabet, an empty sequence, DNA/protein confusion) **before** the
+   computation.
+4. To ensure that the same configuration always gives the same output (byte for byte).
+5. To do all of this without an internet connection, a cloud service or a paid API.
 
-## 2. Gelişim süreci (kronolojik)
+## 2. The development process (chronological)
 
-| Aşama | Ne yapıldı | Kanıt |
+| Stage | What was done | Evidence |
 |---|---|---|
-| 1. SequenceLab | Yapay zekâ (Abliteration API) ile Primer3'ten türetilen Python primer tasarım kodu bağımsız olarak çalıştırıldı, kaynaktan derlenen Primer3 2.6.1 ile karşılaştırıldı; 15 kod hatası ve 7 test hatası belgelendi ve düzeltildi | `../sequencelab-validation/reports/DEFECTS.md`, `COMPARISON_REPORT.md` — **ayrı, yayımlanmamış depo; bu depodan doğrulanamaz** |
-| 2. LocalBench altyapısı | EMBOSS 6.6.0 resmî kaynak arşivinden (sha256 kilitli) proje içi MSYS2 ile derlendi; Windows x64 için 1 platform yaması yazıldı | `library/FINDINGS.md`, `references/emboss-patches/` |
-| 3. Araç çerçevesi | ACD (EMBOSS parametre tanımı) ayrıştırıcısı, araç kaydı, iş yöneticisi, çıktı ayrıştırıcıları, belirleyici dışa aktarım | `engine/localbench/` |
-| 4. Doğrulama | 23 altın referans vakası, Galaxy tools-iuc test değerleriyle çapraz kontrol, kaynak tüketimi ölçümü | `reports/EMBOSS_VALIDATION.md`, `reports/BENCHMARK.md` |
-| 5. Arayüz | "Living Laboratory" arayüzü (Rehberli/Uzman mod, odak düzenleyici, araştırma kanvası), ardından görsel iyileştirme | `UI_DESIGN_REPORT.md`, `UI_REFINEMENT_REPORT.md` |
-| 6. Teknik denetim | Uç durum girdileri sistematik olarak denendi; 6 bilimsel tutarsızlık düzeltildi; özel demo için dağıtım hazırlığı | `VALIDATION_REPORT.md` §5, `tests/test_input_audit.py` |
-| 7. Moleküler araçlar (Aralık 2026) | EMBOSS'tan bağımsız 15 kendi aracımız yazıldı (`engine/localbench/native`): plazmit haritası, restriksiyon, ligasyon, ORF, primer tasarımı, primer QC, mutagenez, kodon optimizasyonu, PCR/Gibson/Golden Gate, Sanger izi, çoklu hizalama, korunum, yapı süperpozisyonu, yerel BLAST, accession kayıt masası | `engine/localbench/native/`, `tests/test_native_*.py` |
-| 8. Kanıt zinciri ve dağıtım (bu sürüm) | Her iş için kanıt kartı (`cross-checked` / `reference-only`), her araç için bağımsız açık kaynak referans, kurulum gerektirmeyen taşınabilir paket ve depodan ölçülen poster paketi | `engine/localbench/evidence.py`, `engine/localbench/crosscheck.py`, `reports/poster/` |
+| 1. SequenceLab | The Python primer-design code derived from Primer3 by an AI (the Abliteration API) was run independently and compared against Primer3 2.6.1 built from source; 15 code defects and 7 test defects were documented and fixed | `../sequencelab-validation/reports/DEFECTS.md`, `COMPARISON_REPORT.md` — **a separate, unpublished repository; it cannot be verified from this repository** |
+| 2. The LocalBench infrastructure | EMBOSS 6.6.0 was built from the official source archive (sha256 pinned) with an in-project MSYS2; 1 platform patch was written for Windows x64 | `library/FINDINGS.md`, `references/emboss-patches/` |
+| 3. The tool framework | A parser for ACD (the EMBOSS parameter definition), the tool registry, the job manager, the output parsers, deterministic export | `engine/localbench/` |
+| 4. Validation | 23 golden reference cases, a cross-check against the Galaxy tools-iuc test values, resource-consumption measurement | `reports/EMBOSS_VALIDATION.md`, `reports/BENCHMARK.md` |
+| 5. The interface | The "Living Laboratory" interface (Guided/Expert mode, the focus editor, the research canvas), followed by a visual refinement | `UI_DESIGN_REPORT.md`, `UI_REFINEMENT_REPORT.md` |
+| 6. The technical audit | Edge-case inputs were tried systematically; 6 scientific inconsistencies were fixed; deployment preparation for a private demo | `VALIDATION_REPORT.md` §5, `tests/test_input_audit.py` |
+| 7. Molecular tools (December 2026) | 15 tools of our own, independent of EMBOSS, were written (`engine/localbench/native`): plasmid map, restriction, ligation, ORF, primer design, primer QC, mutagenesis, codon optimisation, PCR/Gibson/Golden Gate, Sanger trace, multiple alignment, conservation, structure superposition, local BLAST, the accession registration desk | `engine/localbench/native/`, `tests/test_native_*.py` |
+| 8. The evidence chain and distribution (this release) | An evidence card for every job (`cross-checked` / `reference-only`), an independent open-source reference for every tool, a portable package that needs no installation, and a poster pack measured from the repository | `engine/localbench/evidence.py`, `engine/localbench/crosscheck.py`, `reports/poster/` |
 
-Bağımsız (EMBOSS'tan bağımsız) uygulamalar için hazırlanan araştırma isteği **gönderilmedi**: ücretli API
-harcaması onaylanmadı, harcama 0,00 $.
+The research request prepared for independent (EMBOSS-independent) implementations was **not sent**: the
+paid-API spending was not approved, spending $0.00.
 
-## 3. Mimari
+## 3. Architecture
 
 ```
-Tarayıcı (applications/web/static)          Python sunucu (applications/web/server.py, yalnızca stdlib)
+Browser (applications/web/static)           Python server (applications/web/server.py, stdlib only)
   index.html + app.js + app.css  ──HTTP/JSON──▶  /api/jobs  /api/tools  /api/jobs/<id>/evidence
-  18 panel (plasmid.js, primer.js, …)            /api/jobs/<id>/export/<fmt>
-  seqtools.js  (DNA dönüşümleri, tarayıcıda)            │
+  18 panels (plasmid.js, primer.js, …)           /api/jobs/<id>/export/<fmt>
+  seqtools.js  (DNA transformations, in the browser)    │
                                                         ▼
-                                      engine/localbench  (uygulama motoru)
-                                       ├─ registry/acd.py      ACD → ToolSpec (parametre, sınır, varsayılan)
-                                       ├─ seqio.py             FASTA ayrıştırma, alfabe ve tür denetimi
-                                       ├─ jobs.py              doğrulama, kaynak sınırları, iş kuyruğu
-                                       ├─ native/              kendi 15 aracımız (ortak sözleşme: base.py)
-                                       ├─ crosscheck.py        bağımsız motorla her işte karşılaştırma
-                                       ├─ evidence.py          kanıt kartı (cross-checked / reference-only)
-                                       ├─ backends/emboss.py   EMBOSS komut satırı, yalıtılmış ortam
-                                       └─ parsers.py           EMBOSS metin çıktısı → yapılandırılmış veri
+                                      engine/localbench  (the application engine)
+                                       ├─ registry/acd.py      ACD → ToolSpec (parameters, limits, defaults)
+                                       ├─ seqio.py             FASTA parsing, alphabet and type checking
+                                       ├─ jobs.py              validation, resource limits, the job queue
+                                       ├─ native/              our own 15 tools (a common contract: base.py)
+                                       ├─ crosscheck.py        comparison with an independent engine on every job
+                                       ├─ evidence.py          the evidence card (cross-checked / reference-only)
+                                       ├─ backends/emboss.py   the EMBOSS command line, an isolated environment
+                                       └─ parsers.py           EMBOSS text output → structured data
                                                         │
                                      ┌──────────────────┴──────────────────┐
                                      ▼                                     ▼
-            EMBOSS 6.6.0 programları                   Bağımsız referanslar (yalnız yerel kurulum):
-            (pepstats, iep, pepinfo, needle, water)    Biopython, pydna, primer3, BLAST+, PyMOL, Jalview
+            The EMBOSS 6.6.0 programs                 Independent references (local installation only):
+            (pepstats, iep, pepinfo, needle, water)   Biopython, pydna, primer3, BLAST+, PyMOL, Jalview
 ```
 
-Tasarım kararları:
+Design decisions:
 
-* **Tek doğruluk kaynağı:** Her bilimsel sayı EMBOSS programından gelir; arayüz yalnızca gösterir.
-* **Parametreler EMBOSS'un kendi tanımından okunur:** ACD dosyaları ayrıştırılır, varsayılan ve sınırlar
-  elle kopyalanmaz.
-* **Belirleyicilik:** Yapılandırma özeti (`config_hash`) arayüz modunu içermez. Rehberli ve Uzman modda
-  aynı ayarlar bayt bayt aynı dışa aktarımı verir.
-* **Yalıtım:** Her iş kendi klasöründe çalışır; `HOME` iş klasörüne ayarlanır; dosya adı parametreleri
-  yalnızca EMBOSS veri klasöründeki adlarla sınırlıdır.
-* **Kaynak koruması:** Hizalama 40 milyon dinamik programlama hücresiyle sınırlıdır (~600 MB ölçüldü);
-  her işin zaman aşımı vardır.
+* **A single source of truth:** every scientific number comes from an EMBOSS program; the interface only
+  displays it.
+* **Parameters are read from EMBOSS's own definition:** the ACD files are parsed, the defaults and the
+  limits are not copied by hand.
+* **Determinism:** the configuration digest (`config_hash`) does not include the interface mode. The same
+  settings give a byte-for-byte identical export in Guided and in Expert mode.
+* **Isolation:** every job runs in its own folder; `HOME` is set to the job folder; file-name parameters
+  are restricted to names inside the EMBOSS data folder only.
+* **Resource protection:** an alignment is limited to 40 million dynamic-programming cells (~600 MB
+  measured); every job has a timeout.
 
-## 4. Mevcut yetenekler
+## 4. Current capabilities
 
-| Alan | Yetenek | Hesaplayan | Durum |
+| Area | Capability | Computed by | Status |
 |---|---|---|---|
-| Protein | Molekül ağırlığı, yük, pI, A280 sönüm katsayısı, bileşim, inklüzyon cismi olasılığı | EMBOSS pepstats | Doğrulandı (6 altın vaka) |
-| Protein | pH'ye karşı yük eğrisi ve izoelektrik nokta | EMBOSS iep | Doğrulandı (5 vaka) |
-| Protein | Kalıntı sınıfları, pencereli hidropati (Kyte-Doolittle, OHM, Consensus) | EMBOSS pepinfo | Doğrulandı (3 vaka) |
-| Protein / DNA | Global hizalama (Needleman-Wunsch) | EMBOSS needle | Doğrulandı (5 vaka) |
-| Protein / DNA | Yerel hizalama (Smith-Waterman) | EMBOSS water | Doğrulandı (4 vaka) |
-| DNA / RNA | Tür tanıma, ters tümleyen, çeviri (standart kod), bileşim | LocalBench `seqtools.js` (kendi kodumuz) | EMBOSS revseq/transeq ile 131/131 vaka; 8 bilinçli fark belgeli |
-| DNA | Restriksiyon haritası ve sanal jel | LocalBench `native.restriction` | `Bio.Restriction` (Biopython 1.85) ile 468 dondurulmuş vaka |
-| DNA | Kesim-ligasyon klonlama, Gibson, Golden Gate, in-silico PCR | LocalBench `native.ligation`, `native.assembly`, `native.pcr` | pydna 5.5.7 ile her koşuda karşılaştırılıyor |
-| DNA | Primer tasarımı, primer kalite denetimi (saç tokası, dimer, qPCR), bölgeye yönelik mutagenez | LocalBench `native.primer`, `native.primerqc`, `native.mutagenesis` | Biopython `MeltingTemp.Tm_NN` ile 0,05 °C içinde; primer3 2.4.0 altın kümesi |
-| DNA | ORF bulma, kodon optimizasyonu ve CAI | LocalBench `native.orf`, `native.codon` | Biopython `translate`; Sharp & Li (1987) CAI; DNA Chisel |
-| DNA | Sanger izi (`.ab1`) okuma, kalite kırpma, referansla karşılaştırma | LocalBench `native.sanger` | Biopython `SeqIO` `abi` ile iki gerçek cihaz izinde birebir |
-| DNA / protein | Çoklu dizi hizalaması, korunum skoru, yerel BLAST, accession kayıt denetimi | LocalBench `native.msa`, `native.conservation`, `native.blast`, `native.accession` | `PairwiseAligner`, Jalview 2.11.5.3, BLAST+, Biopython `SeqIO` |
-| Protein yapısı | Süperpozisyon, RMSD, döndürme matrisi | LocalBench `native.superpose` | PyMOL open-source 3.1.0 ile 115 vaka |
-| Genel | Girdi denetimi, uyarılar, kanıt kartı, belirleyici CSV/JSON/HTML/ZIP dışa aktarım, sürüm geçmişi, kanvas, envanter, protokol kütüphanesi, laboratuvar hesapları | LocalBench | Testli (1378 otomatik test) |
+| Protein | Molecular weight, charge, pI, the A280 extinction coefficient, composition, inclusion-body probability | EMBOSS pepstats | Validated (6 golden cases) |
+| Protein | The charge-versus-pH curve and the isoelectric point | EMBOSS iep | Validated (5 cases) |
+| Protein | Residue classes, windowed hydropathy (Kyte-Doolittle, OHM, Consensus) | EMBOSS pepinfo | Validated (3 cases) |
+| Protein / DNA | Global alignment (Needleman-Wunsch) | EMBOSS needle | Validated (5 cases) |
+| Protein / DNA | Local alignment (Smith-Waterman) | EMBOSS water | Validated (4 cases) |
+| DNA / RNA | Type recognition, reverse complement, translation (the standard code), composition | LocalBench `seqtools.js` (our own code) | 131/131 cases against EMBOSS revseq/transeq; 8 deliberate differences documented |
+| DNA | The restriction map and the virtual gel | LocalBench `native.restriction` | 468 frozen cases against `Bio.Restriction` (Biopython 1.85) |
+| DNA | Cut-ligation cloning, Gibson, Golden Gate, in-silico PCR | LocalBench `native.ligation`, `native.assembly`, `native.pcr` | Compared against pydna 5.5.7 on every run |
+| DNA | Primer design, primer quality control (hairpin, dimer, qPCR), site-directed mutagenesis | LocalBench `native.primer`, `native.primerqc`, `native.mutagenesis` | Within 0.05 °C of Biopython `MeltingTemp.Tm_NN`; the primer3 2.4.0 golden set |
+| DNA | ORF finding, codon optimisation and CAI | LocalBench `native.orf`, `native.codon` | Biopython `translate`; the Sharp & Li (1987) CAI; DNA Chisel |
+| DNA | Reading a Sanger trace (`.ab1`), quality trimming, comparison against a reference | LocalBench `native.sanger` | Exact on two real instrument traces against Biopython `SeqIO` `abi` |
+| DNA / protein | Multiple sequence alignment, conservation score, local BLAST, accession record checking | LocalBench `native.msa`, `native.conservation`, `native.blast`, `native.accession` | `PairwiseAligner`, Jalview 2.11.5.3, BLAST+, Biopython `SeqIO` |
+| Protein structure | Superposition, RMSD, the rotation matrix | LocalBench `native.superpose` | 115 cases against PyMOL open-source 3.1.0 |
+| General | Input checking, warnings, the evidence card, deterministic CSV/JSON/HTML/ZIP export, version history, the canvas, the inventory, the protocol library, the lab calculators | LocalBench | Tested (1378 automated tests) |
 
-## 5. Özgün katkı — neyi biz geliştirdik, neyi entegre ettik
+## 5. The original contribution — what we developed and what we integrated
 
-Bu ayrım bilinçli olarak açık tutulmuştur.
+This distinction is deliberately kept explicit.
 
-**Entegre edilen (bizim algoritmamız değil):**
+**Integrated (not our algorithm):**
 
-* EMBOSS 6.6.0'ın beş programındaki tüm bilimsel algoritmalar: molekül ağırlığı, pI, hidropati,
-  Needleman-Wunsch, Smith-Waterman. Bunlar Rice, Longden ve Bleasby (2000) EMBOSS paketine aittir.
-  Biz yalnızca **derledik, yamaladık (Windows x64 `va_list` hatası) ve doğruladık**.
-* Primer3'ün algoritmaları. SequenceLab bunların Python'a aktarılmış hâlidir. İlk sürüm bir yapay zekâ
-  servisiyle üretildi; hataları bizim tarafımızdan Primer3 kaynak koduna karşı bulunup düzeltildi.
+* All the scientific algorithms in the five EMBOSS 6.6.0 programs: molecular weight, pI, hydropathy,
+  Needleman-Wunsch, Smith-Waterman. These belong to the EMBOSS package of Rice, Longden and Bleasby
+  (2000). We only **built, patched (the Windows x64 `va_list` defect) and validated** them.
+* Primer3's algorithms. SequenceLab is their port to Python. The first version was produced with an AI
+  service; its defects were found and fixed by us against the Primer3 source code.
 
-**Bizim geliştirdiklerimiz:**
+**What we developed:**
 
-1. **Uygulama motoru:** ACD ayrıştırıcısı (EMBOSS parametre tanımlarını makinece okunur araç tanımına
-   çevirir), parametre doğrulama, iş yöneticisi, kaynak sınırları.
-2. **Girdi doğrulama kuralları:** alfabe denetimi; DNA/protein ayrımı (%90 kuralı); iç stop kodonu ve
-   belirsiz kalıntı uyarıları; pencere > dizi uzunluğu reddi; DNA–protein hizalama reddi.
-3. **Çıktı ayrıştırıcıları ve belirleyici dışa aktarım** (`# Rundate:` normalleştirmesi, mod bağımsız özet).
-4. **pepinfo yer tutucu düzeltmesi:** EMBOSS'un pencere sığmayan uçlara yazdığı `0.00` değerlerinin gerçek
-   ölçüm gibi gösterilmesi engellendi (`VALIDATION_REPORT.md` §5.1).
-5. **İstemci tarafı DNA dönüşümleri** (`seqtools.js`): ters tümleyen, IUPAC belirsizlik çözümlemeli çeviri,
-   tür tanıma. EMBOSS'a karşı otomatik çapraz testle doğrulandı.
-6. **Doğrulama düzeneği:** altın referans üretici, karşılaştırma toleransları, Galaxy çapraz kontrolü,
-   bağımsız uygulamalar için hazır karşılaştırma aracı (`validation/compare_impl.py`).
-7. **Arayüz:** Rehberli/Uzman modlar, canlı önizlemeli düzenleme, araştırma kanvası.
-8. **SequenceLab hata analizi ve düzeltmeleri:** 15 kod hatası, 7 test hatası, Primer3 parite testleri.
-9. **Kendi 15 moleküler aracımız** (`engine/localbench/native`): restriksiyon kesimi, ligasyon ürünü, ORF, primer
-   tasarımı ve kalite denetimi, mutagenez, kodon optimizasyonu, PCR/Gibson/Golden Gate kurgusu, Sanger izi
-   okuma, aşamalı çoklu hizalama, korunum skoru, yapı süperpozisyonu, yerel BLAST arayüzü ve accession kayıt
-   masası. Her biri ortak bir araç sözleşmesine (`native/base.py`) uyar: parametre doğrulama, kaynak tahmini,
-   yöntem cümlesi, kaynakça, sınırlar ve zorunlu doğrulama kaydı.
-10. **Kanıt kartı ve çapraz denetim** (`evidence.py`, `crosscheck.py`): her iş sonucunun yanında, bağımsız
-    motorun o iş için çalışıp çalışmadığını ve uyuşup uyuşmadığını söyleyen makine okunur bir kart. Çalışmadıysa
-    kart bunu `executed: false` olarak yazar; sonucu uyumlu göstermez.
-11. **Doğrulama altyapısının ölçülebilirliği:** 844 dondurulmuş beklenti, 1378 test ve poster paketinin
-    tamamı depodan ölçülerek üretilir (`tools/make_poster_pack.py`); elle yazılmış tek bir sayı yoktur.
-12. **Kurulum gerektirmeyen taşınabilir paket** (`tools/build_full_portable.py`): gömülü Python, bütün
-    bilimsel kütüphaneler ve kendi kendini sınayan bileşen kontrolü; üretim sırasında kişisel veri ve lisansı
-    belirsiz veri tabanı denetimi yapılır ve bulgu varsa paket üretilmez.
+1. **The application engine:** the ACD parser (which turns the EMBOSS parameter definitions into a
+   machine-readable tool definition), parameter validation, the job manager, the resource limits.
+2. **The input validation rules:** alphabet checking; the DNA/protein distinction (the 90 % rule); the
+   internal-stop-codon and ambiguous-residue warnings; rejecting a window > the sequence length;
+   rejecting a DNA–protein alignment.
+3. **The output parsers and the deterministic export** (the `# Rundate:` normalisation, a mode-independent
+   digest).
+4. **The pepinfo placeholder correction:** the `0.00` values EMBOSS writes at the ends where the window
+   does not fit are no longer displayed as if they were real measurements (`VALIDATION_REPORT.md` §5.1).
+5. **The client-side DNA transformations** (`seqtools.js`): reverse complement, translation with IUPAC
+   ambiguity resolution, type recognition. Validated with an automated cross-test against EMBOSS.
+6. **The validation apparatus:** the golden-reference generator, the comparison tolerances, the Galaxy
+   cross-check, a ready comparison tool for independent implementations
+   (`validation/compare_impl.py`).
+7. **The interface:** the Guided/Expert modes, editing with a live preview, the research canvas.
+8. **The SequenceLab defect analysis and its fixes:** 15 code defects, 7 test defects, the Primer3 parity
+   tests.
+9. **Our own 15 molecular tools** (`engine/localbench/native`): restriction digestion, the ligation
+   product, ORF, primer design and quality control, mutagenesis, codon optimisation, the
+   PCR/Gibson/Golden Gate construct, Sanger trace reading, progressive multiple alignment, the
+   conservation score, structure superposition, the local BLAST interface and the accession registration
+   desk. Each of them obeys a common tool contract (`native/base.py`): parameter validation, a resource
+   estimate, a method sentence, a bibliography, limits and a mandatory validation record.
+10. **The evidence card and cross-checking** (`evidence.py`, `crosscheck.py`): a machine-readable card
+    next to every job result, saying whether the independent engine ran for that job and whether it
+    agreed. If it did not run, the card writes that as `executed: false`; it does not present the result
+    as being in agreement.
+11. **The measurability of the validation infrastructure:** 844 frozen expectations, 1378 tests and the
+    whole poster pack are produced by measuring the repository (`tools/make_poster_pack.py`); there is not
+    a single hand-written number.
+12. **A portable package that needs no installation** (`tools/build_full_portable.py`): embedded Python,
+    all the scientific libraries, and a self-testing component check; during production a personal-data
+    and unclear-licence-database audit is run, and if there is a finding the package is not produced.
 
-**Özgün katkı olarak iddia edilmeyenler:** yeni bir bilimsel algoritma, yeni bir biyolojik bulgu veya
-EMBOSS'tan daha doğru bir hesap. Katkı, **güvenilir entegrasyon, doğrulama ve kullanılabilirlik**
-katmanındadır.
+**What is not claimed as an original contribution:** a new scientific algorithm, a new biological finding
+or a calculation more accurate than EMBOSS's. The contribution is in the layer of **trustworthy
+integration, validation and usability**.
 
-## 6. Sınırlılıklar
+## 6. Limitations
 
-* **Protein araçlarında bağımsız uygulama yok:** Beş EMBOSS protein aracı (`pepstats`, `iep`, `pepinfo`,
-  `needle`, `water`) için ayrı bir uygulama yazılmadı; o sonuçlar EMBOSS'a aittir. DNA tarafındaki 15 araç
-  kendi kodumuzdur ve bağımsız açık kaynak motorlara karşı ölçülür.
-* **Araç kapsamı dar:** EMBOSS'un 41 protein uygulamasından 5'i entegre edildi.
-* **Her işte çapraz denetim 13/15:** Restriksiyon haritası ve korunum araçlarında bağımsız motor her iş için
-  yeniden çalışmaz; karşılaştırma yalnız dondurulmuş beklenti dosyasında durur ve o işlerin kanıt kartı
-  `reference-only` der.
-* **Ticari yazılımlarla karşılaştırma yok:** SnapGene ve Geneious ile doğruluk karşılaştırması bilinçli olarak
-  kurulmadı; karşılaştırmalar yalnız açık kaynak araçlarla yapılır.
-* **pLannotate dağıtılmıyor:** Plazmit otomatik etiketleme kuruldu ve 10/10 birebir doğrulandı, ama GPL-3
-  dağıtım yükümlülükleri ve veri tabanı lisansı belirsizliği nedeniyle pakete konmadı (`library/adr/ADR-005`).
-* **Accession araçları ağa çıkmaz:** Kayıt indirmez; biçim denetimi, indirme planı ve indirilmiş kaydın
-  denetimini yapar (`library/adr/ADR-004`).
-* **ACD ifadeleri kısmen değerlendiriliyor.** Bilinen eksik: iep `-report` anahtarı; diğerleri spec
-  dosyalarında `unsupported` olarak listeli. pepinfo pencere sınırı bu sürümde motor tarafından uygulanıyor.
-* **EMBOSS sürüm farkları:** EMBOSS 5.0 ile 6.6.0 arasında pI farkı (belgeli pKa değişikliği) ve
-  0,12 Da'lık açıklanamamış MW farkı var.
-* **Platform:** Referans derleme Windows'ta doğrulandı. Linux kapsayıcı derlemesi hazırlandı ama
-  **henüz çalıştırılmadı** (bu makinede Docker yok).
-* **SequenceLab ayrı uygulama:** Primer tasarımı LocalBench arayüzüne bağlanmadı; hairpin/dimer Tm için
-  Python modeli yaklaşıktır ve varsayılan olarak kapalıdır.
-* **Grafikler:** EMBOSS "data" çıktısından arayüzde çizilir; EMBOSS'un kendi PNG/PS sürücüleri derlenmedi.
-* **Erişilebilirlik:** Ekran okuyucu ve gerçek dokunmatik cihaz testi yapılmadı.
+* **No independent implementation for the protein tools:** no separate implementation was written for the
+  five EMBOSS protein tools (`pepstats`, `iep`, `pepinfo`, `needle`, `water`); those results belong to
+  EMBOSS. The 15 tools on the DNA side are our own code and are measured against independent open-source
+  engines.
+* **The tool coverage is narrow:** 5 of EMBOSS's 41 protein applications were integrated.
+* **Cross-checking on every job is 13/15:** for the restriction-map and conservation tools the
+  independent engine does not re-run for every job; the comparison stops at the frozen expectation file,
+  and the evidence card of those jobs says `reference-only`.
+* **No comparison against commercial software:** an accuracy comparison against SnapGene and Geneious was
+  deliberately not set up; the comparisons are made only with open-source tools.
+* **pLannotate is not distributed:** automatic plasmid annotation was installed and validated 10/10
+  exactly, but it was not put into the package because of the GPL-3 distribution obligations and the
+  uncertainty over the database licence (`library/adr/ADR-005`).
+* **The accession tools do not go to the network:** they do not download records; they do format
+  checking, produce a download plan and check a record that has been downloaded
+  (`library/adr/ADR-004`).
+* **ACD expressions are evaluated only in part.** A known gap: the iep `-report` switch; the others are
+  listed as `unsupported` in the spec files. The pepinfo window limit is enforced by the engine in this
+  release.
+* **EMBOSS version differences:** between EMBOSS 5.0 and 6.6.0 there is a pI difference (a documented pKa
+  change) and an unexplained MW difference of 0.12 Da.
+* **Platform:** the reference build was validated on Windows. The Linux container build was prepared but
+  **has not been run yet** (there is no Docker on this machine).
+* **SequenceLab is a separate application:** primer design was not wired into the LocalBench interface;
+  the Python model for hairpin/dimer Tm is approximate and is off by default.
+* **Plots:** they are drawn in the interface from the EMBOSS "data" output; EMBOSS's own PNG/PS drivers
+  were not built.
+* **Accessibility:** no screen-reader or real touch-device testing was done.
 
-## 7. Nasıl çalıştırılır
+## 7. How to run it
 
-* Bu makinede: `LocalBench.bat`, ardından http://127.0.0.1:8770 adresi.
-* Başka bir Windows bilgisayarda: `exports/LocalBench_tasinabilir_tam.zip` (kurulum gerekmez: Python 3.11 ve
-  bütün bilimsel kütüphaneler paketin içindedir). Paketi açtıktan sonra `LocalBench.bat`; bileşen kontrolü için
-  `python\python.exe -s tools\portable_check.py`.
-* Özel web demosu: `deployment/DEPLOYMENT.md`.
-* Testler: `.venv/Scripts/python.exe -m pytest` (1378 test, 4–7 dakika).
+* On this machine: `LocalBench.bat`, then the address http://127.0.0.1:8770.
+* On another Windows computer: `exports/LocalBench_tasinabilir_tam.zip` (no installation needed: Python
+  3.11 and all the scientific libraries are inside the package). After unpacking it, `LocalBench.bat`;
+  for the component check, `python\python.exe -s tools\portable_check.py`.
+* The private web demo: `deployment/DEPLOYMENT.md`.
+* Tests: `.venv/Scripts/python.exe -m pytest` (1378 tests, 4–7 minutes).
 
-İlgili belgeler: `SCIENTIFIC_GUIDE.md` (araçların bilimsel temeli), `VALIDATION_REPORT.md` (doğrulama),
-`examples/README.md` (hocanın deneyebileceği veri setleri).
+Related documents: `SCIENTIFIC_GUIDE.md` (the scientific basis of the tools), `VALIDATION_REPORT.md`
+(validation), `examples/README.md` (the data sets the lecturer can try).

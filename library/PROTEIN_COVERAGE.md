@@ -1,23 +1,23 @@
-# Protein araçları — kapsam ve eksikler (2026-12-06)
+# Protein tools — coverage and gaps (2026-12-06)
 
-## Mevcut (çalışan, testli)
-| İşlev | Uygulama | Motor | Bağımsız ikinci referans |
+## Present (working, tested)
+| Function | Implementation | Engine | Independent second reference |
 |---|---|---|---|
-| Fizikokimyasal profil (MW, bileşim, yük, pI, A280, inclusion body) | `emboss.pepstats` | EMBOSS 6.6.0 | MW + kalıntı sayısı: Biopython 1.85 (tolerans %0,1 / tam) |
-| İzoelektrik nokta ve yük eğrisi | `emboss.iep` | EMBOSS | **Bilerek yok**: pK setleri farklı (EMBOSS Epk.dat ↔ Biopython/ExPASy); fark hata değildir |
-| Hidropati profili, kalıntı sınıfları | `emboss.pepinfo` | EMBOSS | yok |
-| İkili global / yerel hizalama | `emboss.needle`, `emboss.water` | EMBOSS | Skor: Biopython PairwiseAligner (EBLOSUM62↔BLOSUM62, EDNAFULL↔NUC.4.4), mutlak tolerans 0,05 |
-| Ters tamamlayıcı, çeviri (istemci) | `seqtools.js` | JS | EMBOSS revseq/transeq (131/131, mevcut) |
-| **Yeni:** PDB/mmCIF görüntüleme | Mol* 5.13.1 (tembel) | — | — (yalnızca görüntüleme, tahmin yok) |
-| **Yeni:** Yapıdan zincir dizisi çıkarma | `structure.py` | stdlib | — |
-| **Yeni:** Beyan edilmiş güven ölçütü (ModelCIF pLDDT) | `structure.py` | stdlib | — ; PDB B-faktörü asla güven diye gösterilmez |
+| Physicochemical profile (MW, composition, charge, pI, A280, inclusion body) | `emboss.pepstats` | EMBOSS 6.6.0 | MW + residue count: Biopython 1.85 (tolerance 0.1 % / exact) |
+| Isoelectric point and charge curve | `emboss.iep` | EMBOSS | **Deliberately none**: the pK sets differ (EMBOSS Epk.dat ↔ Biopython/ExPASy); the difference is not an error |
+| Hydropathy profile, residue classes | `emboss.pepinfo` | EMBOSS | none |
+| Pairwise global / local alignment | `emboss.needle`, `emboss.water` | EMBOSS | Score: Biopython PairwiseAligner (EBLOSUM62↔BLOSUM62, EDNAFULL↔NUC.4.4), absolute tolerance 0.05 |
+| Reverse complement, translation (client side) | `seqtools.js` | JS | EMBOSS revseq/transeq (131/131, present) |
+| **New:** PDB/mmCIF viewing | Mol* 5.13.1 (lazy) | — | — (viewing only, no prediction) |
+| **New:** Extracting chain sequences from a structure | `structure.py` | stdlib | — |
+| **New:** Declared confidence measure (ModelCIF pLDDT) | `structure.py` | stdlib | — ; a PDB B-factor is never shown as confidence |
 
-## Eksikler — işlev bazında öncelik sırası
-1. **Çoklu hizalama + görselleştirme** (MSA). En sık ihtiyaç. Aday: MAFFT (BSD) / Clustal Omega (GPL-2 — dağıtım kararı gerekir); görünüm için mevcut hizalama görünümünün genişletilmesi.
-2. **Yapı ↔ dizi eşleme**: tezgâhtaki seçim ↔ Mol* vurgusu, `label_seq_id`/`auth_seq_id` eşlemesi. Altyapı (zincir dizileri, kaynak etiketi) hazır.
-3. **Alan/motif anotasyonu**: EMBOSS `fuzzpro` (desen, veri lisansı sorunu yok) önce; `patmatmotifs` PROSITE verisi ister — PROSITE kullanım koşulları ticari kullanımı kısıtlayabilir, **kontrol edilmeden eklenmemeli**. InterPro/Pfam: veri indirme + lisans incelemesi.
-4. **Sekanstan basit tahminler** (EMBOSS'ta derlenmeye hazır): `garnier` (GOR ikincil yapı — düşük doğruluk, öyle etiketlenmeli), `hmoment`, `charge`, `octanol`, `pepcoil`, `epestfind`, `antigenic`, `digest` (proteaz kesim). Her biri ayrı golden + mümkünse ikinci referans ile, tek tek eklenmeli.
-5. **Yerel benzerlik araması** (BLAST+ — public domain/US Gov; veri tabanı boyutu büyük, isteğe bağlı).
+## Gaps — priority order by function
+1. **Multiple alignment + visualisation** (MSA). The most frequent need. Candidates: MAFFT (BSD) / Clustal Omega (GPL-2 — a distribution decision is required); for the view, an extension of the existing alignment view.
+2. **Structure ↔ sequence mapping**: selection in the workbench ↔ highlight in Mol*, `label_seq_id`/`auth_seq_id` mapping. The groundwork (chain sequences, source label) is in place.
+3. **Domain/motif annotation**: EMBOSS `fuzzpro` first (pattern based, no data licence problem); `patmatmotifs` requires PROSITE data — the PROSITE terms of use may restrict commercial use, so it **must not be added before that is checked**. InterPro/Pfam: data download + licence review.
+4. **Simple predictions from sequence** (ready to build in EMBOSS): `garnier` (GOR secondary structure — low accuracy, and must be labelled as such), `hmoment`, `charge`, `octanol`, `pepcoil`, `epestfind`, `antigenic`, `digest` (protease cleavage). Each must be added on its own, with its own golden output and, where possible, a second reference.
+5. **Local similarity search** (BLAST+ — public domain/US Gov; the database is large, so optional).
 
-Kural: aynı anda birden fazla yeni motor eklenmez; her araç kayıt defterine (registry) golden çıktı ve kanıt kartı
-sınırlılıklarıyla birlikte girer.
+Rule: no more than one new engine is added at a time; every tool enters the registry together with its golden
+output and the limitations stated on its evidence card.
