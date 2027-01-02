@@ -1,4 +1,4 @@
-"""Regression tests for the 2026-11-29 technical audit (see VALIDATION_REPORT.md, section 'Hata senaryoları')."""
+"""Regression tests for the 2026-11-29 technical audit (see VALIDATION_REPORT.md, section 'Error scenarios')."""
 import json
 import re
 import pathlib

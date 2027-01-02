@@ -1,224 +1,245 @@
-# LocalBench — Bilimsel Kılavuz
+# LocalBench — Scientific Guide
 
-Bu belge her aracın biyolojik temelini, hesaplama mantığını, algoritmasını, kaynak koddaki karşılığını,
-parametrelerini, örnek girdisini ve sonucun nasıl yorumlanacağını anlatır.
+This document explains each tool's biological basis, computational logic, algorithm, counterpart in the
+source code, parameters, example input and how the result is to be interpreted.
 
-**Önemli ayrım:** Bölüm 2–6'daki hesapları **EMBOSS 6.6.0** yapar (entegre edilmiş, bizim yazmadığımız
-kod). Bölüm 1 (girdi denetimi) ve Bölüm 7 (DNA dönüşümleri) **LocalBench'in kendi kodudur**. Bölüm 8,
-ayrı bir uygulama olan SequenceLab'dır. Her bölümün başında hangisi olduğu yazılıdır.
+**An important distinction:** the calculations in Sections 2–6 are done by **EMBOSS 6.6.0** (integrated
+code that we did not write). Section 1 (input checking) and Section 7 (DNA transformations) are
+**LocalBench's own code**. Section 8 is SequenceLab, a separate application. Which one it is, is stated at
+the start of every section.
 
-Örnek değerlerin tümü `examples/EXPECTED.json` dosyasından alınmıştır (gerçek çalıştırma sonucu).
+All example values are taken from the file `examples/EXPECTED.json` (the result of a real run).
 
 ---
 
-## 1. Girdi denetimi ve dizi türü tanıma — *LocalBench (kendi kodumuz)*
+## 1. Input checking and sequence-type recognition — *LocalBench (our own code)*
 
-**Kaynak:** `engine/localbench/seqio.py` (sunucu), `applications/web/static/seqtools.js` (tarayıcı), `engine/localbench/jobs.py` (`configure`).
+**Source:** `engine/localbench/seqio.py` (the server), `applications/web/static/seqtools.js` (the
+browser), `engine/localbench/jobs.py` (`configure`).
 
-**Biyolojik temel:** Protein dizileri 20 standart amino asit harfiyle yazılır; buna ek olarak belirsizlik
-kodları (B = D/N, Z = E/Q, J = I/L, X = bilinmeyen), selenosistein (U), pirolizin (O) ve stop (`*`)
-kullanılabilir. Nükleotit dizileri A, C, G, T (RNA'da U) ve IUPAC belirsizlik kodlarıyla yazılır
-(R = A/G, Y = C/T, S, W, K, M, B, D, H, V, N). İki alfabe büyük ölçüde örtüşür: A, C, G, T aynı zamanda
-alanin, sistein, glisin ve treonin harfleridir. Bu yüzden "GATTACA" hem DNA hem geçerli bir peptittir.
+**Biological basis:** Protein sequences are written with the 20 standard amino-acid letters; in addition,
+ambiguity codes (B = D/N, Z = E/Q, J = I/L, X = unknown), selenocysteine (U), pyrrolysine (O) and stop
+(`*`) may be used. Nucleotide sequences are written with A, C, G, T (U in RNA) and the IUPAC ambiguity
+codes (R = A/G, Y = C/T, S, W, K, M, B, D, H, V, N). The two alphabets overlap to a large extent: A, C, G
+and T are at the same time the letters of alanine, cysteine, glycine and threonine. That is why "GATTACA"
+is both DNA and a valid peptide.
 
-**Kurallar:**
+**Rules:**
 
-| Kural | Mantık |
+| Rule | Logic |
 |---|---|
-| Temizleme | Boşluklar ve rakamlar (GenBank satır numaraları) silinir, harfler büyütülür; FASTA başlığı `>` ile başlar |
-| Alfabe | Protein girişinde `ACDEFGHIKLMNPQRSTVWYBZJXUO*` dışındaki her karakter **reddedilir** (ör. `-`, `.`, `?`, Türkçe `İ`) |
-| DNA/RNA tanıma | Dizi ≥ 20 harf, tüm harfler IUPAC nükleotit kodu **ve** A/C/G/T/U/N oranı ≥ %90 ise nükleotit kabul edilir. Tarayıcıda aynı %90 kuralı uzunluk sınırı olmadan kullanılır |
-| İç stop | Sonda olmayan `*` → uyarı (EMBOSS onu kalıntı olarak sayar) |
-| Belirsiz kalıntı | B/Z/J/X sayısı > 0 → uyarı (bu kalıntılara bağlı değerler yaklaşıktır) |
-| Pencere | pepinfo'da pencere > dizi uzunluğu → **red** |
-| Hidropati alfabesi | pepinfo'da 20 standart amino asit dışındaki harf (B, Z, J, X, U, O, iç `*`) → **red**; EMBOSS tabloları bu harfleri içermez |
-| EMBOSS hatası | EMBOSS `Error:` yazarsa (çıkış kodu 0 olsa bile) iş **başarısız** sayılır |
-| Hizalama türü | Bir taraf nükleotit, diğeri protein → **red**; iki taraf da nükleotit → EDNAFULL bilgisi |
+| Cleaning | Spaces and digits (GenBank line numbers) are removed and the letters are upper-cased; a FASTA header starts with `>` |
+| Alphabet | In protein input every character outside `ACDEFGHIKLMNPQRSTVWYBZJXUO*` is **rejected** (e.g. `-`, `.`, `?`, the Turkish `İ`) |
+| DNA/RNA recognition | A sequence is accepted as a nucleotide if it is ≥ 20 letters, all letters are IUPAC nucleotide codes **and** the A/C/G/T/U/N ratio is ≥ 90 %. In the browser the same 90 % rule is used without the length limit |
+| An internal stop | A `*` that is not at the end → a warning (EMBOSS counts it as a residue) |
+| An ambiguous residue | The count of B/Z/J/X > 0 → a warning (values that depend on those residues are approximate) |
+| Window | In pepinfo a window > the sequence length → **rejection** |
+| The hydropathy alphabet | In pepinfo a letter outside the 20 standard amino acids (B, Z, J, X, U, O, an internal `*`) → **rejection**; the EMBOSS tables do not contain those letters |
+| An EMBOSS error | If EMBOSS prints `Error:` (even with exit code 0) the job counts as **failed** |
+| The alignment type | One side a nucleotide, the other a protein → **rejection**; both sides nucleotides → the EDNAFULL note |
 
-**Yorum:** Uyarı, hesabın yapıldığını ama sonucun dikkatle okunması gerektiğini; red ise hesabın bilimsel
-olarak anlamsız olacağını gösterir.
-
----
-
-## 2. pepstats — protein fiziksel-kimyasal özellikleri — *EMBOSS*
-
-**Kaynak:** `emboss/pepstats.c`, `nucleus/embprop.c`, `nucleus/embiep.c`; veri: `Eamino.dat`, `Emolwt.dat`, `Epk.dat`.
-
-**Biyolojik temel:** Molekül ağırlığı (MW) jel elektroforezi ve kütle spektrometrisinde beklenen değeri; yük
-ve izoelektrik nokta (pI) iyon değiştirme kromatografisini ve çözünürlüğü; 280 nm sönüm katsayısı (ε)
-protein konsantrasyonunun UV ile ölçümünü belirler.
-
-**Hesaplama:**
-
-* **MW** = Σ kalıntı kütlesi + N-uç kütlesi + C-uç kütlesi (`embPropCalcMolwtMod`, `return sum + nmass + cmass`).
-  Kalıntı kütleleri `Emolwt.dat` tablosundan, ortalama (varsayılan) veya monoizotopik (`-mono`) alınır.
-* **ε280 (indirgenmiş)** = Σ kalıntı katkısı (`Eamino.dat` ExtCoeff sütunu; W ve Y katkı verir).
-  **ε280 (sistin köprülü)** sisteinlerin disülfit köprüsü oluşturduğu varsayımıyla köprü başına katkı ekler.
-  *Doğrulama:* insan lizozim C'de 5 W, 6 Y, 8 C → 5×5500 + 6×1490 = **36440**; 4 köprü × 125 = 500 ekleyince
-  **36940**. Bu değerler EMBOSS çıktısıyla birebir aynıdır.
-* **Yük ve pI:** iep ile aynı algoritma (Bölüm 3).
-* **İnklüzyon cismi olasılığı** (Wilkinson–Harrison modeli; `pepstats.c` 171–182. satırlar):
-  CV = λ₁·(N+G+P+S)/n + λ₂·|(R+K−D−E)/n − 0,03|, λ₁ = 15,43, λ₂ = −29,56, CV′ = 1,71;
-  olasılık = 0,4934 + 0,276·|CV−CV′| − 0,0392·(CV−CV′)². CV − CV′ ≥ 0 ise "Improbability" yazılır.
-* **Bileşim:** her harf için sayı, mol % ve DayhoffStat (mol % / Dayhoff doğal sıklığı).
-
-**Parametreler:** `termini` (uç grupları ekle, varsayılan açık), `mono` (monoizotopik kütle, kapalı),
-veri dosyaları `aadata`, `mwdata`, `pkdata`.
-
-**Örnek:** `examples/protein/01_lizozim_insan.fasta` → MW 16537,02 Da, 148 kalıntı, yük +9,5, pI 9,3229.
-Ubikuitin (76 aa) → 8564,84 Da; ExPASy ProtParam aynı değeri verir.
-
-**Yorum:** Lizozim bazik bir proteindir (pI ≈ 9,3; bakteri hücre duvarındaki negatif yüklü yapılara
-bağlanmasıyla uyumlu). Öncül dizi sinyal peptidi içerir; olgun proteinin MW'si daha düşüktür. Hangi formun
-girildiği yoruma yazılmalıdır.
+**Interpretation:** A warning means the calculation was performed but the result has to be read with care;
+a rejection means the calculation would be scientifically meaningless.
 
 ---
 
-## 3. iep — yük eğrisi ve izoelektrik nokta — *EMBOSS*
+## 2. pepstats — the physico-chemical properties of a protein — *EMBOSS*
 
-**Kaynak:** `emboss/iep.c`, `nucleus/embiep.c` (`embIepPhConverge`, `embIepGetCharge`); veri: `Epk.dat`.
+**Source:** `emboss/pepstats.c`, `nucleus/embprop.c`, `nucleus/embiep.c`; data: `Eamino.dat`,
+`Emolwt.dat`, `Epk.dat`.
 
-**Biyolojik temel:** Her iyonlaşabilir grup, pH'ye bağlı olarak proton alır ya da verir. Proteinin net
-yükünün sıfır olduğu pH, izoelektrik noktadır (pI). Bu pH'de çözünürlük en düşüktür; izoelektrik
-odaklamada protein bu noktada durur.
+**Biological basis:** The molecular weight (MW) determines the value expected in gel electrophoresis and
+mass spectrometry; the charge and the isoelectric point (pI) determine ion-exchange chromatography and
+solubility; the extinction coefficient at 280 nm (ε) determines the measurement of protein concentration
+by UV.
 
-**Hesaplama (Henderson–Hasselbalch):** Asidik gruplar (C-uç, D, E, C, Y) için yük −1/(1+10^(pKa−pH)),
-bazik gruplar (N-uç, K, R, H) için +1/(1+10^(pH−pKa)); net yük bunların toplamıdır. EMBOSS 6.6.0 `Epk.dat`
-pKa değerleri: N-uç 7,5 · C-uç 3,6 · C 8,5 · D 3,9 · E 4,1 · H 6,5 · K 10,8 · R 12,5 · Y 10,1.
+**Calculation:**
 
-**Algoritma (pI):** İkiye bölme (bisection). pH 1 ve pH 14'te yük hesaplanır; işaretler aynıysa pI yoktur
-(0 döner). Değilse orta pH'de yük pozitifse alt sınır, negatifse üst sınır ortaya taşınır; aralık 0,0001'den
-küçük olana kadar sürer (`embiep.c` 600–640). Yük eğrisi ayrıca `step` adımlarıyla tablo olarak yazılır.
+* **MW** = Σ residue mass + the N-terminal mass + the C-terminal mass (`embPropCalcMolwtMod`,
+  `return sum + nmass + cmass`). The residue masses are taken from the `Emolwt.dat` table, either average
+  (the default) or monoisotopic (`-mono`).
+* **ε280 (reduced)** = Σ residue contribution (the ExtCoeff column of `Eamino.dat`; W and Y contribute).
+  **ε280 (with cystine bridges)** adds a contribution per bridge on the assumption that the cysteines
+  form disulphide bridges.
+  *Validation:* human lysozyme C has 5 W, 6 Y, 8 C → 5×5500 + 6×1490 = **36440**; adding 4 bridges × 125
+  = 500 gives **36940**. These values are identical to the EMBOSS output.
+* **Charge and pI:** the same algorithm as iep (Section 3).
+* **Inclusion-body probability** (the Wilkinson–Harrison model; `pepstats.c` lines 171–182):
+  CV = λ₁·(N+G+P+S)/n + λ₂·|(R+K−D−E)/n − 0.03|, λ₁ = 15.43, λ₂ = −29.56, CV′ = 1.71;
+  probability = 0.4934 + 0.276·|CV−CV′| − 0.0392·(CV−CV′)². If CV − CV′ ≥ 0, "Improbability" is printed.
+* **Composition:** for every letter the count, the mol % and the DayhoffStat (mol % / the Dayhoff natural
+  frequency).
 
-**Parametreler:** `step` (0,5; 0,01–1,0), `amino`/`carboxyl` (uç grup sayısı, 1), `termini`,
-`lysinemodified` (modifiye lizin sayısı), `disulphides` (yükten düşülecek köprü sayısı).
+**Parameters:** `termini` (add the terminal groups, on by default), `mono` (monoisotopic mass, off), the
+data files `aadata`, `mwdata`, `pkdata`.
 
-**Örnek:** insan lizozim → pI 9,3229.
+**Example:** `examples/protein/01_lizozim_insan.fasta` → MW 16537.02 Da, 148 residues, charge +9.5,
+pI 9.3229. Ubiquitin (76 aa) → 8564.84 Da; ExPASy ProtParam gives the same value.
 
-**Yorum:** pI tahmini, pKa tablosuna bağlıdır. Farklı programlar farklı tablolar kullanır; ör. EMBOSS 5.0
-ile 6.6.0 arasında belgelenmiş bir pKa değişikliği vardır (`VALIDATION_REPORT.md` §3). Ondalık basamaklar
-deneysel doğruluk anlamına gelmez.
-
----
-
-## 4. pepinfo — kalıntı sınıfları ve hidropati profili — *EMBOSS (+ LocalBench düzeltmesi)*
-
-**Kaynak:** `emboss/pepinfo.c`; veri: `Eaa_properties.dat`, `Eaa_hydropathy.dat`. Yer tutucu düzeltmesi:
-`applications/web/exports.py` (`_drop_window_padding`, kendi kodumuz).
-
-**Biyolojik temel:** Hidrofobik kalıntı kümeleri zar geçişli bölgeleri ve proteinin iç çekirdeğini,
-hidrofilik kümeler yüzeyi ve antijenik bölgeleri işaret eder. Tek kalıntı değerleri gürültülü olduğu
-için kayan pencere ortalaması kullanılır.
-
-**Hesaplama:**
-
-* **Sınıflar:** Her kalıntı için Tiny, Small, Aliphatic, Aromatic, Non-polar, Polar, Charged, Positive,
-  Negative üyeliği (0/1) tablodan okunur.
-* **Hidropati:** w uzunluklu pencere için h̄ = (1/w)·Σ h(kalıntı), üç ölçek: Kyte & Doolittle (1982),
-  OHM (Sweet & Eisenberg), Consensus (Eisenberg). Değer pencerenin ortasına yazılır.
-* **Yer tutucu düzeltmesi (bizim):** `pepinfo.c`, pencerenin sığmadığı ilk ⌊w/2⌋ ve son w−⌊w/2⌋−1
-  pozisyona `0.00` yazar. Bu bir ölçüm değil, yer tutucudur. LocalBench yalnızca ⌊w/2⌋+1 … ⌊w/2⌋+L−w+1
-  aralığını gösterir ve dışa aktarır; ham EMBOSS metni değiştirilmez.
-  *Doğrulama:* lizozim (L = 148, w = 9) → 5–144. pozisyonlar; ilk değer = ilk 9 kalıntının
-  (M K A L I V L G L) KD ortalaması = 19,5/9 = **2,1667**.
-
-**Parametreler:** `hwindow` (9; 1 ≤ w ≤ dizi uzunluğu), `generalplot`, `hydropathyplot`.
-
-**Yorum:** KD ortalaması pozitif olan uzun bölgeler (w = 19 ile ≈ 1,6 üzeri) zar geçişli sarmal adayı
-olarak klasik biçimde yorumlanır. Ancak bu bir yapı tahmini değil, bir eğilim göstergesidir.
+**Interpretation:** Lysozyme is a basic protein (pI ≈ 9.3; consistent with its binding to the negatively
+charged structures of the bacterial cell wall). The precursor sequence contains a signal peptide; the MW
+of the mature protein is lower. Which form was entered has to be written into the interpretation.
 
 ---
 
-## 5. needle — global hizalama (Needleman–Wunsch) — *EMBOSS*
+## 3. iep — the charge curve and the isoelectric point — *EMBOSS*
 
-**Kaynak:** `emboss/needle.c`, `nucleus/embaln.c` (`embAlignPathCalcWithEndGapPenalties`,
-`embAlignWalkNWMatrixUsingCompass`); matris: `EBLOSUM62` (protein), `EDNAFULL` (nükleotit).
+**Source:** `emboss/iep.c`, `nucleus/embiep.c` (`embIepPhConverge`, `embIepGetCharge`); data: `Epk.dat`.
 
-**Biyolojik temel:** Benzer diziler çoğunlukla ortak atadan gelir (homoloji). Global hizalama iki dizinin
-**tamamını** uç uca hizalar; benzer uzunluktaki homolog proteinleri karşılaştırmak için uygundur.
+**Biological basis:** Every ionisable group takes up or gives off a proton depending on the pH. The pH at
+which the protein's net charge is zero is the isoelectric point (pI). At that pH the solubility is
+lowest; in isoelectric focusing the protein stops at that point.
 
-**Algoritma:** Dinamik programlama, afin boşluk cezalı (Gotoh) biçimde. Boşluk maliyeti = açma + (uzunluk−1)
-× uzatma. Her hücrede üç durum (eşleşme, a'da boşluk, b'de boşluk) tutulur; en iyi yol geri izlenir.
-Varsayılan olarak uç boşluklar cezalandırılmaz (`endweight` kapalı). Zaman ve bellek O(n·m); LocalBench
-bu yüzden 40 milyon hücre sınırı uygular.
+**Calculation (Henderson–Hasselbalch):** For acidic groups (the C-terminus, D, E, C, Y) the charge is
+−1/(1+10^(pKa−pH)), for basic groups (the N-terminus, K, R, H) +1/(1+10^(pH−pKa)); the net charge is their
+sum. The EMBOSS 6.6.0 `Epk.dat` pKa values: N-terminus 7.5 · C-terminus 3.6 · C 8.5 · D 3.9 · E 4.1 ·
+H 6.5 · K 10.8 · R 12.5 · Y 10.1.
 
-**Çıktı metrikleri:** uzunluk, özdeşlik (aynı harf), benzerlik (matriste pozitif skor), boşluk yüzdesi,
-skor.
+**Algorithm (pI):** Bisection. The charge is calculated at pH 1 and pH 14; if the signs are the same
+there is no pI (0 is returned). Otherwise the charge is computed at the middle pH and, if it is positive,
+the lower bound moves to the middle, if negative, the upper bound does; this continues until the interval
+is smaller than 0.0001 (`embiep.c` 600–640). The charge curve is also written out as a table in `step`
+increments.
 
-**Parametreler:** `datafile` (matris), `gapopen` (10; 0–100), `gapextend` (0,5; 0–10), `endweight`,
+**Parameters:** `step` (0.5; 0.01–1.0), `amino`/`carboxyl` (the number of terminal groups, 1), `termini`,
+`lysinemodified` (the number of modified lysines), `disulphides` (the number of bridges to be subtracted
+from the charge).
+
+**Example:** human lysozyme → pI 9.3229.
+
+**Interpretation:** The pI estimate depends on the pKa table. Different programs use different tables;
+for example there is a documented pKa change between EMBOSS 5.0 and 6.6.0 (`VALIDATION_REPORT.md` §3).
+The decimal places do not mean experimental accuracy.
+
+---
+
+## 4. pepinfo — residue classes and the hydropathy profile — *EMBOSS (+ a LocalBench correction)*
+
+**Source:** `emboss/pepinfo.c`; data: `Eaa_properties.dat`, `Eaa_hydropathy.dat`. The placeholder
+correction: `applications/web/exports.py` (`_drop_window_padding`, our own code).
+
+**Biological basis:** Clusters of hydrophobic residues point to transmembrane regions and to the
+protein's inner core, hydrophilic clusters to the surface and to antigenic regions. Because single-residue
+values are noisy, a sliding-window average is used.
+
+**Calculation:**
+
+* **Classes:** For every residue the Tiny, Small, Aliphatic, Aromatic, Non-polar, Polar, Charged,
+  Positive and Negative membership (0/1) is read from the table.
+* **Hydropathy:** For a window of length w, h̄ = (1/w)·Σ h(residue), in three scales: Kyte & Doolittle
+  (1982), OHM (Sweet & Eisenberg), Consensus (Eisenberg). The value is written at the middle of the
+  window.
+* **The placeholder correction (ours):** `pepinfo.c` writes `0.00` at the first ⌊w/2⌋ and the last
+  w−⌊w/2⌋−1 positions, where the window does not fit. That is not a measurement but a placeholder.
+  LocalBench only displays and exports the range ⌊w/2⌋+1 … ⌊w/2⌋+L−w+1; the raw EMBOSS text is not
+  changed.
+  *Validation:* lysozyme (L = 148, w = 9) → positions 5–144; the first value = the KD average of the
+  first 9 residues (M K A L I V L G L) = 19.5/9 = **2.1667**.
+
+**Parameters:** `hwindow` (9; 1 ≤ w ≤ the sequence length), `generalplot`, `hydropathyplot`.
+
+**Interpretation:** Long regions whose KD average is positive (above ≈ 1.6 with w = 19) are classically
+interpreted as transmembrane-helix candidates. But this is an indicator of tendency, not a structure
+prediction.
+
+---
+
+## 5. needle — global alignment (Needleman–Wunsch) — *EMBOSS*
+
+**Source:** `emboss/needle.c`, `nucleus/embaln.c` (`embAlignPathCalcWithEndGapPenalties`,
+`embAlignWalkNWMatrixUsingCompass`); matrix: `EBLOSUM62` (protein), `EDNAFULL` (nucleotide).
+
+**Biological basis:** Similar sequences usually descend from a common ancestor (homology). A global
+alignment aligns the **whole** of two sequences end to end; it is suitable for comparing homologous
+proteins of similar length.
+
+**Algorithm:** Dynamic programming in the affine-gap-penalty (Gotoh) form. The gap cost = opening +
+(length−1) × extension. Three states are kept in each cell (a match, a gap in a, a gap in b); the best
+path is traced back. By default end gaps are not penalised (`endweight` off). Time and memory are O(n·m);
+that is why LocalBench applies a limit of 40 million cells.
+
+**Output metrics:** length, identity (the same letter), similarity (a positive score in the matrix), gap
+percentage, score.
+
+**Parameters:** `datafile` (the matrix), `gapopen` (10; 0–100), `gapextend` (0.5; 0–10), `endweight`,
 `endopen`, `endextend`.
 
-**Örnek:** insan vs tavuk lizozim → uzunluk 148, özdeşlik %56,8, benzerlik %75,0, boşluk %0,7, skor 476,0.
-DNA örneği: `dna/01` vs `dna/02` → EDNAFULL, %98,6 özdeşlik (281/285), skor 1389,0.
+**Example:** human vs chicken lysozyme → length 148, identity 56.8 %, similarity 75.0 %, gaps 0.7 %,
+score 476.0. A DNA example: `dna/01` vs `dna/02` → EDNAFULL, 98.6 % identity (281/285), score 1389.0.
 
-**Yorum:** Protein dizilerinde ~%30'un üzerindeki özdeşlik genellikle homolojiye işaret eder; insan ve
-tavuk lizozimi aynı ailedendir. Skor matrise ve boşluk cezalarına bağlıdır; farklı ayarlarla elde edilen
-skorlar karşılaştırılamaz.
-
----
-
-## 6. water — yerel hizalama (Smith–Waterman) — *EMBOSS*
-
-**Kaynak:** `emboss/water.c`, `nucleus/embaln.c` (`embAlignPathCalcSW`, `embAlignWalkSWMatrix`).
-
-**Biyolojik temel:** Yalnızca en benzer **alt bölgeyi** bulur; ortak bir alan (domain) ya da motif
-paylaşan, ama genel olarak farklı proteinler için uygundur.
-
-**Algoritma:** Needleman–Wunsch ile aynı yineleme, ancak hücre skorları 0'ın altına inmez. Hizalama en
-yüksek skorlu hücreden başlar ve 0'a ulaşınca biter.
-
-**Parametreler:** `datafile`, `gapopen` (10), `gapextend` (0,5).
-
-**Örnek:** insan vs tavuk lizozim → uzunluk 146, özdeşlik %57,5, skor 477,0 (globalden biraz yüksek, çünkü
-uçlardaki uyumsuz kısımlar dışarıda kalır).
+**Interpretation:** In protein sequences an identity above ~30 % generally indicates homology; human and
+chicken lysozyme belong to the same family. The score depends on the matrix and the gap penalties; scores
+obtained with different settings cannot be compared.
 
 ---
 
-## 7. DNA dönüşümleri — *LocalBench (kendi kodumuz, tarayıcıda)*
+## 6. water — local alignment (Smith–Waterman) — *EMBOSS*
 
-**Kaynak:** `applications/web/static/seqtools.js`; doğrulama: `validation/ui_transforms_xcheck.py`.
+**Source:** `emboss/water.c`, `nucleus/embaln.c` (`embAlignPathCalcSW`, `embAlignWalkSWMatrix`).
 
-| İşlev | Biyolojik anlam | Algoritma |
+**Biological basis:** It finds only the most similar **sub-region**; it is suitable for proteins that
+share a common domain or motif but differ overall.
+
+**Algorithm:** The same recursion as Needleman–Wunsch, except that cell scores never fall below 0. The
+alignment starts at the highest-scoring cell and ends when it reaches 0.
+
+**Parameters:** `datafile`, `gapopen` (10), `gapextend` (0.5).
+
+**Example:** human vs chicken lysozyme → length 146, identity 57.5 %, score 477.0 (slightly higher than
+the global one, because the mismatching parts at the ends are left out).
+
+---
+
+## 7. DNA transformations — *LocalBench (our own code, in the browser)*
+
+**Source:** `applications/web/static/seqtools.js`; validation:
+`validation/ui_transforms_xcheck.py`.
+
+| Function | Biological meaning | Algorithm |
 |---|---|---|
-| `reverseComplement` | Karşı zincirin 5′→3′ okunuşu | Diziyi ters çevir, her bazı IUPAC tümleyeniyle değiştir (A↔T/U, G↔C, R↔Y, K↔M, B↔V, D↔H; S, W, N kendisi) |
-| `translate` | mRNA'dan proteine (standart genetik kod, NCBI tablo 1) | Kodonları 3'erli oku; belirsiz kodonda her olası açılımı çevir, hepsi aynı amino asidi veriyorsa onu, değilse `X` yaz; sondaki eksik kodon N ile tamamlanır |
-| `detectType` | DNA mı protein mi? | Bölüm 1'deki %90 kuralı |
-| `composition` | Baz/kalıntı sıklığı | Sayım |
+| `reverseComplement` | Reading the opposite strand 5′→3′ | Reverse the sequence and replace each base with its IUPAC complement (A↔T/U, G↔C, R↔Y, K↔M, B↔V, D↔H; S, W, N are their own) |
+| `translate` | mRNA to protein (the standard genetic code, NCBI table 1) | Read the codons in threes; for an ambiguous codon translate every possible expansion and, if they all give the same amino acid, write it, otherwise write `X`; an incomplete final codon is padded with N |
+| `detectType` | DNA or protein? | The 90 % rule from Section 1 |
+| `composition` | Base/residue frequency | Counting |
 
-**Örnek:** `dna/01_demo_orf_yapay.fasta` (285 nt) → 94 aa + stop: `MASKGEELFTGVVPILVELDGDV…MPEGYV*`.
-`dna/02` varyantındaki 4 transisyon da kodonun 3. pozisyonundadır; çeviri değişmez (**eş anlamlı
-mutasyon**), oysa needle DNA düzeyinde 4 uyumsuzluk gösterir. Bu çift, genetik kodun dejenereliğini
-göstermek için hazırlanmıştır.
+**Example:** `dna/01_demo_orf_yapay.fasta` (285 nt) → 94 aa + a stop:
+`MASKGEELFTGVVPILVELDGDV…MPEGYV*`. All 4 transitions in the `dna/02` variant are at the third position of
+the codon; the translation does not change (a **synonymous mutation**), whereas needle shows 4 mismatches
+at the DNA level. This pair was prepared to demonstrate the degeneracy of the genetic code.
 
-**Yorum ve sınır:** Tek bir okuma çerçevesi (çerçeve 1) çevrilir; ORF arama, alternatif genetik kodlar
-ve intron/ekzon ayrımı yoktur.
+**Interpretation and limit:** Only a single reading frame (frame 1) is translated; there is no ORF
+search, no alternative genetic code and no intron/exon distinction.
 
 ---
 
-## 8. Primer tasarımı — *SequenceLab (ayrı uygulama, Primer3'ün Python portu)*
+## 8. Primer design — *SequenceLab (a separate application, a Python port of Primer3)*
 
-> **Not (yayın denetimi, 26 Ara 2026):** SequenceLab **ayrı ve yayımlanmamış** bir depodur (`../sequencelab-validation`). Bu bölümdeki sayılar oradaki raporlardan alınmıştır ve **bu depodan doğrulanamaz**. LocalBench'in kendi doğrulaması `references/golden/` ve `tests/` içindedir; primer hesapları LocalBench'te `native.primer` ve `native.primerqc` araçlarıyla, Biopython referansına karşı ölçülür.
+> **Note (the release audit, 26 Dec 2026):** SequenceLab is a **separate and unpublished** repository
+> (`../sequencelab-validation`). The figures in this section are taken from the reports there and
+> **cannot be verified from this repository**. LocalBench's own validation is in `references/golden/` and
+> `tests/`; in LocalBench the primer calculations are measured against the Biopython reference with the
+> `native.primer` and `native.primerqc` tools.
 
-**Kaynak:** `../sequencelab-validation/sequencelab/sequencelab.py`; referans: Primer3 2.6.1 (`oligotm`,
+**Source:** `../sequencelab-validation/sequencelab/sequencelab.py`; reference: Primer3 2.6.1 (`oligotm`,
 `ntdpal`, `ntthal`, `primer3_core`).
 
-**Biyolojik temel:** PCR primerleri hedef bölgeyi çevreleyen, benzer erime sıcaklığına (Tm) sahip, kendi
-üzerine ya da birbirine yapışmayan kısa oligonükleotitlerdir.
+**Biological basis:** PCR primers are short oligonucleotides that flank the target region, have similar
+melting temperatures (Tm) and do not stick to themselves or to one another.
 
-| Hesap | Yöntem | Kaynak koddaki karşılığı | Primer3 ile uyum |
+| Calculation | Method | The counterpart in the source code | Agreement with Primer3 |
 |---|---|---|---|
-| Tm | En yakın komşu (SantaLucia 1998 vb.), tuz/Mg²⁺/dNTP/DMSO düzeltmeleri; 36 nt üstü için uzun dizi formülü | `oligotm`, `long_seq_tm`, `seqtm` | 2262/2262 birebir |
-| 3′ uç kararlılığı | Son 5 bazın ΔG'si | `end_oligodg` | 111/111 birebir |
-| Öz-/çift tamamlayıcılık | dpal: yerel ve uç-bağlı hizalama skorları (en fazla 1 ardışık boşluk) | `dpal_local`, `dpal_global_end`, `dpal_local_end` | birebir (450/450 fuzz) |
-| Hairpin / dimer Tm | Basitleştirilmiş Python modeli | `hairpin_tm`, `dimer_tm` | **Yaklaşık, %68 / %34 vakada hatalı → varsayılan kapalı**; kesin değer için yerel `ntthal` |
-| Çift seçimi | Ceza fonksiyonu + sıralama + seçim | `choose_primer_pairs`, `obj_fn` | 8/8 şablon ve 16/16 ayar senaryosunda ilk-5 liste birebir |
+| Tm | Nearest neighbour (SantaLucia 1998 etc.), salt/Mg²⁺/dNTP/DMSO corrections; the long-sequence formula above 36 nt | `oligotm`, `long_seq_tm`, `seqtm` | 2262/2262 exact |
+| 3′ end stability | The ΔG of the last 5 bases | `end_oligodg` | 111/111 exact |
+| Self-/cross-complementarity | dpal: local and end-anchored alignment scores (at most 1 consecutive gap) | `dpal_local`, `dpal_global_end`, `dpal_local_end` | exact (450/450 fuzz) |
+| Hairpin / dimer Tm | A simplified Python model | `hairpin_tm`, `dimer_tm` | **Approximate, wrong in 68 % / 34 % of cases → off by default**; for the exact value, a local `ntthal` |
+| Pair selection | A penalty function + sorting + selection | `choose_primer_pairs`, `obj_fn` | The top-5 list exact on 8/8 templates and in 16/16 setting scenarios |
 
-Ayrıntı: `../sequencelab-validation/reports/COMPARISON_REPORT.md`, `DEFECTS.md`.
-Örnek girdiler: `../sequencelab-validation/examples/`.
+Details: `../sequencelab-validation/reports/COMPARISON_REPORT.md`, `DEFECTS.md`.
+Example inputs: `../sequencelab-validation/examples/`.
 
 ---
 
-## Kaynaklar
+## References
 
 * Rice P., Longden I., Bleasby A. (2000) EMBOSS: The European Molecular Biology Open Software Suite. *Trends Genet.* 16(6):276–277.
 * Needleman S.B., Wunsch C.D. (1970) *J. Mol. Biol.* 48:443–453.
@@ -226,7 +247,7 @@ Ayrıntı: `../sequencelab-validation/reports/COMPARISON_REPORT.md`, `DEFECTS.md
 * Gotoh O. (1982) *J. Mol. Biol.* 162:705–708.
 * Kyte J., Doolittle R.F. (1982) *J. Mol. Biol.* 157:105–132.
 * Henikoff S., Henikoff J.G. (1992) BLOSUM. *PNAS* 89:10915–10919.
-* Pace C.N. ve ark. (1995) Protein extinction coefficients. *Protein Sci.* 4:2411–2423.
+* Pace C.N. et al. (1995) Protein extinction coefficients. *Protein Sci.* 4:2411–2423.
 * Wilkinson D.L., Harrison R.G. (1991) *Bio/Technology* 9:443–448.
 * SantaLucia J. (1998) *PNAS* 95:1460–1465.
-* Untergasser A. ve ark. (2012) Primer3 — new capabilities and interfaces. *Nucleic Acids Res.* 40(15):e115.
+* Untergasser A. et al. (2012) Primer3 — new capabilities and interfaces. *Nucleic Acids Res.* 40(15):e115.

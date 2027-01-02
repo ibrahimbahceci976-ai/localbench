@@ -73,20 +73,20 @@ def test_every_file_that_imports_a_gpl_tool_states_that_it_is_a_combined_work(na
 
 
 def test_the_notices_name_every_one_of_those_files_not_just_the_wrapper():
-    pending = NOTICES.split("## Ürün kararı bekleyen")[1]
+    pending = NOTICES.split("## Awaiting a product decision")[1]
     for name in ALLOWED_IMPORTERS:
         assert f"`{name}`" in pending, f"{name} is a combined work and is not recorded in the notices"
 
 
 def test_notices_record_the_new_gpl3_toolchains_as_an_open_decision():
-    pending = NOTICES.split("## Ürün kararı bekleyen")[1]
+    pending = NOTICES.split("## Awaiting a product decision")[1]
     assert "pLannotate" in pending and "DIAMOND" in pending
     assert "GPL-3" in pending
     assert "plannotate_win.py" in pending                  # the combined-work file is named, not just the licence
 
 
 def test_notices_do_not_claim_the_wrapper_embeds_nothing():
-    """The old wording ("LocalBench koduna gömülmedi", full stop) was the inaccurate part; it must stay corrected."""
-    assert "birleşik yapıt" in NOTICES
-    i = NOTICES.index("LocalBench koduna gömülmedi")
-    assert "motor için doğru" in NOTICES[i:i + 200]
+    """The old wording ("it was not embedded into LocalBench's code", full stop) was the inaccurate part; it must stay corrected."""
+    assert "combined work" in NOTICES
+    i = NOTICES.index("it was not embedded into LocalBench's code")
+    assert "true for the engine" in NOTICES[i:i + 200]

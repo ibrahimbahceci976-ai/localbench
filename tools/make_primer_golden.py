@@ -9,7 +9,7 @@ Licence boundary (audit of 23 December 2026): this script `import`s primer3 (pri
 own process, so it is a work combined with GPL-2 code -- like tools/plannotate_win.py, and unlike engine/ and
 applications/, which never load it. What leaves this script is the generated JSON: data, not code. Keep it that
 way; code that has to call primer3 belongs in a tools/ script, never in engine/. See THIRD_PARTY_NOTICES.md
-("Ürün kararı bekleyen") and tests/test_license_boundary.py.
+("Awaiting a product decision") and tests/test_license_boundary.py.
 """
 from __future__ import annotations
 

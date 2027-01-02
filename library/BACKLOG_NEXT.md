@@ -1,44 +1,44 @@
-# Backlog — 2026-12-06 turundan kalanlar
+# Backlog — what is left from the 2026-12-06 round
 
-Öncelik: P0 > P1 > P2 > P3. "Karar" etiketi: ürün sahibinin (İbrahim) kararı gerekir.
+Priority: P0 > P1 > P2 > P3. The "Decision" label means the product owner's (İbrahim's) decision is required.
 
-## P0 — dosya
-- [ ] Büyük dosyalar: önizleme şu an tüm dosyayı tek POST ile yolluyor (20 MB sınır, base64). 20 MB üstü için akış/parça okuma.
-- [ ] EMBL ve GFF3 okuyucu (OpenCloning de EMBL kabul ediyor).
-- [ ] cp1254 (Windows Türkçe) başlıklar Latin-1 olarak okunuyor ve uyarı veriliyor; kodlama seçimi arayüzde sunulabilir.
-- [ ] SnapGene paket türü adları topluluk belgelerinden; gerçek (izinli, açık lisanslı) örnek dosyalarla doğrulanmadı.
-- [ ] Belirsiz (<20 harf, yalnızca ACGT) kayıtlar için önizlemede tür seçimi (şu an varsayılan olarak seçilmiyor).
+## P0 — files
+- [ ] Large files: the preview currently sends the whole file in a single POST (20 MB limit, base64). Streaming/chunked reading is needed above 20 MB.
+- [ ] An EMBL and GFF3 reader (OpenCloning accepts EMBL as well).
+- [ ] cp1254 (Windows Turkish) headers are read as Latin-1 and a warning is raised; an encoding choice could be offered in the interface.
+- [ ] The SnapGene package type names come from community documentation; they were not verified against real (permitted, openly licensed) example files.
+- [ ] A type choice in the preview for ambiguous records (<20 letters, ACGT only) — at the moment none is selected by default.
 
-## P1 — kanıt / proje
-- [ ] `iep`, `pepinfo` için ikinci referans yok (pI bilerek yok). pepinfo hidropati için Kyte-Doolittle bağımsız hesap eklenebilir.
-- [ ] Proje dosyası: yapı (structure) varlıkları için koordinat dosyasının projeye gömülmesi / referansla tutulması.
-- [ ] Proje açılınca kanıt kayıtları kartlara bağlanmıyor (dosyada korunuyor, arayüzde ayrı liste yok).
-- [ ] OpenCloning: TextFileSequence + ManuallyTypedSource birleşimi resmi pydantic modeli geçiyor; **OpenCloning uygulamasının
-      kendisinde açılması test edilmedi**. UploadedFileSource ile kaynak dosya bilgisini taşımak değerlendirilmeli.
-- [ ] Kanıt şeması için JSON Schema doğrulayıcı (jsonschema paketi) ile test — şu an Python yansıması + alan eşitliği testi var.
+## P1 — evidence / project
+- [ ] There is no second reference for `iep` and `pepinfo` (pI is deliberately absent). An independent Kyte-Doolittle calculation could be added for pepinfo hydropathy.
+- [ ] Project file: for structure entities, embedding the coordinate file in the project / keeping it by reference.
+- [ ] When a project is opened the evidence records are not attached to the cards (they are preserved in the file, but there is no separate list in the interface).
+- [ ] OpenCloning: the TextFileSequence + ManuallyTypedSource combination passes the official pydantic model; **opening it in the OpenCloning application itself was not tested**. Carrying the source file information with UploadedFileSource should be considered.
+- [ ] A test of the evidence schema with a JSON Schema validator (the jsonschema package) — at the moment there is a Python reflection + field equality test.
 
-## P2 — protein öncelikli genişleme
-- [ ] Yapı ↔ dizi eşleme (Mol* seçim olayları ↔ tezgâh seçimi).
-- [ ] Çoklu hizalama görselleştirme (bkz. `library/PROTEIN_COVERAGE.md`).
-- [ ] Alan/motif anotasyonu (önce `fuzzpro`; PROSITE verisi lisans incelemesi olmadan eklenmez).
-- [ ] SeqViz değerlendirmesi: mevcut DNA görünümü korunuyor; lisans ve paket boyutu kontrolü yapılmadı.
-- [ ] Mol*: tema (açık/koyu) ve LocalBench renkleriyle uyum; ilk yükleme ~6,4 s (bu makine) — önbellek/ön ısıtma seçeneği.
-- [ ] Mol* paketindeki gömülü alt bağımlılıkların lisans envanteri (Karar: dağıtıma girmeden önce).
+## P2 — protein-first expansion
+- [ ] Structure ↔ sequence mapping (Mol* selection events ↔ workbench selection).
+- [ ] Multiple alignment visualisation (see `library/PROTEIN_COVERAGE.md`).
+- [ ] Domain/motif annotation (`fuzzpro` first; PROSITE data is not added without a licence review).
+- [ ] An evaluation of SeqViz: the existing DNA view is kept; the licence and the bundle size have not been checked.
+- [ ] Mol*: theming (light/dark) and harmony with the LocalBench colours; the first load takes ~6.4 s (this machine) — a cache/pre-warm option.
+- [ ] A licence inventory of the sub-dependencies bundled inside Mol* (Decision: before it enters distribution).
 
-## P3 — doğrulama ve modülerlik
-- [ ] pydna / OpenCloning backend ile klonlama işlevleri için ikinci referans (lisans + bağımlılık ağacı kontrolü sonrası).
-- [ ] CI (dal `gece/2026-12-02-ci-pytest`, PR #1) bu daldaki yeni testleri ve Biopython'u içermiyor; birleştirmede güncellenmeli.
-- [ ] `gece/2026-12-04-protparam-xcheck` (PR #2) ile çakışma yok, ancak iki ayrı MW çapraz kontrolü birleştirilmeli.
-- [ ] Linux/macOS, Python 3.12+, farklı tarayıcılar (yalnız Claude masaüstü tarayıcı paneli denendi) test edilmedi.
-- [x] `research/state.db` git'te izleniyor ve her test çalıştırmasında değişiyor — çözüldü: testler `REA_STATE_DB` ile ayrı dosyaya yazıyor (23 Ara 2026) ve veri tabanı git'in hiç izlemediği `var/state.db` yoluna taşındı.
+## P3 — verification and modularity
+- [ ] A second reference for the cloning functions via pydna / the OpenCloning backend (after a licence + dependency tree check).
+- [ ] CI (branch `gece/2026-12-02-ci-pytest`, PR #1) does not include the new tests on this branch or Biopython; it must be updated when they are merged.
+- [ ] There is no conflict with `gece/2026-12-04-protparam-xcheck` (PR #2), but the two separate MW cross-checks should be merged.
+- [ ] Linux/macOS, Python 3.12+ and other browsers (only the Claude desktop browser panel was tried) were not tested.
+- [x] `research/state.db` was tracked in git and changed on every test run — resolved: the tests write to a separate file through `REA_STATE_DB` (23 Dec 2026) and the database moved to `var/state.db`, a path git never tracks.
 
-## Yol haritası — MCP arayüzü (bu turda KURULMADI)
-LocalBench motorunu ajanlara açan yerel bir MCP sunucusu: `list_tools`, `preview_file`, `run_analysis` (iş + kanıt kaydı
-döndürür), `get_evidence`, `export_project`, `export_opencloning`. Kurallar: yalnızca 127.0.0.1/stdio, dosya erişimi
-kullanıcının seçtiği klasörle sınırlı, ücretli çağrı yok, her sonuç `localbench.evidence` kaydıyla. REA (morluto/rea)
-MCP tasarımı (kanıt kimliği ile referans, sayfalama) model alınabilir; bkz. `tools/rea/README.md`.
+## Road map — the MCP interface (NOT installed in this round)
+A local MCP server that opens the LocalBench engine to agents: `list_tools`, `preview_file`, `run_analysis` (returns
+a job + an evidence record), `get_evidence`, `export_project`, `export_opencloning`. Rules: 127.0.0.1/stdio only,
+file access limited to the folder the user chose, no paid calls, every result with a `localbench.evidence` record.
+The MCP design of REA (morluto/rea) (reference by evidence id, pagination) can be taken as a model; see
+`tools/rea/README.md`.
 
-## Karar bekleyen (ürün stratejisi — kesinleşmemiş)
-- **Karar:** Fiyatlandırma: "tam akış ücretsiz" ilkesi korunuyor; ücretli katman olup olmayacağı belirlenmedi.
-- **Karar:** Kapsam: protein öncelikli (2026-11-30 kararı) + klonlama ikincil; OpenCloning uyumu yalnızca değişim formatı.
-- **Karar:** EMBOSS (GPL-2) ikililerinin pakete dahil edilmesi.
+## Awaiting a decision (product strategy — not settled)
+- **Decision:** Pricing: the "the whole workflow is free" principle stands; whether there will be a paid tier is undecided.
+- **Decision:** Scope: protein first (the 2026-11-30 decision) + cloning second; OpenCloning compatibility is an exchange format only.
+- **Decision:** Including the EMBOSS (GPL-2) binaries in the package.
